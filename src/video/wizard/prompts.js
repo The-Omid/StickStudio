@@ -7,7 +7,10 @@ const PROMPT_FILES = {
   storyArchitect: 'story-architect.md',
   chapterBreakdown: 'chapter-breakdown.md',
   sceneExpander: 'scene-expander.md',
-  repair: 'repair.md'
+  repair: 'repair.md',
+  director: 'director.md',
+  narration: 'narration.md',
+  clarify: 'clarify.md'
 };
 
 let cached = null;

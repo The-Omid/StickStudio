@@ -49,10 +49,10 @@
         "height": 360,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -70,10 +70,10 @@
         "height": 300,
         "scale": 1,
         "z": 4,
-        "visible": false
+        "visible": true
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -92,31 +92,27 @@
   ],
   "beats": [
     {
-      "at": 0.15,
-      "dur": 1.4,
+      "at": 0.18,
+      "dur": 1.2,
       "kind": "action",
       "actor": "alex",
-      "action": "enter",
+      "action": "gesture",
       "params": {
-        "from": "left",
-        "x": 540,
-        "y": 760
+        "style": "open"
       },
-      "description": "Alex enters the scene.",
+      "description": "Alex opens the scene with a clear gesture.",
       "id": "s04-b1"
     },
     {
-      "at": 0.55,
-      "dur": 1.3,
+      "at": 0.45,
+      "dur": 1.1,
       "kind": "action",
       "actor": "young",
-      "action": "enter",
+      "action": "lookAt",
       "params": {
-        "from": "right",
-        "x": 820,
-        "y": 760
+        "target": "alex"
       },
-      "description": "A younger Alex enters beside the older self.",
+      "description": "A younger Alex looks up at the older self.",
       "id": "s04-b2"
     },
     {
@@ -1049,7 +1045,8 @@
       "icon": "orb",
       "title": "Show Alex at two ages: child and adult.",
       "body": "Visual beat from the context guide.",
-      "id": "s04-pres-1"
+      "id": "s04-pres-1",
+      "dur": 9.173
     },
     {
       "type": "timeline",
@@ -1074,7 +1071,8 @@
         }
       ],
       "highlightLast": true,
-      "id": "s04-pres-2"
+      "id": "s04-pres-2",
+      "dur": 18.41
     },
     {
       "type": "callout",
@@ -1086,7 +1084,8 @@
       "icon": "key",
       "title": "Language organizes experience",
       "body": "Words connect one event to another.",
-      "id": "s04-pres-3"
+      "id": "s04-pres-3",
+      "dur": 18.41
     },
     {
       "type": "callout",
@@ -1098,7 +1097,8 @@
       "icon": "orb",
       "title": "Some images change shape or drift out of…",
       "body": "Visual beat from the context guide.",
-      "id": "s04-pres-4"
+      "id": "s04-pres-4",
+      "dur": 7.224
     },
     {
       "type": "icon",
@@ -1110,7 +1110,8 @@
       "kind": "hardDrive",
       "crossed": true,
       "sublabel": "Not a simple wipe",
-      "id": "s04-pres-5"
+      "id": "s04-pres-5",
+      "dur": 16.043
     }
   ],
   "effects": [],

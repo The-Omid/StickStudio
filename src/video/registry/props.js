@@ -43,7 +43,31 @@ const DEFAULT_PROPS = {
   arrow: { emblem: 'arrow', w: 150, h: 100, anchors: { center: [0.5, 0.5] } },
   cross: { emblem: 'cross', w: 130, h: 130, anchors: { center: [0.5, 0.5] } },
   check: { emblem: 'check', w: 130, h: 130, anchors: { center: [0.5, 0.5] } },
-  orb: { emblem: 'orb', w: 180, h: 180, anchors: { center: [0.5, 0.5] } }
+  orb: { emblem: 'orb', w: 180, h: 180, anchors: { center: [0.5, 0.5] } },
+  bench: { emblem: 'bench', w: 360, h: 180, anchors: { center: [0.5, 0.3] } },
+  lampPost: { emblem: 'lampPost', w: 160, h: 430, anchors: { center: [0.5, 0.15] } },
+  streetLamp: { emblem: 'lampPost', w: 160, h: 430, anchors: { center: [0.5, 0.15] } },
+  monitor: { emblem: 'monitor', w: 250, h: 220, anchors: { center: [0.5, 0.5] } },
+  laptop: { emblem: 'laptop', w: 220, h: 180, anchors: { center: [0.5, 0.5] } },
+  keyboard: { emblem: 'keyboard', w: 220, h: 110, anchors: { center: [0.5, 0.5] } },
+  chair: { emblem: 'chair', w: 180, h: 240, anchors: { center: [0.5, 0.5] } },
+  table: { emblem: 'table', w: 340, h: 190, anchors: { center: [0.5, 0.35] } },
+  sofa: { emblem: 'sofa', w: 360, h: 200, anchors: { center: [0.5, 0.5] } },
+  bed: { emblem: 'bed', w: 380, h: 220, anchors: { center: [0.5, 0.5] } },
+  whiteboard: { emblem: 'whiteboard', w: 360, h: 240, anchors: { center: [0.5, 0.5] } },
+  cup: { emblem: 'cup', w: 100, h: 120, anchors: { hand: [0.5, 0.5] } },
+  ball: { emblem: 'ball', w: 120, h: 120, anchors: { center: [0.5, 0.5] } },
+  mountain: { emblem: 'mountain', w: 440, h: 300, anchors: { center: [0.5, 0.5] } },
+  sun: { emblem: 'sun', w: 240, h: 240, anchors: { center: [0.5, 0.5] } },
+  moon: { emblem: 'moon', w: 220, h: 220, anchors: { center: [0.5, 0.5] } },
+  building: { emblem: 'building', w: 280, h: 400, anchors: { center: [0.5, 0.5] } },
+  sign: { emblem: 'sign', w: 300, h: 180, anchors: { center: [0.5, 0.5] } },
+  guitar: { emblem: 'guitar', w: 190, h: 260, anchors: { hand: [0.5, 0.5] } },
+  microphone: { emblem: 'microphone', w: 130, h: 240, anchors: { hand: [0.5, 0.5] } },
+  trophy: { emblem: 'trophy', w: 170, h: 220, anchors: { center: [0.5, 0.5] } },
+  flag: { emblem: 'flag', w: 200, h: 240, anchors: { center: [0.5, 0.5] } },
+  umbrella: { emblem: 'umbrella', w: 240, h: 240, anchors: { hand: [0.5, 0.7] } },
+  backpack: { emblem: 'backpack', w: 160, h: 200, anchors: { hand: [0.5, 0.4] } }
 };
 
 const ALIASES = {
@@ -52,7 +76,12 @@ const ALIASES = {
   shelf: 'library', shelves: 'library', park: 'tree', fatherHand: 'hand', puzzlePieces: 'puzzle',
   puzzlePiece: 'puzzle', memory: 'brain', harddrive: 'hardDrive', drive: 'hardDrive',
   light: 'lightbulb', idea: 'lightbulb', success: 'check', failure: 'cross', person: 'orb',
-  houseHome: 'house', home: 'house', papers: 'paper', photoStack: 'photos'
+  houseHome: 'house', home: 'house', papers: 'paper', photoStack: 'photos',
+  parkBench: 'bench', lamp: 'lampPost', lamp_post: 'lampPost', streetlamp: 'streetLamp',
+  computer: 'monitor', screen: 'monitor', pc: 'monitor', desk: 'table', computerDesk: 'table',
+  coffee: 'cup', mug: 'cup', tea: 'cup', sofaCouch: 'sofa', couch: 'sofa', board: 'whiteboard',
+  chalkboard: 'whiteboard', mic: 'microphone', bag: 'backpack', schoolBag: 'backpack', buildings: 'building',
+  city: 'building', streetSign: 'sign', guitarAcoustic: 'guitar', football: 'ball', soccer: 'ball'
 };
 
 const defs = {};
@@ -147,7 +176,17 @@ function semanticEmblem(keywords) {
     ['chart', ['data', 'growth', 'statistic', 'progress']], ['target', ['goal', 'target', 'focus']],
     ['clock', ['time', 'clock', 'routine', 'habit']], ['heart', ['love', 'emotion', 'feeling', 'care']],
     ['house', ['home', 'house', 'family']], ['door', ['door', 'choice', 'opportunity']],
-    ['star', ['dream', 'star', 'success', 'excellence']], ['plant', ['grow', 'plant', 'seed', 'habit']]
+    ['star', ['dream', 'star', 'success', 'excellence']], ['plant', ['grow', 'plant', 'seed', 'habit']],
+    ['bench', ['bench', 'park bench']], ['lampPost', ['lamp post', 'street lamp', 'streetlamp', 'lantern']],
+    ['monitor', ['computer', 'monitor', 'screen', 'workstation', 'desk']], ['laptop', ['laptop', 'notebook computer']],
+    ['cup', ['coffee', 'tea', 'cup', 'mug']], ['chair', ['chair', 'seat']], ['table', ['table', 'desk']],
+    ['sofa', ['sofa', 'couch', 'living room']], ['bed', ['bed', 'bedroom', 'sleep']],
+    ['whiteboard', ['whiteboard', 'board', 'classroom']], ['ball', ['ball', 'football', 'soccer', 'sport']],
+    ['mountain', ['mountain', 'hike', 'peak']], ['sun', ['sun', 'sunny', 'morning']], ['moon', ['moon', 'night']],
+    ['building', ['building', 'city', 'street', 'office']], ['sign', ['sign', 'signpost', 'direction']],
+    ['guitar', ['guitar', 'music']], ['microphone', ['microphone', 'sing', 'podcast']],
+    ['trophy', ['trophy', 'win', 'award']], ['flag', ['flag', 'goal', 'finish']], ['umbrella', ['umbrella', 'rain']],
+    ['backpack', ['backpack', 'bag', 'school']], ['phone', ['phone', 'call', 'mobile']]
   ];
   for (const [kind, terms] of map) if (terms.some((t) => text.includes(t))) return kind;
   return 'orb';

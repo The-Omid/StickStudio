@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const util = require('./util');
+const timing = require('./timing');
 const i18n = require('./i18n');
 const questionsLib = require('./wizard/questions');
 const contextParse = require('./context/parse');
@@ -18,6 +19,13 @@ const verify = require('./render/verify');
 const artifacts = require('./review/artifacts');
 const direction = require('./review/direction');
 const themeLib = require('./theme');
+const modes = require('./modes');
+const composer = require('./composer');
+const narrationLib = require('./narration');
+const layoutLib = require('./layout');
+const dsl = require('./scene/dsl');
+const sanitizeLib = require('./review/sanitize-text');
+const actionsReg = require('./registry/actions');
 
 function nowIso() { return new Date().toISOString(); }
 
@@ -70,6 +78,80 @@ function buildContextGuideQuestions(guide, opts) {
   return qs;
 }
 
+function featureInputFromOptions(opts) {
+  const o = opts || {};
+  const input = {};
+  const map = [
+    ['captions', 'captions'], ['popups', 'popups'], ['bubbles', 'bubbles'], ['text', 'text'], ['chrome', 'chrome'],
+    ['noCaptions', 'captions'], ['noPopups', 'popups'], ['noBubbles', 'bubbles'], ['noText', 'text']
+  ];
+  for (const [flag, key] of map) {
+    if (o[flag] === undefined) continue;
+    let val = o[flag];
+    if (flag.startsWith('no')) val = !Boolean(val);
+    input[key] = Boolean(val);
+  }
+  if (o.features && typeof o.features === 'object') input.features = o.features;
+  if (o.mode) input.mode = o.mode;
+  return input;
+}
+
+async function prepareDirectorAssets(projectDir, scriptInput, opts) {
+  const script = typeof scriptInput === 'string' ? JSON.parse(scriptInput) : util.clone(scriptInput);
+  const warnings = [];
+  if (!script || !Array.isArray(script.scenes)) return { script, warnings };
+  const assetsLib = require('./assets');
+  const assetsDir = path.join(projectDir, 'assets');
+  const imported = {};
+  const allAssets = [];
+  const collect = (s) => {
+    for (const a of s.assets || []) if (a && !allAssets.some((x) => x.id === a.id && x.file === a.file)) allAssets.push(a);
+  };
+  for (const sc of script.scenes) collect(sc);
+  for (const a of script.assets || []) if (!allAssets.some((x) => x.id === a.id && x.file === a.file)) allAssets.push(a);
+  for (const asset of allAssets) {
+    if (!asset || !asset.id) continue;
+    const name = asset.id;
+    const rel = String(asset.file || '').replace(/\\/g, '/');
+    if (rel && /^assets\//.test(rel) && fs.existsSync(path.join(projectDir, rel))) {
+      imported[asset.id] = asset;
+      continue;
+    }
+    let result = null;
+    if (asset.url || (!rel && asset.src && /^https?:/i.test(String(asset.src)))) {
+      if (opts && opts.allowNetwork === false) { warnings.push('network asset skipped: ' + asset.id); continue; }
+      result = await assetsLib.importAsset({ projectDir, url: asset.url || asset.src, name, id: asset.id, alt: asset.alt, source: asset.source, license: asset.license, creator: asset.creator, timeoutMs: (opts && opts.timeoutMs) || 15000 });
+    } else if (rel || asset.src) {
+      const localHint = asset.path || asset.file || asset.src;
+      const candidates = [path.resolve(String(localHint)), path.resolve(process.cwd(), String(localHint)), path.join(projectDir, String(localHint))];
+      const found = candidates.find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+      if (found) result = await assetsLib.importAsset({ projectDir, file: found, name, id: asset.id, alt: asset.alt, source: asset.source || ('local:' + path.basename(found)), license: asset.license, creator: asset.creator });
+      else result = { ok: false, error: 'file_not_found' };
+    }
+    if (result && result.ok) {
+      imported[asset.id] = Object.assign({}, asset, result.asset);
+    } else {
+      warnings.push('asset import failed: ' + asset.id + ' (' + ((result && result.error) || 'no source') + ')');
+      imported[asset.id] = null;
+    }
+  }
+  const missing = new Set(Object.keys(imported).filter((k) => !imported[k]));
+  for (const sc of script.scenes) {
+    if (sc.assets) sc.assets = sc.assets.map((a) => imported[a.id] || a).filter(Boolean);
+    const extraAssets = Object.keys(imported).filter((k) => imported[k]).map((k) => imported[k]);
+    const ids = new Set((sc.assets || []).map((a) => a.id));
+    sc.assets = (sc.assets || []).concat(extraAssets.filter((a) => !ids.has(a.id)));
+    if (sc.presentation) {
+      sc.presentation = sc.presentation.map((item) => {
+        if (item.type === 'image' && item.asset && missing.has(item.asset)) return null;
+        return item;
+      }).filter(Boolean);
+    }
+  }
+  script.assets = Object.keys(imported).filter((k) => imported[k]).map((k) => imported[k]);
+  return { script, warnings, assets: script.assets };
+}
+
 async function create(options) {
   const opts = options || {};
   const auto = Boolean(opts.auto);
@@ -82,8 +164,34 @@ async function create(options) {
   let questions = [];
   let info = null;
   const requestedDuration = parseDurationOption(opts.durationSec !== undefined ? opts.durationSec : opts.duration);
+  let directorRaw = null;
+  if (opts.directorPath || opts.scriptPath || opts.directorFile) {
+    const file = opts.directorPath || opts.scriptPath || opts.directorFile;
+    directorRaw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } else if (opts.director) {
+    directorRaw = typeof opts.director === 'string' ? JSON.parse(opts.director) : util.clone(opts.director);
+  } else if (opts.script && typeof opts.script === 'object') {
+    directorRaw = util.clone(opts.script);
+  }
+  let directorScript = directorRaw && Array.isArray(directorRaw.scenes) ? directorRaw : null;
+  let narrationText = null;
+  if (opts.narrationPath) narrationText = fs.readFileSync(opts.narrationPath, 'utf8');
+  else if (opts.narration && typeof opts.narration === 'string') narrationText = opts.narration;
+  else if (opts.sourcePath) narrationText = fs.readFileSync(opts.sourcePath, 'utf8');
+  else if (opts.source && typeof opts.source === 'string') narrationText = opts.source;
+  let autoNarration = false;
+  if (!isContext && !directorScript && !narrationText && opts.prompt) {
+    const ptxt = String(opts.prompt).trim();
+    const words = ptxt.split(/\s+/).filter(Boolean);
+    const sentenceCount = (ptxt.match(/[.!?؟…](\s|$)/g) || []).length;
+    if (opts.mode === undefined && words.length >= 70 && sentenceCount >= 4 && !opts.features && opts.captions !== false) {
+      narrationText = ptxt;
+      autoNarration = true;
+    }
+  }
+  const featureInput = featureInputFromOptions(opts);
 
-  if (isContext) {
+  if (isContext && !directorScript && !narrationText) {
     if (opts.contextPath) sourceText = fs.readFileSync(opts.contextPath, 'utf8');
     else sourceText = String(opts.context);
     normalized = contextNormalize.normalizeContext(sourceText, {
@@ -127,15 +235,77 @@ async function create(options) {
     brief.sourceFacts = guide.productionTakeaway ? [guide.productionTakeaway] : [];
     brief.fromContextGuide = true;
     brief.autoMode = auto;
+    const guideMode = modes.normalizeMode(opts.mode || 'presentation', 'presentation');
+    brief.mode = guideMode;
+    brief.features = modes.resolveFeatures(guideMode, featureInput);
+    brief.inputType = 'context-guide';
     if (!brief.contextGuidePath && opts.contextPath) brief.contextGuidePath = opts.contextPath;
     questions = auto ? [] : pending;
     if (auto && pending.length) {
       // already resolved defaults above
     }
+  } else if (directorScript) {
+    const locale = i18n.normalizeLocale(directorScript.locale || opts.locale || opts.lang || 'en');
+    const mode = modes.normalizeMode(directorScript.mode || opts.mode || 'explainer');
+    const features = modes.resolveFeatures(mode, Object.assign({}, directorScript.features || {}, featureInput));
+    const title = opts.title || directorScript.title || (locale === 'fa' ? 'فیلم بی‌صدا' : 'Silent Film');
+    const topic = directorScript.topic || directorScript.logline || title;
+    const sceneDur = (directorScript.scenes || []).reduce((n, sc) => n + (Number(sc.duration) || 8), 0);
+    const style = opts.stylePack || opts.theme || opts.style || directorScript.theme || directorScript.style || directorScript.stylePack || 'midnight-glass';
+    brief = {
+      schemaVersion: 1, id: opts.id || null, createdAt: nowIso(),
+      rawPrompt: opts.prompt || directorScript.logline || title, locale,
+      secondaryLocale: opts.secondaryLocale ? i18n.normalizeLocale(opts.secondaryLocale) : null,
+      title, logline: directorScript.logline || (locale === 'fa' ? 'روایتی بصری و بی‌صدا.' : 'A silent visual story.'), topic,
+      durationSec: requestedDuration || Math.max(4, Math.round(sceneDur) || 30),
+      ratio: '16:9', resolution: { width: 1920, height: 1080 }, fps: opts.fps === 60 ? 60 : 30,
+      audience: opts.audience || 'Curious general audience',
+      purpose: 'Composed by the director/agent tools.', tone: opts.tone || 'expressive, visual',
+      stylePack: style, theme: style, audio: false, voice_over: false,
+      mode, features, inputType: 'director',
+      chaptersHint: undefined, mustInclude: opts.mustInclude || [], mustAvoid: opts.mustAvoid || [], keyTakeaways: opts.keyTakeaways || [],
+      wizard: { answers: {}, openQuestions: [], questionsAsked: 0, questionsOffered: [] },
+      assumptions: [{ field: 'inputType', value: 'director', why: 'Scene composition supplied as a DirectorScript.', confidence: 1 }],
+      approved: auto, approvedAt: auto ? nowIso() : null, revision: 0, contextGuidePath: null, sourceFacts: [], fromContextGuide: false, autoMode: auto
+    };
+    questions = [];
+    if (opts.title) brief.title = opts.title;
+  } else if (narrationText) {
+    const locale = i18n.normalizeLocale(opts.locale || opts.lang || 'en');
+    const mode = 'explainer';
+    const features = modes.resolveFeatures(mode, Object.assign({}, narrationText ? { captions: true } : {}, featureInput));
+    if (opts.captions === false || opts.noCaptions === true) features.captions = false;
+    const sections = narrationLib.parseSource(narrationText);
+    const heading = sections.find((sec) => sec.heading);
+    const firstText = (sections[0] && (sections[0].heading || (sections[0].paragraphs[0] || '').split(/(?<=[.!?؟])\s/)[0])) || '';
+    const title = opts.title || (heading && heading.heading) || firstText.slice(0, 60) || (locale === 'fa' ? 'روایت من' : 'My Narration');
+    const style = opts.stylePack || opts.theme || opts.style || 'midnight-glass';
+    brief = {
+      schemaVersion: 1, id: opts.id || null, createdAt: nowIso(),
+      rawPrompt: opts.prompt || narrationText.slice(0, 400), locale,
+      secondaryLocale: opts.secondaryLocale ? i18n.normalizeLocale(opts.secondaryLocale) : null,
+      title, logline: locale === 'fa' ? 'روایت اول‌شخص با تصاویر سبک و بی‌صدا.' : 'Narration-first story with light silent visuals.', topic: opts.prompt || title,
+      durationSec: requestedDuration || 0,
+      ratio: '16:9', resolution: { width: 1920, height: 1080 }, fps: opts.fps === 60 ? 60 : 30,
+      audience: opts.audience || 'Curious general audience',
+      purpose: 'Narration-first: follow the supplied material verbatim.', tone: opts.tone || 'clear, engaging',
+      stylePack: style, theme: style, audio: false, voice_over: false,
+      mode, features, inputType: 'narration',
+      chaptersHint: undefined, mustInclude: opts.mustInclude || [], mustAvoid: opts.mustAvoid || [], keyTakeaways: opts.keyTakeaways || [],
+      wizard: { answers: {}, openQuestions: [], questionsAsked: 0, questionsOffered: [] },
+      assumptions: [
+        { field: 'inputType', value: 'narration', why: 'Complete narration/source text supplied; captions stay verbatim and in order.', confidence: 1 },
+        { field: 'durationSec', value: 'estimated', why: 'Duration is estimated from the supplied material (no padding).', confidence: 0.9 }
+      ],
+      approved: auto, approvedAt: auto ? nowIso() : null, revision: 0, contextGuidePath: null, sourceFacts: [], fromContextGuide: false, autoMode: auto
+    };
+    questions = [];
+    if (autoNarration) brief.assumptions.push({ field: 'promptAutoDetected', value: 'narration', why: 'Long multi-sentence prompt treated as complete narration material.', confidence: 0.75 });
+    if (opts.title) brief.title = opts.title;
   } else {
     const prompt = String(opts.prompt || '').trim();
     if (!prompt) {
-      const err = new Error('A prompt or --context guide is required');
+      const err = new Error('A prompt, --context guide, --narration file, or --director file is required');
       err.code = 'missing_prompt';
       throw err;
     }
@@ -192,6 +362,11 @@ async function create(options) {
       fromContextGuide: false,
       autoMode: auto
     };
+    const promptMode = modes.normalizeMode(opts.mode || modes.inferModeFromPrompt(prompt), 'explainer');
+    const promptFeatures = modes.resolveFeatures(promptMode, featureInput);
+    brief.mode = promptMode;
+    brief.features = promptFeatures;
+    brief.inputType = 'prompt';
     const answerKeys = Object.keys(provided);
     if (answerKeys.length) {
       brief = questionsLib.applyAnswers(brief, provided);
@@ -249,6 +424,19 @@ async function create(options) {
   if (!brief.durationSec) brief.durationSec = 720;
 
   const project = projectLib.buildProject({ id: brief.id, brief, autoMode: auto, contextGuide: guide });
+  const projectDir = projectLib.projectPaths(project.id).root;
+  if (directorScript) {
+    const prepared = await prepareDirectorAssets(projectDir, directorScript, { allowNetwork: opts.allowNetwork, timeoutMs: opts.timeoutMs });
+    directorScript = prepared.script;
+    project.directorScript = directorScript;
+    project.directorWarnings = prepared.warnings || [];
+    project.assets = prepared.assets || [];
+    if (prepared.warnings && prepared.warnings.length) brief.assumptions.push({ field: 'assets', value: prepared.warnings, why: 'Some director assets could not be imported; those image items were skipped.', confidence: 1 });
+  }
+  if (narrationText) project.narration = narrationText;
+  project.mode = brief.mode || null;
+  project.features = brief.features || null;
+  project.inputType = brief.inputType || null;
   project.pipeline.stage = auto ? 'brief' : (questions.length ? 'asking' : 'brief_ready');
   const bundle = { project, brief, story: null, scenes: null, questions: { questions, offered: brief.wizard.questionsOffered, answers: brief.wizard.answers }, guide };
   projectLib.saveBundle(bundle, { cleanScenes: false });
@@ -265,13 +453,23 @@ async function create(options) {
     needsAnswers: !auto && questions.length > 0,
     needsConfirmation: !auto,
     guided: Boolean(auto),
+    mode: brief.mode || null,
+    features: brief.features || null,
+    inputType: brief.inputType || null,
     contextGuideSummary: normalized ? normalized.summary : null
   };
   if (auto) {
-    const plan = await planProject(project.id, { auto: true, mock: opts.mock, provider: opts.provider, model: opts.model });
+    const plan = await planProject(project.id, { auto: true, mock: opts.mock, provider: opts.provider, model: opts.model, allowNetwork: opts.allowNetwork });
+    const refreshed = projectLib.loadBundle(project.id);
+    if (refreshed && refreshed.brief) {
+      result.brief = refreshed.brief;
+      result.mode = refreshed.brief.mode || result.mode;
+      result.features = refreshed.brief.features || result.features;
+    }
     result.plan = { ok: plan.ok, scenes: plan.scenesCount, durationSec: plan.durationSec, errors: plan.validation ? plan.validation.errors.length : null, validationOk: plan.ok };
     result.needsAnswers = false;
     result.ok = plan.ok;
+    result.durationSec = plan.durationSec;
     if (!plan.ok) result.validation = plan.validation;
   }
   return result;
@@ -376,7 +574,10 @@ function briefSummary(brief) {
     silent: true,
     assumptions: brief.assumptions || [],
     approved: brief.approved,
-    fromContextGuide: Boolean(brief.fromContextGuide)
+    fromContextGuide: Boolean(brief.fromContextGuide),
+    mode: brief.mode || null,
+    features: brief.features || null,
+    inputType: brief.inputType || null
   };
 }
 
@@ -399,12 +600,27 @@ async function planProject(id, options) {
   project.pipeline.lastError = null;
   let result;
   try {
-    result = await planner.planProject({ brief, contextGuide: project.contextGuide || bundle.guide }, { mock: opts.mock, provider: opts.provider, model: opts.model, baseUrl: opts.baseUrl, apiKey: opts.apiKey, seed: opts.seed });
+    result = await planner.planProject({
+      brief, contextGuide: project.contextGuide || bundle.guide,
+      directorScript: project.directorScript || null, narration: project.narration || null
+    }, {
+      mock: opts.mock, provider: opts.provider, model: opts.model, baseUrl: opts.baseUrl, apiKey: opts.apiKey, seed: opts.seed,
+      assetsBase: bundle.paths.root, projectDir: bundle.paths.root, allowNetwork: opts.allowNetwork
+    });
   } catch (error) {
     project.pipeline.lastError = String(error.message || error);
     projectLib.saveBundle({ project, brief, story: bundle.story, scenes: bundle.scenes, questions: bundle.questions, guide: bundle.guide }, { cleanScenes: false });
     throw error;
   }
+  if (result.brief) {
+    brief = Object.assign({}, brief, result.brief);
+    project.brief = brief;
+    if (brief.theme) { project.theme = brief.theme; project.stylePack = brief.stylePack || brief.theme; }
+    project.mode = brief.mode || project.mode || null;
+    project.features = brief.features || project.features || null;
+  }
+  if (result.narration) project.narrationMeta = result.narration;
+  if (result.director) project.directorWarnings = result.director.warnings || project.directorWarnings || [];
   const guide = result.guide || project.contextGuide || bundle.guide || null;
   if (guide && result.reconciliation) guide.reconciliation = result.reconciliation;
   project.story = result.story;
@@ -445,9 +661,14 @@ async function planProject(id, options) {
 }
 
 function checkLocaleReady(scenes, locale) {
-  const has = scenes.some((s) => (s.text || []).some((c) => c.lang === locale || c.lang === 'both'));
-  const allTextless = scenes.length > 0 && scenes.every((s) => s.textless === true);
-  return has || allTextless;
+  if (!scenes || !scenes.length) return false;
+  const hasCue = scenes.some((s) => (s.text || []).some((c) => (!c.lang || c.lang === locale || c.lang === 'both')));
+  const hasDialogue = scenes.some((s) => (s.dialogue || []).some((d) => !d.lang || d.lang === locale || d.lang === 'both'));
+  if (hasCue || hasDialogue) return true;
+  const anyText = scenes.some((s) => (s.text || []).length > 0 || (s.dialogue || []).length > 0 || (s.presentation || []).some((p) => p.type === 'popText' || p.title || p.body || p.text));
+  const allTextless = scenes.every((s) => s.textless === true);
+  if (!anyText) return true;
+  return allTextless;
 }
 
 async function preview(id, options) {
@@ -471,7 +692,7 @@ async function preview(id, options) {
   const fps = project.render.fps || 30;
   const width = project.render.width || 1920;
   const height = project.render.height || 1080;
-  const compiled = compile.compileScenes(scenes, { fps, width, height });
+  const compiled = compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root });
   const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [locale], strictCoverage: false });
   if (!validation.ok && opts.force !== true) {
     project.pipeline.lastError = 'validation_failed';
@@ -488,10 +709,11 @@ async function preview(id, options) {
     fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium',
     reuseCache: opts.reuseCache !== false
   });
+  const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
   const review = artifacts.buildReviewPacket({
     project, brief, story: bundle.story, scenes, compiledScenes: compiled,
     locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, previewSeconds, mode: 'preview',
-    artifactPrefix: locale === brief.locale ? 'preview' : 'preview-' + locale, renderResult: render, validation
+    artifactPrefix: locale === brief.locale ? 'preview' : 'preview-' + locale, renderResult: render, validation, images: imagesMap
   });
   const accepted = Boolean(opts.accept || opts.auto || project.pipeline.autoMode || brief.autoMode);
   project.activeLocale = locale;
@@ -552,7 +774,7 @@ async function render(id, options) {
   const fps = project.render.fps || 30;
   const width = project.render.width || 1920;
   const height = project.render.height || 1080;
-  const compiled = compile.compileScenes(scenes, { fps, width, height });
+  const compiled = compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root });
   const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [locale], strictCoverage: false });
   if (!validation.ok && opts.force !== true) {
     project.pipeline.lastError = 'validation_failed';
@@ -583,10 +805,11 @@ async function render(id, options) {
   };
   validation.checks.hashes = { ok: true, fileHash: cacheLib.fileHash(outPath) };
   validation.checks.evaluation_mode = 'metadata_and_frames';
+  const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
   const review = artifacts.buildReviewPacket({
     project, brief, story: bundle.story, scenes, compiledScenes: compiled,
     locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, mode: 'film',
-    artifactPrefix: locale === brief.locale ? 'film' : 'film-' + locale, renderResult, validation
+    artifactPrefix: locale === brief.locale ? 'film' : 'film-' + locale, renderResult, validation, images: imagesMap
   });
   project.activeLocale = locale;
   project.pipeline.stage = 'rendered';
@@ -621,7 +844,7 @@ async function renderScene(id, sceneId, options) {
   if (!scene) return { ok: false, code: 'scene_not_found', message: 'Scene not found: ' + sceneId };
   const theme = opts.theme || bundle.project.theme || bundle.brief.theme;
   const locale = i18n.normalizeLocale(opts.locale || bundle.project.activeLocale || bundle.brief.locale);
-  const compiled = compile.compileScene(scene, { fps: bundle.project.render.fps, width: bundle.project.render.width, height: bundle.project.render.height, theme, locale });
+  const compiled = compile.compileScene(scene, { fps: bundle.project.render.fps, width: bundle.project.render.width, height: bundle.project.render.height, theme, locale, assetsBase: bundle.paths.root });
   const local = validate.validateCompiledScene(compiled, { theme, locales: [locale] });
   if (!local.ok && !opts.force) return { ok: false, stage: 'validation', errors: local.errors };
   const outPath = opts.outputPath || path.join(bundle.paths.outputDir, 'scene-' + sceneId + '-' + locale + '.mp4');
@@ -633,19 +856,148 @@ async function renderScene(id, sceneId, options) {
   return { ok: true, sceneId, output: outPath, verification: res.verification, durationSec: res.durationSec, frames: res.expected.frameCount };
 }
 
-async function saveSceneRevision(id, sceneId, nextScene, options) {
+async function saveSceneRevision(id, sceneId, nextSceneInput, options) {
   const opts = options || {};
   const bundle = projectLib.loadBundle(id);
-  const { project, brief, scenes } = bundle;
+  const { project, brief, scenes, story } = bundle;
   const idx = scenes.findIndex((s) => s.id === sceneId);
   if (idx === -1) return { ok: false, code: 'scene_not_found', message: 'Scene not found: ' + sceneId };
   const theme = project.theme || brief.theme;
-  const compiledSingle = compile.compileScene(nextScene, { fps: project.render.fps, width: project.render.width, height: project.render.height, theme, locale: brief.locale });
-  const local = validate.validateCompiledScene(compiledSingle, { theme, locales: [brief.locale, brief.secondaryLocale].filter(Boolean), strictCoverage: false });
+  const locale = brief.locale || 'en';
+  let nextScene;
+  try {
+    nextScene = dsl.normalizeScene(util.clone(nextSceneInput));
+  } catch (e) {
+    return { ok: false, code: 'scene_invalid', message: String(e.message || e) };
+  }
+  if (nextScene.id !== sceneId) nextScene.id = sceneId;
+  // ---- Human-edit repair: keep small studio edits saveable and previewable.
+  const oldDuration = Number(scenes[idx].duration) || 0;
+  const sanitizeErr = [];
+  for (const cue of nextScene.text || []) {
+    if (typeof cue.text !== 'string') cue.text = String(cue.text || '');
+    const clean = sanitizeLib.sanitizeText(cue.text);
+    if (!clean.ok) sanitizeErr.push({ code: 'text_rejected', cueId: cue.id, message: 'Text rejected: ' + (clean.reason || 'unsafe content') });
+    else cue.text = clean.text;
+    cue.role = dsl.TEXT_ROLES.has(cue.role) ? cue.role : 'explanation';
+    cue.layout = dsl.TEXT_LAYOUTS.has(cue.layout) ? cue.layout : 'auto';
+    cue.start = Number(cue.start) || 0;
+    cue.end = Number(cue.end) || cue.start + 2;
+    if (cue.end <= cue.start + 0.2) cue.end = cue.start + 1.2;
+    const hold = timing.holdForText(cue.text, cue.lang || locale, { pause: 0.1 });
+    const wpm = cue.end > cue.start ? (i18n.wordCount(cue.text) / (cue.end - cue.start)) * 60 : 9999;
+    const maxWpm = i18n.getLocale(cue.lang || locale).wordsPerMinute * 1.5;
+    if (wpm > maxWpm || cue.end - cue.start < 0.6) cue.end = cue.start + Math.max(1.2, hold * 0.82);
+    cue.start = Math.max(0, Math.round(cue.start * 100) / 100);
+    cue.end = Math.max(cue.start + 0.4, Math.round(cue.end * 100) / 100);
+  }
+  for (const d of nextScene.dialogue || []) {
+    if (typeof d.text !== 'string') d.text = String(d.text || '');
+    const clean = sanitizeLib.sanitizeText(d.text);
+    if (!clean.ok) sanitizeErr.push({ code: 'dialogue_rejected', dialogueId: d.id, message: 'Dialogue text rejected: ' + (clean.reason || 'unsafe content') });
+    else d.text = clean.text;
+    d.style = d.style || 'box';
+    d.at = Math.max(0, Number(d.at) || 0);
+    d.end = Number(d.end) || d.at + 2;
+    const hold = timing.holdForText(d.text, d.lang || locale, { pause: 0.1 });
+    const wpm = d.end > d.at ? (i18n.wordCount(d.text) / (d.end - d.at)) * 60 : 9999;
+    const maxWpm = i18n.getLocale(d.lang || locale).wordsPerMinute * 1.5;
+    if (wpm > maxWpm || d.end - d.at < 0.8) d.end = d.at + Math.max(1.4, hold * 0.85);
+    d.at = Math.round(d.at * 100) / 100;
+    d.end = Math.round(d.end * 100) / 100;
+  }
+  if (sanitizeErr.length && !opts.force) return { ok: false, stage: 'validation', errors: sanitizeErr, sceneId };
+  // Deleting all text makes a scene textless automatically (no empty-scene failure).
+  const presText = (nextScene.presentation || []).some((p) => p && (p.type === 'popText' || typeof p.title === 'string' || typeof p.body === 'string' || typeof p.text === 'string'));
+  if (!(nextScene.text || []).length && !(nextScene.dialogue || []).length && !presText) {
+    nextScene.textless = true;
+    nextScene.chrome = false;
+  } else if (nextScene.textless === true && ((nextScene.text || []).length || (nextScene.dialogue || []).length)) {
+    nextScene.textless = false;
+  }
+  // Ensure at least one causal action remains after deleting beats/actors.
+  const ownActions = (nextScene.actors || []).flatMap((a) => (a.actions || []).map((b) => Object.assign({ actor: a.id }, b)));
+  const allBeats = (nextScene.beats || []).concat(ownActions).filter((b) => (b.kind === 'action' || b.kind === 'contact' || b.action) && b.action && !['pause', 'nod', 'shakeHead'].includes(b.action));
+  if (!allBeats.length && (nextScene.actors || []).length) {
+    const lead = nextScene.actors[0].id;
+    nextScene.beats = (nextScene.beats || []).concat([{ id: nextScene.id + '-auto-open', at: 0.25, dur: 1.1, kind: 'action', actor: lead, action: 'gesture', params: { style: 'open' }, description: 'The lead opens the scene with a calm gesture.' }]);
+  }
+  // Extend duration if edited text/dialogue now needs more room.
+  if (nextScene.actors) for (const a of nextScene.actors) {
+    for (const b of a.actions || []) if (b.at === undefined) b.at = 0;
+    for (const b of nextScene.beats || []) if (b.actor === a.id && b.at === undefined) b.at = 0;
+  }
+  let maxEnd = nextScene.duration;
+  for (const c of nextScene.text || []) maxEnd = Math.max(maxEnd, c.end);
+  for (const d of nextScene.dialogue || []) maxEnd = Math.max(maxEnd, d.end);
+  for (const b of nextScene.beats || []) maxEnd = Math.max(maxEnd, (Number(b.at) || 0) + (Number(b.dur) || 0));
+  if (maxEnd > nextScene.duration + 0.03) {
+    const newDuration = Math.min(600, Math.max(1, Math.ceil((maxEnd + 0.35) * 10) / 10));
+    nextScene.duration = newDuration;
+    if (nextScene.camera && Array.isArray(nextScene.camera.keyframes) && nextScene.camera.keyframes.length) {
+      const last = nextScene.camera.keyframes[nextScene.camera.keyframes.length - 1];
+      last.at = newDuration;
+    }
+  }
+  const durationDelta = Math.round((Number(nextScene.duration) - oldDuration) * 1000) / 1000;
+  if (durationDelta !== 0 && story) {
+    for (const act of story.acts || []) {
+      act.durationSec = Math.max(1, (Number(act.durationSec) || 0) + durationDelta);
+      for (const ch of act.chapters || []) if ((ch.sceneIds || []).includes(sceneId)) ch.durationSec = Math.max(0.5, (Number(ch.durationSec) || 0) + durationDelta);
+    }
+    brief.durationSec = Math.max(1, Math.round((Number(brief.durationSec) || 0) + durationDelta));
+    project.brief = brief;
+  }
+  // Resolve layout conflicts (including manually nudged/locked items) automatically.
+  const applyLayout = () => {
+    try {
+      const laid = layoutLib.resolveSceneLayout(nextScene, { theme, width: project.render.width, height: project.render.height, resolveLocked: true });
+      nextScene = laid.scene;
+    } catch (e) { /* validation below reports layout errors */ }
+  };
+  applyLayout();
+  let compiledSingle;
+  let local;
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      compiledSingle = compile.compileScene(nextScene, { fps: project.render.fps, width: project.render.width, height: project.render.height, theme, locale, assetsBase: bundle.paths.root });
+      local = validate.validateCompiledScene(compiledSingle, { theme, locales: [brief.locale, brief.secondaryLocale].filter(Boolean), strictCoverage: false });
+      if (local.ok) break;
+      // If a pop-up/image collides with a speech box and has no free spatial slot,
+      // move it into a dialogue-free time window instead of failing the save.
+      const conflictIds = new Set((local.errors || []).filter((e) => e.code === 'layout_overlap' && e.kind === 'presentation-bubble').map((e) => e.a));
+      if (!conflictIds.size) break;
+      const dlg = (nextScene.dialogue || []).slice().map((d) => ({ a: Number(d.at) || 0, b: Number(d.end) || ((Number(d.at) || 0) + (Number(d.dur) || 3)) })).sort((x, y) => x.a - y.a);
+      const merged = [];
+      for (const iv of dlg) { const last = merged[merged.length - 1]; if (last && iv.a <= last.b + 0.12) last.b = Math.max(last.b, iv.b); else merged.push({ a: iv.a, b: iv.b }); }
+      const gaps = [];
+      let cursor = 0.12;
+      for (const iv of merged) { if (iv.a - cursor >= 0.95) gaps.push({ a: cursor, b: iv.a - 0.06 }); cursor = Math.max(cursor, iv.b + 0.06); }
+      if (nextScene.duration - cursor >= 0.95) gaps.push({ a: cursor, b: nextScene.duration - 0.08 });
+      let changed = false;
+      for (const item of nextScene.presentation || []) {
+        if (!item || !conflictIds.has(item.id)) continue;
+        if (!gaps.length) continue;
+        const origAt = Number(item.at) || 0;
+        gaps.sort((g1, g2) => Math.abs((g1.a + g1.b) / 2 - origAt) - Math.abs((g2.a + g2.b) / 2 - origAt));
+        const gap = gaps[0];
+        const gapLen = gap.b - gap.a;
+        const dur = Math.max(0.7, Math.min(Number(item.dur) || 2.0, gapLen));
+        item.at = Math.round((gap.a + 0.03) * 100) / 100;
+        item.dur = Math.round(Math.min(gapLen - 0.02, dur) * 100) / 100;
+        if (item.end !== undefined) item.end = Math.round((item.at + item.dur) * 100) / 100;
+        changed = true;
+      }
+      if (!changed) break;
+      applyLayout();
+    }
+  } catch (e) {
+    return { ok: false, stage: 'validation', message: String(e.message || e), errors: (e.errors || [{ code: 'compile_error', message: String(e.message || e) }]), sceneId };
+  }
   if (!local.ok && !opts.force) return { ok: false, stage: 'validation', errors: local.errors, sceneId };
   const nextScenes = scenes.slice();
   nextScenes[idx] = nextScene;
-  const compiled = compile.compileScenes(nextScenes, { fps: project.render.fps, width: project.render.width, height: project.render.height });
+  const compiled = compile.compileScenes(nextScenes, { fps: project.render.fps, width: project.render.width, height: project.render.height, assetsBase: bundle.paths.root });
   const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [brief.locale, brief.secondaryLocale].filter(Boolean), strictCoverage: false });
   if (!validation.ok && !opts.force) return { ok: false, stage: 'project_validation', errors: validation.errors, sceneId };
   project.pipeline.stage = 'planned';
@@ -783,7 +1135,211 @@ function acceptPreview(id) {
   return { ok: true, projectId: id, preview: project.pipeline.preview };
 }
 
+function normalizeTargetKind(kind) {
+  const k = String(kind || '').toLowerCase();
+  const map = {
+    text: 'text', cue: 'text', cueText: 'text', caption: 'text', subtitle: 'text',
+    dialogue: 'dialogue', bubble: 'dialogue', line: 'dialogue',
+    presentation: 'presentation', popup: 'presentation', card: 'presentation', image: 'presentation',
+    prop: 'props', props: 'props', actor: 'actors', actors: 'actors', character: 'actors',
+    asset: 'assets', assets: 'assets'
+  };
+  return map[k] || map[k.replace(/s$/, '')] || null;
+}
+
+function findSceneElement(scene, target) {
+  if (!target) return null;
+  const kind = normalizeTargetKind(target.kind || target.type || target.elementKind);
+  const id = target.id || target.elementId;
+  if (!kind || !id) return null;
+  const arr = scene[kind];
+  if (!Array.isArray(arr)) return null;
+  const idx = arr.findIndex((x) => x && x.id === id);
+  if (idx === -1) return null;
+  return { kind, id, arr, idx, item: arr[idx] };
+}
+
+function defaultBoxFor(scene, kind, item, theme, locale) {
+  const dims = { width: 1920, height: 1080 };
+  if (kind === 'text') {
+    const captions = require('./draw/captions');
+    const lay = captions.layoutCue(null, item, theme, locale, dims, null);
+    return { x: lay.box.x, y: lay.box.y };
+  }
+  if (kind === 'presentation') {
+    const pres = require('./draw/presentation');
+    const rect = pres.resolveRect(item, theme, item.type || 'card', scene.duration || 20);
+    return { x: rect.x, y: rect.y };
+  }
+  return null;
+}
+
+async function applySceneEdit(id, sceneId, op, options) {
+  const opts = options || {};
+  const bundle = projectLib.loadBundle(id);
+  const { project, brief, scenes } = bundle;
+  const sceneIdx = scenes.findIndex((s) => s.id === sceneId);
+  if (sceneIdx === -1) return { ok: false, code: 'scene_not_found', message: 'Scene not found: ' + sceneId };
+  const scene = util.clone(scenes[sceneIdx]);
+  const theme = themeLib.get(opts.theme || project.theme || brief.theme);
+  const locale = i18n.normalizeLocale(opts.locale || brief.locale);
+  const operations = Array.isArray(op) ? op : (op && Array.isArray(op.operations) ? op.operations : [op]);
+  const applied = [];
+  for (const operation of operations) {
+    if (!operation || typeof operation !== 'object') continue;
+    const kindOp = operation.op || operation.action || 'edit';
+    const target = operation.target || { kind: operation.kind, id: operation.id };
+    const found = findSceneElement(scene, target);
+    if (!found) {
+      if (kindOp === 'delete') continue;
+      return { ok: false, code: 'element_not_found', message: 'Element not found: ' + JSON.stringify(target) };
+    }
+    if (kindOp === 'delete' || kindOp === 'remove') {
+      found.arr.splice(found.idx, 1);
+      if (found.kind === 'props') {
+        scene.beats = (scene.beats || []).filter((b) => !(b.target === found.id || (b.params && b.params.target === found.id)));
+      }
+      if (found.kind === 'actors') {
+        scene.beats = (scene.beats || []).filter((b) => b.actor !== found.id && b.actorId !== found.id);
+        scene.dialogue = (scene.dialogue || []).filter((d) => d.actor !== found.id);
+        for (const prop of scene.props || []) if (prop.params && prop.params.actor === found.id) prop.params.actor = undefined;
+      }
+      if (found.kind === 'assets') {
+        scene.presentation = (scene.presentation || []).filter((p) => !(p.type === 'image' && p.asset === found.id));
+      }
+      if (found.kind === 'presentation' && found.item.type === 'image' && found.item.asset) {
+        const stillUsed = (scene.presentation || []).some((p) => p.type === 'image' && p.asset === found.item.asset);
+        if (!stillUsed) scene.assets = (scene.assets || []).filter((a) => a.id !== found.item.asset);
+      }
+      applied.push({ op: kindOp, target });
+      continue;
+    }
+    if (kindOp === 'nudge' || kindOp === 'move') {
+      const dx = Number(operation.dx || 0);
+      const dy = Number(operation.dy || 0);
+      if (found.kind === 'text') {
+        const base = found.item.x === undefined || found.item.y === undefined ? defaultBoxFor(scene, 'text', found.item, theme, locale) : { x: found.item.x, y: found.item.y };
+        found.item.x = Math.round((base.x + dx) * 10) / 10;
+        found.item.y = Math.round((base.y + dy) * 10) / 10;
+        found.item.lockedLayout = true;
+      } else if (found.kind === 'presentation') {
+        if (found.item.type === 'popText' && found.item.x === undefined) {
+          const r = require('./draw/presentation').resolveRect(found.item, theme, 'popText', scene.duration || 20);
+          found.item.x = r.x; found.item.y = r.y;
+        }
+        const base = found.item.x === undefined || found.item.y === undefined ? defaultBoxFor(scene, 'presentation', found.item, theme, locale) : { x: found.item.x, y: found.item.y };
+        found.item.x = Math.round((base.x + dx) * 10) / 10;
+        found.item.y = Math.round((base.y + dy) * 10) / 10;
+        found.item.lockedLayout = true;
+      } else if (found.kind === 'props') {
+        found.item.x = Math.round(((found.item.x === undefined ? 960 : found.item.x) + dx) * 10) / 10;
+        found.item.y = Math.round(((found.item.y === undefined ? 620 : found.item.y) + dy) * 10) / 10;
+        found.item.lockedLayout = true;
+      } else if (found.kind === 'actors') {
+        found.item.start = found.item.start || {};
+        found.item.start.x = Math.round(((found.item.start.x === undefined ? 640 : found.item.start.x) + dx) * 10) / 10;
+        found.item.start.y = Math.round(((found.item.start.y === undefined ? 760 : found.item.start.y) + dy) * 10) / 10;
+      } else if (found.kind === 'assets') {
+        applied.push({ op: kindOp, target, skipped: 'asset metadata has no position; nudge its image item' });
+        continue;
+      }
+      applied.push({ op: kindOp, target, dx, dy });
+      continue;
+    }
+    // edit fields
+    if (operation.fields && typeof operation.fields === 'object') {
+      for (const key of Object.keys(operation.fields)) found.item[key] = operation.fields[key];
+    } else {
+      const field = operation.field || operation.prop || operation.property;
+      if (!field) return { ok: false, code: 'field_required', message: 'edit requires field/value' };
+      let value = operation.value !== undefined ? operation.value : operation.text;
+      if (['start', 'end', 'at', 'dur', 'x', 'y', 'w', 'h', 'scale', 'duration', 'size'].includes(field) && value !== undefined) value = Number(value);
+      found.item[field] = value;
+    }
+    if (found.kind === 'text' && found.item.x !== undefined) found.item.lockedLayout = true;
+    applied.push({ op: kindOp, target, field: operation.field || null });
+  }
+  // keep scene timeline valid if duration changed manually
+  const res = await saveSceneRevision(id, sceneId, scene, opts);
+  if (!res.ok) return res;
+  return Object.assign({ ok: true, sceneId, applied, scene: res.scene, validation: res.validation }, res);
+}
+
+async function addAsset(id, options) {
+  const opts = options || {};
+  const bundle = projectLib.loadBundle(id);
+  const { project, brief, scenes } = bundle;
+  if (!scenes || !scenes.length) return { ok: false, code: 'not_planned', message: 'Plan the project before adding assets.' };
+  const assetsLib = require('./assets');
+  let imported;
+  if (opts.url) {
+    if (opts.allowNetwork === false) return { ok: false, error: 'network_disabled' };
+    imported = await assetsLib.importAsset({ projectDir: bundle.paths.root, url: opts.url, name: opts.name, id: opts.id || opts.name, alt: opts.alt, source: opts.source, license: opts.license, creator: opts.creator, timeoutMs: opts.timeoutMs || 15000 });
+  } else if (opts.file) {
+    imported = await assetsLib.importAsset({ projectDir: bundle.paths.root, file: opts.file, name: opts.name, id: opts.id || opts.name, alt: opts.alt, source: opts.source, license: opts.license, creator: opts.creator });
+  } else {
+    return { ok: false, error: 'url_or_file_required' };
+  }
+  if (!imported.ok) return imported;
+  const asset = imported.asset;
+  const sceneId = opts.sceneId || opts.scene || scenes[0].id;
+  const sceneIdx = scenes.findIndex((s) => s.id === sceneId);
+  if (sceneIdx === -1) return { ok: false, code: 'scene_not_found', message: 'Scene not found: ' + sceneId };
+  const scene = util.clone(scenes[sceneIdx]);
+  scene.assets = (scene.assets || []).filter((a) => a.id !== asset.id).concat([asset]);
+  let item = null;
+  if (opts.place !== false) {
+    const at = opts.at === undefined ? 0.4 : Number(opts.at);
+    const dur = opts.dur === undefined ? Math.min(4, Math.max(1.5, scene.duration * 0.45)) : Number(opts.dur);
+    item = {
+      id: opts.itemId || ('img-' + asset.id + '-' + ((scene.presentation || []).length + 1)),
+      type: 'image', asset: asset.id, at, dur,
+      x: opts.x === undefined ? (i18n.normalizeLocale(brief.locale) === 'fa' ? 240 : 1080) : Number(opts.x),
+      y: opts.y === undefined ? 160 : Number(opts.y),
+      w: opts.w === undefined ? 640 : Number(opts.w),
+      h: opts.h === undefined ? 420 : Number(opts.h),
+      fit: opts.fit || 'cover', frame: opts.frame === undefined ? 'photo' : opts.frame,
+      shape: opts.shape || 'rounded', reveal: opts.reveal || 'wipe',
+      alt: opts.alt || asset.alt || ''
+    };
+    if (opts.filter) item.filter = opts.filter;
+    if (opts.duotone) item.duotone = opts.duotone;
+    if (opts.tint) item.tint = opts.tint;
+    if (opts.kenBurns) item.kenBurns = opts.kenBurns;
+    if (opts.caption) item.caption = opts.caption;
+    if (opts.topText) item.topText = opts.topText;
+    if (opts.bottomText) item.bottomText = opts.bottomText;
+    if (opts.label) item.label = opts.label;
+    if (opts.rotate !== undefined) item.rotate = Number(opts.rotate);
+    scene.presentation = (scene.presentation || []).concat([item]);
+    const laid = layoutLib.resolveSceneLayout(scene, { theme: opts.theme || project.theme || brief.theme });
+    const moved = laid.scene;
+    const saved = await saveSceneRevision(id, sceneId, moved, opts);
+    if (!saved.ok) return saved;
+    const updated = projectLib.loadBundle(id);
+    updated.project.assets = (updated.project.assets || []).filter((a) => a.id !== asset.id).concat([asset]);
+    projectLib.saveBundle({ project: updated.project, brief: updated.brief, story: updated.story, scenes: updated.scenes, questions: updated.questions, guide: updated.guide }, { cleanScenes: false });
+    return { ok: true, asset, item, sceneId, placed: true, validation: saved.validation };
+  }
+  const saved = await saveSceneRevision(id, sceneId, scene, opts);
+  if (!saved.ok) return saved;
+  return { ok: true, asset, item: null, sceneId, placed: false, validation: saved.validation };
+}
+
+async function compose(scriptInput, options) {
+  const opts = options || {};
+  let script = scriptInput;
+  if (typeof scriptInput === 'string') {
+    if (fs.existsSync(scriptInput)) script = JSON.parse(fs.readFileSync(scriptInput, 'utf8'));
+    else script = JSON.parse(scriptInput);
+  }
+  if (!script || !Array.isArray(script.scenes)) throw new Error('compose: script must include a scenes array');
+  const prompt = opts.prompt || script.logline || script.title || 'Director composition';
+  return create(Object.assign({}, opts, { director: script, prompt, auto: opts.auto !== false }));
+}
+
 module.exports = {
-  create, answer, confirmBrief, planProject, preview, render, renderScene, reviseScene, regenerateScene, localize,
-  status, list, load, reviewInfo, acceptPreview, briefSummary, parseDurationOption
+  create, compose, answer, confirmBrief, planProject, preview, render, renderScene, reviseScene, regenerateScene, localize,
+  status, list, load, reviewInfo, acceptPreview, briefSummary, parseDurationOption,
+  applySceneEdit, addAsset, checkLocaleReady, saveSceneRevision
 };

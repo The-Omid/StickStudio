@@ -59,7 +59,7 @@
         "visible": false
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -80,7 +80,7 @@
         "visible": false
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }

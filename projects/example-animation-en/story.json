@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "title": "Play Break",
+  "thesis": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+  "hook": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+  "throughline": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "sam",
+      "castId": "Sam",
+      "name": "Sam",
+      "role": "support",
+      "height": 345,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+      "durationSec": 16,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "Play Break",
+          "hook": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+          "summary": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+          "beats": [
+            "Park Play",
+            "Focused Finish"
+          ],
+          "payoff": "Back at the computer, Alex types, thinks, stretches, and celebrates finishing a small task.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01",
+            "s02"
+          ],
+          "durationSec": 16,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "Alex",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "Sam",
+      "height": 345,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    "ball"
+  ],
+  "locations": [
+    "park",
+    "office"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "mode": "animation",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  }
+}

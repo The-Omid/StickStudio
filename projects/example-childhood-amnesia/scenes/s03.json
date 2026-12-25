@@ -49,10 +49,10 @@
         "height": 300,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -80,17 +80,15 @@
   ],
   "beats": [
     {
-      "at": 0.15,
-      "dur": 1.4,
+      "at": 0.18,
+      "dur": 1.2,
       "kind": "action",
       "actor": "alex",
-      "action": "enter",
+      "action": "gesture",
       "params": {
-        "from": "left",
-        "x": 540,
-        "y": 760
+        "style": "open"
       },
-      "description": "Alex enters the scene.",
+      "description": "Alex opens the scene with a clear gesture.",
       "id": "s03-b1"
     },
     {
@@ -1013,7 +1011,8 @@
         {
           "icon": "book"
         }
-      ]
+      ],
+      "dur": 41.066
     },
     {
       "type": "callout",
@@ -1025,7 +1024,8 @@
       "icon": "book",
       "title": "A memory can be found and lost again",
       "body": "Retrieval is not the same as formation.",
-      "id": "s03-pres-2"
+      "id": "s03-pres-2",
+      "dur": 8.944
     },
     {
       "type": "split",
@@ -1046,7 +1046,8 @@
           "icon": "key"
         }
       ],
-      "id": "s03-pres-3"
+      "id": "s03-pres-3",
+      "dur": 4.94
     }
   ],
   "effects": [],

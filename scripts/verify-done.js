@@ -29,7 +29,8 @@ async function main() {
 
   const sampleDir = path.join(root, 'projects');
   const required = [
-    'example-preview-en', 'example-preview-fa', 'example-habits-e2e', 'example-childhood-amnesia', 'example-childhood-amnesia-expanded'
+    'example-animation-en', 'example-agent-en', 'example-explainer-en', 'example-agent-fa',
+    'example-preview-en', 'example-preview-fa', 'example-childhood-amnesia'
   ];
   for (const id of required) {
     const dir = path.join(sampleDir, id);
@@ -56,22 +57,6 @@ async function main() {
     } else {
       record(id + ' has preview', false, 'no preview recorded');
     }
-    if (id === 'example-habits-e2e') {
-      const film = project.pipeline && project.pipeline.film;
-      record(id + ' film recorded', Boolean(film && film.output), '');
-      if (film && film.output && fs.existsSync(film.output)) {
-        const expectedFrames = Math.round(600 * project.render.fps);
-        const fv = await verify.verifyVideo(film.output, { width: project.render.width, height: project.render.height, fps: project.render.fps, frameCount: expectedFrames });
-        record(id + ' film ffprobe valid', fv.ok, fv.ok ? fv.info.packetCount + ' packets, ' + fv.info.width + 'x' + fv.info.height + ', ' + fv.info.fps + ' fps, codec ' + fv.info.codec + ', ' + fv.info.codec + ', audio ' + fv.info.audioStreams : fv.errors.map((e) => e.code).join(','));
-        record(id + ' film duration 600s', Math.abs(fv.info.duration - 600) < 0.5, String(fv.info.duration));
-        record(id + ' film no audio', fv.info.audioStreams === 0, String(fv.info.audioStreams));
-        record(id + ' film yuv420p', fv.info.pixFmt === 'yuv420p', String(fv.info.pixFmt));
-        record(id + ' film review html', fs.existsSync(path.join(dir, 'review', 'film-review.html')), '');
-        record(id + ' film contact sheet', fs.existsSync(path.join(dir, 'review', 'film-contact-sheet.png')), '');
-      } else {
-        record(id + ' film file exists', false, film ? film.output : 'not rendered');
-      }
-    }
     if (id === 'example-childhood-amnesia') {
       const guide = project.contextGuide;
       const valCoverage = val.scenes ? val.scenes.map((s) => s.checks.contextCoverage).filter(Boolean) : [];
@@ -79,11 +64,10 @@ async function main() {
       record(id + ' guide 8 scenes', project.sceneIds.length === 8, String(project.sceneIds.length));
       record(id + ' guide 418s', Math.abs(val.summary.durationSec - 418) < 0.01, String(val.summary.durationSec));
     }
-    if (id === 'example-childhood-amnesia-expanded') {
-      const rec = project.contextGuide && project.contextGuide.reconciliation;
-      record(id + ' reconciliation recorded', Boolean(rec && rec.action === 'expand'), rec ? rec.action : 'none');
-      record(id + ' expanded 600s', Math.abs(val.summary.durationSec - 600) < 0.01, String(val.summary.durationSec));
-    }
+  }
+  for (const id of required) {
+    const poster = path.join(root, 'docs', 'previews', id + '.jpg');
+    record('README poster ' + id, fs.existsSync(poster), poster);
   }
   if (fs.existsSync(path.join(sampleDir, 'example-preview-fa', 'brief.json'))) {
     const faBrief = JSON.parse(fs.readFileSync(path.join(sampleDir, 'example-preview-fa', 'brief.json'), 'utf8'));

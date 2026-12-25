@@ -31,6 +31,19 @@ function resolveRect(item, theme, type, sceneDuration) {
     case 'library': return { x: 1060, y: 160, w: 680, h: 480 };
     case 'mirror': return { x: 1060, y: 160, w: 680, h: 480 };
     case 'takeawayStrip': return { x: 96, y: 764, w: W - 192, h: 132 };
+    case 'image': return { x: 1080, y: 150, w: 700, h: 460 };
+    case 'popText': {
+      const size = Number(item.size) || 96;
+      const txt = String(item.text || item.title || '').replace(/\s+/g, ' ').trim();
+      const est = textLib.estimateTextWidth(txt || ' ', size, 'en');
+      const maxW = W - 320;
+      const lines = Math.max(1, Math.min(3, Math.ceil(est / maxW)));
+      const w = Math.max(240, Math.min(maxW, Math.ceil(est / lines) + Math.round(size * 1.1)));
+      const h = Math.max(110, Math.round(lines * size * 1.12 + size * 0.9));
+      const align = item.align || 'center';
+      const x = align === 'left' ? 160 : align === 'right' ? W - 160 - w : Math.round((W - w) / 2);
+      return { x, y: 128, w, h };
+    }
     case 'progress': return { x: 96, y: 34, w: W - 192, h: 12 };
     case 'split': return { x: 130, y: 180, w: W - 260, h: 460 };
     case 'stairs': return { x: 150, y: 180, w: W - 300, h: 480 };
@@ -79,15 +92,21 @@ function drawTextBlock(ctx, text, rect, theme, locale, options) {
   });
   const rtl = i18n.isRtl(locale);
   const align = o.align || (rtl ? 'right' : 'left');
+  const lines = fitted.bidiLines || fitted.lines.map((line) => textLib.layoutBidiLine(ctx, line, { font: fitted.font, locale }));
+  const isTitle = role === 'display' || role === 'title' || role === 'quote';
+  const baseInk = o.color || (isTitle
+    ? util.bestInk(theme.palette.surface || theme.palette.bg, util.bestInk(theme.palette.bg, theme.palette.ink, 7), 7)
+    : util.bestInk(theme.palette.surface || theme.palette.bg, theme.palette.ink, 4.5));
   ctx.save();
   ctx.font = fitted.font;
-  ctx.fillStyle = o.color || theme.palette.ink;
-  ctx.textBaseline = 'top';
-  ctx.textAlign = align;
-  const x = align === 'center' ? rect.x + rect.w / 2 : (align === 'right' ? rect.x + rect.w : rect.x);
+  ctx.fillStyle = baseInk;
   let y = rect.y;
-  for (const line of fitted.lines) {
-    ctx.fillText(line, x, y);
+  for (const line of lines) {
+    let x;
+    if (align === 'center') x = rect.x + (rect.w - line.width) / 2;
+    else if (align === 'right') x = rect.x + rect.w - line.width;
+    else x = rect.x;
+    textLib.drawBidiLine(ctx, line, x, y, { ink: baseInk, accent: o.accent || theme.palette.accent1, emphasis: o.emphasis || [], highlight: o.highlight === true, font: fitted.font, baseline: 'top' });
     y += fitted.lineHeight;
   }
   ctx.restore();
@@ -97,13 +116,17 @@ function drawTextBlock(ctx, text, rect, theme, locale, options) {
 function drawLabel(ctx, text, x, y, theme, locale, options) {
   const o = options || {};
   const size = o.size || 26;
-  ctx.save();
-  ctx.font = textLib.fontString(theme, 'label', size, locale);
-  ctx.fillStyle = o.color || theme.palette.muted;
-  ctx.textAlign = o.align || 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y);
-  ctx.restore();
+  const font = textLib.fontString(theme, 'label', size, locale);
+  const rtl = i18n.isRtl(locale);
+  const align = o.align || (rtl ? 'right' : 'left');
+  const list = String(text || '').split('\n');
+  let yy = y;
+  for (const line of list) {
+    textLib.drawBidiText(ctx, line, x, yy, {
+      font, locale, align, baseline: 'middle', ink: o.color || theme.palette.muted, accent: o.accent || theme.palette.accent1
+    });
+    yy += Math.round(size * 1.25);
+  }
 }
 
 function drawChapterCard(ctx, item, rect, theme, locale, env, t, timing) {
@@ -129,28 +152,21 @@ function drawChapterCard(ctx, item, rect, theme, locale, env, t, timing) {
   });
   const padX = Math.round(rect.w * 0.045);
   const numSize = Math.min(Math.round(rect.h * 0.55), 168);
-  ctx.save();
-  ctx.font = textLib.fontString(theme, 'display', numSize, locale);
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = rtl ? 'right' : 'left';
-  const numW = Math.min(rect.w * 0.24, ctx.measureText(numText).width);
-  ctx.fillStyle = util.rgba(accent, 0.96);
+  const numFont = textLib.fontString(theme, 'display', numSize, locale);
+  const numW = Math.min(rect.w * 0.24, textLib.measureBidiLine(ctx, numText, { font: numFont, locale }));
   const numX = rtl ? rect.x + rect.w - padX : rect.x + padX;
-  ctx.fillText(numText, numX, rect.y + rect.h / 2 + 4);
-  ctx.restore();
+  textLib.drawBidiText(ctx, numText, numX, rect.y + rect.h / 2 + 4, {
+    font: numFont, locale, align: rtl ? 'right' : 'left', baseline: 'middle', ink: util.rgba(accent, 0.96)
+  });
 
   const textX = rtl ? rect.x + padX : rect.x + padX + numW + Math.round(padX * 0.85);
   const textW = Math.max(240, rect.w - padX * 2 - numW - Math.round(padX * 0.85));
   const align = rtl ? 'right' : 'left';
   const eyebrow = String(item.subtitle || '').trim();
   if (eyebrow) {
-    ctx.save();
-    ctx.font = textLib.fontString(theme, 'label', Math.round(rect.h * 0.085), locale);
-    ctx.fillStyle = util.rgba(accent, 0.95);
-    ctx.textAlign = align;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(eyebrow, rtl ? rect.x + rect.w - padX : textX, rect.y + rect.h * 0.25);
-    ctx.restore();
+    textLib.drawBidiText(ctx, eyebrow, rtl ? rect.x + rect.w - padX : textX, rect.y + rect.h * 0.25, {
+      font: textLib.fontString(theme, 'label', Math.round(rect.h * 0.085), locale), locale, align, baseline: 'middle', ink: util.rgba(accent, 0.95)
+    });
   }
   const titleSize = Math.min(84, Math.max(44, Math.round(rect.h * 0.285)));
   const titleTop = rect.y + rect.h * 0.35;
@@ -177,7 +193,7 @@ function drawCard(ctx, item, rect, theme, locale, env, t) {
   const iconRect = { x: rtl ? rect.x + 36 : rect.x + rect.w - iconSize - 36, y: rect.y + (rect.h - iconSize) / 2, w: iconSize, h: iconSize };
   if (hasIcon) contentW = rect.w - 80 - iconSize - 26;
   if (item.badge) {
-    const p = primitives.pill(ctx, item.badge, contentX, contentY, theme, { size: 24, font: textLib.fontString(theme, 'label', 24, locale), align: 'left' });
+    const p = primitives.pill(ctx, item.badge, contentX, contentY, theme, { size: 24, font: textLib.fontString(theme, 'label', 24, locale), align: rtl ? 'right' : 'left', locale });
     contentY += p.h + 16;
   }
   if (item.title) {
@@ -243,13 +259,9 @@ function drawCounter(ctx, item, rect, theme, locale, env, t) {
   const prefix = item.prefix || '';
   const text = prefix + i18n.formatNumber(value, locale, { decimals: item.decimals || 0 }) + suffix;
   const bigSize = Math.min(150, Math.round(rect.h * 0.44));
-  ctx.save();
-  ctx.font = textLib.fontString(theme, 'display', bigSize, locale);
-  ctx.fillStyle = theme.palette.accent1;
-  ctx.textBaseline = 'top';
-  ctx.textAlign = 'center';
-  ctx.fillText(text, rect.x + rect.w / 2, rect.y + rect.h * 0.22);
-  ctx.restore();
+  textLib.drawBidiText(ctx, text, rect.x + rect.w / 2, rect.y + rect.h * 0.22, {
+    font: textLib.fontString(theme, 'display', bigSize, locale), locale, align: 'center', baseline: 'top', ink: theme.palette.accent1
+  });
   if (item.label) {
     drawTextBlock(ctx, item.label, { x: rect.x + 40, y: rect.y + rect.h * 0.66, w: rect.w - 80, h: 70 }, theme, locale, {
       role: 'body', size: 32, color: theme.palette.body, align: 'center', maxLines: 2
@@ -282,13 +294,9 @@ function drawBar(ctx, item, rect, theme, locale, env, t) {
   ctx.fillStyle = grad;
   ctx.fill();
   const pct = i18n.formatNumber(Math.round(value * 100), locale) + (item.unit || '%');
-  ctx.save();
-  ctx.font = textLib.fontString(theme, 'label', 26, locale);
-  ctx.fillStyle = theme.palette.ink;
-  ctx.textAlign = rtl ? 'left' : 'right';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pct, rtl ? trackX : trackX + trackW, trackY - 26);
-  ctx.restore();
+  textLib.drawBidiText(ctx, pct, rtl ? trackX : trackX + trackW, trackY - 26, {
+    font: textLib.fontString(theme, 'label', 26, locale), locale, align: rtl ? 'left' : 'right', baseline: 'middle', ink: theme.palette.ink
+  });
   if (item.caption) drawLabel(ctx, item.caption, rect.x + 34, rect.y + rect.h - 28, theme, locale, { size: 22, color: theme.palette.muted });
 }
 
@@ -787,6 +795,61 @@ function drawIceberg(ctx, item, rect, theme, locale, env, t, timing) {
   hiddenLabels.forEach((l, i) => drawTextBlock(ctx, l.label || l, { x: rect.x + 100 + i * (rect.w - 200) / Math.max(1, hiddenLabels.length), y: waterY + 46, w: 240, h: 56 }, theme, locale, { role: 'body', size: 26, color: theme.palette.body, align: 'center', maxLines: 1 }));
 }
 
+function drawPopText(ctx, item, rect, theme, locale, env, t) {
+  const text = item.text || item.title || '';
+  if (!text) return;
+  const rtl = i18n.isRtl(locale);
+  const size = item.size || 96;
+  const fitted = textLib.fitText(ctx, text, {
+    theme, locale, role: 'display', fontSize: size, maxWidth: rect.w, maxLines: item.maxLines || 2,
+    minSize: Math.round(size * 0.5), lineHeight: item.lineHeight || 1.08
+  });
+  const lines = fitted.bidiLines || fitted.lines.map((line) => textLib.layoutBidiLine(ctx, line, { font: fitted.font, locale }));
+  const align = item.align || 'center';
+  const totalH = fitted.height;
+  let y = rect.y + Math.max(0, (rect.h - totalH) / 2);
+  const scale = 0.78 + 0.22 * util.ease('easeOutBack', env.reveal);
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.translate(-cx, -cy);
+  const ink = item.color ? (theme.resolveAccent ? theme.resolveAccent(theme, item.color) : theme.palette[item.color] || item.color) : util.bestInk(theme.palette.bg, theme.palette.ink, 7);
+  const accent = item.accent || theme.palette.accent2;
+  const stroke = item.stroke || theme.palette.bg || '#000000';
+  const strokeW = item.strokeWidth || Math.max(10, Math.round(fitted.fontSize * 0.14));
+  for (const line of lines) {
+    const x = align === 'left' ? rect.x : (align === 'right' ? rect.x + rect.w - line.width : rect.x + (rect.w - line.width) / 2);
+    // flat pop shadow
+    ctx.save();
+    ctx.font = fitted.font;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = util.rgba(theme.character && theme.character.shadow || '#000000', 0.45);
+    ctx.lineWidth = strokeW;
+    for (const tok of line.tokens) ctx.strokeText(tok.text, x + tok.x + 6, y + 9);
+    ctx.restore();
+    ctx.save();
+    ctx.font = fitted.font;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = strokeW;
+    for (const tok of line.tokens) ctx.strokeText(tok.text, x + tok.x, y);
+    ctx.restore();
+    textLib.drawBidiLine(ctx, line, x, y, {
+      ink, accent, emphasis: item.emphasis || [], highlight: item.emphasis && item.emphasis.length > 0,
+      highlightBg: util.rgba(accent, 0.22), highlightHeight: fitted.lineHeight, lineHeight: fitted.lineHeight,
+      font: fitted.font, baseline: 'top', highlightPadX: 6, highlightPadY: 3
+    });
+    y += fitted.lineHeight;
+  }
+  ctx.restore();
+}
+
 function drawTakeawayStrip(ctx, item, rect, theme, locale, env, t) {
   const accent = theme.palette.accent1;
   primitives.card(ctx, rect, theme, { radius: 24, fill: util.rgba(accent, 0.96), fill2: util.rgba(util.mixHex(accent, theme.palette.bg, 0.16), 0.96), border: util.rgba(theme.palette.bg, 0.25) });
@@ -807,6 +870,7 @@ function drawProgress(ctx, item, rect, theme, locale, env, t, timing, sceneDurat
 }
 
 function drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, callbacks) {
+  if (item && item.font) theme = textLib.themeWithFont(theme, item.font);
   const type = item.type || 'card';
   const timing = itemTiming(item, sceneDuration);
   const env = itemEnvelope(t, timing);
@@ -841,6 +905,8 @@ function drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, callb
     case 'orbit': draw(() => drawOrbit(ctx, item, scaled, theme, locale, env, t, timing)); break;
     case 'iceberg': draw(() => drawIceberg(ctx, item, scaled, theme, locale, env, t, timing)); break;
     case 'takeawayStrip': draw(() => drawTakeawayStrip(ctx, item, scaled, theme, locale, env, t)); break;
+    case 'popText': draw(() => drawPopText(ctx, item, scaled, theme, locale, env, t)); break;
+    case 'image': draw(() => require('./image').drawImageItem(ctx, item, scaled, theme, locale, env, t, timing, cache, dims)); break;
     case 'progress': draw(() => drawProgress(ctx, item, scaled, theme, locale, env, t, timing, sceneDuration)); break;
     case 'spotlight': {
       const target = item.target || { x: 0.5, y: 0.5 };

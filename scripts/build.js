@@ -17,7 +17,8 @@ const SKIP = new Set([
   'src/video/review/artifacts.js',
   'src/video/wizard/llm.js',
   'src/video/wizard/prompts.js',
-  'src/video/wizard/mock-provider.js'
+  'src/video/wizard/mock-provider.js',
+  'src/video/assets.js'
 ]);
 
 function walk(dir, out) {

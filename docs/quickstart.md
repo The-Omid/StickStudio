@@ -1,6 +1,6 @@
 # Quickstart
 
-StickStudio turns one prompt or one Markdown context guide into a silent 1920×1080, 30 fps stickman film (10–20 min class) with English and Persian text. No audio, no image/video models, no paid APIs.
+StickStudio turns a prompt, a complete narration/source text, a DirectorScript, or a context guide into a silent 1920×1080, 30 fps film: pure animation, dialogue with speech bubbles, visual explainer, or presentation. No audio, no image/video models, no paid APIs.
 
 ## 0. Install & verify
 
@@ -12,14 +12,44 @@ npm test
 
 `npm run doctor` checks Node ≥ 18, ffmpeg/ffprobe, `@napi-rs/canvas`, bundled OFL fonts, and a real Persian connected-shaping probe. `npm test` builds the browser bundle, keeps the legacy `.miobject` viewer smoke test, and runs the full suite.
 
-## 1. One-prompt film (auto mode)
+## 1. Prompt → film (modes; nothing invented by default)
 
 ```bash
-npm run studio -- create "Why habits defeat us and how to build focus" --auto --id my-habits
-npm run studio -- preview my-habits --seconds 20 --accept
+# Visual explainer (default for topics: no captions/pop-ups invented)
+npm run studio -- create "A friend helps Alex take one small step in a park" --mode explainer --auto --id my-story
+npm run studio -- preview my-story --seconds 20 --accept --preset ultrafast
+
+# Dialogue with minimal speech boxes (quoted lines or "Name: line")
+npm run studio -- create "Alex: I feel stuck today. | Sam: Take one small step." --mode dialogue --auto --id my-talk
+
+# Presentation (explicitly requests pop-ups/captions)
+npm run studio -- create "Why habits defeat us" --mode presentation --auto --id my-slides --duration 10m
 ```
 
-`create --auto` writes `brief.json`, `story.json`, `scenes/`, `storyboard.html`, `review/validation.json`, and `checkpoint.json` under `projects/<id>/`. It asks zero questions and records every auto-filled choice in `brief.assumptions`.
+`create --auto` writes `brief.json`, `story.json`, `scenes/`, `storyboard.html`, `review/validation.json`, and `checkpoint.json` under `projects/<id>/`. Auto-filled choices are recorded as assumptions. See [`usage-guide.md`](usage-guide.md) for the complete ordered guide (studio → CLI → narration → dialogue → DirectorScript → skill → assets → custom fonts → editing).
+
+## 1b. Narration-first (full narration or teaching material)
+
+```bash
+npm run studio -- create --narration narration.md --lang fa --auto --id my-narration
+npm run studio -- preview my-narration --seconds 20 --accept --preset ultrafast
+```
+
+Captions follow the supplied text verbatim and in order; duration is estimated from reading rate and the full video is built to that length (no padding/rewriting). Add `--popups` to show source headings as pop-ups.
+
+## 1c. Agent-composed DirectorScript & optional assets
+
+```bash
+npm run studio -- compose script.json --id my-composed --preview --seconds 20 --preset ultrafast
+npm run studio -- asset search "park bench illustration" --json
+npm run studio -- asset add my-composed --url "https://…/photo.png" --scene s01 --frame polaroid --ken-burns
+```
+
+See [`agent-tools.md`](agent-tools.md) and [`modes.md`](modes.md).
+
+## 1d. Custom fonts
+
+Put font files in `assets/fonts/custom/` and reference the name (e.g. `"font": "MyFont"` in a scene or text/bubble/pop-up item, `scene-edit ... --edit text:s01-t1:font=MyFont`, or pick it in the studio). Node render and browser preview both register the folder automatically; `npm run doctor` lists custom fonts.
 
 Render the full film and verify it with ffprobe:
 
@@ -61,7 +91,7 @@ npm run studio -- confirm my-film --plan --auto
 npm run start
 ```
 
-Open `http://127.0.0.1:4173/studio` for the wizard + live Canvas2D preview (same `renderSceneFrame` as the Node renderer) + review links. The legacy `.miobject` viewer stays at `http://127.0.0.1:4173/`.
+Open `http://127.0.0.1:4173/studio` for the lightweight studio: clear new-project settings (input, mode, language, theme, opt-in text), live scene preview via the shared renderer, element inspector for text edits/nudges/deletes, preview/full render buttons and outputs. Details: [`studio.md`](studio.md). The legacy `.miobject` viewer stays at `/`.
 
 ## 5. Revision and localization
 

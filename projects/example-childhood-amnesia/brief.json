@@ -65,5 +65,13 @@
     "questionsOffered": []
   },
   "autoMode": true,
-  "createdAt": "2026-12-25T13:57:58.134Z"
+  "createdAt": "2026-12-25T13:57:58.134Z",
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  }
 }

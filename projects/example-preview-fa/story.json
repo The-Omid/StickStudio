@@ -17,7 +17,7 @@
       "role": "lead",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -208,7 +208,7 @@
       "castId": "alex",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }

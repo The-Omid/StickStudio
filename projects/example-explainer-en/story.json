@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "title": "Clear the Desk, Clear the Mind",
+  "thesis": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+  "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+  "throughline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+      "durationSec": 18,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "A Small Reset",
+          "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+          "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+          "beats": [
+            "Overwhelmed",
+            "Park Walk",
+            "Focused Return"
+          ],
+          "payoff": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01",
+            "s02",
+            "s03"
+          ],
+          "durationSec": 18,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "Alex",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "locations": [
+    "office",
+    "park"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  }
+}

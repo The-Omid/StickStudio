@@ -32,6 +32,10 @@ Use this skill whenever work touches **StickStudio** (`/home/opium/Desktop/works
 - **16:9 native**: 1920×1080, 30 fps default, 60 optional. Do not claim 9:16 support.
 - **No fabricated approval**: automated checks are evidence only; review packets say the agent/human must watch the video.
 - **Docs discipline**: short docs, one canonical fact, working commands, links not duplication; `scripts/check-docs.js` is part of tests.
+- **Nothing appears unless requested**: modes/features gate all pop-ups/captions/titles/bubbles (`modes.js`); never fabricate content; narration-first keeps source verbatim.
+- **Bidi Canvas text**: all canvas strings go through `text.js`/`bidi.js`; never raw `fillText` for locale text (trailing Persian punctuation bug otherwise).
+- **Collision-free layout**: `layout.js` resolves and `validate.js` gates overlaps; manual edits set `lockedLayout`.
+- **Optional assets only**: `asset search/add` or explicit DirectorScript `assets`; render reads local `assets/`; offline must work.
 
 ## 3. Map of the system
 
@@ -86,7 +90,7 @@ Review artifacts:
 
 ### B. Change visual design
 - Themes are full StylePacks in `themes/{midnight-glass,ink-paper,signal-pop}.json` (palette, character colors, line width/technique/wobble, effects, typography, layout, caption, motion, variants). Register in `theme.js` or call `theme.register(id, def)`; schema in `schemas/theme.schema.json`.
-- Character: `rig/character.js` (outlined capsules, radial head, rim arc, hair tuft, accent collar, scarf tail secondary motion, bag, shadow, face). Face: `rig/expressions.js` + `character.js:drawFace`.
+- Character: `rig/character.js` (outlined capsules, radial head, rim arc, small hair tuft, optional bag, shadow, face; no scarf/collar/cape). Face: `rig/expressions.js` + `character.js:drawFace`.
 - Presentation: `draw/presentation.js` per type; default rects in `resolveRect`; chapter card is a compact horizontal banner at top (no overlap with stage actor at y≈400 or captions at y=780).
 - Captions and safe layout: `draw/captions.js:boxForCue/layoutCue`; layout tokens `theme.layout` (`safeX 96`, `groundY 760`, `captionTop 780`, `captionWidth ~1400`). Caption top must stay clear of actor feet (760) and stage; presentation side rects should end above caption top (≤~710).
 - Background: `render/frame.js:drawStaticBackdrop` (cached as ImageData), `drawDynamicBackdrop` (light per-frame accent). Avoid bright horizon rules / heavy runtime blur or gradients (also perf).
@@ -149,6 +153,31 @@ Review artifacts:
 - UI: `studio.html` (wizard prompts/context file, questions, brief confirm, live Canvas2D preview via `StickStudio.video`, scrubber, scene/theme/locale selectors, validation/coverage/scene inspector, preview/render job polling). `index.html` links to `/studio`; legacy viewer preserved.
 - Browser bundle: `scripts/build.js` bundles legacy + pure video modules (`src/index.js` → `src/video/browser-api.js`) + themes JSON; skips Node-only modules (studio-core, project, render/{node,ffmpeg,verify,cache,fonts}, review/artifacts, wizard/{llm,prompts,mock-provider}). If a pure module requires `path/fs` at top level it will break the bundle — lazy-require Node built-ins inside functions (`schema.js` already does).
 
+### M. Modes, agent composition, narration-first, dialects (2.0)
+- Modes/features: `src/video/modes.js`; CLI flags in `scripts/studio.js`; studio new-project checkboxes; `planner.planProject` routes: presentation → legacy `planPrompt`, dialogue → `planDialoguePrompt`, else `planVisualPrompt`; existing `planPrompt` kept legacy for direct calls/tests.
+- DirectorScript/agent tools: `src/video/composer.js` (`SceneBuilder`, `compileDirector`, `TOOLS`, `describeTools`); schema `schemas/director.schema.json`; prompt `prompts/director.md`; `studio-core.compose`/`prepareDirectorAssets`; CLI `compose`; server `/api/compose`.
+- Narration-first: `src/video/narration.js` (`parseSource`, `chunkText`, `cueHold`, `buildNarrationScenes`), `planner.planNarrationProject`, `create --narration/--source`, long-prompt auto-detection in `studio-core.create`. Duration is estimated and propagated to brief; captions are source words only; headings → pop-ups only with `--popups`.
+- Dialogue: `scene.dialogue[]` DSL validation; `draw/bubbles.js` (cloud path, tail, layoutBubbles collision avoidance, speaking mouth in `character.js`); `SceneBuilder.say`; `drawChrome` suppressed unless `chrome`/presentation. `planDialoguePrompt` extracts quoted lines / `Name: line` / sentences.
+- Locations: `locations.js` presets/environment props; emblems in `draw/emblem.js` and registry in `registry/props.js`; backdrops in `render/frame.js:drawStaticBackdrop`; weather/timeOfDay overlays.
+- Layout: `layout.js:resolveSceneLayout` called in `compile.compileScene` before building; `locateIssues` called from `validate.js`; manual items/cues/props use `lockedLayout`/`manualLayout`. Guide scenes now start actors visible (no enter crossing pop-ups) and split same-time overlapping guide pop-ups across the window.
+- Bidi: `bidi.js` (tokenize words/punct, resolve neutrals, visual run ordering, bracket mirroring); `text.js` exports `layoutBidiLine`/`drawBidiLine`/`drawBidiText`; captions/presentation/bubbles/image/emblem/chrome use it. Root cause: Skia draws trailing neutral punctuation of a Persian word on the right in LTR paragraph; buffering punctuation as separate neutral R runs fixes all RTL/mixed text.
+- Assets/images: `assets.js` Node-only (skipped in `scripts/build.js`), `draw/image.js`; `render/node.js:prepareSceneCacheAsync/loadSceneImages/preloadSceneImages`; `studio.html` preloads `/projects/<id>/assets/...`; presentation type `image` + `popText`; DSL allows `.svg`, rejects remote/unsafe paths; validate assets only local relative paths.
+- Studio/editing APIs: `studio-core.applySceneEdit` (edit/nudge/delete with defaults from captions/presentation and `lockedLayout`), `addAsset`, `saveSceneRevision`; `https://.../api/scene/save|scene/edit|asset/add`; `studio.html` rewritten (no build step, fonts + `dir="auto"`).
+- Production skill: `skills/stickstudio/` is the single self-contained skill; keep its references/sample-prompt in sync with CLI/tools. `check-docs.js` verifies required skill resources exist.
+- Tests note: tests that expect legacy presentation output from prompt projects should pass `mode: 'presentation'`; visual-only IDs join `verify-done` required samples.
+
+### N. Phase 2 lessons (movement, bubbles, visuals, fonts, studio, cleanup)
+- **Movement**: `src/video/movement.js` owns speeds (`walk 240/cap 360`, `run 440/cap 620`, `sneak 120/cap 200`) scaled by height. `actor.js` enter/exit travel is linear (no ease) and gait progress linear. `compile.resolveActions` lengthens travel to `minTravelDuration`, trims overlapping non-travel actions, and shifts later beats after arrival; `validate.js` adds `movement` sampled-displacement gate. New planners start actors visible (no auto enter) so bubbles are stable and entries never rush; DirectorScript can still use enter/walkTo.
+- **Plain characters**: removed scarf tail, accent collar, and default scarf/bag; `character.js` draws only plain rig + hair tuft + face; defaults `{scarf:false,hair:true,bag:false}` across composer/planner/continuity/actor.
+- **Speech boxes**: `draw/bubbles.js` rewritten: default `box` (legacy cloud/round/speech accepted but mapped to box), shared `primitives.panelPath` cut-corner frame, slim triangular tail, tip anchored at `head.top - 16` (from `state.solved.head`), bubble bottom ≤ anchor − 30, grid candidates above head; no cloud arcs. `BUBBLE_STYLES` includes `box`.
+- **Shape language**: `primitives.panelPath/panel` cut-corner geometry used by `primitives.card` (captions/quotes/cards/takeaway), `pill`, `bubbles`, `image.js` frames/placeholders. Avoid reintroducing heavy generic rounded-rect cards.
+- **Themes/readability**: `util.bestInk(bg, preferred, min)` returns pure white on dark backgrounds and high-contrast ink on light; used for titles, pop text, caption ink. `drawChrome` label is opaque white on dark themes (fixes gray Persian top title). Captions are centered both locales (`boxForCue` align center; vertical centering in `drawWrappedText`).
+- **Daylight vs theme**: `frame.js:isDaySetting` (`park,beach,forest,mountain,street` unless `timeOfDay==='night'`) renders `drawDayBackdrop` + `dayEnvironmentTheme` for props; `drawStaticBackdrop(ctx,theme,setting,dims,seed,timeOfDay)`; caches carry `bgTime` (node `prepareSceneCache`, studio `getCache`). Dark themes must never force night outdoor scenes.
+- **Custom fonts**: `assets/fonts/custom/` (README + optional `fonts.json`), Node `custom-fonts.js` scan/register + `render/fonts.js` integration, browser `/api/fonts` + FontFace loading in `studio.html`; `text.themeWithFont` / `fontString(..., fontOverride)`; `compileScene` propagates `scene.font` to cues/dialogue/presentation; DSL `SAFE_FONT_NAME` validation; studio font selectors per scene/element.
+- **Studio bug fixed**: `saveSceneRevision` was not exported → `/api/scene/save` threw TypeError. Now exported; save path repairs longer text/dialogue timing, extends scene + story + brief duration, sets textless/chrome when all text deleted, adds causal opener when none, resolves locked nudges (`resolveSceneLayout` `resolveLocked:true`), then validates and returns normalized scene. Studio reloads project after save; preview/render auto-save dirty edits first. UI: CSS grid responsive breakpoints, scene font/duration tools, add text/bubble/pop/prop, font selectors, Ctrl+S.
+- **Cleanup**: removed obsolete `docs/PLAN.md`, `docs/analysis/`, `docs/architecture/design-system.md`, `templates/`, leftover projects `midnight-glass-wave` & `reverse-engineering-fa`, and duplicate old samples; `.gitignore` covers editor/temp leftovers. README previews now use `docs/previews/*.jpg` posters generated by `scripts/make-posters.js` (`npm run posters`), never contact sheets.
+- **Docs**: single ordered usage guide `docs/usage-guide.md`; all skill references updated (dialogue box style, fonts, movement, studio). `check-docs` requires usage-guide + skill resources including `references/fonts.md`.
+
 ### L. Tests
 - `scripts/test.js` (31 tests, temp projects dir `STICKSTUDIO_PROJECTS_DIR`): environment/doctor, util/i18n, themes/schema, text fit/Persian, sanitizer, vector safety, IK/skeleton, gait, contacts/constraints, actor evaluation, DSL/audio/code/repetition, graph, golden parser, signals, coverage, reconciliation, prompt planner, direction, wizard questions/flow, auto create+preview+review+gate+revise, full 6 s node render+ffprobe+atomic replace+review, frame metrics, registries, LLM adapter fake server, timing, localization, CLI/check-docs, HTTP server, fixtures.
 - Legacy smoke: `scripts/smoke-test.js` must keep passing (27 nodes parsed, 26 renderable, 2560×1600 backing store).
@@ -171,42 +200,44 @@ Review artifacts:
 13. **FFmpeg atomicity**: output is written to a temp file, verified with ffprobe (including packet count), then renamed. Never write directly to destination or bypass verify.
 14. **Reading-time compression**: 418→300 s FA is rejected by reading gate (honest). Moderate compression (418→360) and expansion (418→600) pass. Don't paper over by disabling validation; adapt chunking/duration mapping instead.
 15. **Preset/quality**: docs default is `medium`; README notes long sample used `ultrafast` for wall time. Any change to encoder flags must keep libx264, yuv420p, 30 fps, CRF 18–20, `+faststart`, `-an`, and ffprobe zero-audio verification.
+16. **Persian punctuation bug**: drawing Persian words individually with Canvas LTR paragraph direction puts trailing `.`/`?` on the right (start of word in RTL). Do not revert `captions.js`/`presentation.js` to raw `fillText`; use `bidi`/`textLib` layout helpers.
+17. **Guide pop-up pile-ups**: old guide scenes had many presentation items with only `at` (persist to scene end), causing overlap errors and actor-entry crossings. `buildGuideScene` now starts actors visible and splits same-at spatially-overlapping presentation items across their time window. If adding guide items with no `dur`, respect this scheduler.
+18. **Layout resolver vs manual edits**: compile always resolves layout. When a human nudges something (studio/scene-edit), set `lockedLayout:true` (or `manualLayout`) or compile will move it back. Props/cues/presentation check these flags.
+19. **Assets & bundle**: `assets.js` uses Node fs/path/crypto and must stay out of `scripts/build.js`; browser gets assets via HTTP and `studio.html` image preloading. Render must never fetch URLs; only `assets/` local files.
+20. **Default mode change**: prompt projects now default to visual explainer with no invented text. Tests/docs/examples expecting captions/pop-ups from a bare prompt must pass `--mode presentation` explicitly.
 
 ## 7. Standard workflows
 
 ### Regenerate samples after visual/text/planner changes
 ```bash
-# 1) Recreate sample projects (plans; old outputs removed)
-rm -rf projects/example-preview-en projects/example-preview-fa projects/example-habits-e2e \
-       projects/example-childhood-amnesia projects/example-childhood-amnesia-expanded projects/theme-demos
-npm run studio -- create "Why habits defeat us and how to build focus" --auto --id example-preview-en --style midnight-glass
-npm run studio -- create "مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز" --auto --id example-preview-fa --style signal-pop
-npm run studio -- create "Why habits defeat us and how to build focus" --auto --id example-habits-e2e --duration 10m --style midnight-glass
+# 1) Recreate final sample projects (plans; old outputs removed)
+rm -rf projects/example-animation-en projects/example-agent-en projects/example-explainer-en \
+       projects/example-agent-fa projects/example-preview-en projects/example-preview-fa \
+       projects/example-childhood-amnesia projects/theme-demos
+npm run studio -- compose docs/examples/sample-animation-en.json --id example-animation-en
+npm run studio -- compose docs/examples/sample-agent-en.json --id example-agent-en
+npm run studio -- compose docs/examples/sample-explainer-en.json --id example-explainer-en
+npm run studio -- create --narration docs/examples/sample-narration-fa.md --lang fa --popups --auto --id example-agent-fa
+npm run studio -- create "Why habits defeat us and how to build focus" --mode presentation --auto --id example-preview-en --duration 12m --style midnight-glass
+npm run studio -- create "مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز" --mode presentation --lang fa --auto --id example-preview-fa --duration 12m --style midnight-glass
 npm run studio -- create --context docs/examples/childhood-amnesia.md --auto --id example-childhood-amnesia
-npm run studio -- create --context docs/examples/childhood-amnesia.md --auto --id example-childhood-amnesia-expanded --duration 10m
 
-# 2) Previews (use ultrafast for speed; ~25-40 s each with 1 worker)
-npm run studio -- preview example-preview-en --seconds 20 --accept --preset ultrafast
-npm run studio -- preview example-preview-fa --seconds 20 --accept --preset ultrafast
-npm run studio -- preview example-childhood-amnesia --seconds 20 --accept --preset ultrafast
-npm run studio -- preview example-childhood-amnesia --lang fa --seconds 20 --accept --preset ultrafast
-npm run studio -- preview example-childhood-amnesia-expanded --seconds 20 --accept --preset ultrafast
+# 2) Previews (ultrafast + workers 2 is fastest; keep each preview representative)
+npm run studio -- preview example-animation-en --seconds 16 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-agent-en --seconds 20 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-explainer-en --seconds 18 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-agent-fa --lang fa --seconds 24 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-preview-en --seconds 20 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-preview-fa --lang fa --seconds 20 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-childhood-amnesia --seconds 20 --accept --preset ultrafast --workers 2
+npm run studio -- preview example-childhood-amnesia --lang fa --seconds 20 --accept --preset ultrafast --workers 2
 
-# 3) Full 10-minute film in background (auto also renders preview if missing)
-node scripts/studio.js render example-habits-e2e --auto --workers 4 --preset ultrafast --json > /tmp/full-render-e2e.json 2> /tmp/full-render-e2e.err &
+# 3) Theme demo PNGs + README posters
+npm run posters
+# (theme demos: render fixtures/reference/sample-scene.json at t=2.6 for each theme into projects/theme-demos +
+#  contrast-audit.json; see scripts/make-posters.js for the poster renderer pattern)
 
-# 4) Theme demo PNGs (after a preview/film exists)
-node - <<'NODE'
-const fs=require('fs'), path=require('path');
-const compile=require('./src/video/scene/compile'), nr=require('./src/video/render/node'), theme=require('./src/video/theme'), metrics=require('./src/video/review/metrics');
-const scene=JSON.parse(fs.readFileSync('fixtures/reference/sample-scene.json','utf8'));
-const compiled=compile.compileScene(scene,{fps:30,width:1920,height:1080});
-const outDir='projects/theme-demos'; fs.mkdirSync(outDir,{recursive:true}); const audit={};
-(async()=>{ for(const id of theme.list()){ await nr.renderFrameToPng({compiled,t:2.6,theme:id,locale:'en',outPath:path.join(outDir,id+'.png'),width:1920,height:1080}); audit[id]={contrast:metrics.contrastAudit(theme.get(id))}; }
-fs.writeFileSync(path.join(outDir,'contrast-audit.json'),JSON.stringify({themes:audit,note:'Static 1920x1080 frame per theme. Technical contrast audit only; visual review of PNGs required.'},null,2)); })();
-NODE
-
-# 5) Verify + clean caches (keep previews + local full film; caches are disposable)
+# 4) Verify + clean caches (previews stay tracked; caches are disposable)
 npm run verify:done
 rm -rf projects/*/cache
 ```
@@ -220,7 +251,7 @@ rm -rf projects/*/cache
 
 ### Verification sequence (definition of done)
 ```bash
-npm test                 # build + smoke + 31 tests
+npm test                 # build + smoke + 32 tests
 npm run doctor           # env/fonts/Persian/ffmpeg
 npm run verify:done      # npm test + check-docs + sample artifacts + ffprobe/packet/audio checks
 ```
@@ -229,10 +260,10 @@ For visual/text changes, also inspect a rendered frame programmatically (caption
 ## 8. Useful facts
 
 - Repo target: `https://github.com/The-Omid/StickStudio` (MIT project; third-party in `THIRD_PARTY_NOTICES.md`).
-- Samples: `example-preview-en` (EN, midnight-glass, 12 min plan + 20 s preview), `example-preview-fa` (FA RTL, signal-pop, 12 min plan + preview), `example-habits-e2e` (EN, 10 min = 600 s, 24 scenes, full local film ignored), `example-childhood-amnesia` (golden guide 418 s, EN+FA previews, 53/53 coverage), `example-childhood-amnesia-expanded` (600 s expansion, 16 scenes), `theme-demos` (3 PNGs + contrast audit).
+- Samples: `example-animation-en` (pure animation 16 s), `example-agent-en` (dialogue 20 s: speech boxes, image processing, pop text), `example-explainer-en` (explainer 18 s), `example-agent-fa` (narration-first FA 24 s), `example-preview-en` (presentation EN 20 s), `example-preview-fa` (presentation FA 20 s), `example-childhood-amnesia` (context guide 418 s, EN+FA previews), `theme-demos` (3 PNGs + contrast audit), `docs/previews/*.jpg` README posters (`npm run posters`).
 - Benchmarks: draw ≈ 35 ms/frame after optimizations; single-process encode+pipe ≈ 59 ms/frame (~17 fps); ffmpeg encode-only 1080p30: ultrafast 54 fps, veryfast 40.5, fast 22, medium slower. Full e2e 600 s film at 4 workers + ultrafast: ~17 min (veryfast similar; machine load dependent).
-- Test count: 31 in `scripts/test.js`; smoke test separate; `npm test` total 31 pass.
-- Fonts: `assets/fonts/{Poppins-Bold,Poppins-SemiBold,ArchivoBlack,NotoSans,Vazirmatn-{Regular,SemiBold,Bold}}.ttf` + OFL texts.
+- Test count: 32 in `scripts/test.js`; smoke test separate; `npm test` total 32 pass.
+- Fonts: `assets/fonts/{Poppins-Bold,Poppins-SemiBold,ArchivoBlack,NotoSans,Vazirmatn-{Regular,SemiBold,Bold}}.ttf` + OFL texts; custom fonts in `assets/fonts/custom/` (scan/register by `custom-fonts.js`, `/api/fonts`, studio FontFace loading).
 - Persian shaping probe: `npm run doctor` reports connectedShaping=true, width < isolated sum; Pillow+Raqm fallback documented if it ever fails.
 - Reading rates: EN 180 wpm, FA 160 wpm; caption max 2 lines; min hold validation 1.15 s; cues chunked to ≤ ~12 words for guide text; prompt scenes use full generated lines (≤16 words).
 - Output naming: `output/preview.mp4` for primary locale, `output/preview-<locale>.mp4` for others; `output/film.mp4` / `film-<locale>.mp4`; review prefixes `preview`, `preview-fa`, `film`, `film-fa`.

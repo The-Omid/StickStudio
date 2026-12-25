@@ -639,7 +639,7 @@ async function main() {
     const loc = await core.localize('loc-test', { locale: 'fa' });
     assert.strictEqual(loc.ok, true);
     assert.strictEqual(core.status('loc-test').activeLocale || 'fa', 'fa');
-    const p = await core.create({ id: 'loc-prompt', prompt: 'A film about focus', auto: true, durationSec: 300 });
+    const p = await core.create({ id: 'loc-prompt', prompt: 'A film about focus', mode: 'presentation', auto: true, durationSec: 300 });
     const bad = await core.localize('loc-prompt', { locale: 'fa' });
     assert.strictEqual(bad.ok, false);
     assert.strictEqual(bad.code, 'missing_locale_text');

@@ -15,6 +15,8 @@ const timing = require('./timing');
 const continuity = require('./continuity');
 const themeLib = require('./theme');
 const dsl = require('./scene/dsl');
+const layoutLib = require('./layout');
+const movement = require('./movement');
 
 function activeLocales(compiled, locales) {
   if (locales && locales.length) return locales;
@@ -64,6 +66,11 @@ function principalActivityIntervals(compiled) {
       if (sub.at !== undefined) intervals.push({ start: item.at + sub.at, end: Math.min(sceneEnd, item.at + sub.at + 0.55) });
     }
     if (!item.items && item.at + rev < end) intervals.push({ start: item.at + rev, end: Math.min(sceneEnd, item.at + rev + 0.4) });
+  }
+  for (const d of compiled.dialogue || []) {
+    const start = d.at === undefined ? 0 : d.at;
+    const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+    intervals.push({ start, end: Math.min(sceneEnd, end) });
   }
   for (const actor of compiled.actors || []) {
     for (const a of actor.actions || []) {
@@ -178,6 +185,28 @@ function validateCompiledScene(compiled, options) {
     }
   }
   checks.gait = { ok: gaitErrors === 0, errors: gaitErrors };
+  // Movement speed gate: sampled actor displacement while walking/running/sneaking
+  // must never exceed the central speed contract (no teleporting / fast-then-slow).
+  let movementErrors = 0;
+  const sampleStep = 1 / 15;
+  for (const actor of compiled.actors || []) {
+    let prev = null;
+    for (let tt = 0; tt <= compiled.duration + 1e-6; tt += sampleStep) {
+      const st = actorLib.evaluateActor(actor, Math.min(compiled.duration, tt));
+      if (prev && prev.visible && st.visible && (prev.motion && prev.motion.moving || st.motion && st.motion.moving) && st.y === prev.y) {
+        const dx = Math.abs(st.x - prev.x);
+        const dt = Math.min(compiled.duration, tt) - prev.t;
+        const cap = movement.speedFor((st.motion && st.motion.mode) || (prev.motion && prev.motion.mode) || 'walk', st.height, true) * 1.28;
+        if (dt > 0 && dx / dt > cap + 1) {
+          pushErr('movement_too_fast', 'actor moves faster than the movement speed contract', { actorId: actor.id, t: Math.round(tt * 100) / 100, speed: Math.round(dx / dt), cap: Math.round(cap) });
+          movementErrors++;
+          break;
+        }
+      }
+      prev = { t: Math.min(compiled.duration, tt), x: st.x, y: st.y, visible: st.visible, motion: st.motion };
+    }
+  }
+  checks.movement = { ok: movementErrors === 0, errors: movementErrors };
 
   // Text checks per locale
   const locales = activeLocales(compiled, opts.locales);
@@ -199,6 +228,21 @@ function validateCompiledScene(compiled, options) {
     }
   }
   checks.text = { ok: textErrors === 0, errors: textErrors };
+  // dialogue bubbles: sanitize + readability
+  let dialogueErrors = 0;
+  for (const d of compiled.dialogue || []) {
+    if (d.lang && d.lang !== 'both' && !locales.includes(d.lang)) continue;
+    const clean = sanitize.sanitizeText(d.text);
+    if (!clean.ok) { pushErr('dialogue_rejected', 'dialogue text rejected: ' + clean.reason, { dialogueId: d.id }); dialogueErrors++; }
+    const dur = (d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end) - (d.at || 0);
+    const words = i18n.wordCount(d.text);
+    const wpm = dur > 0 ? (words / dur) * 60 : 9999;
+    const dloc = d.lang && d.lang !== 'both' ? d.lang : (locales[0] || 'en');
+    const maxWpm = i18n.getLocale(dloc).wordsPerMinute * 1.5;
+    if (dur < 0.6) { pushErr('dialogue_too_short', 'dialogue bubble too short to read', { dialogueId: d.id, dur }); dialogueErrors++; }
+    else if (wpm > maxWpm) pushWarn('dialogue_dense', 'dialogue bubble is dense for its duration', { dialogueId: d.id, wpm: Math.round(wpm) });
+  }
+  checks.dialogue = { ok: dialogueErrors === 0, errors: dialogueErrors };
   checks.readingTime = { ok: readingErrors === 0, errors: readingErrors };
 
   // Contrast
@@ -232,7 +276,7 @@ function validateCompiledScene(compiled, options) {
   const maxStatic = opts.maxStaticGap === undefined ? 2.5 : opts.maxStaticGap;
   const intervals = principalActivityIntervals(compiled);
   const gaps = intervalCoverage(intervals, compiled.duration, maxStatic);
-  const hasPrincipalAction = (compiled.beats || []).some((b) => ['action', 'contact'].includes(b.kind) && b.action !== 'pause') || (compiled.presentation || []).length > 0 || (compiled.props || []).length > 0;
+  const hasPrincipalAction = (compiled.beats || []).some((b) => ['action', 'contact'].includes(b.kind) && b.action !== 'pause') || (compiled.presentation || []).length > 0 || (compiled.props || []).length > 0 || (compiled.dialogue || []).length > 0;
   if (!hasPrincipalAction) pushErr('no_motion_source', 'scene has no action, prop, or presentation motion source');
   for (const gap of gaps) pushErr('static_section', 'no principal picture progress for ' + gap.length.toFixed(2) + 's', { from: Math.round(gap.from * 100) / 100, to: Math.round(gap.to * 100) / 100, length: Math.round(gap.length * 100) / 100 });
   const cameraOnly = (compiled.beats || []).length > 0 && (compiled.beats || []).every((b) => b.kind === 'camera');
@@ -248,9 +292,16 @@ function validateCompiledScene(compiled, options) {
     maxEnd = Math.max(maxEnd, end);
   }
   for (const a of compiled.actors || []) for (const act of a.actions || []) maxEnd = Math.max(maxEnd, act.at + act.dur);
+  for (const d of compiled.dialogue || []) maxEnd = Math.max(maxEnd, d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end);
   if (maxEnd > compiled.duration + 0.6) pushErr('timeline_overflow', 'content extends past scene duration', { maxEnd: Math.round(maxEnd * 100) / 100, duration: compiled.duration });
   const cuesWordCount = (compiled.text || []).reduce((n, c) => n + i18n.wordCount(c.text), 0);
-  if ((compiled.duration || 0) > 4 && cuesWordCount === 0 && !compiled.textless) pushErr('empty_scene', 'scene has no on-screen text');
+  const bubbleWordCount = (compiled.dialogue || []).reduce((n, d) => n + i18n.wordCount(d.text), 0);
+  const presWordCount = (compiled.presentation || []).reduce((n, p) => {
+    let c = 0;
+    for (const key of ['title', 'body', 'text', 'label', 'subtitle', 'topText', 'bottomText', 'caption', 'sublabel']) if (typeof p[key] === 'string') c += i18n.wordCount(p[key]);
+    return n + c;
+  }, 0);
+  if ((compiled.duration || 0) > 4 && cuesWordCount + bubbleWordCount + presWordCount === 0 && !compiled.textless) pushErr('empty_scene', 'scene has no on-screen text');
   checks.timeline = { ok: maxEnd <= compiled.duration + 0.6, maxContentEnd: Math.round(maxEnd * 100) / 100, duration: compiled.duration, wordCount: cuesWordCount };
 
   // Story: causal action presence
@@ -262,8 +313,12 @@ function validateCompiledScene(compiled, options) {
   let leaks = 0;
   const strings = [];
   for (const c of compiled.text || []) strings.push({ where: 'text:' + c.id, text: c.text });
+  for (const d of compiled.dialogue || []) strings.push({ where: 'dialogue:' + d.id, text: d.text });
   for (const p of compiled.presentation || []) {
-    for (const key of ['title', 'body', 'text', 'label', 'subtitle', 'attribution', 'caption', 'sublabel']) if (typeof p[key] === 'string') strings.push({ where: 'presentation:' + p.id + '.' + key, text: p[key] });
+    for (const key of ['title', 'body', 'text', 'label', 'subtitle', 'attribution', 'caption', 'sublabel', 'topText', 'bottomText']) if (typeof p[key] === 'string') strings.push({ where: 'presentation:' + p.id + '.' + key, text: p[key] });
+  }
+  for (const a of compiled.assets || []) {
+    for (const key of ['alt', 'caption', 'label']) if (typeof a[key] === 'string') strings.push({ where: 'asset:' + a.id + '.' + key, text: a[key] });
   }
   for (const s of strings) {
     const clean = sanitize.sanitizeText(s.text);
@@ -281,6 +336,16 @@ function validateCompiledScene(compiled, options) {
   const rep = repErr.errors.filter((e) => e.code === 'repeated_gesture');
   for (const e of rep) pushErr(e.code, e.message, { beatId: e.beatId });
   checks.antiRepetition = { ok: rep.length === 0, errors: rep.length };
+
+  // Collision-free layout gate (sampled)
+  let layoutErrors = 0;
+  let layoutWarnings = 0;
+  const layoutIssues = layoutLib.locateIssues(compiled, { theme: theme.id, locale: locales[0] || 'en' });
+  for (const issue of layoutIssues) {
+    if (issue.severity === 'warning') { pushWarn(issue.code, 'layout collision: ' + issue.kind, issue); layoutWarnings++; }
+    else { pushErr(issue.code, 'layout collision: ' + issue.kind, issue); layoutErrors++; }
+  }
+  checks.layout = { ok: layoutErrors === 0, errors: layoutErrors, warnings: layoutWarnings, issues: layoutIssues.length };
 
   checks.schema = { ok: true };
   checks.contextCoverage = compiled.context && compiled.context.coverage ? { ok: compiled.context.coverage.unmapped === 0 || !opts.strictCoverage, covered: compiled.context.coverage.covered, unmapped: compiled.context.coverage.unmapped } : { ok: true, not_applicable: !compiled.context };
@@ -339,7 +404,7 @@ function validateProject(project, compiledScenes, options) {
   }
   const checks = {};
   const merge = (name) => { checks[name] = { ok: sceneReports.every((r) => !r.checks[name] || r.checks[name].ok), scenes: sceneReports.length }; };
-  ['schema', 'ik', 'contact', 'gait', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline'].forEach(merge);
+  ['schema', 'ik', 'contact', 'gait', 'movement', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
   checks.continuity = { ok: cont.ok, errors: cont.errors.length, warnings: cont.warnings.length };
   checks.contextCoverage = { ok: sceneReports.every((r) => !r.checks.contextCoverage || r.checks.contextCoverage.ok), scenes: sceneReports.length };
   checks.duration = { ok: durationOk, actual: Math.round(totalDuration * 100) / 100, target };

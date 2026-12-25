@@ -1,0 +1,622 @@
+{
+  "ok": true,
+  "strict": false,
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "schema": {
+      "ok": true,
+      "scenes": 3
+    },
+    "ik": {
+      "ok": true,
+      "scenes": 3
+    },
+    "contact": {
+      "ok": true,
+      "scenes": 3
+    },
+    "gait": {
+      "ok": true,
+      "scenes": 3
+    },
+    "movement": {
+      "ok": true,
+      "scenes": 3
+    },
+    "text": {
+      "ok": true,
+      "scenes": 3
+    },
+    "readingTime": {
+      "ok": true,
+      "scenes": 3
+    },
+    "contrast": {
+      "ok": true,
+      "scenes": 3
+    },
+    "motion": {
+      "ok": true,
+      "scenes": 3
+    },
+    "vector": {
+      "ok": true,
+      "scenes": 3
+    },
+    "sanitize": {
+      "ok": true,
+      "scenes": 3
+    },
+    "antiRepetition": {
+      "ok": true,
+      "scenes": 3
+    },
+    "story": {
+      "ok": true,
+      "scenes": 3
+    },
+    "timeline": {
+      "ok": true,
+      "scenes": 3
+    },
+    "layout": {
+      "ok": true,
+      "scenes": 3
+    },
+    "dialogue": {
+      "ok": true,
+      "scenes": 3
+    },
+    "continuity": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "contextCoverage": {
+      "ok": true,
+      "scenes": 3
+    },
+    "duration": {
+      "ok": true,
+      "actual": 67,
+      "target": 67
+    },
+    "chapterCoverage": {
+      "ok": true
+    },
+    "ffprobe": {
+      "ok": null,
+      "not_checked": true,
+      "reason": "ffprobe runs during render verification"
+    },
+    "hashes": {
+      "ok": null,
+      "not_checked": true,
+      "reason": "hashes recorded at render time"
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "scenes": [
+    {
+      "sceneId": "s01",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 24
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 20.51,
+          "duration": 21.01,
+          "wordCount": 41
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 12,
+          "presentation": 1
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "not_applicable": true
+        }
+      }
+    },
+    {
+      "sceneId": "s02",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 25
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 24.69,
+          "duration": 25.19,
+          "wordCount": 48
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 13,
+          "presentation": 1
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "not_applicable": true
+        }
+      }
+    },
+    {
+      "sceneId": "s03",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 22
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 19.76,
+          "duration": 20.8,
+          "wordCount": 37
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 11,
+          "presentation": 1
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "not_applicable": true
+        }
+      }
+    }
+  ],
+  "continuity": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "ledger": [
+      {
+        "sceneId": "s01",
+        "actors": [
+          {
+            "castId": "الکس",
+            "height": 360,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "الکس",
+              "x": 1270,
+              "y": 760,
+              "facing": -1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "env-park-tree-l",
+              "kind": "tree",
+              "x": 200,
+              "y": 720,
+              "lit": false
+            },
+            {
+              "id": "env-park-bench",
+              "kind": "bench",
+              "x": 1560,
+              "y": 726,
+              "lit": false
+            },
+            {
+              "id": "env-park-lamp",
+              "kind": "lampPost",
+              "x": 360,
+              "y": 700,
+              "lit": false
+            },
+            {
+              "id": "env-park-cloud-1",
+              "kind": "cloud",
+              "x": 620,
+              "y": 190,
+              "lit": false
+            },
+            {
+              "id": "env-park-sun",
+              "kind": "sun",
+              "x": 1640,
+              "y": 150,
+              "lit": false
+            }
+          ],
+          "location": "park",
+          "motif": null
+        }
+      },
+      {
+        "sceneId": "s02",
+        "actors": [
+          {
+            "castId": "الکس",
+            "height": 360,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "الکس",
+              "x": 1270,
+              "y": 760,
+              "facing": -1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "env-office-window",
+              "kind": "window",
+              "x": 1660,
+              "y": 300,
+              "lit": false
+            },
+            {
+              "id": "env-office-shelf",
+              "kind": "library",
+              "x": 260,
+              "y": 330,
+              "lit": false
+            },
+            {
+              "id": "env-office-desk",
+              "kind": "table",
+              "x": 1220,
+              "y": 682,
+              "lit": false
+            },
+            {
+              "id": "env-office-monitor",
+              "kind": "monitor",
+              "x": 1218,
+              "y": 548,
+              "lit": false
+            },
+            {
+              "id": "env-office-keyboard",
+              "kind": "keyboard",
+              "x": 1234,
+              "y": 638,
+              "lit": false
+            },
+            {
+              "id": "env-office-chair",
+              "kind": "chair",
+              "x": 1430,
+              "y": 702,
+              "lit": false
+            },
+            {
+              "id": "env-office-cup",
+              "kind": "cup",
+              "x": 1132,
+              "y": 642,
+              "lit": false
+            },
+            {
+              "id": "env-office-plant",
+              "kind": "plant",
+              "x": 210,
+              "y": 724,
+              "lit": false
+            }
+          ],
+          "location": "office",
+          "motif": null
+        }
+      },
+      {
+        "sceneId": "s03",
+        "actors": [
+          {
+            "castId": "الکس",
+            "height": 360,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "الکس",
+              "x": 1360,
+              "y": 760,
+              "facing": -1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "env-home-window",
+              "kind": "window",
+              "x": 1630,
+              "y": 300,
+              "lit": false
+            },
+            {
+              "id": "env-home-sofa",
+              "kind": "sofa",
+              "x": 1520,
+              "y": 726,
+              "lit": false
+            },
+            {
+              "id": "env-home-lamp",
+              "kind": "lampPost",
+              "x": 340,
+              "y": 700,
+              "lit": false
+            },
+            {
+              "id": "env-home-table",
+              "kind": "table",
+              "x": 840,
+              "y": 718,
+              "lit": false
+            },
+            {
+              "id": "env-home-plant",
+              "kind": "plant",
+              "x": 190,
+              "y": 730,
+              "lit": false
+            }
+          ],
+          "location": "home",
+          "motif": null
+        }
+      }
+    ],
+    "cast": {
+      "الکس": {
+        "id": "alex",
+        "castId": "الکس",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      }
+    }
+  },
+  "summary": {
+    "scenes": 3,
+    "durationSec": 67,
+    "targetSec": 67,
+    "errors": 0,
+    "warnings": 0,
+    "generatedAt": "2026-12-25T22:21:26.585Z"
+  }
+}

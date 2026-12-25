@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "example-explainer-en",
+  "createdAt": "2026-12-25T21:48:23.366Z",
+  "rawPrompt": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+  "locale": "en",
+  "secondaryLocale": null,
+  "title": "Clear the Desk, Clear the Mind",
+  "logline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+  "topic": "focus and a clear mind",
+  "durationSec": 18,
+  "ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Composed by the director/agent tools.",
+  "tone": "expressive, visual",
+  "stylePack": "ink-paper",
+  "theme": "ink-paper",
+  "audio": false,
+  "voice_over": false,
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "inputType": "director",
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {},
+    "openQuestions": [],
+    "questionsAsked": 0,
+    "questionsOffered": []
+  },
+  "assumptions": [
+    {
+      "field": "inputType",
+      "value": "director",
+      "why": "Scene composition supplied as a DirectorScript.",
+      "confidence": 1
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-25T21:48:23.366Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true
+}

@@ -6,15 +6,17 @@ Turn scene cards into complete SceneSpec JSON objects for the silent renderer. R
 SceneSpec fields:
 - schemaVersion: 1, id, chapterId, title, duration, summary, setting, mood, archetype, seed
 - camera: {start:{x,y,zoom}, keyframes:[{at,x,y,zoom,ease}]}
-- actors: [{id,castId,start:{x,y,facing,pose,expression,height,scale,z},accessories:{scarf,hair,bag}}]
+- actors: [{id,castId,start:{x,y,facing,pose,expression,height,scale,z},accessories:{hair,bag} (plain character; scarf not drawn)}]
 - props: [{id,kind,x,y,scale,z,at,vector?}]
 - beats: [{id,at,dur,kind:"action|prop|camera|text|stage|effect|contact",actor?,target?,action,params,description,protected?}]
 - text: [{id,lang:"en|fa|both",text,role:"title|keyword|explanation|quote|chapter|takeaway|body",start,end,emphasis:[],layout}]
 - presentation: [{id,type,at,dur?,...type-specific fields}]
+- dialogue: [{id,actor,text,at,end,lang:'en|fa|both',style:'cloud|round|speech|thought'}]
+- assets: [{id,file:'assets/...',alt}]
 - transitionIn/Out: {type:"cut|fade|wipe|matchCut|pushMatch|carry",dur}
 
 Hard rules:
-- Use only valid actions: enter, exit, walkTo, runTo, sneakTo, turn, stepBack, jump, fall, land, sit, stand, crouch, lean, lookAt, nod, shakeHead, point, gesture, reach, grab, release, pull, push, place, throw, open, close, write, draw, hug, shrug, react, press, type, think, wave, celebrate, facepalm, reflect, show, hide, moveTo, follow, attachTo, detach, transform, pulse, typeOn, countTo, fill, highlight, cameraTo, focusOn, letterbox, transition, chapterCard, progress, spotlight, showText, emphasize, swapText, hideText, quote, takeaway, drawStroke, particles, speedLines, glow, shadow, impact.
+- Use only valid actions: enter, exit, walkTo, runTo, sneakTo, turn, stepBack, jump, fall, land, sit, stand, crouch, lean, lookAt, nod, shakeHead, point, gesture, reach, grab, release, pull, push, place, throw, open, close, write, draw, hug, shrug, react, press, type, think, wave, celebrate, facepalm, reflect, show, hide, moveTo, follow, attachTo, detach, transform, pulse, typeOn, countTo, fill, highlight, cameraTo, focusOn, letterbox, transition, chapterCard, progress, spotlight, showText, emphasize, swapText, hideText, quote, takeaway, drawStroke, particles, speedLines, glow, shadow, impact, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, yawn, dance, kick, read, eat, drink, listen, whisper, give, take, search, sleep, wake, say, confetti, flash, sparkles.
 - Never include audio/music/sfx/voice fields, code, SVG, or HTML.
 - No cue overlaps for the same language; max 2 caption lines; keep hold >= 2.0s (en) / 2.2s (fa).
 - Principal picture must progress at least every 2.5 seconds: add action, prop, presentation, or text beats; camera-only motion does not count.

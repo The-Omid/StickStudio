@@ -1,1 +1,0 @@
-{ "schemaVersion": 1, "audio": false, "voice_over": false, "ratio": "16:9", "resolution": { "width": 1920, "height": 1080 }, "fps": 30, "durationPresetsMinutes": [10, 12, 15, 20], "locales": ["en", "fa"], "themes": ["midnight-glass", "ink-paper", "signal-pop"] }

@@ -1,6 +1,7 @@
 'use strict';
 
 const util = require('../util');
+const movement = require('../movement');
 const skeleton = require('./skeleton');
 const poseLib = require('./pose');
 const gait = require('./gait');
@@ -16,7 +17,7 @@ function startState(actor) {
     basePose: s.pose || 'stand',
     baseExpr: s.expression || 'neutral',
     visible: s.visible !== false,
-    accessories: Object.assign({ scarf: true, hair: true, bag: false }, actor.accessories || s.accessories || {}),
+    accessories: Object.assign({ scarf: false, hair: true, bag: false }, actor.accessories || s.accessories || {}),
     z: s.z === undefined ? (actor.z === undefined ? 5 : actor.z) : s.z,
     castId: actor.castId || actor.id,
     color: actor.color || null
@@ -53,7 +54,7 @@ function actionPose(active, state, basePose, time) {
       const targetX = params.x === undefined ? state.x : params.x;
       const startX = from === 'left' ? -220 : 2140;
       const dir = targetX >= startX ? 1 : -1;
-      const x = util.lerp(startX, targetX, util.ease('easeInOutCubic', u));
+      const x = util.lerp(startX, targetX, u);
       const y = params.y === undefined ? state.y : util.lerp(state.y, params.y, u);
       out.x = x;
       out.y = y;
@@ -62,17 +63,18 @@ function actionPose(active, state, basePose, time) {
       state.facing = dir;
       const mode = action.mode || 'walk';
       out.pose = gait.gaitPose({ progress: u, distance: Math.abs(targetX - startX), height: H, mode, basePose });
-      out.motion = { mode, distance: Math.abs(targetX - startX), progress: u, moving: true };
+      out.motion = { mode, distance: Math.abs(targetX - startX), progress: u, moving: true, speed: movement.effectiveSpeed(mode, H) };
       return out;
     }
     case 'exit': {
       const to = params.to || (facing === 1 ? 'right' : 'left');
       const targetX = to === 'left' ? -240 : 2160;
       const startX = state.x;
-      out.x = util.lerp(startX, targetX, util.ease('easeInOutQuad', u));
+      out.x = util.lerp(startX, targetX, u);
       out.y = state.y;
-      out.pose = gait.gaitPose({ progress: u, distance: Math.abs(targetX - startX), height: H, mode: action.mode || 'walk', basePose });
-      out.motion = { mode: 'walk', distance: Math.abs(targetX - startX), progress: u, moving: true };
+      const exitMode = action.mode || 'walk';
+      out.pose = gait.gaitPose({ progress: u, distance: Math.abs(targetX - startX), height: H, mode: exitMode, basePose });
+      out.motion = { mode: exitMode, distance: Math.abs(targetX - startX), progress: u, moving: true, speed: movement.effectiveSpeed(exitMode, H) };
       return out;
     }
     case 'walkTo':
@@ -87,7 +89,7 @@ function actionPose(active, state, basePose, time) {
       out.y = util.lerp(fromY, toY, u);
       if (!params.keepFacing) { out.facing = toX >= fromX ? 1 : -1; state.facing = out.facing; }
       out.pose = gait.gaitPose({ progress: u, distance: Math.abs(toX - fromX), height: H, mode, basePose });
-      out.motion = { mode, distance: Math.abs(toX - fromX), progress: u, moving: true };
+      out.motion = { mode, distance: Math.abs(toX - fromX), progress: u, moving: true, speed: movement.effectiveSpeed(mode, H) };
       return out;
     }
     case 'stepBack': {
@@ -244,14 +246,32 @@ function actionPose(active, state, basePose, time) {
         targetPose.armF = { x: 0.22, y: 0.1 };
         targetPose.armB = { x: -0.2, y: 0.08 };
         targetPose.pelvisDrop = basePose.pelvisDrop + 0.015;
-      } else if (expr === 'sad') {
-        targetPose.lean = basePose.lean + 0.09;
-        targetPose.headTilt = basePose.headTilt + 0.14;
+      } else if (expr === 'sad' || expr === 'grief' || expr === 'hopeful') {
+        targetPose.lean = basePose.lean + (expr === 'grief' ? 0.13 : 0.09);
+        targetPose.headTilt = basePose.headTilt + (expr === 'grief' ? 0.2 : 0.14);
         targetPose.armF = { x: 0.03, y: -0.30 };
-      } else if (expr === 'happy') {
+        if (expr === 'grief') targetPose.pelvisDrop = basePose.pelvisDrop + 0.035;
+        if (expr === 'hopeful') { targetPose.headTilt = basePose.headTilt - 0.04; targetPose.armF = { x: 0.12, y: 0.04 }; }
+      } else if (expr === 'happy' || expr === 'proud' || expr === 'grateful' || expr === 'relieved') {
         targetPose.lean = basePose.lean - 0.03;
         targetPose.armF = { x: 0.16, y: 0.12 };
         targetPose.armB = { x: -0.12, y: 0.06 };
+        if (expr === 'proud') { targetPose.headTilt = basePose.headTilt - 0.05; targetPose.armF = { x: 0.18, y: -0.03 }; }
+      } else if (expr === 'angry' || expr === 'determined') {
+        targetPose.lean = basePose.lean + 0.07;
+        targetPose.armF = { x: 0.13, y: 0.03 };
+        targetPose.armB = { x: 0.1, y: 0.02 };
+        targetPose.footF = { x: 0.09, y: 0 };
+      } else if (expr === 'scared' || expr === 'embarrassed' || expr === 'shy') {
+        targetPose.lean = basePose.lean - (expr === 'scared' ? 0.08 : 0.03);
+        targetPose.armF = { x: 0.1, y: 0.06 };
+        targetPose.armB = { x: 0.08, y: 0.05 };
+        targetPose.pelvisDrop = basePose.pelvisDrop + 0.025;
+        if (expr === 'shy' || expr === 'embarrassed') targetPose.headTilt = basePose.headTilt + 0.1;
+      } else if (expr === 'bored' || expr === 'sleepy') {
+        targetPose.headTilt = basePose.headTilt + 0.16;
+        targetPose.lean = basePose.lean + 0.08;
+        targetPose.armF = { x: 0.06, y: -0.18 };
       } else {
         targetPose.headTilt = basePose.headTilt + 0.04;
         targetPose.lean = basePose.lean + 0.03;
@@ -351,6 +371,214 @@ function actionPose(active, state, basePose, time) {
       targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 6)) * 0.012;
       blendInto(targetPose, envPulse(u, 0.2, 0.84));
       out.expression = 'happy';
+      return out;
+    }
+    case 'smile': {
+      const env = envPulse(u, 0.22, 0.82);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.lean = basePose.lean - 0.03;
+      targetPose.armF = { x: 0.16, y: 0.1 };
+      blendInto(targetPose, env);
+      out.expression = 'happy';
+      return out;
+    }
+    case 'frown': {
+      const env = envPulse(u, 0.25, 0.82);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.lean = basePose.lean + 0.08;
+      targetPose.headTilt = basePose.headTilt + 0.12;
+      blendInto(targetPose, env);
+      out.expression = 'sad';
+      return out;
+    }
+    case 'grieve': {
+      const env = envPulse(u, 0.28, 0.86);
+      const targetPose = poseLib.getPose('cry');
+      targetPose.headTilt += 0.12 * env;
+      targetPose.pelvisDrop += 0.04 * env;
+      targetPose.lean += 0.08 * env;
+      blendInto(targetPose, env);
+      out.expression = 'grief';
+      return out;
+    }
+    case 'sigh': {
+      const env = envPulse(u, 0.3, 0.8);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.lean = basePose.lean + 0.06 * env;
+      targetPose.headTilt = basePose.headTilt + 0.14 * env;
+      targetPose.armF = { x: 0.08, y: -0.26 };
+      blendInto(targetPose, env);
+      out.expression = 'sad';
+      return out;
+    }
+    case 'cheer': {
+      const env = envPulse(u, 0.16, 0.86);
+      const targetPose = poseLib.getPose('celebrate');
+      targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 5)) * 0.035;
+      targetPose.armF.y += Math.abs(Math.sin(u * Math.PI * 5)) * 0.03;
+      targetPose.armB.y += Math.abs(Math.sin(u * Math.PI * 5)) * 0.03;
+      blendInto(targetPose, env);
+      out.expression = 'excited';
+      return out;
+    }
+    case 'clap': {
+      const env = envPulse(u, 0.16, 0.86);
+      const times = params.times || 3;
+      const targetPose = poseLib.clonePose(basePose);
+      const swing = Math.sin(u * Math.PI * 2 * times);
+      targetPose.armF = { x: 0.2, y: 0.06 + swing * 0.03 };
+      targetPose.armB = { x: 0.15, y: 0.06 - swing * 0.03 };
+      targetPose.lean = basePose.lean - 0.02;
+      blendInto(targetPose, env);
+      out.expression = 'happy';
+      return out;
+    }
+    case 'tremble': {
+      const env = envPulse(u, 0.16, 0.88);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.armF = { x: 0.09, y: 0.05 };
+      targetPose.armB = { x: 0.07, y: 0.04 };
+      targetPose.pelvisDrop = basePose.pelvisDrop + 0.02;
+      targetPose.lean = basePose.lean + Math.sin(u * Math.PI * 20) * 0.012 * env;
+      blendInto(targetPose, env);
+      out.expression = 'scared';
+      return out;
+    }
+    case 'pace': {
+      const distance = params.distance || 120;
+      const dir = params.direction === -1 ? -1 : 1;
+      const seq = [distance, -distance, distance];
+      const idx = Math.min(seq.length - 1, Math.floor(u * 3));
+      const phase = (u * 3) % 1;
+      out.pose = gait.gaitPose({ progress: phase, distance: Math.abs(seq[idx]), height: H, mode: 'walk', basePose });
+      out.motion = { mode: 'walk', distance: Math.abs(seq[idx]), progress: phase, moving: true };
+      out.expression = 'thinking';
+      return out;
+    }
+    case 'kneel': {
+      const env = envPulse(u, 0.28, 0.84);
+      const targetPose = poseLib.getPose('crouch');
+      targetPose.pelvisDrop += 0.12 * env;
+      targetPose.lean = basePose.lean + 0.06 * env;
+      blendInto(targetPose, env);
+      out.expression = 'determined';
+      return out;
+    }
+    case 'bow': {
+      const env = envPulse(u, 0.25, 0.82);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.lean = basePose.lean + 0.28 * env;
+      targetPose.headTilt = basePose.headTilt + 0.22 * env;
+      targetPose.armF = { x: 0.1, y: -0.05 };
+      blendInto(targetPose, env);
+      out.expression = 'grateful';
+      return out;
+    }
+    case 'stretch':
+    case 'yawn': {
+      const env = envPulse(u, 0.22, 0.82);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.armF = { x: 0.16, y: -0.18 };
+      targetPose.armB = { x: -0.14, y: -0.18 };
+      targetPose.lean = basePose.lean - 0.04;
+      targetPose.headTilt = basePose.headTilt - 0.05;
+      blendInto(targetPose, env);
+      out.expression = a === 'yawn' ? 'sleepy' : 'relieved';
+      return out;
+    }
+    case 'dance': {
+      const env = envPulse(u, 0.15, 0.88);
+      const targetPose = poseLib.clonePose(basePose);
+      const beat = Math.sin(u * Math.PI * 8);
+      targetPose.pelvisDrop += Math.abs(beat) * 0.03;
+      targetPose.lean = basePose.lean + Math.sin(u * Math.PI * 4) * 0.09;
+      targetPose.armF = { x: 0.2 + Math.sin(u * Math.PI * 8) * 0.05, y: -0.06 + beat * 0.06 };
+      targetPose.armB = { x: -0.18, y: -0.04 - beat * 0.06 };
+      targetPose.footF = { x: 0.09, y: Math.max(0, beat) * 0.03 };
+      targetPose.footB = { x: -0.09, y: Math.max(0, -beat) * 0.03 };
+      blendInto(targetPose, env);
+      out.expression = 'excited';
+      return out;
+    }
+    case 'kick': {
+      const env = envPulse(u, 0.2, 0.78);
+      const targetPose = poseLib.clonePose(basePose);
+      const k = Math.sin(Math.PI * util.clamp01((u - 0.2) / 0.5));
+      targetPose.footF = { x: 0.08 + k * 0.2, y: 0.04 + k * 0.22 };
+      targetPose.lean = basePose.lean - 0.08 * k;
+      targetPose.armF = { x: 0.16, y: 0.08 };
+      blendInto(targetPose, env);
+      out.expression = 'determined';
+      return out;
+    }
+    case 'read': {
+      const env = envPulse(u, 0.24, 0.84);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.armF = { x: 0.17, y: 0.02 };
+      targetPose.armB = { x: 0.15, y: 0.0 };
+      targetPose.headTilt = basePose.headTilt + 0.16;
+      targetPose.lean = basePose.lean + 0.05;
+      blendInto(targetPose, env);
+      out.expression = 'focused';
+      return out;
+    }
+    case 'eat':
+    case 'drink': {
+      const env = envPulse(u, 0.22, 0.84);
+      const targetPose = poseLib.clonePose(basePose);
+      const lift = Math.sin(Math.PI * util.clamp01((u - 0.15) / 0.55));
+      targetPose.armF = { x: 0.14 + lift * 0.04, y: -0.02 - lift * 0.14 };
+      targetPose.headTilt = basePose.headTilt + lift * 0.08;
+      blendInto(targetPose, env);
+      out.expression = 'happy';
+      return out;
+    }
+    case 'listen':
+    case 'whisper': {
+      const env = envPulse(u, 0.24, 0.84);
+      const targetPose = poseLib.clonePose(basePose);
+      if (a === 'listen') {
+        targetPose.headTilt = basePose.headTilt + 0.12;
+        targetPose.armF = { x: 0.14, y: -0.12 };
+      } else {
+        targetPose.lean = basePose.lean + 0.1;
+        targetPose.armF = { x: 0.16, y: -0.06 };
+      }
+      blendInto(targetPose, env);
+      out.expression = a === 'listen' ? 'curious' : 'calm';
+      return out;
+    }
+    case 'give':
+    case 'take': {
+      const env = envPulse(u, 0.22, 0.84);
+      const tgt = target || { x: state.x + facing * H * 0.32, y: state.y - H * 0.55 };
+      const targetPose = poseLib.poseReachToward(state, basePose, tgt, {});
+      blendInto(targetPose, env);
+      out.expression = 'happy';
+      return out;
+    }
+    case 'search': {
+      const env = envPulse(u, 0.22, 0.84);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.armF = { x: 0.16, y: -0.15 };
+      targetPose.headTilt = basePose.headTilt + Math.sin(u * Math.PI * 4) * 0.12;
+      blendInto(targetPose, env);
+      out.expression = 'curious';
+      return out;
+    }
+    case 'sleep': {
+      const env = util.ease('easeInOutCubic', util.clamp01(u / 0.4));
+      blendInto(poseLib.getPose('sit'), env);
+      out.expression = 'sleepy';
+      return out;
+    }
+    case 'wake': {
+      const env = envPulse(u, 0.2, 0.8);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.armF = { x: 0.16, y: -0.14 };
+      targetPose.headTilt = basePose.headTilt - 0.05;
+      blendInto(targetPose, env);
+      out.expression = 'surprised';
       return out;
     }
     default:

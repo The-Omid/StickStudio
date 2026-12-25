@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "صبح در پارک",
+  "title": "صبح در پارک",
+  "duration": 21.01,
+  "summary": "صبح در پارک",
+  "setting": "park",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 3432044188,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 21.01,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "الکس",
+      "name": "الکس",
+      "role": "lead",
+      "start": {
+        "x": 1360,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-cloud-1",
+      "kind": "cloud",
+      "x": 620,
+      "y": 190,
+      "scale": 1.1,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-sun",
+      "kind": "sun",
+      "x": 1640,
+      "y": 150,
+      "scale": 0.55,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.2,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "open"
+      },
+      "description": "الکس opens the scene with a gentle gesture."
+    },
+    {
+      "id": "s01-b2",
+      "at": 0.9,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "sleep",
+      "params": {},
+      "description": "Visual beat for: امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم."
+    },
+    {
+      "id": "s01-b3",
+      "at": 2.9,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 1210,
+        "y": 480
+      },
+      "description": "Visual beat for: امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم."
+    },
+    {
+      "id": "s01-b4",
+      "at": 4.9,
+      "dur": 1.09,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Visual beat for: امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم."
+    },
+    {
+      "id": "s01-b5",
+      "at": 6.47,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Visual beat for: هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد."
+    },
+    {
+      "id": "s01-b6",
+      "at": 8.47,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {},
+      "description": "Visual beat for: هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد."
+    },
+    {
+      "id": "s01-b7",
+      "at": 10.47,
+      "dur": 1.29,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Visual beat for: هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد."
+    },
+    {
+      "id": "s01-b8",
+      "at": 12.24,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 1270
+      },
+      "description": "Visual beat for: چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:"
+    },
+    {
+      "id": "s01-b9",
+      "at": 14.24,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Visual beat for: چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:"
+    },
+    {
+      "id": "s01-b10",
+      "at": 16.24,
+      "dur": 0.87,
+      "kind": "action",
+      "actor": "alex",
+      "action": "smile",
+      "params": {},
+      "description": "Visual beat for: چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:"
+    },
+    {
+      "id": "s01-b11",
+      "at": 17.59,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Visual beat for: «فقط یک قدم کوچک کافی است.»"
+    },
+    {
+      "id": "s01-b12",
+      "at": 19.59,
+      "dur": 0.77,
+      "kind": "action",
+      "actor": "alex",
+      "action": "shrug",
+      "params": {},
+      "description": "Visual beat for: «فقط یک قدم کوچک کافی است.»"
+    }
+  ],
+  "text": [
+    {
+      "id": "s01-cue-1",
+      "lang": "fa",
+      "text": "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 6.14,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s01-cue-2",
+      "lang": "fa",
+      "text": "هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد.",
+      "role": "explanation",
+      "start": 6.32,
+      "end": 11.91,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s01-cue-3",
+      "lang": "fa",
+      "text": "چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:",
+      "role": "explanation",
+      "start": 12.09,
+      "end": 17.26,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s01-cue-4",
+      "lang": "fa",
+      "text": "«فقط یک قدم کوچک کافی است.»",
+      "role": "explanation",
+      "start": 17.44,
+      "end": 20.51,
+      "emphasis": [],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s01-pop1",
+      "type": "popText",
+      "at": 0.35,
+      "dur": 2.6,
+      "text": "صبح در پارک",
+      "align": "right"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

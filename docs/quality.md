@@ -6,16 +6,20 @@ A passing technical check is **not** visual approval. StickStudio produces deter
 
 | Check | What it verifies |
 |---|---|
-| schema | SceneSpec/fields/shape, non-empty scene, required fields |
+| schema | SceneSpec/fields/shape, required fields; scenes may be textless (pure animation) or dialogue-only; empty scene error allows dialogue/presentation text |
 | audio/code rejection | No audio, music, SFX, voice, narration, TTS fields; no code/script/eval/URL/imagePrompt fields |
 | story / causality | Every scene has ≥1 visible causal action; each chapter has hook/payoff and existing scenes |
+| layout | Dense time-sampled collision gate across presentation items, captions, speech boxes, moving actor paths and props (including prop–actor and prop–prop); compile resolves collisions (including locked manual nudges on save); bubbles stay above the speaker's head |
+| movement | Sampled actor displacement while walking/running/sneaking must respect the central speed contract (`movement_too_fast` error); compile caps travel durations and normalizes overlapping actions |
+| dialogue | Speech-bubble sanitization, bounds and readability (min hold, dense warning); bubbles must not overlap each other, captions, pop-ups or other actors |
 | IK | Sampled actor states: finite joints, unchanged bone lengths, no complete exit from stage |
 | contact | Contact targets reachable; hand locked to target for grab/place/press; actor separation (non-contact overlap) |
 | gait | Planted foot world position stays fixed while root advances (walk/run/sneak) |
 | motion | Principal picture activity (beats, presentations, non-camera effects) at least every 2.5 s; camera-only motion rejected; no scene without motion source |
-| text | Sanitizer/glyph coverage, no overflow, max 2 caption lines, layout inside safe area (warning) |
+| text | Sanitizer/glyph coverage, no overflow, max 2 caption lines, centered alignment, layout inside safe area (warning), bidi run ordering for RTL, safe font names |
+| dialogue | Speech-box sanitizer/bounds/readability; box, tail and speaker clearance; no overlap with captions/pop-ups/boxes/other actors |
 | readingTime | Locale reading rate: reject cues that are too fast or too short; no overlaps; cues within scene |
-| contrast | Theme pairs ≥ 4.3:1 (accent on bg ≥ 2.4:1) |
+| contrast | Theme pairs ≥ 4.3:1 (accent on bg ≥ 2.4:1); titles resolve to contrast-safe ink (pure white on dark themes, including Persian chrome) |
 | vector | Bounded data-only vectors; strict colors/kinds; no scripts/URLs |
 | sanitize | No metadata/code/stage-direction leaks in text/presentation strings |
 | antiRepetition | Non-protected lead action can't repeat >2× in a row (compile repairs by substituting a registered alternative; protected actions exempt) |

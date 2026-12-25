@@ -27,15 +27,64 @@ function getCanvas(width, height) {
   return canvas.createCanvas(width, height);
 }
 
-function prepareSceneCache(compiled, themeInput, width, height) {
+let imageCache = new Map();
+
+function clearImageCache() { imageCache = new Map(); }
+
+function resolveAssetFile(compiled, asset) {
+  const rel = asset.file || asset.src;
+  if (!rel || /^[a-z]+:/i.test(rel)) return null;
+  const base = compiled.assetsBase || compiled.projectDir || process.cwd();
+  return path.resolve(base, rel);
+}
+
+async function loadSceneImages(compiled) {
+  const images = {};
+  if (!compiled || !Array.isArray(compiled.assets) || !compiled.assets.length) return images;
+  const canvasLib = require('@napi-rs/canvas');
+  for (const asset of compiled.assets) {
+    const file = resolveAssetFile(compiled, asset);
+    if (!file || !fs.existsSync(file)) continue;
+    let stat;
+    try { stat = fs.statSync(file); } catch (e) { continue; }
+    const key = file + '|' + stat.mtimeMs + '|' + stat.size;
+    let img = imageCache.get(key);
+    if (!img) {
+      try {
+        const buffer = fs.readFileSync(file);
+        img = await canvasLib.loadImage(buffer);
+        imageCache.set(key, img);
+      } catch (e) { continue; }
+    }
+    images[asset.id] = img;
+    images[asset.file] = img;
+    if (asset.src) images[asset.src] = img;
+  }
+  return images;
+}
+
+async function preloadSceneImages(compiledScenes) {
+  const map = new Map();
+  for (const c of compiledScenes || []) {
+    map.set(c.sceneId, await loadSceneImages(c));
+  }
+  return map;
+}
+
+function prepareSceneCache(compiled, themeInput, width, height, images) {
   fonts.ensureFonts();
   const theme = themeLib.get(themeInput);
   const bgCanvas = getCanvas(width, height);
   const bgCtx = bgCanvas.getContext('2d');
-  frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11);
+  frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, compiled.timeOfDay || null);
   let bgImageData;
   try { bgImageData = bgCtx.getImageData(0, 0, width, height); } catch (e) { bgImageData = null; }
-  return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, theme };
+  return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, bgTime: compiled.timeOfDay || null, theme, images: images || {} };
+}
+
+async function prepareSceneCacheAsync(compiled, themeInput, width, height) {
+  const images = await loadSceneImages(compiled);
+  return prepareSceneCache(compiled, themeInput, width, height, images);
 }
 
 function renderFrameToCanvas(ctx, compiled, t, theme, locale, cache, dims) {
@@ -46,7 +95,7 @@ async function renderFrameToPng(args) {
   const { compiled, t, theme, locale, outPath, width, height } = args;
   const w = width || compiled.width || 1920;
   const h = height || compiled.height || 1080;
-  const cache = prepareSceneCache(compiled, theme, w, h);
+  const cache = await prepareSceneCacheAsync(compiled, theme, w, h);
   const canvas = getCanvas(w, h);
   const ctx = canvas.getContext('2d');
   renderFrameToCanvas(ctx, compiled, t, cache.theme, locale || 'en', cache, { width: w, height: h });
@@ -64,7 +113,7 @@ async function renderSegment(args) {
   const startFrame = a.startFrame || 0;
   if (!a.compiled || !a.outPath || !frameCount || frameCount < 1) throw new Error('renderSegment: compiled, outPath and frameCount are required');
   fs.mkdirSync(path.dirname(a.outPath), { recursive: true });
-  const cache = prepareSceneCache(a.compiled, a.theme, width, height);
+  const cache = await prepareSceneCacheAsync(a.compiled, a.theme, width, height);
   const canvas = getCanvas(width, height);
   const ctx = canvas.getContext('2d');
   const start = Date.now();
@@ -250,4 +299,4 @@ async function benchmark(args) {
   return { frames, elapsedMs: res.elapsedMs, msPerFrame: Math.round((res.elapsedMs / frames) * 100) / 100, effectiveFps: Math.round(effectiveFps * 10) / 10, width, height };
 }
 
-module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, renderFrameToCanvas, renderFrameToPng, renderSegment, renderProject, buildTasks, benchmark };
+module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, prepareSceneCacheAsync, loadSceneImages, preloadSceneImages, clearImageCache, renderFrameToCanvas, renderFrameToPng, renderSegment, renderProject, buildTasks, benchmark };

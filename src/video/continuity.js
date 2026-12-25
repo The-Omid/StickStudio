@@ -7,7 +7,7 @@ function appearanceOf(actor) {
   return {
     castId: actor.castId || actor.id,
     height: s.height || actor.height || 360,
-    accessories: s.accessories || actor.accessories || { scarf: true, hair: true, bag: false },
+    accessories: s.accessories || actor.accessories || { scarf: false, hair: true, bag: false },
     color: actor.color || null
   };
 }

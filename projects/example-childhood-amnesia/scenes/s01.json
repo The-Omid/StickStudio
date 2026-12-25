@@ -49,10 +49,10 @@
         "height": 300,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -80,17 +80,15 @@
   ],
   "beats": [
     {
-      "at": 0.15,
-      "dur": 1.4,
+      "at": 0.18,
+      "dur": 1.2,
       "kind": "action",
       "actor": "alex",
-      "action": "enter",
+      "action": "gesture",
       "params": {
-        "from": "left",
-        "x": 540,
-        "y": 760
+        "style": "open"
       },
-      "description": "Alex enters the scene.",
+      "description": "Alex opens the scene with a clear gesture.",
       "id": "s01-b1"
     },
     {
@@ -996,7 +994,8 @@
       "icon": "star",
       "title": "Start on a white page with a Baby Stickman…",
       "body": "Visual beat from the context guide.",
-      "id": "s01-pres-1"
+      "id": "s01-pres-1",
+      "dur": 8.475
     },
     {
       "type": "icon",
@@ -1007,7 +1006,8 @@
       "h": 400,
       "kind": "cake",
       "sublabel": "Birthday cake",
-      "id": "s01-pres-2"
+      "id": "s01-pres-2",
+      "dur": 5.584
     },
     {
       "type": "photoStrip",
@@ -1028,7 +1028,8 @@
           "icon": "photo"
         }
       ],
-      "id": "s01-pres-3"
+      "id": "s01-pres-3",
+      "dur": 21.887
     },
     {
       "type": "timeline",
@@ -1053,7 +1054,8 @@
         }
       ],
       "highlightLast": true,
-      "id": "s01-pres-4"
+      "id": "s01-pres-4",
+      "dur": 9.004
     },
     {
       "type": "callout",
@@ -1065,7 +1067,8 @@
       "icon": "key",
       "title": "Language organizes experience",
       "body": "Words connect one event to another.",
-      "id": "s01-pres-5"
+      "id": "s01-pres-5",
+      "dur": 9.004
     },
     {
       "type": "callout",
@@ -1074,10 +1077,11 @@
       "y": 285,
       "w": 720,
       "h": 124,
-      "icon": "orb",
+      "icon": "monitor",
       "title": "When Childhood Amnesia is introduced, show…",
       "body": "Visual beat from the context guide.",
-      "id": "s01-pres-6"
+      "id": "s01-pres-6",
+      "dur": 1.8
     }
   ],
   "effects": [],

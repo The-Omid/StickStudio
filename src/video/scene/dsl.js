@@ -5,13 +5,18 @@ const actions = require('../registry/actions');
 const sanitize = require('../review/sanitize-text');
 
 const BEAT_KINDS = new Set(['action', 'prop', 'camera', 'text', 'stage', 'effect', 'pause', 'contact']);
-const TEXT_ROLES = new Set(['title', 'keyword', 'explanation', 'quote', 'chapter', 'takeaway', 'body']);
-const TEXT_LAYOUTS = new Set(['auto', 'title', 'keyword', 'quote', 'takeaway', 'chapter', 'caption-center', 'caption']);
+const TEXT_ROLES = new Set(['title', 'keyword', 'explanation', 'quote', 'chapter', 'takeaway', 'body', 'pop', 'caption']);
+const TEXT_LAYOUTS = new Set(['auto', 'title', 'keyword', 'quote', 'takeaway', 'chapter', 'caption-center', 'caption', 'center', 'pop']);
 const PRESENTATION_TYPES = new Set([
   'chapterCard', 'card', 'callout', 'quote', 'counter', 'bar', 'timeline', 'connector', 'progress', 'icon',
   'diagram', 'memoryBar', 'puzzle', 'photoStrip', 'brain', 'hippocampus', 'library', 'mirror', 'split',
-  'stairs', 'domino', 'bridge', 'orbit', 'iceberg', 'takeawayStrip', 'spotlight', 'banner', 'recap', 'stat'
+  'stairs', 'domino', 'bridge', 'orbit', 'iceberg', 'takeawayStrip', 'spotlight', 'banner', 'recap', 'stat',
+  'image', 'popText'
 ]);
+const BUBBLE_STYLES = new Set(['box', 'cloud', 'round', 'speech', 'thought', 'shout', 'whisper']);
+const IMAGE_EXT = /^[a-zA-Z0-9._\-/]+\.(png|jpe?g|webp|gif|bmp|svg)$/i;
+const SAFE_ASSET_PATH = /^[a-zA-Z0-9._\-/]+$/;
+const SAFE_FONT_NAME = /^[a-zA-Z0-9 _\.\-]{1,64}$/;
 const FORBIDDEN_KEYS = new Set(['music', 'sfx', 'voice', 'voiceover', 'voice_over', 'narration', 'tts', 'soundtrack', 'song', 'speech', 'lipSync', 'lip_sync', 'audioTrack', 'ambience', 'musicPrompt', 'voicePrompt', 'narrationScript']);
 const CODE_KEYS = new Set(['code', 'script', 'eval', 'js', 'javascript', 'python', 'shell', 'command', 'exec', 'imagePrompt', 'videoPrompt', 'generatedImage', 'videoClip', 'svgRaw', 'rawSvg']);
 
@@ -105,6 +110,43 @@ function validateScene(scene, options) {
     }
   }
 
+  const checkFont = (value, where, id) => {
+    if (value === undefined || value === null || value === '') return;
+    if (typeof value !== 'string' || !SAFE_FONT_NAME.test(value)) push('font_name_invalid', 'font must be a plain font name (letters/numbers/space/._- up to 64 chars)', { sceneId: scene.id, where, id });
+  };
+  checkFont(scene.font, 'scene.font', scene.id);
+  for (const cue of scene.text || []) checkFont(cue && cue.font, 'text.font', cue && cue.id);
+  for (const d of scene.dialogue || []) checkFont(d && d.font, 'dialogue.font', d && d.id);
+  for (const item of scene.presentation || []) checkFont(item && item.font, 'presentation.font', item && item.id);
+  const assetIds = new Set();
+  for (const asset of scene.assets || []) {
+    if (!asset || !asset.id || assetIds.has(asset.id)) push('asset_id', 'duplicate or missing asset id', { sceneId: scene.id });
+    if (asset && asset.id) assetIds.add(asset.id);
+    const file = asset && (asset.file || asset.src);
+    if (!file || typeof file !== 'string') push('asset_file', 'asset needs a local file path', { sceneId: scene.id, assetId: asset && asset.id });
+    else if (/^[a-z]+:|^\/\/|(^|\/)\.\.(\/|$)/i.test(file) || !SAFE_ASSET_PATH.test(file)) push('asset_path_unsafe', 'asset path must be a safe relative path', { sceneId: scene.id, assetId: asset.id });
+    else if (!IMAGE_EXT.test(file)) push('asset_type', 'asset must be a raster image (png/jpg/webp/gif/bmp)', { sceneId: scene.id, assetId: asset.id });
+  }
+  if (scene.dialogue !== undefined && !Array.isArray(scene.dialogue)) push('dialogue_array', 'dialogue must be an array', { sceneId: scene.id });
+  const bubbleIds = new Set();
+  const dialogueDuration = typeof scene.duration === 'number' ? scene.duration : 0;
+  for (const b of scene.dialogue || []) {
+    if (!b || !b.id || bubbleIds.has(b.id)) push('dialogue_id', 'duplicate or missing dialogue id', { sceneId: scene.id });
+    if (b && b.id) bubbleIds.add(b.id);
+    if (!b) continue;
+    if (!b.actor || !actorIds.has(b.actor)) push('dialogue_actor', 'dialogue references unknown actor ' + b.actor, { sceneId: scene.id, dialogueId: b.id });
+    if (typeof b.text !== 'string' || !b.text.trim()) push('dialogue_text', 'dialogue text required', { sceneId: scene.id, dialogueId: b.id });
+    else {
+      const clean = sanitize.sanitizeText(b.text);
+      if (!clean.ok) push('dialogue_text_rejected', clean.reason || 'dialogue rejected', { sceneId: scene.id, dialogueId: b.id });
+    }
+    if (b.lang !== undefined && !['en', 'fa', 'both'].includes(b.lang)) push('dialogue_lang', 'dialogue lang must be en|fa|both', { sceneId: scene.id, dialogueId: b.id });
+    if (b.style !== undefined && !BUBBLE_STYLES.has(b.style) && !BUBBLE_STYLES.has(b.bubble)) push('dialogue_style', 'unsupported bubble style', { sceneId: scene.id, dialogueId: b.id });
+    if (typeof b.at !== 'number' || b.at < -0.001) push('dialogue_at', 'dialogue at must be >= 0', { sceneId: scene.id, dialogueId: b.id });
+    const end = b.end === undefined ? b.at + (b.dur || 3) : b.end;
+    if (typeof end !== 'number' || end <= b.at) push('dialogue_end', 'dialogue end must be after start', { sceneId: scene.id, dialogueId: b.id });
+    if (end > dialogueDuration + 0.5) push('dialogue_bounds', 'dialogue extends past scene duration', { sceneId: scene.id, dialogueId: b.id });
+  }
   const beatIds = new Set();
   const duration = typeof scene.duration === 'number' ? scene.duration : 0;
   let causalBeats = 0;
@@ -176,6 +218,11 @@ function validateScene(scene, options) {
     if (!PRESENTATION_TYPES.has(item.type)) push('presentation_type', 'unknown presentation type ' + item.type, { sceneId: scene.id, itemId: item.id });
     if (typeof item.at !== 'number' || item.at < -0.001 || item.at > duration + 0.5) push('presentation_at', 'presentation at out of range', { sceneId: scene.id, itemId: item.id });
     if (item.dur !== undefined && item.dur <= 0) push('presentation_dur', 'presentation dur must be positive', { sceneId: scene.id, itemId: item.id });
+    if (item.type === 'image') {
+      if (item.asset && !assetIds.has(item.asset)) push('asset_missing', 'image references unknown asset ' + item.asset, { sceneId: scene.id, itemId: item.id });
+      if (item.src && (/^[a-z]+:/i.test(String(item.src)) || /(^|\/)\.\.(\/|$)/.test(String(item.src)))) push('asset_path_unsafe', 'image src must be local', { sceneId: scene.id, itemId: item.id });
+      if (item.filter && typeof item.filter === 'string') push('image_filter_unsafe', 'image filter must be an object', { sceneId: scene.id, itemId: item.id });
+    }
   }
 
   // Anti-repetition: identical non-protected lead actions more than twice in a row.
@@ -246,6 +293,8 @@ function normalizeScene(scene) {
   s.props = s.props || [];
   s.beats = (s.beats || []).map(normalizeBeat);
   s.text = s.text || [];
+  s.dialogue = s.dialogue || [];
+  s.assets = s.assets || [];
   s.presentation = s.presentation || [];
   s.effects = s.effects || [];
   s.transitionIn = s.transitionIn || { type: 'fade', dur: 0.4 };
@@ -259,6 +308,6 @@ function isForbiddenAction(action) {
 }
 
 module.exports = {
-  BEAT_KINDS, TEXT_ROLES, TEXT_LAYOUTS, PRESENTATION_TYPES, FORBIDDEN_KEYS, CODE_KEYS,
+  BEAT_KINDS, TEXT_ROLES, TEXT_LAYOUTS, PRESENTATION_TYPES, BUBBLE_STYLES, FORBIDDEN_KEYS, CODE_KEYS,
   scanAudioFields, validateScene, normalizeScene, repairRepetition, isForbiddenAction, normalizeBeat
 };

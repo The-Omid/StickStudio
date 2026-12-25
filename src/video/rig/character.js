@@ -131,7 +131,12 @@ function drawFace(ctx, solved, expressionName, theme, state, time) {
   ctx.fillStyle = tc.mouth;
   ctx.lineWidth = Math.max(2, r * 0.075);
   const mouth = expr.mouth;
-  if (mouth === 'o') {
+  if (state && state.speaking) {
+    const open = 0.45 + 0.55 * Math.abs(Math.sin(time * 13.5 + ((state.seed || 0) % 7)));
+    ctx.beginPath();
+    ctx.ellipse(mouthX, mouthY + r * 0.02, r * 0.09, r * (0.055 + 0.1 * open), 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (mouth === 'o') {
     ctx.beginPath();
     ctx.ellipse(mouthX, mouthY + r * 0.04, r * 0.10, r * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -246,19 +251,6 @@ function drawCharacter(ctx, state, theme, options) {
   ctx.stroke();
   drawHighlight(ctx, [j.pelvis, j.chest], torsoW, tc.rim, 0.28);
 
-  // Accent chest band (scarf / hoodie collar)
-  const collar = { x: util.lerp(j.chest.x, j.neck.x, 0.35), y: util.lerp(j.chest.y, j.neck.y, 0.35) };
-  ctx.save();
-  ctx.translate(collar.x, collar.y);
-  ctx.rotate(Math.atan2(j.neck.y - j.pelvis.y, j.neck.x - j.pelvis.x) + Math.PI / 2);
-  util.roundedRect(ctx, -H * 0.065, -H * 0.018, H * 0.13, H * 0.034, H * 0.017);
-  ctx.fillStyle = tc.accent;
-  ctx.fill();
-  ctx.lineWidth = outlineW * 0.7;
-  ctx.strokeStyle = tc.outline;
-  ctx.stroke();
-  ctx.restore();
-
   // Front leg
   strokeChain(ctx, [j.hipF, j.kneeF, j.ankleF], limbW, tc.body, tc.outline, outlineW, wobble, seed + 4);
   footChain(j.ankleF, j.toeF, tc.body);
@@ -269,24 +261,10 @@ function drawCharacter(ctx, state, theme, options) {
   drawHand(j.handF, tc.body);
   drawHighlight(ctx, [j.shoulderF, j.elbowF, j.handF], limbW * 0.92, tc.rim, 0.36);
 
-  // Scarf tail (secondary motion)
+  // Characters are intentionally simple and plain: no scarf/cape/collar
+  // accessories are drawn. Only an explicitly requested bag remains optional.
   const accessories = state.accessories || {};
-  if (accessories.scarf !== false) {
-    const neck = j.neck;
-    const speed = state.moving ? 1.9 : 1;
-    const wave = Math.sin(time * 3.2 * speed + seed * 0.13) * H * 0.018;
-    const backX = neck.x - facing * H * 0.03;
-    const tail = [
-      { x: backX, y: neck.y + H * 0.012 },
-      { x: backX - facing * H * 0.085, y: neck.y + H * 0.035 + wave },
-      { x: backX - facing * H * 0.165, y: neck.y + H * 0.06 - wave * 0.8 }
-    ];
-    strokeChain(ctx, tail, H * 0.036, tc.scarf, tc.outline, outlineW * 0.82, wobble, seed + 7);
-    drawHighlight(ctx, tail, H * 0.036, tc.rim, 0.22);
-  }
-
-  // Bag accessory
-  if (accessories.bag) {
+  if (accessories.bag === true) {
     const bx = j.chest.x - facing * H * 0.075;
     const by = j.pelvis.y - H * 0.01;
     ctx.save();

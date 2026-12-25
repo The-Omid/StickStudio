@@ -69,7 +69,7 @@ function doctor() {
   let canvasOk = false; let canvasVersion = null; let canvasError = null;
   try { const c = require('@napi-rs/canvas'); canvasVersion = require('@napi-rs/canvas/package.json').version; canvasOk = typeof c.createCanvas === 'function'; } catch (error) { canvasError = error.message; }
   checks.canvas = { ok: canvasOk, version: canvasVersion, error: canvasError };
-  checks.fonts = { ok: fonts.fontInventory().every((f) => f.present || f.alias === 'SS-Fallback'), inventory: fonts.fontInventory() };
+  checks.fonts = { ok: fonts.fontInventory().every((f) => f.present || f.alias === 'SS-Fallback'), inventory: fonts.fontInventory(), customFolder: fonts.customFonts.customFontDir(), customCount: fonts.customFonts.scanCustomFonts().length };
   checks.persian = persianProbe();
   const cpus = os.cpus();
   checks.system = {

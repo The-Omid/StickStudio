@@ -1,88 +1,137 @@
 # StickStudio
 
-**One prompt or context guide → a finished silent stickman film.** Deterministic 2D animation, 1920×1080, 30 fps, English + Persian, no audio, no image/video generation models.
+**Silent, story-first animation from a prompt, a narration, or a scene script.** Procedural Canvas2D characters and props, minimal modern design, 1920×1080 at 30 fps, English + Persian RTL, zero audio, zero image/video generation models, zero paid APIs.
 
-[Repo](https://github.com/The-Omid/StickStudio) · [Quickstart](docs/quickstart.md) · [API](docs/api.md) · [Docs](docs/README.md) · [MIT](LICENSE)
+[Repo](https://github.com/The-Omid/StickStudio) · [Usage Guide](docs/usage-guide.md) · [Modes](docs/modes.md) · [Agent Tools](docs/agent-tools.md) · [Studio](docs/studio.md) · [Production Skill](skills/stickstudio/SKILL.md) · [Docs](docs/README.md) · [MIT](LICENSE)
 
-## Preview — three visual directions
+---
 
-Click any image to watch the 20-second 1080p preview (MP4, silent).
+## See what it makes
 
-| **Midnight Glass** — cinematic night | **Ink & Paper** — warm editorial | **Signal Pop** — bold data poster |
+| **Pure animation** — no text, day park + office | **Dialogue** — minimal speech boxes, emotions, image processing | **Explainer** — situational story, props carry meaning |
 |:---:|:---:|:---:|
-| [![Midnight Glass](projects/theme-demos/midnight-glass.png)](projects/example-preview-en/output/preview.mp4) | [![Ink & Paper](projects/theme-demos/ink-paper.png)](projects/example-childhood-amnesia/output/preview.mp4) | [![Signal Pop](projects/theme-demos/signal-pop.png)](projects/example-preview-fa/output/preview.mp4) |
-| [▶ Watch English preview](projects/example-preview-en/output/preview.mp4) | [▶ Watch EN preview](projects/example-childhood-amnesia/output/preview.mp4) · [فارسی](projects/example-childhood-amnesia/output/preview-fa.mp4) | [▶ Watch فارسی preview (RTL)](projects/example-preview-fa/output/preview.mp4) |
-| [Contact sheet](projects/example-preview-en/review/preview-contact-sheet.png) | [Contact sheet EN](projects/example-childhood-amnesia/review/preview-contact-sheet.png) · [FA](projects/example-childhood-amnesia/review/preview-fa-contact-sheet.png) | [Contact sheet](projects/example-preview-fa/review/preview-contact-sheet.png) |
+| [![Pure animation preview](docs/previews/example-animation-en.jpg)](projects/example-animation-en/output/preview.mp4) | [![Dialogue preview](docs/previews/example-agent-en.jpg)](projects/example-agent-en/output/preview.mp4) | [![Explainer preview](docs/previews/example-explainer-en.jpg)](projects/example-explainer-en/output/preview.mp4) |
+| **Animation** · 16 s · [▶ Watch](projects/example-animation-en/output/preview.mp4) · [Review](projects/example-animation-en/review/preview-review.html) | **Dialogue** · 20 s · [▶ Watch](projects/example-agent-en/output/preview.mp4) · [Review](projects/example-agent-en/review/preview-review.html) | **Explainer** · 18 s · [▶ Watch](projects/example-explainer-en/output/preview.mp4) · [Review](projects/example-explainer-en/review/preview-review.html) |
 
-**More previews:** [10-minute full-film preview (600 s plan)](projects/example-habits-e2e/output/preview.mp4) · [418 s guide expanded to 600 s](projects/example-childhood-amnesia-expanded/output/preview.mp4) · [Theme contrast audit](projects/theme-demos/contrast-audit.json)
+| **Narration-first (فارسی)** — verbatim RTL captions + source headings | **Presentation (EN)** — pop-ups + captions | **Presentation (فارسی)** — RTL white top title |
+|:---:|:---:|:---:|
+| [![Narration-first Persian preview](docs/previews/example-agent-fa.jpg)](projects/example-agent-fa/output/preview.mp4) | [![Presentation EN preview](docs/previews/example-preview-en.jpg)](projects/example-preview-en/output/preview.mp4) | [![Presentation FA preview](docs/previews/example-preview-fa.jpg)](projects/example-preview-fa/output/preview.mp4) |
+| **Narration-first FA** · 24 s · [▶ Watch](projects/example-agent-fa/output/preview.mp4) · [Review](projects/example-agent-fa/review/preview-review.html) | **Presentation EN** · 20 s · [▶ Watch](projects/example-preview-en/output/preview.mp4) · [Review](projects/example-preview-en/review/preview-review.html) | **Presentation FA** · 20 s · [▶ Watch](projects/example-preview-fa/output/preview.mp4) · [Review](projects/example-preview-fa/review/preview-review.html) |
 
-The 10-minute full film (`600 s`, 18,000 frames) and caches are **not committed** (large). Re-render locally with:
-`npm run studio -- render example-habits-e2e --auto --workers 4`
+| **Context guide (EN)** — 418 s bilingual guide | **Context guide (فارسی)** — same guide, RTL | **Themes** — 3 complete StylePacks |
+|:---:|:---:|:---:|
+| [![Context guide preview](docs/previews/example-childhood-amnesia.jpg)](projects/example-childhood-amnesia/output/preview.mp4) | [![Context guide Persian preview](projects/example-childhood-amnesia/review/keyframes/preview-fa-01-s01.png)](projects/example-childhood-amnesia/output/preview-fa.mp4) | [![Midnight Glass](projects/theme-demos/midnight-glass.png)](projects/theme-demos/midnight-glass.png) |
+| **Context guide** · 20 s · [▶ Watch EN](projects/example-childhood-amnesia/output/preview.mp4) · [▶ فارسی](projects/example-childhood-amnesia/output/preview-fa.mp4) | **Context guide FA** · 20 s · [Review](projects/example-childhood-amnesia/review/preview-review.html) | [Midnight Glass](projects/theme-demos/midnight-glass.png) · [Ink & Paper](projects/theme-demos/ink-paper.png) · [Signal Pop](projects/theme-demos/signal-pop.png) |
 
-## What it does
+Posters are generated from the actual compiled preview scenes with `npm run posters`. Full films and caches are git-ignored.
 
-- **Prompt → film:** `create "topic" --auto` parses topic/language/duration/style, plans story → chapters → scenes → beats, draws every frame procedurally, validates, and renders.
-- **Context guide → high-fidelity film:** `create --context guide.md` anchors on your scenes, timings, bilingual text, goals, and every `Animation direction` bullet (53/53 covered in the golden fixture) and validates coverage.
-- **Minimal wizard:** without `--auto` it asks only missing high-impact questions (≤4 first turn, ≤2 later), each with a default and an `auto` option. Everything auto-filled is recorded as assumptions.
-- **Real animation:** fixed-bone stick rig, analytic 2-bone IK, planted-foot walk/run/sneak gaits, push/pull/press/grab/contact poses, expressive faces, scarf/hair secondary motion, contact shadows. No slideshows.
-- **2026 design system:** 3 full themes as JSON StylePacks, editorial typography, minimal 2-line captions with word highlights, 20 archetypes, 39 emblems + bounded vector props, progressive diagrams/timelines/counters/puzzle/memory bars.
-- **English + Persian:** LTR/RTL layout, Vazirmatn shaping, Persian digits, reading-time pacing (180 wpm EN / 160 wpm FA), glyph/contrast checks. Bilingual guides localize with no replanning.
-- **Preview → review → full render:** 20 s preview plus contact sheet, keyframes, metrics, validation and HTML review packet. Final MP4 is ffprobe-verified (H.264, 1920×1080, 30 fps, `yuv420p`, exact packet count, duration, **0 audio streams**) before replacing output.
-- **Optional text LLM only:** deterministic offline planner works with no API key; an OpenAI-compatible adapter returns JSON data only and falls back safely. No audio, image, video, or paid APIs.
+---
+
+## What is new and different
+
+- **Nothing appears unless you ask.** Four user-controlled modes: **animation** (pure visuals), **dialogue** (minimal speech boxes above speakers), **explainer** (situational story), **presentation** (captions + pop-ups explicitly requested). No invented facts, quotes, captions or titles. If animation-mode text is requested it is large, outlined, pop-styled and collision-free.
+- **Smooth, managed movement.** One movement contract (`src/video/movement.js`) controls walk/run/sneak speeds; compile caps too-fast travel, removes overlapping actor actions and validation rejects teleporting or uneven speed. No more rushing in and stalling.
+- **Plain, readable characters.** Simple capsule stickmen with expressive faces, speaking mouths and clean silhouettes — no scarf/cape or extra collar accessories. Grief, joy, fear, hope, determination and more are expressed through pose and face.
+- **Minimal speech boxes.** Cloud bubbles were replaced by crisp cut-corner boxes with a slim tail that always stops above the speaker's head — never covering the face.
+- **Collision-free in motion.** A deterministic layout engine samples characters along their moving paths and places pop-ups, captions, speech boxes, props and images together. Validation samples densely and fails overlaps across every pair.
+- **Themes never override the scene.** Outdoor daytime locations (park, beach, forest, mountain, street) use a bright daylight look even under dark themes; `timeOfDay: "night"` restores night. Titles are contrast-safe in every theme — pure white on dark backgrounds, including Persian top labels.
+- **Centered, intelligent subtitles.** Persian and English captions are centered inside their minimal reading box, keep correct RTL/LTR bidi order (punctuation at sentence end), and shrink/fit intelligently.
+- **One shape language.** Cards, captions, speech boxes, badges and image frames share a modern cut-corner panel geometry (`panelPath`) instead of generic rounded rectangles.
+- **Custom fonts.** Drop `.ttf/.otf/.woff/.woff2` files in `assets/fonts/custom/` and use the name on a scene, caption, bubble, pop-up or image caption — Node render and browser studio both load them.
+- **Narration-first.** Give the full narration or teaching document; captions stay verbatim and in order, duration is estimated from reading time, light visuals come from the content's own words. No padding, no rewriting.
+- **Agent scene tools.** A documented DirectorScript/scene-tool API (`compose`, `SceneBuilder`, `tools --json`) composes any scene: actors, emotions, locations, props, dialogue, requested text, images with processing, camera and effects. Optional text-only LLM pass follows the same validated data path.
+- **Optional internet assets, fully offline-safe.** Search Openverse or import a URL/local image; safety checks (type, size, SSRF, SVG sanitize), local `assets/` rendering, frames, shapes, reveal, Ken Burns, filters, duotone, tint and meme captions.
+- **Lightweight studio that works.** Clear new-project settings, shared-renderer live preview, element inspector (edit text, nudge, delete, add text/bubble/pop/prop/image, per-scene and per-element fonts), responsive grid, auto-save before preview, and automatic repair so edits save and preview reliably.
+- **One self-contained skill.** [`skills/stickstudio/`](skills/stickstudio/SKILL.md) bundles CLI usage, ordered intake, an automatic clarification gate, narration-first rules, scene tools, design guidelines, asset/font/studio guides, a detailed sample prompt and runnable example files.
+
+---
 
 ## Quick start
 
 ```bash
 git clone https://github.com/The-Omid/StickStudio.git && cd StickStudio
-npm install
-npm run doctor
+npm install && npm run doctor
 
-# Prompt → 10-minute project (auto)
-npm run studio -- create "Why habits defeat us and how to build focus" --auto --id my-film --duration 10m
+# 1. Prompt → visual explainer (no invented text)
+npm run studio -- create "A friend helps Alex take one small step in a park" --mode explainer --auto --id my-story
 
-# 20 s preview + review packet → full silent film
-npm run studio -- preview my-film --seconds 20 --accept
-npm run studio -- render my-film --auto --workers 4
+# 2. Dialogue (minimal speech boxes)
+npm run studio -- create "Alex: I feel stuck today. Sam: Let's take one small step." --mode dialogue --auto --id my-talk
 
-# Context guide (bilingual EN + FA)
-npm run studio -- create --context docs/examples/childhood-amnesia.md --auto --id amnesia
-npm run studio -- preview amnesia --seconds 20 --accept
-npm run studio -- preview amnesia --lang fa --seconds 20 --accept
+# 3. Narration-first (verbatim source, estimated duration)
+npm run studio -- create --narration narration.md --lang fa --auto --id my-narration
 
-# Browser studio (wizard + live 1080p preview)
-npm run start   # → http://127.0.0.1:4173/studio
+# 4. Agent-composed DirectorScript (exact staging)
+npm run studio -- compose docs/examples/sample-agent-en.json --id one-step --preview --seconds 20 --preset ultrafast
+
+# 5. Preview → full silent film
+npm run studio -- preview my-story --seconds 20 --accept --preset ultrafast
+npm run studio -- render my-story --auto --workers 4
+
+# 6. Studio UI
+npm run start   # http://127.0.0.1:4173/studio
 ```
 
-Requires Node ≥ 18, `ffmpeg` + `ffprobe`. `npm run doctor` checks runtime, fonts, Persian shaping, and encoders.
-**Context guide format:** [`docs/context-guide.md`](docs/context-guide.md) · golden fixture [`docs/examples/childhood-amnesia.md`](docs/examples/childhood-amnesia.md) (8 scenes, 418 s, EN+FA, 53 directions + 12 sub-items).
+Requirements: Node ≥18, `ffmpeg` + `ffprobe`. The new step-by-step guide is [`docs/usage-guide.md`](docs/usage-guide.md).
 
-## Samples in this repo
+## Modes at a glance
 
-| Project | Theme | Contents |
+| Mode | On screen by default | Use for |
 |---|---|---|
-| [`example-preview-en`](projects/example-preview-en/) | Midnight Glass | English prompt, 12 min plan, 20 s preview + review |
-| [`example-preview-fa`](projects/example-preview-fa/) | Signal Pop | Persian prompt, RTL, 20 s فارسی preview + review |
-| [`example-childhood-amnesia`](projects/example-childhood-amnesia/) | Ink & Paper | Golden context guide, 418 s, EN + FA previews, 53/53 coverage |
-| [`example-childhood-amnesia-expanded`](projects/example-childhood-amnesia-expanded/) | Ink & Paper | Same guide expanded to 600 s (16 scenes, reconciliation map) |
-| [`example-habits-e2e`](projects/example-habits-e2e/) | Midnight Glass | 10 min / 600 s / 24 scenes plan + preview; full film re-renders locally |
-| [`theme-demos`](projects/theme-demos/) | all | Theme PNGs + contrast audit |
+| `animation` | Nothing — characters, props, setting | Pure animation; large pop-styled text only when requested |
+| `dialogue` | Minimal speech boxes above speakers | Conversations, alternating speakers, listening reactions |
+| `explainer` | No text — setting/props/emotions carry meaning | Situational stories and topic explainers (not slides) |
+| `presentation` | Captions + pop-ups (explicitly opted in) | Slides, cards, diagrams, timelines, recaps |
 
-Full films, caches and film keyframes are git-ignored; previews, plans, storyboards, scenes, validation and preview review pages are kept. Committed preview MP4s are re-encoded at CRF 22 for repo size and re-verified.
+Override per project: `--captions/--no-captions`, `--popups/--no-popups`, `--bubbles/--no-bubbles`, `--text/--no-text`. Details: [`docs/modes.md`](docs/modes.md).
+
+## Custom fonts in 30 seconds
+
+```bash
+cp MyFont-Regular.ttf assets/fonts/custom/
+npm run studio -- scene-edit my-film s01 --edit text:s01-t1:font=MyFont-Regular
+```
+
+Or set `"font": "MyFont"` in a DirectorScript scene, or pick it in the studio's Font selector. Persian and English are both supported; filenames or `assets/fonts/custom/fonts.json` define the names. More: [`docs/usage-guide.md`](docs/usage-guide.md#7-custom-fonts-english-persian-any-text) and `assets/fonts/custom/README.md`.
+
+## Studio for human edits
+
+`npm run start` → `/studio`: open any project, preview live with the shared renderer, edit text/bubbles/pop-ups/images/props/actors, nudge/delete/add elements, choose custom fonts, change project settings, and render preview or full film. Saves auto-repair timing, layout and textless state; preview/render auto-save dirty edits first. Details: [`docs/studio.md`](docs/studio.md).
+
+## Skill for agents
+
+Point an agent at [`skills/stickstudio/SKILL.md`](skills/stickstudio/SKILL.md). It includes an ordered intake flow, automatic clarification gate, narration-first rules, agent scene tools, design and RTL rules, optional assets, custom fonts, studio usage, and an attached sample scenario/prompt at [`skills/stickstudio/assets/sample-prompt.md`](skills/stickstudio/assets/sample-prompt.md), plus runnable JSON/Markdown/image examples.
 
 ## Docs
 
-- [Quickstart](docs/quickstart.md) · [Concepts](docs/concepts.md) · [API](docs/api.md) · [Context guide](docs/context-guide.md)
-- [Design](docs/design.md) · [Design system](docs/architecture/design-system.md) · [Architecture](docs/architecture.md) · [Quality](docs/quality.md)
-- [Implementation log](docs/IMPLEMENTATION_LOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Usage Guide](docs/usage-guide.md) — simplest to most advanced, all capabilities
+- [Quickstart](docs/quickstart.md) · [Concepts](docs/concepts.md) · [Modes](docs/modes.md) · [Agent Tools](docs/agent-tools.md) · [Studio](docs/studio.md)
+- [API](docs/api.md) · [Context Guide](docs/context-guide.md) · [Design](docs/design.md) · [Architecture](docs/architecture.md) · [Quality](docs/quality.md)
+- [Implementation Log](docs/IMPLEMENTATION_LOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Development
 
 ```bash
-npm test              # bundle build + legacy viewer smoke + 31 tests
-npm run verify:done   # tests + docs check + sample ffprobe/packet/audio checks
+npm test              # build bundle + legacy viewer smoke + test suite
+npm run verify:done   # tests + docs check + sample artifact/ffprobe checks
+npm run posters       # regenerate README posters from sample projects
 npm run benchmark     # 1080p render speed
+node scripts/build.js # rebuild dist/stickstudio.js after changing shared modules
 ```
 
-31/31 tests pass; `verify:done` passes 66/66 checks. Maintainer context for future changes: [`AGENTS.md`](AGENTS.md) and [`skills/stickstudio-maintainer/SKILL.md`](skills/stickstudio-maintainer/SKILL.md).
+Maintainer context lives in [`AGENTS.md`](AGENTS.md) and [`skills/stickstudio-maintainer/SKILL.md`](skills/stickstudio-maintainer/SKILL.md).
+
+## Samples in this repo
+
+| Project | Type | Preview |
+|---|---|---|
+| [`example-animation-en`](projects/example-animation-en/) | Pure animation, no text | [preview.mp4](projects/example-animation-en/output/preview.mp4) |
+| [`example-agent-en`](projects/example-agent-en/) | Dialogue with speech boxes, image processing, pop text | [preview.mp4](projects/example-agent-en/output/preview.mp4) |
+| [`example-explainer-en`](projects/example-explainer-en/) | Situational explainer, no text | [preview.mp4](projects/example-explainer-en/output/preview.mp4) |
+| [`example-agent-fa`](projects/example-agent-fa/) | Narration-first Persian RTL with verbatim captions + source headings | [preview.mp4](projects/example-agent-fa/output/preview.mp4) |
+| [`example-preview-en`](projects/example-preview-en/) | Presentation EN | [preview.mp4](projects/example-preview-en/output/preview.mp4) |
+| [`example-preview-fa`](projects/example-preview-fa/) | Presentation فارسی | [preview.mp4](projects/example-preview-fa/output/preview.mp4) |
+| [`example-childhood-amnesia`](projects/example-childhood-amnesia/) | Golden bilingual context guide (418 s) | [EN preview](projects/example-childhood-amnesia/output/preview.mp4) · [FA preview](projects/example-childhood-amnesia/output/preview-fa.mp4) |
+| [`theme-demos`](projects/theme-demos/) | Three theme stills + contrast audit | [PNGs](projects/theme-demos/) |
 
 MIT licensed. Third-party notices and OFL font licenses: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

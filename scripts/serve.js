@@ -15,7 +15,7 @@ const host = process.env.HOST || '127.0.0.1';
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.miobject': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.ico': 'image/x-icon',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.bmp': 'image/bmp', '.ico': 'image/x-icon',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2',
   '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8'
 };
@@ -80,7 +80,7 @@ function projectPayload(id) {
   const width = (project.render && project.render.width) || 1920;
   const height = (project.render && project.render.height) || 1080;
   let compiledScenes = [];
-  try { compiledScenes = video.scene.compile.compileScenes(scenes, { fps, width, height }); } catch (error) { compiledScenes = []; }
+  try { compiledScenes = video.scene.compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root }); } catch (error) { compiledScenes = []; }
   const relUrl = (p) => p && fs.existsSync(p) ? '/projects/' + id + '/' + path.relative(bundle.paths.root, p).replace(/\\/g, '/') : null;
   const reviewFiles = {};
   if (fs.existsSync(bundle.paths.reviewDir)) {
@@ -91,8 +91,13 @@ function projectPayload(id) {
     project,
     brief,
     story,
-    scenes: scenes.map((s) => ({ id: s.id, title: s.title, chapterId: s.chapterId, chapterTitle: s.chapterTitle, duration: s.duration, summary: s.summary, setting: s.setting, context: s.context && s.context.coverage ? { coverage: s.context.coverage } : null })),
+    scenes,
+    sceneSummaries: scenes.map((s) => ({ id: s.id, title: s.title, chapterId: s.chapterId, chapterTitle: s.chapterTitle, duration: s.duration, summary: s.summary, setting: s.setting, mode: s.mode, textless: s.textless, context: s.context && s.context.coverage ? { coverage: s.context.coverage } : null })),
     compiledScenes,
+    mode: project.mode || brief.mode || null,
+    features: project.features || brief.features || null,
+    inputType: project.inputType || brief.inputType || null,
+    assets: (project.assets || []).map((a) => Object.assign({}, a, { url: relUrl(path.join(bundle.paths.root, a.file)) })),
     theme: project.theme || brief.theme,
     activeLocale: project.activeLocale || brief.locale,
     locales: [brief.locale].concat(brief.secondaryLocale ? [brief.secondaryLocale] : []),
@@ -124,7 +129,11 @@ async function handleApi(req, res, pathname) {
         const opts = {
           prompt: body.prompt, context: body.context, contextPath: body.contextPath, auto: Boolean(body.auto),
           locale: body.locale || body.lang, durationSec: body.durationSec !== undefined ? body.durationSec : body.duration,
-          stylePack: body.stylePack || body.style || body.theme, audience: body.audience, title: body.title, id: body.id, mock: true
+          stylePack: body.stylePack || body.style || body.theme, audience: body.audience, title: body.title, id: body.id, mock: true,
+          mode: body.mode, features: body.features, captions: body.captions, popups: body.popups, bubbles: body.bubbles, text: body.text, chrome: body.chrome,
+          noCaptions: body.noCaptions, noPopups: body.noPopups, noBubbles: body.noBubbles, noText: body.noText,
+          narration: body.narration, narrationPath: body.narrationPath, sourcePath: body.sourcePath,
+          director: body.director, directorPath: body.directorPath, allowNetwork: body.allowNetwork !== false
         };
         if (opts.durationSec !== undefined) opts.durationSec = core.parseDurationOption(opts.durationSec);
         const result = await core.create(opts);
@@ -137,17 +146,18 @@ async function handleApi(req, res, pathname) {
       if (pathname === '/api/confirm') {
         const result = await core.confirmBrief(body.id, body.edits || {}, { auto: Boolean(body.auto) });
         if (body.plan) {
-          const plan = await core.planProject(body.id, { auto: true, mock: true });
+          const plan = await core.planProject(body.id, { auto: true, mock: body.mock === undefined ? true : body.mock, allowNetwork: body.allowNetwork !== false });
           return sendJson(res, 200, Object.assign({}, result, { plan: { ok: plan.ok, scenes: plan.scenesCount, durationSec: plan.durationSec, validation: plan.validation } }));
         }
         return sendJson(res, 200, result);
       }
       if (pathname === '/api/plan') {
-        const plan = await core.planProject(body.id, { auto: true, mock: true });
+        const plan = await core.planProject(body.id, { auto: true, mock: body.mock === undefined ? true : body.mock, allowNetwork: body.allowNetwork !== false });
         return sendJson(res, 200, { ok: plan.ok, projectId: body.id, scenes: plan.scenesCount, durationSec: plan.durationSec, validation: plan.validation });
       }
       if (pathname === '/api/preview') {
         const args = ['preview', body.id, '--seconds', String(body.seconds || 20), '--accept', '--workers', String(body.workers || 1)];
+        args.push('--preset', body.preset || 'ultrafast');
         if (body.locale) args.push('--lang', body.locale);
         const job = startJob('preview', args);
         return sendJson(res, 200, { ok: true, jobId: job.id });
@@ -158,6 +168,25 @@ async function handleApi(req, res, pathname) {
         if (body.preset) args.push('--preset', body.preset);
         const job = startJob('render', args);
         return sendJson(res, 200, { ok: true, jobId: job.id });
+      }
+      if (pathname === '/api/compose') {
+        const result = await core.compose(body.script || body.director, Object.assign({
+          id: body.id, title: body.title, locale: body.locale || body.lang, stylePack: body.stylePack || body.style || body.theme,
+          auto: body.auto !== false, mock: true, allowNetwork: body.allowNetwork !== false
+        }, body.options || {}));
+        return sendJson(res, 200, result);
+      }
+      if (pathname === '/api/scene/save') {
+        const result = await core.saveSceneRevision(body.id, body.sceneId, body.scene, { force: Boolean(body.force), locale: body.locale });
+        return sendJson(res, 200, result);
+      }
+      if (pathname === '/api/scene/edit') {
+        const result = await core.applySceneEdit(body.id, body.sceneId, body.operations || body.op, { force: Boolean(body.force), locale: body.locale });
+        return sendJson(res, 200, result);
+      }
+      if (pathname === '/api/asset/add') {
+        const result = await core.addAsset(body.id, body);
+        return sendJson(res, 200, result);
       }
       if (pathname === '/api/localize') {
         const r = await core.localize(body.id, { locale: body.locale });
@@ -177,6 +206,14 @@ async function handleApi(req, res, pathname) {
     if (pathname === '/api/health') return sendJson(res, 200, { ok: true, version: StickStudio.version, renderer: 'node-canvas', audio: false });
     if (pathname === '/api/projects') return sendJson(res, 200, { ok: true, projects: core.list() });
     if (pathname === '/api/themes') return sendJson(res, 200, { ok: true, themes: video.theme.list().map((id) => { const t = video.theme.get(id); return { id, name: t.name, description: t.description }; }) });
+    if (pathname === '/api/fonts') {
+      const customFonts = require('../src/video/custom-fonts');
+      return sendJson(res, 200, {
+        ok: true,
+        folder: 'assets/fonts/custom',
+        fonts: customFonts.scanCustomFonts().map((f) => ({ name: f.name, file: f.file, weight: f.weight, style: f.style, locale: f.locale, url: '/assets/fonts/custom/' + encodeURIComponent(f.file) }))
+      });
+    }
     const mProj = pathname.match(/^\/api\/project\/([^/]+)$/);
     if (mProj) return sendJson(res, 200, Object.assign({ ok: true }, projectPayload(decodeURIComponent(mProj[1]))));
     const mJob = pathname.match(/^\/api\/job\/([^/]+)$/);

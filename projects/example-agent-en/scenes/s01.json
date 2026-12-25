@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "One Small Step",
+  "title": "The Park",
+  "duration": 11,
+  "summary": "Alex feels stuck; Sam offers a small next step in a morning park.",
+  "setting": "park",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 2448861416,
+  "locked": false,
+  "mode": "dialogue",
+  "features": {
+    "captions": false,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 11,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 560,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "sad",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "sam",
+      "castId": "Sam",
+      "name": "Sam",
+      "role": "support",
+      "start": {
+        "x": 1340,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "hopeful",
+        "height": 345,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-cloud-1",
+      "kind": "cloud",
+      "x": 620,
+      "y": 190,
+      "scale": 1.1,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-sun",
+      "kind": "sun",
+      "x": 1640,
+      "y": 150,
+      "scale": 0.55,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.2,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "open"
+      },
+      "description": "alex gestures"
+    },
+    {
+      "id": "s01-b7",
+      "at": 0.35,
+      "dur": 1,
+      "kind": "action",
+      "actor": "sam",
+      "action": "gesture",
+      "params": {
+        "style": "open"
+      },
+      "description": "sam gestures"
+    },
+    {
+      "id": "s01-b2",
+      "at": 1.3,
+      "dur": 1.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "grieve",
+      "params": {},
+      "description": "alex grieves"
+    },
+    {
+      "id": "s01-b3",
+      "at": 3.2,
+      "dur": 0.95,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "sam"
+      },
+      "description": "alex lookAts toward sam"
+    },
+    {
+      "id": "s01-b8",
+      "at": 4.1,
+      "dur": 1.15,
+      "kind": "action",
+      "actor": "sam",
+      "action": "point",
+      "params": {
+        "target": "alex"
+      },
+      "description": "sam points toward alex"
+    },
+    {
+      "id": "s01-b9",
+      "at": 6.5,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "sam",
+      "action": "nod",
+      "params": {},
+      "description": "sam nods"
+    },
+    {
+      "id": "s01-b4",
+      "at": 6.9,
+      "dur": 0.65,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {},
+      "description": "alex nods"
+    },
+    {
+      "id": "s01-b10",
+      "at": 7.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "sam",
+      "action": "gesture",
+      "params": {
+        "style": "open"
+      },
+      "description": "sam gestures"
+    },
+    {
+      "id": "s01-b5",
+      "at": 8.25,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "smile",
+      "params": {},
+      "description": "alex smiles"
+    },
+    {
+      "id": "s01-b6",
+      "at": 9.65,
+      "dur": 0.75,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 680
+      },
+      "description": "alex walkTos"
+    },
+    {
+      "id": "s01-b11",
+      "at": 9.8,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "sam",
+      "action": "nod",
+      "params": {},
+      "description": "sam nods"
+    }
+  ],
+  "text": [],
+  "dialogue": [
+    {
+      "id": "s01-d1",
+      "actor": "alex",
+      "text": "I feel stuck today. Everything seems too big.",
+      "at": 1.3,
+      "end": 4.1,
+      "lang": "en",
+      "style": "box",
+      "bubble": "box"
+    },
+    {
+      "id": "s01-d2",
+      "actor": "sam",
+      "text": "Take a breath. We only need one small step.",
+      "at": 4.2,
+      "end": 7.3,
+      "lang": "en",
+      "style": "box",
+      "bubble": "box"
+    },
+    {
+      "id": "s01-d3",
+      "actor": "alex",
+      "text": "You are right. Let us start with one thing.",
+      "at": 7.5,
+      "end": 10.5,
+      "lang": "en",
+      "style": "box",
+      "bubble": "box"
+    }
+  ],
+  "assets": [
+    {
+      "id": "morning-photo",
+      "file": "assets/morning-photo-ca2ce2a7.png",
+      "alt": "Morning park with a bench and lamp post",
+      "width": 900,
+      "height": 600
+    }
+  ],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

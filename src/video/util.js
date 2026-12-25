@@ -151,6 +151,17 @@ function luminance(hex) {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 
+function bestInk(bg, preferred, min) {
+  const target = min === undefined ? 7 : min;
+  const darkBg = luminance(bg) < 0.4;
+  const candidate = preferred || (darkBg ? '#ffffff' : '#101418');
+  if (darkBg) return '#ffffff';
+  if (contrastRatio(candidate, bg) >= target) return candidate;
+  const white = '#ffffff';
+  const black = '#0b0f14';
+  return contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+}
+
 function contrastRatio(a, b) {
   const la = luminance(a);
   const lb = luminance(b);
@@ -184,6 +195,6 @@ function distance(a, b) {
 
 module.exports = {
   clamp, lerp, clamp01, invLerp, ease, EASE, hashString, rng, seedFrom, pick, shuffle, clone,
-  parseTime, formatTime, formatClock, hexToRgb, rgbToHex, mixHex, rgba, luminance, contrastRatio,
+  parseTime, formatTime, formatClock, hexToRgb, rgbToHex, mixHex, rgba, luminance, contrastRatio, bestInk,
   roundedRect, lerpPoint, distance
 };

@@ -5,6 +5,8 @@ const dsl = require('./dsl');
 const actionsReg = require('../registry/actions');
 const propsReg = require('../registry/props');
 const timing = require('../timing');
+const layoutLib = require('../layout');
+const movement = require('../movement');
 
 class SceneCompileError extends Error {
   constructor(sceneId, errors) {
@@ -162,7 +164,46 @@ function resolveActions(scene, options) {
         }
         compiledTargets.push({ actorId: actor.id, beatId: a.beatId, action: a.action, x: p.x, y: p.y });
       }
+      if (movement.isTravel(a.action)) {
+        const mode = movement.modeOf(a.action);
+        const dist = movement.travelDistance(a.action, p, height, p.fromX);
+        const nominal = Math.max(0.3, dist / Math.max(1, movement.speedFor(mode, height, false)));
+        const minDur = Math.max(0.22, dist / Math.max(1, movement.speedFor(mode, height, true)));
+        const roundedNominal = Math.round(nominal * 1000) / 1000;
+        const roundedMin = Math.round(minDur * 1000) / 1000;
+        if (!a.dur || a.dur <= 0) a.dur = roundedNominal;
+        else if (a.dur < roundedMin) a.dur = roundedMin;
+        p.travelMode = mode;
+        p.distance = Math.round(dist * 1000) / 1000;
+      }
       timelineSpan.push({ at: a.at, end: a.at + a.dur, action: a.action });
+    }
+    // Normalize overlaps for this actor. evaluateActor plays one action at a
+    // time, so overlapping actions would otherwise be ignored and snap the
+    // body when the earlier action ends:
+    //  - a non-travel action is trimmed to finish before the next starts
+    //  - a travel action keeps its speed-capped duration and later beats shift
+    //    after the arrival (no teleporting / no swallowed action).
+    let guard = 0;
+    for (let i = 0; i < list.length - 1; i++) {
+      const cur = list[i];
+      let next = list[i + 1];
+      const curEnd = cur.at + Math.max(0.12, cur.dur || 0.5);
+      if (curEnd <= next.at + 0.001) continue;
+      if (movement.isTravel(cur.action)) {
+        const delta = curEnd - next.at + 0.025;
+        for (let j = i + 1; j < list.length; j++) list[j].at = Math.round((list[j].at + delta) * 1000) / 1000;
+      } else {
+        const gap = next.at - cur.at;
+        if (gap > 0.14) {
+          cur.dur = Math.max(0.12, Math.round((gap - 0.015) * 1000) / 1000);
+        } else {
+          const delta = 0.16 - gap;
+          for (let j = i + 1; j < list.length; j++) list[j].at = Math.round((list[j].at + delta) * 1000) / 1000;
+        }
+      }
+      i = -1; // restart pass after any shift/trim so the timeline stays consistent
+      if (++guard > 400) break;
     }
   }
 
@@ -321,6 +362,14 @@ function compileScene(input, options) {
     if (!check.ok) throw new SceneCompileError(scene.id, check.errors);
   }
 
+  let layoutMoves = [];
+  try {
+    const laid = layoutLib.resolveSceneLayout(scene, { theme: opts.theme, width, height });
+    scene = laid.scene;
+    layoutMoves = laid.moves || [];
+  } catch (error) {
+    layoutMoves = [];
+  }
   const anchors = buildAnchors(scene);
   const resolved = resolveActions(scene, opts);
   const props = resolvePropActions(scene, resolved.extraPropActions);
@@ -333,7 +382,7 @@ function compileScene(input, options) {
     return {
       id: actor.id, castId: actor.castId, role: actor.role || 'lead',
       start, actions: (resolved.actorActions[actor.id] || []).sort((a, b) => a.at - b.at),
-      accessories: actor.accessories || start.accessories || { scarf: true, hair: true, bag: false },
+      accessories: actor.accessories || start.accessories || { scarf: false, hair: true, bag: false },
       z: start.z,
       color: actor.color || null,
       seed: actor.seed === undefined ? (util.hashString(actor.id) % 1000) : actor.seed
@@ -343,7 +392,19 @@ function compileScene(input, options) {
     start: util.clamp(cue.start, 0, scene.duration),
     end: util.clamp(cue.end, 0.1, scene.duration)
   })).sort((a, b) => a.start - b.start);
+  const dialogue = (scene.dialogue || []).map((d) => Object.assign({}, d, {
+    at: util.clamp(d.at === undefined ? 0 : d.at, 0, scene.duration),
+    end: util.clamp(d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end, 0.1, scene.duration),
+    lang: d.lang || 'both'
+  })).sort((a, b) => a.at - b.at);
   const presentation = scene.presentation.map((item) => Object.assign({}, item)).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const assets = (scene.assets || []).map((a) => Object.assign({}, a));
+  const sceneFont = scene.font || null;
+  if (sceneFont) {
+    for (const cue of text) if (!cue.font) cue.font = sceneFont;
+    for (const d of dialogue) if (!d.font) d.font = sceneFont;
+    for (const item of presentation) if (!item.font) item.font = sceneFont;
+  }
 
   const compiled = {
     schemaVersion: 1,
@@ -368,6 +429,10 @@ function compileScene(input, options) {
     props,
     beats: scene.beats.slice().sort((a, b) => a.at - b.at),
     text,
+    dialogue,
+    assets,
+    assetsBase: opts.assetsBase || '',
+    font: sceneFont,
     presentation,
     effects,
     transitionIn: scene.transitionIn,
@@ -376,6 +441,13 @@ function compileScene(input, options) {
     context: scene.context || null,
     layout: scene.layout || null,
     textless: scene.textless === true,
+    chromeEnabled: scene.chrome === false ? false : scene.textless !== true,
+    weather: scene.weather || null,
+    timeOfDay: scene.timeOfDay || null,
+    mode: scene.mode || null,
+    features: scene.features || null,
+    environment: scene.environment === undefined ? true : scene.environment,
+    layoutMoves,
     reachIssues: resolved.reachIssues,
     targets: resolved.compiledTargets,
     warnings: check.warnings,

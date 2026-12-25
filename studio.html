@@ -5,569 +5,920 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StickStudio — Animation Wizard</title>
 <style>
-@font-face { font-family: 'SS-Display'; src: url('/assets/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'SS-Body'; src: url('/assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'SS-Fa'; src: url('/assets/fonts/Vazirmatn-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'SS-FaSemi'; src: url('/assets/fonts/Vazirmatn-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'SS-FaBold'; src: url('/assets/fonts/Vazirmatn-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-:root {
-  --bg: #070b16; --bg2: #0c1326; --panel: rgba(16, 24, 44, 0.86); --panel2: rgba(22, 32, 58, 0.9);
-  --line: rgba(128, 150, 200, 0.22); --line2: rgba(128, 150, 200, 0.38);
-  --ink: #f4f0e6; --body: #c9d5ee; --muted: #8798ba;
-  --cyan: #5eead4; --amber: #fbbf24; --violet: #8b9cf9; --rose: #fb7185; --green: #34d399;
-  --radius: 18px; --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --sans: 'SS-Body', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-  --display: 'SS-Display', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body {
-  background:
-    radial-gradient(1100px 620px at 84% -8%, rgba(94, 234, 212, 0.10), transparent 62%),
-    radial-gradient(900px 600px at 4% 102%, rgba(251, 191, 36, 0.08), transparent 60%),
-    var(--bg);
-  color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; overflow: hidden;
-}
-button, input, select, textarea { font-family: inherit; font-size: 13px; color: var(--ink); }
-a { color: var(--cyan); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.topbar {
-  height: 62px; display: flex; align-items: center; gap: 16px; padding: 0 22px;
-  border-bottom: 1px solid var(--line); background: rgba(7, 11, 22, 0.72); backdrop-filter: blur(14px);
-  position: relative; z-index: 5;
-}
-.brand { display: flex; align-items: baseline; gap: 10px; letter-spacing: 0.02em; }
-.brand b { font-family: var(--serif); font-size: 24px; font-weight: 600; }
-.brand span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; }
-.topbar .spacer { flex: 1; }
-.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; color: var(--body); background: rgba(255,255,255,0.03); }
-.badge.ok { border-color: rgba(52, 211, 153, 0.4); color: var(--green); }
-.badge.warn { border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
-.badge.bad { border-color: rgba(251, 113, 133, 0.45); color: var(--rose); }
-.layout { display: grid; grid-template-columns: 330px minmax(0, 1fr) 360px; height: calc(100vh - 62px); }
-.col { overflow-y: auto; padding: 18px; }
-.col.left { border-right: 1px solid var(--line); background: rgba(9, 14, 28, 0.55); }
-.col.right { border-left: 1px solid var(--line); background: rgba(9, 14, 28, 0.55); }
-.col.center { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px; overflow-y: auto; }
-h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0 0 10px; letter-spacing: 0.01em; }
-h2 { font-size: 20px; }
-h3 { font-size: 16px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 18px 40px -28px rgba(0,0,0,0.8); }
-.card + .card { margin-top: 14px; }
-.card h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.card h3 .num { color: var(--cyan); font-family: var(--display); font-size: 12px; opacity: 0.9; }
-label.f { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 10px 0 5px; }
-textarea, input[type=text], input[type=number], select {
-  width: 100%; background: rgba(6, 10, 20, 0.72); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none;
-}
-textarea { min-height: 88px; resize: vertical; line-height: 1.55; }
-textarea:focus, input:focus, select:focus { border-color: rgba(94, 234, 212, 0.62); box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.10); }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--body); font-size: 12px; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 10px 14px; cursor: pointer;
-  border: 1px solid var(--line2); background: rgba(255,255,255,0.04); color: var(--ink); transition: all 0.16s ease; font-weight: 600;
-}
-.btn:hover { border-color: var(--cyan); background: rgba(94, 234, 212, 0.08); }
-.btn.primary { background: linear-gradient(180deg, rgba(94,234,212,0.92), rgba(52,196,178,0.9)); color: #05151a; border-color: transparent; }
-.btn.primary:hover { filter: brightness(1.06); }
-.btn.amber { background: linear-gradient(180deg, rgba(251,191,36,0.92), rgba(230,166,20,0.92)); color: #1b1203; border-color: transparent; }
-.btn.wide { width: 100%; margin-top: 12px; }
-.btn.small { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.project-list { display: flex; flex-direction: column; gap: 8px; }
-.project-item { border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; cursor: pointer; background: rgba(255,255,255,0.02); }
-.project-item:hover { border-color: rgba(94, 234, 212, 0.5); }
-.project-item.active { border-color: var(--cyan); background: rgba(94, 234, 212, 0.07); }
-.project-item b { display: block; font-size: 13px; font-weight: 600; }
-.project-item span { color: var(--muted); font-size: 11px; }
-.stage-wrap { position: relative; background: #03060d; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px -40px #000; }
-#stageCanvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #050912; }
-.stage-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--muted); text-align: center; padding: 30px; pointer-events: none; }
-.stage-empty b { font-family: var(--serif); font-weight: 600; font-size: 22px; color: var(--ink); }
-.controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.controls .grow { flex: 1; min-width: 140px; }
-input[type=range] { width: 100%; accent-color: var(--cyan); }
-.mono { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; }
-.time { color: var(--body); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
-.video-box video { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; }
-.tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-.tab { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.03); color: var(--body); }
-.tab.active { border-color: var(--cyan); color: var(--cyan); }
-.kv { display: grid; grid-template-columns: 108px 1fr; gap: 6px 10px; font-size: 12.5px; }
-.kv dt { color: var(--muted); }
-.kv dd { margin: 0; color: var(--body); word-break: break-word; }
-.checks { display: flex; flex-direction: column; gap: 5px; }
-.checkrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 4px 0; border-bottom: 1px dashed rgba(128,150,200,0.14); }
-.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-.dot.ok { background: var(--green); } .dot.bad { background: var(--rose); } .dot.na { background: var(--muted); }
-.scene-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; padding-right: 2px; }
-.scene-item { display: flex; justify-content: space-between; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 7px 9px; cursor: pointer; background: rgba(255,255,255,0.02); }
-.scene-item:hover { border-color: var(--line2); }
-.scene-item.active { border-color: rgba(94, 234, 212, 0.5); background: rgba(94, 234, 212, 0.06); }
-.scene-item b { font-size: 12px; font-weight: 600; display: block; }
-.scene-item span { font-size: 11px; color: var(--muted); }
-.assumptions { margin: 6px 0 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
-.question { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: rgba(255,255,255,0.02); }
-.question p { margin: 0 0 6px; font-weight: 600; font-size: 13px; }
-.question .why { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
-.option-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-.chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; background: rgba(255,255,255,0.03); }
-.chip.sel { border-color: var(--cyan); color: var(--cyan); background: rgba(94,234,212,0.08); }
-.toast { position: fixed; right: 22px; bottom: 22px; background: var(--panel2); border: 1px solid var(--line2); color: var(--ink); padding: 12px 16px; border-radius: 14px; z-index: 30; max-width: 460px; display: none; box-shadow: 0 20px 50px -20px #000; }
-.toast.show { display: block; }
-.jobbar { display: none; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.07); border-radius: 12px; font-size: 12px; color: var(--amber); }
-.jobbar.show { display: flex; }
-.spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.3); border-top-color: var(--amber); animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.rtl { direction: rtl; text-align: right; }
-@media (max-width: 1280px) { .layout { grid-template-columns: 300px minmax(0, 1fr); } .col.right { display: none; } }
-@media (max-width: 900px) { .layout { display: block; height: auto; overflow: visible; } body { overflow: auto; } .col { overflow: visible; height: auto; } .col.left { border-right: none; border-bottom: 1px solid var(--line); } .col.center { padding: 16px; } }
+  :root { --bg:#080d18; --panel:#111a2e; --panel2:#16223c; --line:#26344f; --ink:#eef3ff; --muted:#93a4c4; --accent:#5eead4; --accent2:#fbbf24; --danger:#fb7185; --ok:#34d399; --radius:14px; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:radial-gradient(1200px 600px at 20% -10%, #14243f 0%, var(--bg) 55%); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:linear-gradient(180deg,#1a2944,#131f35); color:var(--ink); border-radius:9px; padding:7px 12px; transition:border-color .15s, background .15s, transform .05s; }
+  button:hover { border-color:var(--accent); background:linear-gradient(180deg,#1e3050,#16253f); }
+  button:active { transform:translateY(1px); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button[disabled] { opacity:.55; cursor:wait; }
+  button.primary { background:var(--accent); color:#062029; border-color:transparent; font-weight:650; }
+  button.danger { color:var(--danger); border-color:#4a2330; }
+  button.ghost { background:transparent; }
+  button.small { padding:3px 7px; font-size:12px; border-radius:7px; }
+  input, select, textarea { background:#0b1324; border:1px solid var(--line); border-radius:8px; padding:7px 9px; width:100%; }
+  textarea { resize:vertical; min-height:62px; line-height:1.5; }
+  input[dir="auto"], textarea[dir="auto"], .bidi { font-family:"SS-Fa","Vazirmatn",system-ui,sans-serif; unicode-bidi:plaintext; text-align:start; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:0; }
+  .row > .shrink { flex:0 0 auto; min-width:auto; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); background:rgba(8,13,24,.85); position:sticky; top:0; z-index:10; backdrop-filter:blur(8px); }
+  .brand { display:flex; align-items:baseline; gap:10px; }
+  .brand h1 { margin:0; font-size:19px; letter-spacing:.2px; }
+  .brand span { color:var(--muted); font-size:12px; }
+  main { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:calc(100vh - 52px); max-width:1880px; margin:0 auto; }
+  aside { border-right:1px solid var(--line); padding:16px; overflow:auto; position:sticky; top:53px; height:calc(100vh - 53px); }
+  .panel { background:rgba(17,26,46,.82); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+  aside .panel { margin-bottom:12px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 10px; }
+  h3 { font-size:13px; margin:0; }
+  .project-item { display:block; width:100%; text-align:left; padding:9px 10px; margin-bottom:6px; border-radius:10px; }
+  .project-item.active { border-color:var(--accent); background:#12283a; }
+  .project-item small { display:block; color:var(--muted); margin-top:2px; }
+  #workspace { padding:18px; min-width:0; }
+  .create-panel { max-width:860px; }
+  .mode-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
+  .mode-card { border:1px solid var(--line); background:#0b1324; border-radius:10px; padding:9px; text-align:left; }
+  .mode-card b { display:block; }
+  .mode-card small { color:var(--muted); font-size:11px; line-height:1.35; display:block; margin-top:3px; }
+  .mode-card.active { border-color:var(--accent); background:#11283a; }
+  .checks { display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; }
+  .checks label { display:flex; gap:6px; align-items:center; margin:0; color:var(--ink); font-size:13px; }
+  .checks input { width:auto; }
+  details { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; }
+  summary { cursor:pointer; color:var(--muted); font-size:12px; }
+  .project-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
+  .project-head h2 { margin:0; color:var(--ink); font-size:17px; text-transform:none; letter-spacing:0; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; }
+  .badge { font-size:11px; padding:2px 8px; border-radius:999px; background:#172a45; color:var(--muted); border:1px solid var(--line); }
+  .badge.ok { color:var(--ok); border-color:#1d4a3b; }
+  .badge.bad { color:var(--danger); border-color:#4a2330; }
+  .editor-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(340px,.8fr); gap:16px; align-items:start; }
+  .editor-grid > * { min-width:0; }
+  .side-col .panel { position:sticky; top:68px; max-height:calc(100vh - 86px); overflow:auto; scrollbar-width:thin; }
+  .canvas-wrap { padding:8px; background:#050912; }
+  canvas#previewCanvas { width:100%; aspect-ratio:16/9; display:block; border-radius:9px; background:#050912; }
+  .transport { margin-top:10px; }
+  .transport input[type=range] { flex:1; }
+  .scene-strip { margin-top:10px; display:flex; gap:6px; overflow:auto; padding-bottom:2px; }
+  .scene-pill { flex:0 0 auto; padding:6px 10px; border-radius:9px; border:1px solid var(--line); background:#0b1324; text-align:left; font-size:12px; }
+  .scene-pill.active { border-color:var(--accent); background:#12283a; }
+  .scene-pill small { display:block; color:var(--muted); }
+  .outputs { margin-top:10px; }
+  .outputs video { width:100%; border-radius:10px; margin-top:8px; background:#000; border:1px solid var(--line); }
+  .side-col { min-width:0; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button.active { border-color:var(--accent); color:var(--accent); }
+  .element { border:1px solid var(--line); background:linear-gradient(180deg,#0d172a,#0a1222); border-radius:10px; padding:10px; margin-bottom:9px; transition:border-color .15s; }
+  .element:hover { border-color:#36507a; }
+  .scene-tools { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 4px; }
+  .add-tools { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:8px 0 10px; }
+  .add-tools .row { gap:6px; }
+  .add-tools button { padding:6px 8px; font-size:12px; text-align:center; }
+  .pill-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .field-note { color:var(--muted); font-size:11px; margin-top:3px; }
+  .element-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .element-head code { color:var(--accent); font-size:11px; }
+  .subhead { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:12px 0 6px; }
+  .nudge { display:inline-flex; gap:3px; }
+  .nudge button { padding:2px 6px; }
+  .hint { color:var(--muted); font-size:12px; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#10253a; border:1px solid var(--accent); color:var(--ink); padding:9px 14px; border-radius:10px; z-index:50; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  .errors { color:var(--danger); font-size:12px; margin-top:6px; white-space:pre-wrap; }
+  .job { font-size:12px; color:var(--accent2); margin-top:6px; }
+  [hidden] { display:none !important; }
+  @media (max-width: 1320px) { .editor-grid { grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr); gap:12px; } }
+  @media (max-width: 1050px) {
+    main { grid-template-columns:1fr; }
+    aside { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); padding:12px 16px; }
+    aside .panel { margin-bottom:10px; }
+    #projects { display:flex; gap:8px; overflow:auto; padding-bottom:4px; }
+    .project-item { flex:0 0 210px; margin-bottom:0; }
+    .editor-grid { grid-template-columns:1fr; }
+    .side-col .panel { position:static; max-height:none; }
+    .mode-grid { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width: 720px) {
+    header { padding:10px 12px; gap:8px; flex-wrap:wrap; }
+    .brand span { display:none; }
+    #workspace { padding:12px; }
+    .panel { padding:12px; }
+    .mode-grid { grid-template-columns:1fr; }
+    .project-head { align-items:flex-start; }
+    .project-head .row { width:100%; }
+    .project-head .row button { flex:1; }
+    .scene-tools, .add-tools { grid-template-columns:1fr; }
+    .row { gap:6px; }
+    .transport .row:first-child { flex-wrap:wrap; }
+    .transport input[type=range] { flex:1 1 100%; }
+    .element-head { flex-wrap:wrap; }
+    .tabs button { flex:1; }
+  }
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><b>StickStudio</b><span>Silent Animation Wizard</span></div>
-  <span class="badge" id="engineBadge">1920×1080 · 30 fps · no audio</span>
-  <div class="spacer"></div>
-  <span class="badge ok" id="apiBadge">local engine</span>
-  <a class="btn small" href="/" target="_blank" rel="noopener">Model viewer</a>
+<header>
+  <div class="brand"><h1>StickStudio</h1><span>Animation Wizard · lightweight editor · silent 16:9</span></div>
+  <div class="row shrink">
+    <button id="helpToggle" class="ghost small">Core rule: nothing appears unless you ask</button>
+  </div>
 </header>
-<main class="layout">
-  <aside class="col left">
-    <div class="card">
-      <h3><span class="num">01</span> Create a film</h3>
-      <label class="f" for="prompt">One prompt (English or Persian)</label>
-      <textarea id="prompt" placeholder="e.g. Why habits defeat us and how to build focus — a 12 minute animation&#10;مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز"></textarea>
-      <label class="f" for="contextFile">…or a context guide (.md)</label>
-      <input type="file" id="contextFile" accept=".md,.txt,text/markdown,text/plain" style="width:100%;color:var(--body);font-size:12px">
-      <div class="row">
-        <div><label class="f" for="langSel">Language</label><select id="langSel"><option value="">Auto</option><option value="en">English</option><option value="fa">فارسی</option></select></div>
-        <div><label class="f" for="durSel">Duration</label><select id="durSel"><option value="">Auto / guide</option><option value="10m">10 min</option><option value="12m">12 min</option><option value="15m">15 min</option><option value="20m">20 min</option></select></div>
-      </div>
-      <div class="row">
-        <div><label class="f" for="styleSel">Visual direction</label><select id="styleSel"><option value="">Auto</option><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink &amp; Paper</option><option value="signal-pop">Signal Pop</option></select></div>
-        <div><label class="f">Mode</label><label class="check" style="margin-top:8px"><input type="checkbox" id="autoChk" checked> One-shot auto</label></div>
-      </div>
-      <button class="btn primary wide" id="createBtn">Create project</button>
-      <p class="hint" style="margin:10px 0 0">Auto mode asks no questions and records assumptions. Uncheck it for the minimal question wizard (2–5 high-impact questions, each with an auto default).</p>
+<main>
+  <aside>
+    <div class="panel">
+      <h2>Projects</h2>
+      <div id="projects"><div class="hint">Loading…</div></div>
+      <button id="newProjectBtn" class="primary" style="width:100%;margin-top:6px">+ New project</button>
     </div>
-    <div class="card" id="questionsCard" style="display:none">
-      <h3><span class="num">02</span> A few choices</h3>
-      <div id="questionsBox"></div>
-      <button class="btn primary wide" id="answerBtn">Continue</button>
-    </div>
-    <div class="card" id="confirmCard" style="display:none">
-      <h3><span class="num">03</span> Confirm the brief</h3>
-      <div id="confirmBox"></div>
-      <button class="btn primary wide" id="confirmBtn">Confirm &amp; generate</button>
-    </div>
-    <div class="card">
-      <h3><span class="num">·</span> Projects</h3>
-      <div class="project-list" id="projectList"><span class="hint">No projects yet.</span></div>
+    <div class="panel hint">
+      <h2>Modes</h2>
+      <b>Animation</b> — pure visuals, no text.<br>
+      <b>Dialogue</b> — speech bubbles above speakers.<br>
+      <b>Explainer</b> — situational story, visuals carry meaning.<br>
+      <b>Presentation</b> — pop-ups and captions (opt-in).
     </div>
   </aside>
-
-  <section class="col center">
-    <div class="stage-wrap">
-      <canvas id="stageCanvas" width="1920" height="1080"></canvas>
-      <div class="stage-empty" id="stageEmpty"><b>StickStudio</b><span>Create a project or pick one on the left.<br>Your scene plays here at 1920×1080, 30 fps — silent, procedural, deterministic.</span></div>
-    </div>
-    <div class="card" style="padding:12px 14px">
-      <div class="controls">
-        <button class="btn primary small" id="playBtn">Pause</button>
-        <input class="grow" type="range" id="scrub" min="0" max="100" step="0.01" value="0">
-        <span class="time mono" id="timeLabel">00:00 / 00:00</span>
-        <select id="sceneSel" style="width:auto;max-width:240px"></select>
-        <select id="themeSel" style="width:auto"></select>
-        <select id="localeSel" style="width:auto"></select>
+  <section id="workspace">
+    <div id="createView" class="panel create-panel">
+      <h2>New project</h2>
+      <label>Input</label>
+      <select id="inputType">
+        <option value="prompt">Prompt / topic</option>
+        <option value="narration">Complete narration or source text (narration-first)</option>
+        <option value="director">Director script JSON (agent composition)</option>
+      </select>
+      <label>What should the video be?</label>
+      <textarea id="createText" rows="7" dir="auto" placeholder="Describe the video: characters, setting, actions, dialogue, feelings…"></textarea>
+      <label>Mode (what is allowed on screen)</label>
+      <div class="mode-grid" id="modeGrid"></div>
+      <div class="row" style="margin-top:10px">
+        <div><label>Language</label><select id="createLang"><option value="">Auto</option><option value="en">English</option><option value="fa">Persian (فارسی)</option></select></div>
+        <div><label>Duration (optional)</label><input id="createDuration" placeholder="Auto — estimated from content"></div>
+        <div><label>Theme</label><select id="createTheme"><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink & Paper</option><option value="signal-pop">Signal Pop</option></select></div>
       </div>
-      <div class="jobbar" id="jobBar"><span class="spinner"></span><span id="jobText">Working…</span></div>
+      <label>On-screen text (default follows the mode; change only if you want)</label>
+      <div class="checks">
+        <label><input type="checkbox" id="fCaptions"> Captions / subtitles</label>
+        <label><input type="checkbox" id="fPopups"> Pop-ups / cards</label>
+        <label><input type="checkbox" id="fBubbles"> Speech bubbles</label>
+      </div>
+      <details>
+        <summary>Optional details</summary>
+        <div class="row">
+          <div><label>Title</label><input id="createTitle" dir="auto" placeholder="Optional override"></div>
+          <div><label>Audience</label><input id="createAudience" dir="auto" placeholder="Optional"></div>
+        </div>
+        <label>Director script JSON (paste here if Input = Director script, or pick a file path below)</label>
+        <textarea id="directorJson" rows="4" placeholder='{"title":"…","locale":"en","mode":"dialogue","scenes":[…]}'></textarea>
+      </details>
+      <div class="row" style="margin-top:14px">
+        <button id="createBtn" class="primary shrink">Create &amp; plan</button>
+        <button id="cancelCreateBtn" class="ghost shrink">Cancel</button>
+        <span id="createStatus" class="hint"></span>
+      </div>
+      <div id="createErrors" class="errors"></div>
     </div>
-    <div class="card" id="playerCard" style="display:none">
-      <h3>Encoded output</h3>
-      <div class="video-box"><video id="outVideo" controls preload="metadata" playsinline></video></div>
-      <div class="links" id="outputLinks"></div>
+
+    <div id="projectView" hidden>
+      <div class="panel project-head">
+        <div>
+          <h2 id="projectTitle">—</h2>
+          <div class="badges" id="projectBadges"></div>
+        </div>
+        <div class="row shrink" style="flex:0 0 auto">
+          <button id="previewBtn" class="primary">Render preview</button>
+          <button id="renderBtn">Render full film</button>
+        </div>
+      </div>
+      <div class="editor-grid">
+        <div>
+          <div class="panel canvas-wrap"><canvas id="previewCanvas" width="1920" height="1080"></canvas></div>
+          <div class="panel transport">
+            <div class="row">
+              <button id="playBtn" class="shrink">Play</button>
+              <input id="timeSlider" type="range" min="0" max="1" step="0.01" value="0">
+              <span id="timeLabel" class="shrink" style="min-width:96px;text-align:right">0.0 / 0.0s</span>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <div><label style="margin-top:0">Scene</label><select id="sceneSelect"></select></div>
+              <div><label style="margin-top:0">Preview language</label><select id="localeSelect"></select></div>
+              <div><label style="margin-top:0">Preview seconds</label><input id="previewSeconds" type="number" min="3" max="120" value="20"></div>
+              <div><label style="margin-top:0">Workers</label><select id="workersSel"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></div>
+            </div>
+            <div id="jobStatus" class="job"></div>
+          </div>
+          <div class="panel scene-strip" id="sceneStrip"></div>
+          <div class="panel outputs" id="outputs"><div class="hint">No preview or film rendered yet.</div></div>
+        </div>
+        <div class="side-col">
+          <div class="panel">
+            <div class="tabs">
+              <button id="tabElements" class="active">Elements</button>
+              <button id="tabSettings">Project settings</button>
+            </div>
+            <div id="elementsTab">
+              <div class="row">
+                <button id="saveSceneBtn" class="primary shrink">Save changes</button>
+                <button id="revertBtn" class="shrink">Revert</button>
+                <span id="dirtyFlag" class="hint shrink"></span>
+              </div>
+              <div id="validationInline" class="errors"></div>
+              <div id="elementsList" style="margin-top:10px"></div>
+              <div class="subhead">Add image asset (optional)</div>
+              <div class="row">
+                <input id="assetUrl" placeholder="https://… image URL (or use CLI for local files)">
+                <button id="addAssetBtn" class="shrink">Add</button>
+              </div>
+              <div id="assetStatus" class="hint" style="margin-top:4px"></div>
+            </div>
+            <div id="settingsTab" hidden>
+              <label>Title</label><input id="setTitle" dir="auto">
+              <label>Logline</label><textarea id="setLogline" dir="auto"></textarea>
+              <div class="row">
+                <div><label>Language</label><select id="setLocale"><option value="en">English</option><option value="fa">Persian</option></select></div>
+                <div><label>Theme</label><select id="setTheme"><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink & Paper</option><option value="signal-pop">Signal Pop</option></select></div>
+              </div>
+              <label>Duration override (e.g. 12m, 60s — leave empty to keep)</label><input id="setDuration" placeholder="Keep current">
+              <div class="row" style="margin-top:10px"><button id="saveSettingsBtn" class="primary shrink">Save settings</button></div>
+              <p class="hint">Settings change the brief/theme/locale; re-plan when you want the story itself regenerated. Small text/nudge/delete edits live in the Elements tab.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
-
-  <aside class="col right">
-    <div class="card">
-      <h3>Project</h3>
-      <div id="briefInfo"><span class="hint">No project loaded.</span></div>
-    </div>
-    <div class="card">
-      <h3>Quality gates</h3>
-      <div id="validationBox"><span class="hint">Validation appears after planning.</span></div>
-    </div>
-    <div class="card">
-      <h3>Scenes</h3>
-      <div class="scene-list" id="sceneList"><span class="hint">-</span></div>
-    </div>
-    <div class="card" id="coverageCard" style="display:none">
-      <h3>Context-guide coverage</h3>
-      <div id="coverageBox" class="checks"></div>
-    </div>
-    <div class="card">
-      <h3>Render</h3>
-      <button class="btn wide" id="previewBtn" disabled>Render 20s preview</button>
-      <button class="btn amber wide" id="renderBtn" disabled>Render full film</button>
-      <p class="hint" style="margin:8px 0 0">Preview renders ~20 s with review artifacts. Full render is gated by preview acceptance (auto projects accept automatically) and verifies the final MP4 with ffprobe, including packet count and zero audio streams.</p>
-    </div>
-  </aside>
 </main>
-<div class="toast" id="toast"></div>
-
+<div id="toast" class="toast"></div>
 <script src="/dist/stickstudio.js"></script>
 <script>
 (function () {
   'use strict';
-  const V = window.StickStudio && window.StickStudio.video;
+  const V = window.StickStudio.video;
   const $ = (id) => document.getElementById(id);
-  const canvas = $('stageCanvas');
-  const ctx = canvas.getContext('2d');
-  const dims = { width: 1920, height: 1080 };
   const state = {
-    data: null, compiled: [], projectId: null, themeId: 'midnight-glass', locale: 'en',
-    playing: true, time: 0, total: 0, caches: new Map(), lastTs: 0, lastDraw: 0, jobTimer: null,
-    pollToken: 0, lastJob: null, fontsReady: false
+    projects: [], payload: null, projectId: null, selectedSceneId: null, scene: null,
+    compiled: null, theme: 'midnight-glass', locale: 'en', time: 0, playing: false,
+    raf: null, lastTs: 0, dirty: false, caches: {}, images: {}, job: null, jobTimer: null,
+    createMode: 'explainer', userTouchedChecks: false, savedSceneJson: null, customFonts: []
+  };
+  const MODE_INFO = {
+    animation: { title: 'Animation', desc: 'Pure visual animation. No text, pop-ups or subtitles.', features: { captions: false, popups: false, bubbles: false } },
+    dialogue: { title: 'Dialogue', desc: 'Characters talk with cloud speech bubbles above the speaker.', features: { captions: false, popups: false, bubbles: true } },
+    explainer: { title: 'Explainer', desc: 'Situational stickman story; props and circumstances carry meaning.', features: { captions: false, popups: false, bubbles: false } },
+    presentation: { title: 'Presentation', desc: 'Storytelling slides with pop-ups and captions (requested).', features: { captions: true, popups: true, bubbles: false } }
   };
 
-  function toast(msg, ms) {
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), ms || 4200);
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400);
   }
-  function fmt(sec) {
-    sec = Math.max(0, Math.floor(sec));
-    return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-  }
-  async function api(url, opts) {
-    const res = await fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok && !data.error) throw new Error('request failed: ' + res.status);
-    if (data.error && data.ok === false && !data.code) throw new Error(data.error);
+  async function api(path, body) {
+    const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const text = await res.text();
+    let data; try { data = JSON.parse(text); } catch (e) { throw new Error(text || ('HTTP ' + res.status)); }
+    if (!res.ok && !(data && data.ok === false)) throw new Error(data.error || ('HTTP ' + res.status));
     return data;
   }
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function debounce(fn, ms) { let t; return function () { clearTimeout(t); const a = arguments, c = this; t = setTimeout(() => fn.apply(c, a), ms || 80); }; }
+  function isRtl(scene) { return state.locale === 'fa'; }
 
   async function loadFonts() {
-    const fonts = [
+    const defs = [
       ['SS-Display', '/assets/fonts/Poppins-Bold.ttf'], ['SS-Body', '/assets/fonts/Poppins-SemiBold.ttf'],
-      ['SS-Fa', '/assets/fonts/Vazirmatn-Regular.ttf'], ['SS-FaSemi', '/assets/fonts/Vazirmatn-SemiBold.ttf'], ['SS-FaBold', '/assets/fonts/Vazirmatn-Bold.ttf']
+      ['SS-Poster', '/assets/fonts/ArchivoBlack-Regular.ttf'], ['SS-Fallback', '/assets/fonts/NotoSans.ttf'],
+      ['SS-Fa', '/assets/fonts/Vazirmatn-Regular.ttf'], ['SS-FaSemi', '/assets/fonts/Vazirmatn-SemiBold.ttf'],
+      ['SS-FaBold', '/assets/fonts/Vazirmatn-Bold.ttf']
     ];
+    await Promise.all(defs.map(async ([name, url]) => {
+      try { const f = new FontFace(name, 'url(' + url + ')'); await f.load(); document.fonts.add(f); } catch (e) { /* fallback fonts */ }
+    }));
     try {
-      await Promise.all(fonts.map(async ([name, url]) => {
-        try { const f = new FontFace(name, 'url(' + url + ')'); await f.load(); document.fonts.add(f); } catch (e) { /* fallback */ }
+      const data = await api('/api/fonts');
+      state.customFonts = data.fonts || [];
+      await Promise.all(state.customFonts.map(async (font) => {
+        try {
+          const face = new FontFace(font.name, 'url(' + font.url + ')', { weight: font.weight || '400', style: font.style || 'normal' });
+          await face.load();
+          document.fonts.add(face);
+        } catch (e) { /* invalid font file ignored */ }
       }));
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    } catch (e) { /* ignore */ }
-    state.fontsReady = true;
+    } catch (e) { state.customFonts = []; }
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { /* ignore */ } }
   }
 
-  function getCache(scene, theme) {
-    const key = scene.sceneId + '|' + theme.id;
-    if (state.caches.has(key)) return state.caches.get(key);
-    const bg = document.createElement('canvas');
-    bg.width = dims.width; bg.height = dims.height;
+  // ---------- Create view ----------
+  function buildModeCards() {
+    const grid = $('modeGrid'); grid.innerHTML = '';
+    Object.keys(MODE_INFO).forEach((mode) => {
+      const btn = el('button', 'mode-card' + (state.createMode === mode ? ' active' : ''));
+      btn.type = 'button';
+      btn.appendChild(el('b', null, MODE_INFO[mode].title));
+      btn.appendChild(el('small', null, MODE_INFO[mode].desc));
+      btn.onclick = () => { state.createMode = mode; state.userTouchedChecks = false; applyModeDefaults(); buildModeCards(); };
+      grid.appendChild(btn);
+    });
+  }
+  function applyModeDefaults() {
+    if (state.userTouchedChecks) return;
+    const f = MODE_INFO[state.createMode].features;
+    $('fCaptions').checked = f.captions; $('fPopups').checked = f.popups; $('fBubbles').checked = f.bubbles;
+  }
+  $('inputType').onchange = () => {
+    const t = $('inputType').value;
+    const ta = $('createText');
+    if (t === 'narration') ta.placeholder = 'Paste the complete narration or teaching material. Captions follow it verbatim, in order; duration is estimated.';
+    else if (t === 'director') ta.placeholder = 'Paste a DirectorScript JSON here (or use the JSON box in Optional details).';
+    else ta.placeholder = 'Describe the video: characters, setting, actions, dialogue, feelings…';
+  };
+  ['fCaptions', 'fPopups', 'fBubbles'].forEach((id) => { $(id).onchange = () => { state.userTouchedChecks = true; }; });
+
+  async function createProject() {
+    const type = $('inputType').value;
+    const text = $('createText').value.trim() || $('directorJson').value.trim();
+    const err = $('createErrors'); err.textContent = '';
+    if (!text) { err.textContent = 'Please enter a prompt, narration, or Director script JSON.'; return; }
+    let payload = {
+      mode: state.createMode,
+      locale: $('createLang').value || undefined,
+      stylePack: $('createTheme').value,
+      title: $('createTitle').value.trim() || undefined,
+      audience: $('createAudience').value.trim() || undefined,
+      durationSec: $('createDuration').value.trim() || undefined,
+      captions: $('fCaptions').checked, popups: $('fPopups').checked, bubbles: $('fBubbles').checked,
+      auto: true, allowNetwork: true
+    };
+    if (type === 'narration') payload.narration = text;
+    else if (type === 'director') {
+      try { payload.director = JSON.parse($('directorJson').value.trim() || text); } catch (e) { err.textContent = 'Director script is not valid JSON: ' + e.message; return; }
+    } else payload.prompt = text;
+    $('createStatus').textContent = 'Creating & planning…';
+    $('createBtn').disabled = true;
+    try {
+      const res = await api('/api/create', payload);
+      if (res.ok === false && res.validation) {
+        const codes = Array.from(new Set((res.validation.errors || []).map((e) => e.code))).slice(0, 12).join(', ');
+        err.textContent = 'Plan validation failed: ' + codes;
+        $('createStatus').textContent = '';
+        $('createBtn').disabled = false;
+        if (res.projectId) await refreshProjectList();
+        return;
+      }
+      if (res.ok === false) { err.textContent = res.error || 'Create failed'; $('createStatus').textContent = ''; $('createBtn').disabled = false; return; }
+      $('createStatus').textContent = 'Planned ' + (res.plan ? res.plan.scenes : '?') + ' scenes · ' + (res.plan ? res.plan.durationSec : '?') + 's';
+      await loadProjects();
+      await openProject(res.projectId);
+      $('createBtn').disabled = false;
+    } catch (e) {
+      err.textContent = String(e.message || e); $('createStatus').textContent = ''; $('createBtn').disabled = false;
+    }
+  }
+
+  // ---------- Projects sidebar ----------
+  async function refreshProjectList() {
+    try { const data = await api('/api/projects'); state.projects = data.projects || []; renderProjects(); } catch (e) { $('projects').textContent = 'Failed to load projects'; }
+  }
+  async function loadProjects() { await refreshProjectList(); }
+  function renderProjects() {
+    const box = $('projects'); box.innerHTML = '';
+    if (!state.projects.length) { box.appendChild(el('div', 'hint', 'No projects yet.')); return; }
+    state.projects.forEach((p) => {
+      const btn = el('button', 'project-item' + (p.id === state.projectId ? ' active' : ''));
+      btn.appendChild(el('b', null, p.title || p.id));
+      btn.appendChild(el('small', null, p.id + ' · ' + (p.locale || '') + ' · ' + (p.scenes || 0) + ' scenes · ' + (p.stage || 'draft')));
+      btn.onclick = () => openProject(p.id);
+      box.appendChild(btn);
+    });
+  }
+  function showCreate() {
+    state.projectId = null; state.payload = null; state.scene = null; state.compiled = null;
+    $('projectView').hidden = true; $('createView').hidden = false;
+  }
+  $('newProjectBtn').onclick = () => { showCreate(); applyModeDefaults(); };
+  $('cancelCreateBtn').onclick = () => { state.projectId ? openProject(state.projectId) : null; };
+
+  // ---------- Open project / preview ----------
+  async function openProject(id, opts) {
+    const o = opts || {};
+    const data = await api('/api/project/' + encodeURIComponent(id));
+    state.payload = data; state.projectId = data.id; state.theme = data.theme || data.brief.theme || 'midnight-glass';
+    state.locale = o.locale || data.activeLocale || data.brief.locale || 'en';
+    state.caches = {}; state.images = {}; state.playing = false; stopPlay();
+    await preloadImages();
+    $('createView').hidden = true; $('projectView').hidden = false;
+    renderHeader(); renderLocaleSelect(); renderSceneStrip(); renderInspector(); renderOutputs(); renderSettings();
+    const scenes = data.scenes || [];
+    const wanted = o.sceneId || state.selectedSceneId;
+    const pick = scenes.find((s) => s.id === wanted) || scenes[0];
+    selectScene(pick ? pick.id : null, { keepTime: o.keepTime, time: o.time });
+    refreshProjectList();
+  }
+  async function preloadImages() {
+    const data = state.payload; if (!data) return;
+    const waits = [];
+    for (const scene of data.scenes || []) {
+      const map = {};
+      state.images[scene.id] = map;
+      for (const asset of scene.assets || []) {
+        const img = new Image();
+        img.onload = () => { renderPreview(); };
+        img.src = '/projects/' + encodeURIComponent(data.id) + '/' + String(asset.file).replace(/^\/+/, '');
+        map[asset.id] = img; map[asset.file] = img;
+        waits.push(new Promise((resolve) => { img.onload = () => { resolve(); }; img.onerror = () => resolve(); }));
+      }
+    }
+    if (waits.length) await Promise.all(waits);
+  }
+  function renderHeader() {
+    const d = state.payload; if (!d) return;
+    const b = d.brief || {};
+    $('projectTitle').textContent = b.title || d.id;
+    const badges = $('projectBadges'); badges.innerHTML = '';
+    const add = (text, cls) => badges.appendChild(el('span', 'badge' + (cls ? ' ' + cls : ''), text));
+    add('mode: ' + (d.mode || b.mode || 'explainer'));
+    add('locale: ' + state.locale);
+    add('theme: ' + state.theme);
+    add((d.scenes || []).length + ' scenes · ' + Math.round((d.scenes || []).reduce((n, s) => n + (s.duration || 0), 0)) + 's');
+    if (d.validation) add('validation: ' + (d.validation.ok ? 'PASS' : 'FAIL'), d.validation.ok ? 'ok' : 'bad');
+    if (d.inputType) add('input: ' + d.inputType);
+  }
+  function renderLocaleSelect() {
+    const sel = $('localeSelect'); sel.innerHTML = '';
+    const locales = state.payload.locales && state.payload.locales.length ? state.payload.locales.slice() : [state.payload.brief.locale || 'en'];
+    if (!locales.includes('en')) locales.push('en');
+    if (!locales.includes('fa')) locales.push('fa');
+    Array.from(new Set(locales)).forEach((loc) => {
+      const opt = el('option', null, loc === 'fa' ? 'فارسی (fa)' : 'English (en)'); opt.value = loc;
+      if (loc === state.locale) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+  $('localeSelect').onchange = () => { state.locale = $('localeSelect').value; renderHeader(); state.caches = {}; draw(); renderInspector(); };
+
+  function renderSceneStrip() {
+    const strip = $('sceneStrip'); strip.innerHTML = '';
+    (state.payload.scenes || []).forEach((s, i) => {
+      const btn = el('button', 'scene-pill' + (s.id === state.selectedSceneId ? ' active' : ''));
+      btn.appendChild(el('b', null, (i + 1) + '. ' + (s.title || s.id)));
+      btn.appendChild(el('small', null, (s.setting || 'stage') + ' · ' + s.duration + 's'));
+      btn.onclick = () => selectScene(s.id);
+      strip.appendChild(btn);
+    });
+    const sel = $('sceneSelect'); sel.innerHTML = '';
+    (state.payload.scenes || []).forEach((s, i) => {
+      const opt = el('option', null, (i + 1) + '. ' + (s.title || s.id) + ' (' + s.duration + 's)'); opt.value = s.id;
+      if (s.id === state.selectedSceneId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+  $('sceneSelect').onchange = () => selectScene($('sceneSelect').value);
+
+  function selectScene(sceneId, opts) {
+    const o = opts || {};
+    if (!sceneId) { state.scene = null; state.compiled = null; return; }
+    const base = (state.payload.scenes || []).find((s) => s.id === sceneId) || null;
+    if (!base) return;
+    state.selectedSceneId = sceneId;
+    state.scene = o.scene ? o.scene : JSON.parse(JSON.stringify(base));
+    state.savedSceneJson = JSON.stringify(base);
+    state.dirty = false;
+    state.time = o.keepTime && typeof o.time === 'number' ? o.time : 0;
+    state.playing = false; stopPlay(); updatePlayBtn();
+    compileSelected();
+    renderSceneStrip(); renderInspector(); fitTimeSlider(); draw();
+  }
+  function compileSelected() {
+    if (!state.scene) { state.compiled = null; return; }
+    try {
+      state.compiled = V.scene.compile.compileScene(state.scene, { fps: 30, width: 1920, height: 1080, theme: state.theme });
+    } catch (e) {
+      $('validationInline').textContent = String(e.message || e);
+    }
+  }
+  function themeObj() { return V.theme.get(state.theme); }
+  function getCache() {
+    if (!state.compiled) return {};
+    const key = state.compiled.sceneId + '|' + state.theme + '|' + (state.compiled.timeOfDay || '');
+    const setting = V.locations.normalizeLocation(state.compiled.setting || 'stage');
+    const timeOfDay = state.compiled.timeOfDay || null;
+    if (state.caches[key] && state.caches[key].bgSetting === setting && state.caches[key].bgTime === timeOfDay) return state.caches[key];
+    const bg = document.createElement('canvas'); bg.width = 1920; bg.height = 1080;
     const bctx = bg.getContext('2d');
-    V.render.drawStaticBackdrop(bctx, theme, scene.setting || 'stage', dims, scene.seed || 11);
-    let bgImageData = null;
-    try { bgImageData = bctx.getImageData(0, 0, dims.width, dims.height); } catch (e) { /* ignore */ }
-    const cache = { textLayouts: new Map(), bgCanvas: bg, bgImageData, bgWidth: dims.width, bgHeight: dims.height, bgSetting: scene.setting || 'stage', bgTheme: theme.id };
-    state.caches.set(key, cache);
+    V.render.drawStaticBackdrop(bctx, themeObj(), setting, { width: 1920, height: 1080 }, state.compiled.seed || 11, timeOfDay);
+    const cache = { bgCanvas: bg, bgSetting: setting, bgTheme: state.theme, bgTime: timeOfDay, bgWidth: 1920, bgHeight: 1080, textLayouts: new Map(), images: state.images[state.selectedSceneId] || {} };
+    state.caches[key] = cache;
     return cache;
   }
-
-  function sceneAt(time) {
-    let cursor = 0;
-    for (let i = 0; i < state.compiled.length; i++) {
-      const sc = state.compiled[i];
-      if (time < cursor + sc.duration) return { scene: sc, localT: Math.max(0, time - cursor), index: i, start: cursor };
-      cursor += sc.duration;
-    }
-    const last = state.compiled[state.compiled.length - 1];
-    return last ? { scene: last, localT: Math.max(0, last.duration - 0.05), index: state.compiled.length - 1, start: Math.max(0, cursor - last.duration) } : null;
-  }
-
+  function renderPreview() { draw(); }
   function draw() {
-    if (!state.compiled.length) return;
-    const hit = sceneAt(state.time);
-    if (!hit) return;
-    let theme;
-    try { theme = V.theme.get(state.themeId); } catch (e) { theme = V.theme.get('midnight-glass'); }
-    const cache = getCache(hit.scene, theme);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, dims.width, dims.height);
-    V.render.renderSceneFrame(ctx, hit.scene, hit.localT, theme, state.locale, { width: dims.width, height: dims.height, cache });
-    $('timeLabel').textContent = fmt(state.time) + ' / ' + fmt(state.total);
-    $('scrub').value = state.total ? (state.time / state.total) * 100 : 0;
-    const current = $('sceneSel').value;
-    if (current !== String(hit.index)) $('sceneSel').value = String(hit.index);
-    document.querySelectorAll('.scene-item').forEach((el) => el.classList.toggle('active', el.dataset.index === String(hit.index)));
+    const canvas = $('previewCanvas'); const ctx = canvas.getContext('2d');
+    if (!state.compiled) { ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, 1920, 1080); return; }
+    try {
+      V.render.renderSceneFrame(ctx, state.compiled, state.time, state.theme, state.locale, { width: 1920, height: 1080, cache: getCache() });
+    } catch (e) {
+      $('validationInline').textContent = 'Preview error: ' + String(e.message || e);
+    }
+    $('timeLabel').textContent = state.time.toFixed(1) + ' / ' + state.compiled.duration.toFixed(1) + 's';
   }
-
-  function tick(ts) {
+  function fitTimeSlider() {
+    const s = $('timeSlider');
+    s.max = state.compiled ? Math.max(0.1, state.compiled.duration) : 1;
+    s.value = state.time;
+  }
+  $('timeSlider').oninput = () => { state.time = Number($('timeSlider').value); draw(); };
+  $('playBtn').onclick = () => { if (!state.compiled) return; if (state.playing) { state.playing = false; stopPlay(); updatePlayBtn(); } else { state.playing = true; state.lastTs = 0; updatePlayBtn(); state.raf = requestAnimationFrame(playLoop); } };
+  function updatePlayBtn() { $('playBtn').textContent = state.playing ? 'Pause' : 'Play'; }
+  function stopPlay() { if (state.raf) cancelAnimationFrame(state.raf); state.raf = null; state.playing = false; updatePlayBtn(); }
+  function playLoop(ts) {
+    if (!state.playing || !state.compiled) return;
     if (!state.lastTs) state.lastTs = ts;
-    const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
-    state.lastTs = ts;
-    if (state.playing && state.compiled.length) {
-      state.time += dt;
-      if (state.time >= state.total) state.time = 0;
-      if (ts - state.lastDraw > 55) { state.lastDraw = ts; draw(); }
-    }
-    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, (ts - state.lastTs) / 1000); state.lastTs = ts;
+    state.time += dt;
+    if (state.time >= state.compiled.duration) state.time = 0;
+    $('timeSlider').value = state.time;
+    draw();
+    state.raf = requestAnimationFrame(playLoop);
   }
 
-  function updateStageFromData() {
-    const d = state.data;
-    if (!d) return;
-    state.compiled = d.compiledScenes || [];
-    state.projectId = d.id;
-    state.themeId = d.theme || (d.brief && d.brief.theme) || 'midnight-glass';
-    state.locale = d.activeLocale || (d.brief && d.brief.locale) || 'en';
-    state.total = state.compiled.reduce((s, c) => s + c.duration, 0);
-    state.time = Math.min(state.time || 0, Math.max(0, state.total - 0.01));
-    state.caches.clear();
-    $('stageEmpty').style.display = state.compiled.length ? 'none' : 'flex';
-    // selects
-    $('themeSel').innerHTML = V.theme.list().map((id) => '<option value="' + id + '"' + (id === state.themeId ? ' selected' : '') + '>' + V.theme.get(id).name + '</option>').join('');
-    $('localeSel').innerHTML = (d.locales || [state.locale]).map((l) => '<option value="' + l + '"' + (l === state.locale ? ' selected' : '') + '>' + (l === 'fa' ? 'فارسی' : 'English') + '</option>').join('');
-    let cursor = 0;
-    $('sceneSel').innerHTML = state.compiled.map((sc, i) => {
-      const start = cursor; cursor += sc.duration;
-      return '<option value="' + i + '">' + sc.sceneId + ' — ' + String(sc.title || '').slice(0, 34) + ' (' + Math.round(sc.duration) + 's)</option>';
-    }).join('');
-    // video/outputs
-    const film = d.outputs && d.outputs.film && d.outputs.film.url;
-    const prev = d.outputs && d.outputs.preview && d.outputs.preview.url;
-    const out = film || prev;
-    $('playerCard').style.display = out ? 'block' : 'none';
-    if (out) { const v = $('outVideo'); if (v.getAttribute('src') !== out) v.setAttribute('src', out); }
-    const links = [];
-    if (film) links.push('<a class="badge ok" href="' + film + '" target="_blank" rel="noopener">Film MP4</a>');
-    if (prev) links.push('<a class="badge" href="' + prev + '" target="_blank" rel="noopener">Preview MP4</a>');
-    if (d.storyboard) links.push('<a class="badge" href="' + d.storyboard + '" target="_blank" rel="noopener">Storyboard</a>');
-    if (d.review && d.review.index) links.push('<a class="badge" href="' + d.review.index + '" target="_blank" rel="noopener">Review packet</a>');
-    if (d.review && d.review.validation) links.push('<a class="badge" href="' + d.review.validation + '" target="_blank" rel="noopener">validation.json</a>');
-    if (d.review && d.review.preview) links.push('<a class="badge" href="' + d.review.preview + '" target="_blank" rel="noopener">Preview review</a>');
-    if (d.review && d.review.film) links.push('<a class="badge" href="' + d.review.film + '" target="_blank" rel="noopener">Film review</a>');
-    $('outputLinks').innerHTML = links.join(' ');
-    // brief
-    const b = d.brief || {};
-    const ass = (b.assumptions || []).map((a) => '<li><b>' + esc(a.field) + '</b> = ' + esc(typeof a.value === 'object' ? JSON.stringify(a.value) : a.value) + ' — ' + esc(a.why) + '</li>').join('');
-    $('briefInfo').innerHTML = '<dl class="kv">' +
-      '<dt>Title</dt><dd><b>' + esc(b.title || '') + '</b></dd>' +
-      '<dt>Logline</dt><dd>' + esc(b.logline || '') + '</dd>' +
-      '<dt>Language</dt><dd>' + esc((d.locales || []).join(' + ') || b.locale) + '</dd>' +
-      '<dt>Duration</dt><dd>' + esc(Math.round(b.durationSec || 0)) + 's · ' + Math.round((b.durationSec || 0) / 60 * 10) / 10 + ' min</dd>' +
-      '<dt>Audience</dt><dd>' + esc(b.audience || '') + '</dd>' +
-      '<dt>Tone</dt><dd>' + esc(b.tone || '') + '</dd>' +
-      '<dt>Style</dt><dd>' + esc(b.stylePack || '') + '</dd>' +
-      '<dt>Audio</dt><dd>disabled (silent film, -an)</dd>' +
-      '<dt>Stage</dt><dd>' + esc((d.pipeline && d.pipeline.stage) || '') + '</dd>' +
-      '</dl>' + (ass ? '<label class="f">Assumptions</label><ul class="assumptions">' + ass + '</ul>' : '') +
-      '<p class="hint" style="margin-top:8px">' + (d.contextGuide ? 'Context guide: ' + d.contextGuide.scenes + ' scenes, ' + d.contextGuide.durationSec + 's' + (d.contextGuide.reconciliation ? ' · reconciliation: ' + esc(d.contextGuide.reconciliation.action) : '') : 'Prompt mode') + '</p>';
-    // validation
-    const val = d.validation;
-    if (val && val.checks) {
-      const rows = Object.keys(val.checks).map((k) => {
-        const c = val.checks[k]; const status = c.ok === null || c.ok === undefined ? 'na' : (c.ok ? 'ok' : 'bad');
-        const label = status === 'ok' ? 'pass' : status === 'bad' ? 'fail' : 'not checked';
-        return '<div class="checkrow"><span><span class="dot ' + status + '"></span>' + esc(k) + '</span><span class="hint">' + label + '</span></div>';
-      }).join('');
-      const errs = (val.errors || 0) > 0 ? '<p class="hint" style="color:var(--rose)">' + esc(val.errors) + ' error(s), ' + esc(val.warnings || 0) + ' warning(s)</p>' : '<p class="hint">' + esc(val.errors || 0) + ' errors · ' + esc(val.warnings || 0) + ' warnings</p>';
-      $('validationBox').innerHTML = '<div class="checks">' + rows + '</div>' + errs;
-    } else { $('validationBox').innerHTML = '<span class="hint">No validation yet.</span>'; }
-    // scenes
-    $('sceneList').innerHTML = state.compiled.map((sc, i) => '<div class="scene-item" data-index="' + i + '"><div><b>' + esc(sc.sceneId) + ' · ' + esc(sc.title) + '</b><span>' + esc((sc.chapterTitle || sc.chapterId || '')) + ' · ' + Math.round(sc.duration) + 's · ' + esc(sc.setting) + '</span></div><span>' + (sc.context && sc.context.coverage ? sc.context.coverage.covered + '/' + sc.context.coverage.total : sc.archetype || '') + '</span></div>').join('');
-    $('sceneList').querySelectorAll('.scene-item').forEach((el) => el.addEventListener('click', () => {
-      const idx = Number(el.dataset.index); let start = 0; for (let i = 0; i < idx; i++) start += state.compiled[i].duration;
-      state.time = start + Math.min(0.6, state.compiled[idx].duration * 0.2); draw();
-    }));
-    // coverage
-    const hasCov = d.compiledScenes && d.compiledScenes.some((sc) => sc.context && sc.context.coverage && sc.context.coverage.total > 0);
-    $('coverageCard').style.display = hasCov ? 'block' : 'none';
-    if (hasCov) {
-      $('coverageBox').innerHTML = d.compiledScenes.map((sc) => {
-        const c = sc.context && sc.context.coverage;
-        if (!c || !c.total) return '<div class="checkrow"><span><span class="dot na"></span>' + esc(sc.sceneId) + ' ' + esc(sc.title) + '</span><span class="hint">added scene</span></div>';
-        return '<div class="checkrow"><span><span class="dot ' + (c.unmapped ? 'bad' : 'ok') + '"></span>' + esc(sc.sceneId) + ' ' + esc(sc.title) + '</span><span class="hint">' + c.covered + '/' + c.total + ' directions</span></div>';
-      }).join('');
-    }
-    $('previewBtn').disabled = !state.compiled.length;
-    $('renderBtn').disabled = !state.compiled.length;
+  // ---------- Inspector / editing ----------
+  function markDirty() { state.dirty = true; $('dirtyFlag').textContent = 'unsaved'; }
+  function previewDebounced() {
+    markDirty();
+    compileSelected();
+    fitTimeSlider();
     draw();
   }
-
-  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-
-  async function loadProjects() {
-    try {
-      const r = await api('/api/projects');
-      const list = r.projects || [];
-      $('projectList').innerHTML = list.length ? list.map((p) => '<div class="project-item' + (p.id === state.projectId ? ' active' : '') + '" data-id="' + esc(p.id) + '"><b>' + esc(p.title) + '</b><span>' + esc(p.id) + ' · ' + p.scenes + ' scenes · ' + esc(p.locale) + ' · ' + esc(p.stage) + ' · ' + (p.validationOk === true ? 'PASS' : p.validationOk === false ? 'FAIL' : '—') + '</span></div>').join('') : '<span class="hint">No projects yet.</span>';
-      $('projectList').querySelectorAll('.project-item').forEach((el) => el.addEventListener('click', () => loadProject(el.dataset.id)));
-    } catch (e) { /* ignore */ }
-  }
-
-  async function loadProject(id) {
-    try {
-      $('stageEmpty').style.display = 'flex';
-      const d = await api('/api/project/' + encodeURIComponent(id));
-      state.data = d; state.time = 0; state.playing = true; $('playBtn').textContent = 'Pause';
-      updateStageFromData();
-      history.replaceState(null, '', '/studio?project=' + encodeURIComponent(id));
-      loadProjects();
-    } catch (e) { toast('Could not load project: ' + e.message); }
-  }
-
-  function renderQuestions(questions, projectId) {
-    $('questionsCard').style.display = 'block';
-    $('questionsBox').innerHTML = questions.map((q) => {
-      const opts = (q.options || []).map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(q.default) ? ' selected' : '') + '>' + esc(o.label) + (o.recommended ? ' (recommended)' : '') + '</option>').join('') + '<option value="auto">Auto</option>';
-      return '<div class="question" data-id="' + esc(q.id) + '"><p>' + esc(q.prompt) + '</p><div class="why">' + esc(q.why || '') + '</div>' + (q.type === 'text' ? '<input type="text" class="qval" value="' + esc(q.default || '') + '">' : '<select class="qval">' + opts + '</select>') + '</div>';
-    }).join('');
-    const btn = $('answerBtn');
-    btn.onclick = async () => {
-      const answers = {};
-      $('questionsBox').querySelectorAll('.question').forEach((el) => { answers[el.dataset.id] = el.querySelector('.qval').value; });
-      try {
-        const r = await api('/api/answer', { method: 'POST', body: JSON.stringify({ id: projectId, answers }) });
-        if (r.needsAnswers && r.questions && r.questions.length) renderQuestions(r.questions, projectId);
-        else { $('questionsCard').style.display = 'none'; renderConfirm(r.brief, projectId); }
-      } catch (e) { toast('Answer failed: ' + e.message); }
+  const softPreview = debounce(previewDebounced, 90);
+  function renderInspector() {
+    const list = $('elementsList'); list.innerHTML = '';
+    $('validationInline').textContent = '';
+    $('dirtyFlag').textContent = state.dirty ? 'unsaved' : 'saved';
+    if (!state.scene) { list.appendChild(el('div', 'hint', 'Select a scene.')); return; }
+    const scene = state.scene;
+    const theme = themeObj(), locale = state.locale, dims = { width: 1920, height: 1080 };
+    const makeInput = (value, onInput, opts) => {
+      const o = opts || {};
+      const n = document.createElement(o.multiline ? 'textarea' : 'input');
+      if (o.multiline) n.rows = o.rows || 2; else n.type = o.type || 'text';
+      n.value = value === undefined || value === null ? '' : value;
+      n.dir = 'auto';
+      if (o.placeholder) n.placeholder = o.placeholder;
+      if (o.min !== undefined) n.min = o.min; if (o.max !== undefined) n.max = o.max; if (o.step !== undefined) n.step = o.step;
+      n.oninput = () => onInput(n.value);
+      return n;
     };
-  }
-
-  function renderConfirm(brief, projectId) {
-    $('confirmCard').style.display = 'block';
-    const b = brief || {};
-    $('confirmBox').innerHTML =
-      '<label class="f">Title</label><input type="text" id="cTitle" value="' + esc(b.title || '') + '">' +
-      '<label class="f">Logline</label><textarea id="cLogline" style="min-height:60px">' + esc(b.logline || '') + '</textarea>' +
-      '<div class="row"><div><label class="f">Duration seconds</label><input type="number" id="cDur" min="30" step="10" value="' + esc(b.durationSec || 720) + '"></div><div><label class="f">Language</label><select id="cLang"><option value="en"' + (b.locale === 'en' ? ' selected' : '') + '>English</option><option value="fa"' + (b.locale === 'fa' ? ' selected' : '') + '>فارسی</option></select></div></div>' +
-      '<div class="row"><div><label class="f">Style</label><select id="cStyle">' + V.theme.list().map((id) => '<option value="' + id + '"' + (id === b.stylePack ? ' selected' : '') + '>' + V.theme.get(id).name + '</option>').join('') + '</select></div><div><label class="f">Audience</label><input type="text" id="cAud" value="' + esc(b.audience || '') + '"></div></div>' +
-      '<p class="hint" style="margin-top:8px">' + ((b.assumptions || []).map((a) => esc(a.field) + ' = ' + esc(typeof a.value === 'object' ? JSON.stringify(a.value) : a.value)).join(' · ') || '') + '</p>';
-    $('confirmBtn').onclick = async () => {
-      const edits = { title: $('cTitle').value, logline: $('cLogline').value, durationSec: Number($('cDur').value), locale: $('cLang').value, stylePack: $('cStyle').value, audience: $('cAud').value };
-      try {
-        $('confirmBtn').disabled = true; $('confirmBtn').textContent = 'Generating story & scenes…';
-        const r = await api('/api/confirm', { method: 'POST', body: JSON.stringify({ id: projectId, edits, plan: true }) });
-        $('confirmCard').style.display = 'none';
-        if (r.plan && r.plan.ok === false) toast('Plan validation reported errors — inspect the quality gates.');
-        await loadProject(projectId);
-      } catch (e) { toast('Confirm failed: ' + e.message); }
-      finally { $('confirmBtn').disabled = false; $('confirmBtn').textContent = 'Confirm & generate'; }
+    const numberRow = (obj, fields, onUpdated) => {
+      const row = el('div', 'row');
+      fields.forEach(([key, label]) => {
+        const wrap = el('div');
+        wrap.appendChild(el('label', null, label));
+        wrap.appendChild(makeInput(obj[key] === undefined ? '' : obj[key], (v) => { obj[key] = v === '' ? undefined : Number(v); onUpdated(); }, { type: 'number', step: 'any' }));
+        row.appendChild(wrap);
+      });
+      return row;
     };
-  }
-
-  async function onCreate() {
-    const btn = $('createBtn');
-    btn.disabled = true; btn.textContent = 'Creating…';
-    try {
-      const file = $('contextFile').files && $('contextFile').files[0];
-      let context = null;
-      if (file) context = await file.text();
-      const payload = {
-        prompt: $('prompt').value.trim() || undefined, context: context || undefined,
-        auto: $('autoChk').checked, locale: $('langSel').value || undefined,
-        duration: $('durSel').value || undefined, style: $('styleSel').value || undefined
-      };
-      const r = await api('/api/create', { method: 'POST', body: JSON.stringify(payload) });
-      $('questionsCard').style.display = 'none'; $('confirmCard').style.display = 'none';
-      if (r.needsAnswers && r.questions && r.questions.length) {
-        renderQuestions(r.questions, r.projectId);
-        toast('Project ' + r.projectId + ' created — answer a few choices.');
-      } else if (r.needsConfirmation && r.brief) {
-        renderConfirm(r.brief, r.projectId);
-        toast('Project ' + r.projectId + ' created — confirm the brief.');
-      } else {
-        await loadProject(r.projectId);
-        toast(r.ok === false ? 'Project created with validation issues — inspect the quality gates.' : 'Project ' + r.projectId + ' generated and validated.');
+    const nudgeButtons = (getPos, setPos) => {
+      const box = el('span', 'nudge');
+      [['←', -20, 0], ['↑', 0, -20], ['↓', 0, 20], ['→', 20, 0]].forEach(([label, dx, dy]) => {
+        const b = el('button', 'small', label); b.type = 'button'; b.title = 'Nudge ' + dx + ',' + dy;
+        b.onclick = () => { const cur = getPos(); setPos(cur.x + dx, cur.y + dy); compileSelected(); renderInspector(); draw(); markDirty(); };
+        box.appendChild(b);
+      });
+      return box;
+    };
+    const section = (title) => { list.appendChild(el('div', 'subhead', title)); };
+    const makeFontSelect = (current, onChange) => {
+      const sel = document.createElement('select');
+      sel.appendChild(new Option('Default (theme font)', ''));
+      const custom = state.customFonts || [];
+      if (custom.length) {
+        const og = document.createElement('optgroup'); og.label = 'Custom fonts (assets/fonts/custom)';
+        custom.forEach((f) => { const o = new Option(f.name + (f.locale ? ' · ' + f.locale : ''), f.name); og.appendChild(o); });
+        sel.appendChild(og);
       }
-    } catch (e) { toast('Create failed: ' + e.message, 6000); }
-    finally { btn.disabled = false; btn.textContent = 'Create project'; }
+      const bg = document.createElement('optgroup'); bg.label = 'Built-in fonts';
+      ['SS-Display', 'SS-Body', 'SS-Poster', 'SS-Fa', 'SS-FaSemi', 'SS-FaBold'].forEach((name) => bg.appendChild(new Option(name, name)));
+      sel.appendChild(bg);
+      if (current && !Array.from(sel.options).some((o) => o.value === current)) sel.appendChild(new Option(current + ' (missing file)', current));
+      sel.value = current || '';
+      sel.onchange = () => onChange(sel.value || undefined);
+      return sel;
+    };
+
+    // Scene-level tools (font, duration, add elements)
+    const sceneTools = el('div', 'scene-tools');
+    const sfw = el('div'); sfw.appendChild(el('label', null, 'Scene font (all text)'));
+    sfw.appendChild(makeFontSelect(scene.font, (v) => { if (v) scene.font = v; else delete scene.font; compileSelected(); softPreview(); }));
+    sceneTools.appendChild(sfw);
+    const sdw = el('div'); sdw.appendChild(el('label', null, 'Scene duration (s)'));
+    sdw.appendChild(makeInput(scene.duration, (v) => {
+      const d = Math.max(1, Math.min(600, Number(v) || scene.duration));
+      scene.duration = d;
+      if (scene.camera && Array.isArray(scene.camera.keyframes) && scene.camera.keyframes.length) scene.camera.keyframes[scene.camera.keyframes.length - 1].at = d;
+      compileSelected(); fitTimeSlider(); draw(); markDirty();
+    }, { type: 'number', min: 1, max: 600, step: 0.1 }));
+    sceneTools.appendChild(sdw);
+    list.appendChild(sceneTools);
+
+    const addTools = el('div', 'add-tools');
+    const addBtn = (label, fn) => { const b = el('button', 'small', label); b.type = 'button'; b.onclick = fn; addTools.appendChild(b); return b; };
+    const nowT = Math.round(state.time * 100) / 100;
+    addBtn('+ Text cue', () => {
+      const cue = { id: scene.id + '-t' + Date.now().toString(36).slice(-4), lang: state.locale, text: 'New text', role: 'explanation', start: nowT, end: Math.min(scene.duration, nowT + 3), emphasis: [], layout: 'auto' };
+      scene.text = scene.text || []; scene.text.push(cue); scene.textless = false; scene.chrome = false;
+      compileSelected(); renderInspector(); draw(); markDirty();
+    });
+    addBtn('+ Speech bubble', () => {
+      const actor = (scene.actors && scene.actors[0] && scene.actors[0].id) || 'alex';
+      const b = { id: scene.id + '-d' + Date.now().toString(36).slice(-4), actor, text: 'New line', at: nowT, end: Math.min(scene.duration, nowT + 2.6), style: 'box', lang: state.locale };
+      scene.dialogue = scene.dialogue || []; scene.dialogue.push(b);
+      compileSelected(); renderInspector(); draw(); markDirty();
+    });
+    addBtn('+ Pop text', () => {
+      const p = { id: scene.id + '-pop' + Date.now().toString(36).slice(-4), type: 'popText', text: 'New text', at: nowT, dur: Math.min(2.4, Math.max(1.2, scene.duration - nowT)), align: state.locale === 'fa' ? 'right' : 'left' };
+      scene.presentation = scene.presentation || []; scene.presentation.push(p); scene.textless = false;
+      compileSelected(); renderInspector(); draw(); markDirty();
+    });
+    const propSel = document.createElement('select');
+    ['bench', 'lampPost', 'tree', 'monitor', 'laptop', 'chair', 'table', 'cup', 'box', 'lightbulb', 'book', 'ball', 'plant', 'sign', 'trophy'].forEach((k) => propSel.appendChild(new Option('Prop: ' + k, k)));
+    const propBtn = addBtn('+ Add prop', () => {
+      const kind = propSel.value || 'bench';
+      const id = scene.id + '-' + kind + '-' + Date.now().toString(36).slice(-3);
+      scene.props = scene.props || []; scene.props.push({ id, kind, x: 1500, y: 660, scale: 0.85, z: 4 });
+      compileSelected(); renderInspector(); draw(); markDirty();
+    });
+    addTools.removeChild(propBtn);
+    const propRow = el('div', 'row'); propRow.style.gridColumn = '1 / -1'; propRow.appendChild(propSel); propRow.appendChild(propBtn); addTools.appendChild(propRow);
+    list.appendChild(addTools);
+
+    // Text cues
+    section('Text cues (' + (scene.text || []).length + ')');
+    if (!(scene.text || []).length) list.appendChild(el('div', 'hint', 'None. Add pop-ups/captions via project settings or re-create with captions enabled.'));
+    (scene.text || []).forEach((cue, idx) => {
+      const card = el('div', 'element');
+      const head = el('div', 'element-head');
+      head.appendChild(el('code', null, cue.id + ' · ' + (cue.role || 'text') + (cue.layout ? ' · ' + cue.layout : '')));
+      const del = el('button', 'small danger', 'Delete'); del.type = 'button';
+      del.onclick = () => { scene.text.splice(idx, 1); compileSelected(); renderInspector(); draw(); markDirty(); };
+      head.appendChild(del); card.appendChild(head);
+      card.appendChild(makeInput(cue.text, (v) => { cue.text = v; softPreview(); }, { multiline: true, rows: 2 }));
+      const frow = el('div', 'row');
+      const fw = el('div'); fw.appendChild(el('label', null, 'Font')); fw.appendChild(makeFontSelect(cue.font, (v) => { if (v) cue.font = v; else delete cue.font; softPreview(); })); frow.appendChild(fw);
+      card.appendChild(frow);
+      const row = el('div', 'row');
+      [['start', 'Start'], ['end', 'End']].forEach(([k, label]) => { const w = el('div'); w.appendChild(el('label', null, label)); w.appendChild(makeInput(cue[k], (v) => { cue[k] = Number(v); softPreview(); }, { type: 'number', step: 0.05, min: 0 })); row.appendChild(w); });
+      row.appendChild(nudgeButtons(
+        () => { if (cue.x === undefined || cue.y === undefined) { const b = V.draw.captions.boxForCue(cue, theme, locale, dims); cue.x = b.x; cue.y = b.y; } return { x: cue.x, y: cue.y }; },
+        (x, y) => { cue.x = x; cue.y = y; cue.lockedLayout = true; }
+      ));
+      card.appendChild(row);
+      list.appendChild(card);
+    });
+
+    // Dialogue bubbles
+    section('Speech bubbles (' + (scene.dialogue || []).length + ')');
+    (scene.dialogue || []).forEach((b, idx) => {
+      const card = el('div', 'element');
+      const head = el('div', 'element-head');
+      head.appendChild(el('code', null, b.id + ' · ' + (b.style || 'cloud')));
+      const del = el('button', 'small danger', 'Delete'); del.type = 'button';
+      del.onclick = () => { scene.dialogue.splice(idx, 1); compileSelected(); renderInspector(); draw(); markDirty(); };
+      head.appendChild(del); card.appendChild(head);
+      card.appendChild(makeInput(b.text, (v) => { b.text = v; softPreview(); }, { multiline: true, rows: 2 }));
+      const row = el('div', 'row');
+      const aw = el('div'); aw.appendChild(el('label', null, 'Speaker'));
+      const asel = el('select');
+      (scene.actors || []).forEach((a) => { const o = el('option', null, a.name || a.id); o.value = a.id; if (a.id === b.actor) o.selected = true; asel.appendChild(o); });
+      asel.onchange = () => { b.actor = asel.value; softPreview(); };
+      aw.appendChild(asel); row.appendChild(aw);
+      const bfw = el('div'); bfw.appendChild(el('label', null, 'Font')); bfw.appendChild(makeFontSelect(b.font, (v) => { if (v) b.font = v; else delete b.font; softPreview(); })); row.appendChild(bfw);
+      [['at', 'Start'], ['end', 'End']].forEach(([k, label]) => { const w = el('div'); w.appendChild(el('label', null, label)); w.appendChild(makeInput(b[k], (v) => { b[k] = Number(v); softPreview(); }, { type: 'number', step: 0.05, min: 0 })); row.appendChild(w); });
+      row.appendChild(nudgeButtons(
+        () => {
+          if (b.x === undefined || b.y === undefined) {
+            let box = null;
+            try {
+              const items = V.draw.bubbles.layoutBubbles(null, state.compiled, (b.at || 0) + 0.02, theme, locale, dims, null);
+              const hit = items.find((it) => it.id === b.id); if (hit) box = hit.box;
+            } catch (e) { /* ignore */ }
+            if (!box) box = { x: 660, y: 220, w: 420, h: 140 };
+            b.x = Math.round(box.x); b.y = Math.round(box.y);
+          }
+          return { x: b.x, y: b.y };
+        },
+        (x, y) => { b.x = x; b.y = y; b.lockedLayout = true; }
+      ));
+      card.appendChild(row);
+      list.appendChild(card);
+    });
+
+    // Presentation items
+    section('Pop-ups / images (' + (scene.presentation || []).length + ')');
+    (scene.presentation || []).forEach((item, idx) => {
+      const card = el('div', 'element');
+      const head = el('div', 'element-head');
+      head.appendChild(el('code', null, item.id + ' · ' + (item.type || 'card')));
+      const del = el('button', 'small danger', 'Delete'); del.type = 'button';
+      del.onclick = () => { scene.presentation.splice(idx, 1); compileSelected(); renderInspector(); draw(); markDirty(); };
+      head.appendChild(del); card.appendChild(head);
+      const textKey = item.type === 'image' ? 'label' : (item.type === 'popText' ? 'text' : (item.title !== undefined ? 'title' : (item.text !== undefined ? 'text' : (item.body !== undefined ? 'body' : 'title'))));
+      card.appendChild(makeInput(item[textKey] === undefined ? '' : item[textKey], (v) => { item[textKey] = v; softPreview(); }, { multiline: item.type !== 'popText', rows: 2, placeholder: textKey }));
+      if (item.type !== 'image' && (item.body !== undefined || item.title !== undefined)) {
+        const bodyKey = textKey === 'body' ? null : 'body';
+        if (bodyKey) card.appendChild(makeInput(item.body === undefined ? '' : item.body, (v) => { item.body = v; softPreview(); }, { multiline: true, rows: 2, placeholder: 'body' }));
+      }
+      const pfw = el('div', 'row');
+      const pfw1 = el('div'); pfw1.appendChild(el('label', null, 'Font')); pfw1.appendChild(makeFontSelect(item.font, (v) => { if (v) item.font = v; else delete item.font; softPreview(); })); pfw.appendChild(pfw1);
+      card.appendChild(pfw);
+      card.appendChild(numberRow(item, [['x', 'X'], ['y', 'Y'], ['w', 'W'], ['h', 'H']], softPreview));
+      card.appendChild(numberRow(item, [['at', 'Start'], ['dur', 'Duration']], softPreview));
+      card.appendChild(nudgeButtons(
+        () => {
+          if (item.x === undefined || item.y === undefined) {
+            const r = V.draw.presentation.resolveRect(item, theme, item.type || 'card', scene.duration || 20);
+            item.x = r.x; item.y = r.y;
+            if (item.w === undefined) item.w = r.w; if (item.h === undefined) item.h = r.h;
+          }
+          return { x: item.x, y: item.y };
+        },
+        (x, y) => { item.x = x; item.y = y; item.lockedLayout = true; }
+      ));
+      list.appendChild(card);
+    });
+
+    // Props
+    section('Props (' + (scene.props || []).length + ')');
+    (scene.props || []).forEach((p, idx) => {
+      const card = el('div', 'element');
+      const head = el('div', 'element-head');
+      head.appendChild(el('code', null, p.id + ' · ' + p.kind + (p.environment ? ' · env' : '') + (p.background ? ' · bg' : '')));
+      const del = el('button', 'small danger', 'Delete'); del.type = 'button';
+      del.onclick = () => { scene.props.splice(idx, 1); compileSelected(); renderInspector(); draw(); markDirty(); };
+      head.appendChild(del); card.appendChild(head);
+      card.appendChild(numberRow(p, [['x', 'X'], ['y', 'Y'], ['scale', 'Scale']], softPreview));
+      list.appendChild(card);
+    });
+
+    // Actors
+    section('Actors (' + (scene.actors || []).length + ')');
+    (scene.actors || []).forEach((a, idx) => {
+      const card = el('div', 'element');
+      const head = el('div', 'element-head');
+      head.appendChild(el('code', null, a.id + ' · ' + (a.name || a.castId)));
+      const del = el('button', 'small danger', 'Delete'); del.type = 'button';
+      del.onclick = () => { scene.actors.splice(idx, 1); compileSelected(); renderInspector(); draw(); markDirty(); };
+      head.appendChild(del); card.appendChild(head);
+      a.start = a.start || {};
+      const row = el('div', 'row');
+      const ew = el('div'); ew.appendChild(el('label', null, 'Expression'));
+      const esel = el('select');
+      Object.keys(V.rig.expressions.EXPRESSIONS || V.rig.expressions).forEach((name) => { const o = el('option', null, name); o.value = name; if (a.start.expression === name) o.selected = true; esel.appendChild(o); });
+      esel.onchange = () => { a.start.expression = esel.value; softPreview(); };
+      ew.appendChild(esel); row.appendChild(ew);
+      const xw = el('div'); xw.appendChild(el('label', null, 'X')); xw.appendChild(makeInput(a.start.x, (v) => { a.start.x = Number(v); softPreview(); }, { type: 'number' })); row.appendChild(xw);
+      const yw = el('div'); yw.appendChild(el('label', null, 'Y')); yw.appendChild(makeInput(a.start.y, (v) => { a.start.y = Number(v); softPreview(); }, { type: 'number' })); row.appendChild(yw);
+      card.appendChild(row);
+      list.appendChild(card);
+    });
+
+    // Assets
+    if ((scene.assets || []).length) {
+      section('Assets (' + scene.assets.length + ')');
+      scene.assets.forEach((asset) => {
+        const card = el('div', 'element');
+        card.appendChild(el('code', null, asset.id + ' · ' + asset.file));
+        if (asset.alt) card.appendChild(el('div', 'hint', asset.alt));
+        list.appendChild(card);
+      });
+    }
   }
 
-  function setJobBar(show, text) {
-    const bar = $('jobBar');
-    bar.classList.toggle('show', show);
-    if (text) $('jobText').textContent = text;
+  async function saveScene() {
+    if (!state.scene) return false;
+    const res = await api('/api/scene/save', { id: state.projectId, sceneId: state.selectedSceneId, scene: state.scene, locale: state.locale });
+    if (res.ok) {
+      toast('Scene saved');
+      const keepScene = state.selectedSceneId, keepTime = state.time, keepLocale = state.locale;
+      await openProject(state.projectId, { sceneId: keepScene, keepTime: true, time: keepTime, locale: keepLocale });
+      const err = $('validationInline'); if (err) err.textContent = '';
+      return true;
+    } else {
+      const err = $('validationInline');
+      err.textContent = (res.message || res.code || 'Could not save') + '\n' + (res.errors || []).slice(0, 12).map((e) => '• ' + e.code + (e.message ? ': ' + e.message : '')).join('\n');
+      toast('Fix validation errors before saving');
+      return false;
+    }
   }
-  async function pollJob(jobId, kind, locale) {
-    const token = ++state.pollToken;
-    const started = Date.now();
+  $('saveSceneBtn').onclick = saveScene;
+  $('revertBtn').onclick = () => { if (!state.payload) return; selectScene(state.selectedSceneId, { keepTime: true, time: state.time }); toast('Reverted'); };
+  $('addAssetBtn').onclick = async () => {
+    const url = $('assetUrl').value.trim();
+    if (!url) { $('assetStatus').textContent = 'Enter an image URL.'; return; }
+    $('assetStatus').textContent = 'Downloading & importing…';
+    try {
+      const res = await api('/api/asset/add', { id: state.projectId, sceneId: state.selectedSceneId, url, place: true, allowNetwork: true });
+      if (res.ok) { $('assetStatus').textContent = 'Added ' + res.asset.file; $('assetUrl').value = ''; await openProject(state.projectId, { sceneId: state.selectedSceneId, keepTime: true, time: state.time }); toast('Image added'); }
+      else { const errs = (res.errors || []).map((e) => e.code).join(', '); $('assetStatus').textContent = 'Failed: ' + (res.error || res.message || errs); }
+    } catch (e) { $('assetStatus').textContent = String(e.message || e); }
+  };
+
+  // ---------- Settings ----------
+  $('tabElements').onclick = () => { $('tabElements').classList.add('active'); $('tabSettings').classList.remove('active'); $('elementsTab').hidden = false; $('settingsTab').hidden = true; };
+  $('tabSettings').onclick = () => { $('tabSettings').classList.add('active'); $('tabElements').classList.remove('active'); $('elementsTab').hidden = true; $('settingsTab').hidden = false; renderSettings(); };
+  function renderSettings() {
+    if (!state.payload) return;
+    const b = state.payload.brief || {};
+    $('setTitle').value = b.title || ''; $('setLogline').value = b.logline || '';
+    $('setLocale').value = b.locale || 'en'; $('setTheme').value = state.payload.theme || b.theme || 'midnight-glass';
+    $('setDuration').value = '';
+  }
+  $('saveSettingsBtn').onclick = async () => {
+    const edits = { title: $('setTitle').value.trim(), logline: $('setLogline').value.trim(), locale: $('setLocale').value, stylePack: $('setTheme').value };
+    if ($('setDuration').value.trim()) edits.duration = $('setDuration').value.trim();
+    try {
+      const res = await api('/api/confirm', { id: state.projectId, edits, auto: true });
+      if (res.ok) { toast('Settings saved'); await openProject(state.projectId, { keepTime: true, time: state.time }); }
+      else toast(res.message || res.code || 'Could not save settings');
+    } catch (e) { toast(String(e.message || e)); }
+  };
+
+  // ---------- Outputs & jobs ----------
+  function renderOutputs() {
+    const box = $('outputs'); const o = state.payload.outputs || {};
+    box.innerHTML = '';
+    const row = el('div', 'row');
+    const links = el('div', 'hint');
+    if (state.payload.storyboard) { const a = el('a', null, 'Storyboard'); a.href = state.payload.storyboard; a.target = '_blank'; a.style.color = 'var(--accent)'; links.appendChild(a); links.appendChild(document.createTextNode(' · ')); }
+    if (state.payload.review && state.payload.review.index) { const a = el('a', null, 'Review packet'); a.href = state.payload.review.index; a.target = '_blank'; a.style.color = 'var(--accent)'; links.appendChild(a); }
+    row.appendChild(links); box.appendChild(row);
+    if (o.preview && o.preview.url) {
+      box.appendChild(el('div', 'hint', 'Preview · ' + (o.preview.locale || '') + ' · ' + (o.preview.durationSec || '?') + 's · ' + (o.preview.seconds || '') + 's clip'));
+      const v = document.createElement('video'); v.controls = true; v.preload = 'metadata'; v.src = o.preview.url + '?t=' + Date.now(); box.appendChild(v);
+    }
+    if (o.film && o.film.url) {
+      box.appendChild(el('div', 'hint', 'Film · ' + (o.film.locale || '') + ' · ' + (o.film.durationSec || '?') + 's'));
+      const v = document.createElement('video'); v.controls = true; v.preload = 'metadata'; v.src = o.film.url + '?t=' + Date.now(); box.appendChild(v);
+    }
+    if (!o.preview && !o.film) box.appendChild(el('div', 'hint', 'Use “Render preview” for a 20s clip or “Render full film” for the complete silent MP4.'));
+  }
+  function startJobPolling(jobId, label) {
+    state.job = jobId;
+    const status = $('jobStatus'); status.textContent = label + ' running…';
     clearInterval(state.jobTimer);
-    $('previewBtn').disabled = true; $('renderBtn').disabled = true;
-    setJobBar(true, kind === 'render' ? 'Rendering full film in background — this can take several minutes…' : 'Rendering 20s preview…');
     state.jobTimer = setInterval(async () => {
-      if (token !== state.pollToken) return;
       try {
-        const r = await api('/api/job/' + encodeURIComponent(jobId));
-        const job = r.job;
-        const elapsed = Math.round((Date.now() - started) / 1000);
-        if (job.status === 'running') {
-          setJobBar(true, (kind === 'render' ? 'Rendering full film' : 'Rendering preview') + ' · ' + elapsed + 's elapsed');
-          return;
-        }
-        clearInterval(state.jobTimer);
+        const data = await api('/api/job/' + encodeURIComponent(jobId));
+        const job = data.job;
+        if (!job) { clearInterval(state.jobTimer); status.textContent = label + ' not found'; return; }
         if (job.status === 'done') {
-          setJobBar(true, 'Done · ' + elapsed + 's — reloading project…');
-          await loadProject(state.projectId || job.result.projectId);
-          if (locale) { state.locale = locale; }
-          toast(kind === 'render' ? 'Full film rendered and verified.' : 'Preview rendered. Review the packet before the full render.');
-          setTimeout(() => setJobBar(false), 1800);
-        } else {
-          setJobBar(true, 'Failed: ' + ((job.result && (job.result.message || job.result.error)) || job.error || 'unknown error'));
-          toast('Job failed — see the job bar for details.', 7000);
-          $('previewBtn').disabled = false; $('renderBtn').disabled = false;
-        }
-      } catch (e) { /* keep polling */ }
-    }, 1500);
+          clearInterval(state.jobTimer); status.textContent = label + ' finished.'; toast(label + ' ready');
+          await openProject(state.projectId, { sceneId: state.selectedSceneId, keepTime: true, time: state.time, locale: state.locale });
+        } else if (job.status === 'failed') {
+          clearInterval(state.jobTimer); status.textContent = label + ' failed: ' + (job.error || '').slice(-300); toast(label + ' failed');
+        } else { status.textContent = label + ' running… (' + Math.round((Date.now() - Date.parse(job.startedAt || Date.now())) / 1000) + 's)'; }
+      } catch (e) { clearInterval(state.jobTimer); status.textContent = label + ' status error'; }
+    }, 1600);
   }
-  async function startPreview() {
+  $('previewBtn').onclick = async () => {
     if (!state.projectId) return;
+    if (state.dirty) { const saved = await saveScene(); if (!saved) return; }
+    $('previewBtn').disabled = true; setTimeout(() => { $('previewBtn').disabled = false; }, 1500);
     try {
-      const r = await api('/api/preview', { method: 'POST', body: JSON.stringify({ id: state.projectId, seconds: 20, workers: 1, locale: state.locale }) });
-      if (r.jobId) pollJob(r.jobId, 'preview', state.locale); else toast('Could not start preview job.');
-    } catch (e) { toast('Preview failed: ' + e.message); }
-  }
-  async function startRender() {
+      const res = await api('/api/preview', { id: state.projectId, seconds: Number($('previewSeconds').value || 20), workers: Number($('workersSel').value || 1), locale: state.locale, preset: 'ultrafast' });
+      if (res.ok && res.jobId) startJobPolling(res.jobId, 'Preview'); else toast(res.error || 'Preview failed to start');
+    } catch (e) { toast(String(e.message || e)); }
+  };
+  $('renderBtn').onclick = async () => {
     if (!state.projectId) return;
-    const ok = window.confirm('Render the full film now? It runs in the background and can take several minutes. The preview is accepted automatically for auto-mode projects.');
-    if (!ok) return;
+    if (state.dirty) { const saved = await saveScene(); if (!saved) return; }
+    $('renderBtn').disabled = true; setTimeout(() => { $('renderBtn').disabled = false; }, 1500);
     try {
-      const r = await api('/api/render', { method: 'POST', body: JSON.stringify({ id: state.projectId, workers: 4, locale: state.locale }) });
-      if (r.jobId) pollJob(r.jobId, 'render', state.locale); else toast('Could not start render job.');
-    } catch (e) { toast('Render failed: ' + e.message); }
-  }
+      const res = await api('/api/render', { id: state.projectId, workers: Number($('workersSel').value || 2), locale: state.locale, preset: 'ultrafast' });
+      if (res.ok && res.jobId) startJobPolling(res.jobId, 'Full render'); else toast(res.error || 'Render failed to start');
+    } catch (e) { toast(String(e.message || e)); }
+  };
+  $('helpToggle').onclick = () => toast('Nothing appears unless requested: pop-ups, captions and bubbles are opt-in.');
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (state.scene) saveScene(); } });
 
-  function wire() {
-    $('createBtn').addEventListener('click', onCreate);
-    $('playBtn').addEventListener('click', () => { state.playing = !state.playing; $('playBtn').textContent = state.playing ? 'Pause' : 'Play'; if (state.playing) state.lastTs = 0; });
-    $('scrub').addEventListener('input', (e) => { if (!state.total) return; state.time = (Number(e.target.value) / 100) * state.total; draw(); });
-    $('sceneSel').addEventListener('change', (e) => { const idx = Number(e.target.value); let start = 0; for (let i = 0; i < idx; i++) start += state.compiled[i].duration; state.time = start + 0.1; draw(); });
-    $('themeSel').addEventListener('change', (e) => { state.themeId = e.target.value; state.caches.clear(); draw(); });
-    $('localeSel').addEventListener('change', (e) => { state.locale = e.target.value; draw(); toast('Previewing ' + (state.locale === 'fa' ? 'Persian (RTL)' : 'English') + ' text cues. Rendered MP4s are per-locale.'); });
-    $('previewBtn').addEventListener('click', startPreview);
-    $('renderBtn').addEventListener('click', startRender);
-    window.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('playBtn').click(); } });
-  }
-
-  async function init() {
-    wire();
+  // boot
+  (async function init() {
     await loadFonts();
+    buildModeCards(); applyModeDefaults();
+    $('createBtn').onclick = createProject;
     await loadProjects();
-    const params = new URLSearchParams(location.search);
-    const pid = params.get('project');
-    if (pid) await loadProject(pid);
-    requestAnimationFrame(tick);
-  }
-  init().catch((e) => toast('Studio init failed: ' + e.message, 8000));
+    if (!state.projects.length) showCreate();
+    else showCreate();
+  })();
 })();
 </script>
 </body>

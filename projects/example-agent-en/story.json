@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "title": "One Small Step",
+  "thesis": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
+  "hook": "Alex feels stuck; Sam offers a small next step in a morning park.",
+  "throughline": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "sam",
+      "castId": "Sam",
+      "name": "Sam",
+      "role": "support",
+      "height": 345,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
+      "durationSec": 20,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "One Small Step",
+          "hook": "Alex feels stuck; Sam offers a small next step in a morning park.",
+          "summary": "Alex feels stuck; Sam offers a small next step in a morning park.",
+          "beats": [
+            "The Park",
+            "The Focus Desk"
+          ],
+          "payoff": "Alex types with focus at the computer, then cheers when the first small step lands.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01",
+            "s02"
+          ],
+          "durationSec": 20,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "Alex",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "Sam",
+      "height": 345,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "locations": [
+    "park",
+    "office"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "mode": "dialogue",
+  "features": {
+    "captions": false,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  }
+}

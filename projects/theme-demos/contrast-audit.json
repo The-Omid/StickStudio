@@ -85,5 +85,5 @@
       ]
     }
   },
-  "note": "Static 1920x1080 frame from fixtures/reference/sample-scene.json at t=2.6s per theme. Technical contrast audit only; visual review of PNGs is required."
+  "note": "Static 1920x1080 frame per theme. Technical contrast audit only; visual review of PNGs required."
 }

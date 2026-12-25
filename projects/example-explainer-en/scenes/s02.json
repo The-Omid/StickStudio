@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch01",
+  "chapterNumber": 2,
+  "chapterTitle": "A Small Reset",
+  "title": "Park Walk",
+  "duration": 6,
+  "summary": "In the park, Alex walks, breathes, looks around, stretches, and smiles.",
+  "setting": "park",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 327756914,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": true,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 6,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 900,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "sad",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-cloud-1",
+      "kind": "cloud",
+      "x": 620,
+      "y": 190,
+      "scale": 1.1,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-sun",
+      "kind": "sun",
+      "x": 1640,
+      "y": 150,
+      "scale": 0.55,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02-b1",
+      "at": 0.2,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 1120
+      },
+      "description": "alex walkTos"
+    },
+    {
+      "id": "s02-b2",
+      "at": 1.85,
+      "dur": 1.05,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "alex reflects"
+    },
+    {
+      "id": "s02-b3",
+      "at": 3,
+      "dur": 0.85,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 1380,
+        "y": 410
+      },
+      "description": "alex lookAts"
+    },
+    {
+      "id": "s02-b4",
+      "at": 3.95,
+      "dur": 1.05,
+      "kind": "action",
+      "actor": "alex",
+      "action": "stretch",
+      "params": {},
+      "description": "alex stretchs"
+    },
+    {
+      "id": "s02-b5",
+      "at": 5.15,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "smile",
+      "params": {},
+      "description": "alex smiles"
+    }
+  ],
+  "text": [],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

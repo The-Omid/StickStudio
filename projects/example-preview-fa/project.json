@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "example-preview-fa",
-  "createdAt": "2026-12-25T13:40:03.004Z",
-  "updatedAt": "2026-12-25T14:00:17.325Z",
+  "createdAt": "2026-12-25T21:48:29.336Z",
+  "updatedAt": "2026-12-25T22:24:02.411Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-preview-fa",
-    "createdAt": "2026-12-25T13:40:02.994Z",
+    "createdAt": "2026-12-25T21:48:29.335Z",
     "rawPrompt": "مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز",
     "locale": "fa",
     "secondaryLocale": null,
@@ -23,8 +23,8 @@
     "audience": "Curious general audience",
     "purpose": "Explain the idea through a visual story with a clear takeaway.",
     "tone": "آرام، روشنگر، داستانی",
-    "stylePack": "signal-pop",
-    "theme": "signal-pop",
+    "stylePack": "midnight-glass",
+    "theme": "midnight-glass",
     "audio": false,
     "voice_over": false,
     "mustInclude": [],
@@ -32,11 +32,13 @@
     "keyTakeaways": [],
     "wizard": {
       "answers": {
-        "style": "signal-pop",
+        "duration": 720,
+        "language": "fa",
+        "style": "midnight-glass",
         "audience": "Curious general audience"
       },
       "openQuestions": [],
-      "questionsAsked": 1,
+      "questionsAsked": 3,
       "questionsOffered": [
         {
           "id": "audience",
@@ -76,25 +78,36 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T13:40:03.004Z",
+    "approvedAt": "2026-12-25T21:48:29.336Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
     "fromContextGuide": false,
     "autoMode": true,
+    "mode": "presentation",
+    "features": {
+      "captions": true,
+      "popups": true,
+      "text": true,
+      "bubbles": false,
+      "chrome": true
+    },
+    "inputType": "prompt",
     "answers": {
-      "stylePack": "signal-pop",
+      "durationSec": 720,
+      "locale": "fa",
+      "stylePack": "midnight-glass",
       "audience": "Curious general audience"
     }
   },
-  "theme": "signal-pop",
-  "stylePack": "signal-pop",
+  "theme": "midnight-glass",
+  "stylePack": "midnight-glass",
   "cast": [
     {
       "castId": "alex",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -251,24 +264,23 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-25T14:00:17.315Z",
+      "renderedAt": "2026-12-25T22:24:02.408Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T14:00:17.315Z",
+      "acceptedAt": "2026-12-25T22:24:02.408Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/preview-contact-sheet.png",
-      "evaluation_mode": "metadata_and_frames",
-      "bytes": 1133205
+      "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
     "localizations": {},
     "lastError": null
   },
   "hashes": {
-    "story": "f39f4810aa63f68cedd180770927488b6c354b69ec9a5a2511ef2e78a4eaeb8e",
-    "scenes": "2d3df7d4d98b65e9e01ccc94c772380020a5b96e3d279287cab0a2d0120773fd",
-    "validation": "4e1e1498a6068d0e1cf925a5ed3b2bde92afe54ecf57f2d10a4c8bd8f6383587",
-    "preview": "a6996b25cdd821930312b9281d4b2cac918a93eaea17e091b5a143fcb81c42c7"
+    "story": "dd51ac100730c61bb6210eb36a53a2ec95f60f7f52e9a2f7564a016766b2bb18",
+    "scenes": "5ae134137b943acfe2bbf7f16e1f593dfcd3ec07a45ef0585c23a6fba01a857c",
+    "validation": "157464dc2c07a35345f747bf52583d17ca133a3609422a48d6bbae9d458d8b7c",
+    "preview": "1dc2b3263964193ef248e920de8df7ab10d4a7b5afc14d5c8121ec7c694d3567"
   },
   "directions": [
     {
@@ -1178,7 +1190,7 @@
       "targetSec": 720,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-25T13:59:34.145Z"
+      "generatedAt": "2026-12-25T22:23:12.888Z"
     },
     "checks": {
       "schema": {
@@ -1194,6 +1206,10 @@
         "scenes": 28
       },
       "gait": {
+        "ok": true,
+        "scenes": 28
+      },
+      "movement": {
         "ok": true,
         "scenes": 28
       },
@@ -1230,6 +1246,14 @@
         "scenes": 28
       },
       "timeline": {
+        "ok": true,
+        "scenes": 28
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 28
+      },
+      "dialogue": {
         "ok": true,
         "scenes": 28
       },
@@ -1275,6 +1299,15 @@
     },
     "mock": true
   },
+  "mode": "presentation",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": true,
+    "bubbles": false,
+    "chrome": true
+  },
+  "inputType": "prompt",
   "story": {
     "schemaVersion": 1,
     "title": "چرا عادت‌ها ما را شکست می‌دهند",
@@ -1294,7 +1327,7 @@
         "role": "lead",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1485,7 +1518,7 @@
         "castId": "alex",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }

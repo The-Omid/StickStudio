@@ -1,0 +1,613 @@
+{
+  "schemaVersion": 1,
+  "id": "example-animation-en",
+  "createdAt": "2026-12-25T21:48:22.446Z",
+  "updatedAt": "2026-12-25T22:20:18.755Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-animation-en",
+    "createdAt": "2026-12-25T21:48:22.445Z",
+    "rawPrompt": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "Play Break",
+    "logline": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+    "topic": "play break and focus",
+    "durationSec": 16,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Composed by the director/agent tools.",
+    "tone": "expressive, visual",
+    "stylePack": "midnight-glass",
+    "theme": "midnight-glass",
+    "audio": false,
+    "voice_over": false,
+    "mode": "animation",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    },
+    "inputType": "director",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "director",
+        "why": "Scene composition supplied as a DirectorScript.",
+        "confidence": 1
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-25T21:48:22.445Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true
+  },
+  "theme": "midnight-glass",
+  "stylePack": "midnight-glass",
+  "cast": [
+    {
+      "castId": "Alex",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "Sam",
+      "height": 345,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "park",
+    "office"
+  ],
+  "props": [
+    "ball"
+  ],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "Play Break",
+      "actId": "act1",
+      "sceneIds": [
+        "s01",
+        "s02"
+      ],
+      "durationSec": 16
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": false,
+    "voice_over": false,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-an"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/output/preview.mp4",
+      "locale": "en",
+      "seconds": 16,
+      "durationSec": 16,
+      "frames": 480,
+      "verified": true,
+      "packetCount": 480,
+      "renderedAt": "2026-12-25T22:20:18.753Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-25T22:20:18.753Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "dd50f9f4f599241d27c67c5f8771122eca1b8b55b67434c1bb56a3e3cdd9c49a",
+    "scenes": "04742869e88385024a93ecaae5706149c244b434902cd18eb8f81cf6bc7849b9",
+    "validation": "40dabb989dd19a7e80aa5f88dcc6edc42717b4ff1eeea66c7eb189ea38dcec72",
+    "preview": "f3c6d2a36f58889571d49225331688044b136b882d528342c0f56c82009caf6b"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 2,
+      "durationSec": 16,
+      "targetSec": 16,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-25T22:19:50.462Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 2
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 2
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 2
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 2
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 2
+      },
+      "text": {
+        "ok": true,
+        "scenes": 2
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 2
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 2
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 2
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 2
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 2
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "story": {
+        "ok": true,
+        "scenes": 2
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 2
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 2
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 2
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 2
+      },
+      "duration": {
+        "ok": true,
+        "actual": 16,
+        "target": 16
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "directorScript": {
+    "title": "Play Break",
+    "logline": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+    "topic": "play break and focus",
+    "locale": "en",
+    "mode": "animation",
+    "theme": "midnight-glass",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "bubbles": false,
+      "text": false,
+      "chrome": false
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "title": "Park Play",
+        "chapterId": "ch01",
+        "chapterTitle": "Play Break",
+        "summary": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+        "setting": "park",
+        "duration": 8,
+        "camera": {
+          "zoom": 1,
+          "push": 1.035
+        },
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 560,
+            "y": 760,
+            "facing": 1,
+            "height": 360,
+            "visible": true,
+            "expression": "happy"
+          },
+          {
+            "id": "sam",
+            "name": "Sam",
+            "x": 1340,
+            "y": 760,
+            "facing": -1,
+            "height": 345,
+            "visible": true,
+            "expression": "excited"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "alex",
+            "action": "gesture",
+            "at": 0.15,
+            "dur": 0.9,
+            "params": {
+              "style": "open"
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "walkTo",
+            "at": 1.2,
+            "dur": 1.05,
+            "params": {
+              "x": 800
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "kick",
+            "at": 2.45,
+            "dur": 0.8
+          },
+          {
+            "actor": "alex",
+            "action": "lookAt",
+            "at": 3.45,
+            "dur": 0.85,
+            "params": {
+              "target": "sam"
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "cheer",
+            "at": 4.45,
+            "dur": 1.3
+          },
+          {
+            "actor": "alex",
+            "action": "dance",
+            "at": 5.9,
+            "dur": 1.8
+          },
+          {
+            "actor": "sam",
+            "action": "wave",
+            "at": 0.3,
+            "dur": 1
+          },
+          {
+            "actor": "sam",
+            "action": "walkTo",
+            "at": 1.45,
+            "dur": 1.05,
+            "params": {
+              "x": 1100
+            }
+          },
+          {
+            "actor": "sam",
+            "action": "clap",
+            "at": 2.7,
+            "dur": 1.05,
+            "params": {
+              "times": 2
+            }
+          },
+          {
+            "actor": "sam",
+            "action": "lookAt",
+            "at": 3.95,
+            "dur": 0.85,
+            "params": {
+              "target": "alex"
+            }
+          },
+          {
+            "actor": "sam",
+            "action": "cheer",
+            "at": 4.9,
+            "dur": 1.2
+          },
+          {
+            "actor": "sam",
+            "action": "nod",
+            "at": 6.25,
+            "dur": 0.8
+          },
+          {
+            "actor": "sam",
+            "action": "shrug",
+            "at": 7.1,
+            "dur": 0.7
+          }
+        ],
+        "props": [
+          {
+            "kind": "ball",
+            "x": 960,
+            "y": 690,
+            "scale": 0.85,
+            "z": 4
+          }
+        ],
+        "assets": []
+      },
+      {
+        "id": "s02",
+        "title": "Focused Finish",
+        "chapterId": "ch01",
+        "chapterTitle": "Play Break",
+        "summary": "Back at the computer, Alex types, thinks, stretches, and celebrates finishing a small task.",
+        "setting": "office",
+        "duration": 8,
+        "camera": {
+          "zoom": 1,
+          "push": 1.04
+        },
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 720,
+            "y": 760,
+            "facing": 1,
+            "height": 360,
+            "visible": true,
+            "expression": "focused"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "alex",
+            "action": "type",
+            "at": 0.3,
+            "dur": 1.7
+          },
+          {
+            "actor": "alex",
+            "action": "think",
+            "at": 2.1,
+            "dur": 0.9
+          },
+          {
+            "actor": "alex",
+            "action": "stretch",
+            "at": 3.1,
+            "dur": 1.1
+          },
+          {
+            "actor": "alex",
+            "action": "cheer",
+            "at": 4.35,
+            "dur": 1.3
+          },
+          {
+            "actor": "alex",
+            "action": "clap",
+            "at": 5.85,
+            "dur": 1,
+            "params": {
+              "times": 2
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "smile",
+            "at": 7,
+            "dur": 0.85
+          }
+        ],
+        "assets": []
+      }
+    ],
+    "assets": []
+  },
+  "directorWarnings": [],
+  "assets": [],
+  "mode": "animation",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "inputType": "director",
+  "story": {
+    "schemaVersion": 1,
+    "title": "Play Break",
+    "thesis": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+    "hook": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+    "throughline": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "alex",
+        "castId": "Alex",
+        "name": "Alex",
+        "role": "lead",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "sam",
+        "castId": "Sam",
+        "name": "Sam",
+        "role": "support",
+        "height": 345,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I",
+        "goal": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+        "durationSec": 16,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "Play Break",
+            "hook": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+            "summary": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+            "beats": [
+              "Park Play",
+              "Focused Finish"
+            ],
+            "payoff": "Back at the computer, Alex types, thinks, stretches, and celebrates finishing a small task.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01",
+              "s02"
+            ],
+            "durationSec": 16,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "Alex",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "Sam",
+        "height": 345,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [
+      "ball"
+    ],
+    "locations": [
+      "park",
+      "office"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "director",
+    "mode": "animation",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    }
+  },
+  "storyTitle": "Play Break",
+  "activeLocale": "en"
+}

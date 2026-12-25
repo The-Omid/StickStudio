@@ -26,11 +26,11 @@ function findSceneAt(compiledScenes, time) {
   return last ? { scene: last, localT: Math.max(0, last.duration - 0.1), index: compiledScenes.length - 1, globalStart: Math.max(0, cursor - last.duration) } : null;
 }
 
-function renderAt(compiledScenes, time, theme, locale, dims, cacheMap) {
+function renderAt(compiledScenes, time, theme, locale, dims, cacheMap, imagesMap) {
   const hit = findSceneAt(compiledScenes, time);
   if (!hit) throw new Error('no scene at time ' + time);
   const key = hit.scene.sceneId;
-  if (!cacheMap.has(key)) cacheMap.set(key, nodeRenderer.prepareSceneCache(hit.scene, theme, dims.width, dims.height));
+  if (!cacheMap.has(key)) cacheMap.set(key, nodeRenderer.prepareSceneCache(hit.scene, theme, dims.width, dims.height, imagesMap ? imagesMap.get(key) : {}));
   const cache = cacheMap.get(key);
   const canvas = nodeRenderer.getCanvas(dims.width, dims.height);
   const ctx = canvas.getContext('2d');
@@ -139,11 +139,12 @@ function buildReviewPacket(opts) {
   const previewSeconds = mode === 'preview' ? (o.previewSeconds || 20) : null;
   const rawSamples = selectSamples(compiledScenes, mode, previewSeconds);
   const cacheMap = new Map();
+  const imagesMap = o.images || new Map();
   const samples = [];
   for (let i = 0; i < rawSamples.length; i++) {
     const sample = rawSamples[i];
     const t = sample.globalTime;
-    const rendered = renderAt(compiledScenes, t, theme, locale, dims, cacheMap);
+    const rendered = renderAt(compiledScenes, t, theme, locale, dims, cacheMap, imagesMap);
     const image = rendered.canvas.data();
     const m = frameMetrics.analyzeFramePixels(image, dims.width, dims.height, { step: 4 });
     const keyPath = path.join(reviewDir, 'keyframes', prefix + '-' + String(i + 1).padStart(2, '0') + '-' + rendered.scene.sceneId + '.png');

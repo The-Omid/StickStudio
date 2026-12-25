@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "id": "example-explainer-en",
+  "createdAt": "2026-12-25T21:48:23.367Z",
+  "updatedAt": "2026-12-25T22:21:24.621Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-explainer-en",
+    "createdAt": "2026-12-25T21:48:23.366Z",
+    "rawPrompt": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "Clear the Desk, Clear the Mind",
+    "logline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "topic": "focus and a clear mind",
+    "durationSec": 18,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Composed by the director/agent tools.",
+    "tone": "expressive, visual",
+    "stylePack": "ink-paper",
+    "theme": "ink-paper",
+    "audio": false,
+    "voice_over": false,
+    "mode": "explainer",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    },
+    "inputType": "director",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "director",
+        "why": "Scene composition supplied as a DirectorScript.",
+        "confidence": 1
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-25T21:48:23.366Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true
+  },
+  "theme": "ink-paper",
+  "stylePack": "ink-paper",
+  "cast": [
+    {
+      "castId": "Alex",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "office",
+    "park"
+  ],
+  "props": [],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "A Small Reset",
+      "actId": "act1",
+      "sceneIds": [
+        "s01",
+        "s02",
+        "s03"
+      ],
+      "durationSec": 18
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02",
+    "s03"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": false,
+    "voice_over": false,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-an"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/output/preview.mp4",
+      "locale": "en",
+      "seconds": 18,
+      "durationSec": 18,
+      "frames": 540,
+      "verified": true,
+      "packetCount": 540,
+      "renderedAt": "2026-12-25T22:21:24.618Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-25T22:21:24.618Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "de1ce6f4b44435c22eeff5605545a53d19a1fbd3ba0af55632a43fdd2291eef9",
+    "scenes": "18389a1ac15f181b4fa0730267978b2084c51f45b8328a956c3218d5cc42d7aa",
+    "validation": "00689802da073aef77dbd685a0046c52e4a8e0bd5eea61e250a68359bdb27129",
+    "preview": "a2b2419637f60a58fdaccc93bdac0bbc019868bdf449ef9990e1d017aac47a54"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 3,
+      "durationSec": 18,
+      "targetSec": 18,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-25T22:20:53.997Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 3
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 3
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 3
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 3
+      },
+      "text": {
+        "ok": true,
+        "scenes": 3
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 3
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 3
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 3
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 3
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "story": {
+        "ok": true,
+        "scenes": 3
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 3
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 3
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 3
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 3
+      },
+      "duration": {
+        "ok": true,
+        "actual": 18,
+        "target": 18
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "directorScript": {
+    "title": "Clear the Desk, Clear the Mind",
+    "logline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "topic": "focus and a clear mind",
+    "locale": "en",
+    "mode": "explainer",
+    "theme": "ink-paper",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "bubbles": false,
+      "text": false,
+      "chrome": false
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "title": "Overwhelmed",
+        "chapterId": "ch01",
+        "chapterTitle": "A Small Reset",
+        "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+        "setting": "office",
+        "duration": 6,
+        "camera": {
+          "zoom": 1,
+          "push": 1.035
+        },
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 700,
+            "y": 760,
+            "facing": 1,
+            "height": 360,
+            "visible": true,
+            "expression": "worried"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "alex",
+            "action": "sigh",
+            "at": 0.3,
+            "dur": 1.15
+          },
+          {
+            "actor": "alex",
+            "action": "reflect",
+            "at": 1.55,
+            "dur": 1
+          },
+          {
+            "actor": "alex",
+            "action": "type",
+            "at": 2.7,
+            "dur": 1
+          },
+          {
+            "actor": "alex",
+            "action": "grieve",
+            "at": 3.9,
+            "dur": 1.35
+          },
+          {
+            "actor": "alex",
+            "action": "lookAt",
+            "at": 5.35,
+            "dur": 0.5,
+            "params": {
+              "x": 900,
+              "y": 620
+            }
+          }
+        ],
+        "assets": []
+      },
+      {
+        "id": "s02",
+        "title": "Park Walk",
+        "chapterId": "ch01",
+        "chapterTitle": "A Small Reset",
+        "summary": "In the park, Alex walks, breathes, looks around, stretches, and smiles.",
+        "setting": "park",
+        "duration": 6,
+        "camera": {
+          "zoom": 1,
+          "push": 1.03
+        },
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 900,
+            "y": 760,
+            "facing": 1,
+            "height": 360,
+            "visible": true,
+            "expression": "sad"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "alex",
+            "action": "walkTo",
+            "at": 0.2,
+            "dur": 1.5,
+            "params": {
+              "x": 1120
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "reflect",
+            "at": 1.85,
+            "dur": 1.05
+          },
+          {
+            "actor": "alex",
+            "action": "lookAt",
+            "at": 3,
+            "dur": 0.85,
+            "params": {
+              "x": 1380,
+              "y": 410
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "stretch",
+            "at": 3.95,
+            "dur": 1.05
+          },
+          {
+            "actor": "alex",
+            "action": "smile",
+            "at": 5.15,
+            "dur": 0.7
+          }
+        ],
+        "assets": []
+      },
+      {
+        "id": "s03",
+        "title": "Focused Return",
+        "chapterId": "ch01",
+        "chapterTitle": "A Small Reset",
+        "summary": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
+        "setting": "office",
+        "duration": 6,
+        "camera": {
+          "zoom": 1,
+          "push": 1.035
+        },
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 720,
+            "y": 760,
+            "facing": 1,
+            "height": 360,
+            "visible": true,
+            "expression": "focused"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "alex",
+            "action": "type",
+            "at": 0.2,
+            "dur": 1.5
+          },
+          {
+            "actor": "alex",
+            "action": "think",
+            "at": 1.8,
+            "dur": 0.8
+          },
+          {
+            "actor": "alex",
+            "action": "clap",
+            "at": 2.7,
+            "dur": 1,
+            "params": {
+              "times": 2
+            }
+          },
+          {
+            "actor": "alex",
+            "action": "cheer",
+            "at": 3.85,
+            "dur": 1.3
+          },
+          {
+            "actor": "alex",
+            "action": "smile",
+            "at": 5.25,
+            "dur": 0.65
+          }
+        ],
+        "assets": []
+      }
+    ],
+    "assets": []
+  },
+  "directorWarnings": [],
+  "assets": [],
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "inputType": "director",
+  "story": {
+    "schemaVersion": 1,
+    "title": "Clear the Desk, Clear the Mind",
+    "thesis": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+    "throughline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "alex",
+        "castId": "Alex",
+        "name": "Alex",
+        "role": "lead",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I",
+        "goal": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+        "durationSec": 18,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "A Small Reset",
+            "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+            "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+            "beats": [
+              "Overwhelmed",
+              "Park Walk",
+              "Focused Return"
+            ],
+            "payoff": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01",
+              "s02",
+              "s03"
+            ],
+            "durationSec": 18,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "Alex",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [],
+    "locations": [
+      "office",
+      "park"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "director",
+    "mode": "explainer",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    }
+  },
+  "storyTitle": "Clear the Desk, Clear the Mind",
+  "activeLocale": "en"
+}

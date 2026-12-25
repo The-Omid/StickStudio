@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — Phase 0
 - Verified workspace and existing `npm test` contract (legacy `.miobject` viewer smoke test preserved).
-- Read `PLAN.md`, `docs/context-guide.md`, `docs/examples/childhood-amnesia.md`, `docs/analysis/stickman-studio-analysis.md`, the reference skill docs/scripts/examples (read-only), and verified Stickman-Studio at commit `93bbf3960042053b9078e9e59a3eeaa587d89209` (MIT © 2026 Atharv Hatwar).
+- Read the context guide, golden example, reference skill docs/scripts/examples (read-only), and reference design notes; obsolete planning/analysis files were later removed in the 2.0 cleanup.
 - Environment: Node 18.19.1, npm 9.2.0, Python 3.12.3, Pillow 10.2.0 + Raqm, ffmpeg/ffprobe 6.1.1, 4 cores, 7.7 GiB RAM, ~60 GiB free.
 - Installed `@napi-rs/canvas@0.1.80`; Canvas2D Persian probe succeeded. Bundled Vazirmatn/Poppins/Archivo Black/Noto Sans (OFL) under `assets/fonts/`.
 - Fixture verified: 8 scenes, 418 s (00:00–06:58), EN+FA, **53 top-level direction bullets + 12 sub-items** (corrected from initial estimate).
@@ -33,7 +33,7 @@
 - Local server `scripts/serve.js` + `studio.html`: wizard (prompt/context file, auto or questions, brief edit/confirm), live browser Canvas2D preview (shared renderer, theme + locale switch, scrubber), validation/coverage inspector, preview/render background jobs, review links; legacy viewer at `/` linked to `/studio`.
 - Browser bundle (`scripts/build.js`) includes legacy viewer + pure video engine (`StickStudio.video`); legacy smoke test passes.
 - Tests `scripts/test.js`: 31/31 passing (environment, fonts/Persian shaping, schema, text, sanitizer, vector safety, IK/skeleton, gait, contacts/constraints, actor evaluation, DSL/anti-repetition, graph, golden context parse, signals, coverage, reconciliation, prompt planner, direction, wizard questions/flow, auto preview + preview gate + revise scene, full node render + ffprobe verification + review packet, frame metrics, registry extensibility, LLM adapter, timing, localization, CLI/check-docs, HTTP server, fixtures).
-- Docs: short docs `README`, `quickstart`, `concepts`, `api`, `design`, `architecture`, `quality`; detailed `architecture/design-system.md`; `THIRD_PARTY_NOTICES.md`; `check-docs` passes.
+- Docs: short docs `README`, `quickstart`, `concepts`, `api`, `design`, `architecture`, `quality`; `THIRD_PARTY_NOTICES.md`; `check-docs` passes.
 - Samples generated under `projects/`:
   - `example-preview-en` (EN prompt, midnight-glass, 20 s preview)
   - `example-preview-fa` (Persian prompt, signal-pop, 20 s FA preview)
@@ -41,7 +41,7 @@
   - `example-childhood-amnesia` (golden context guide, ink-paper, 418 s, EN + FA previews; 8/8 coverage)
   - `example-childhood-amnesia-expanded` (600 s structured expansion with reconciliation mapping, 16 scenes, preview)
   - `projects/theme-demos/` (three theme PNGs + contrast audit)
-- Commands run and outcomes are summarized in `docs/analysis/environment-audit.md`, `docs/quality.md`, and `npm run verify:done`.
+- Commands run and outcomes are summarized in `docs/quality.md` and `npm run verify:done`.
 
 ## Assumptions recorded
 - 16:9 shipped/tested only; 9:16 tokens exist but are not claimed supported.
@@ -75,3 +75,31 @@ Final sample renders (after fixes):
 - Added opt-in `SceneSpec.textless` (schema + compiler): allows `text: []` without the `empty_scene` validation error and suppresses chrome (progress bar and label) in `drawChrome`.
 - `studio-core.checkLocaleReady` treats an all-textless project as preview/render-ready.
 - Registered in `scripts/test.js` (32 suites); verified textless renders show only actors/background with no captions, cards, popups, or chrome.
+
+## 2.0 — Agentic storytelling, modes, dialogue, narration-first, layout, bidi, assets, studio, skill
+
+- **Modes & content policy** (`src/video/modes.js`): `animation`, `dialogue`, `explainer`, `presentation`; features gate captions/pop-ups/bubbles/text/chrome; nothing appears unless requested. Prompt planner defaults to visual explainer; presentation keeps legacy pop-ups; `--captions/--popups/--bubbles/--text` flags override. Animation-mode requested text renders large pop-styled.
+- **Agent tools** (`src/video/composer.js`, `schemas/director.schema.json`, `prompts/director.md`): `SceneBuilder`/`compileDirector`/tool descriptions; `compose` CLI and `/api/compose`; LLM director pass for non-presentation modes with validation fallback; `create --director`.
+- **Narration-first** (`src/video/narration.js`, `create --narration`): verbatim cue chunking at sentence/clause boundaries, estimated duration (EN 180/FA 160 wpm + holds), light keyword visuals, source-heading pop-ups only with `--popups`, no padding/invention.
+- **Dialogue & bubbles** (`draw/bubbles.js`, `scene.dialogue`): cloud/round/speech/thought bubbles with tail to speaker, speaking mouth animation, reading readability gate, dynamic collision-aware placement against pop-ups/captions/bubbles/actors.
+- **Locations & props** (`locations.js`, emblems, registry): 20 location presets with environment props and procedural backdrops; new emblems for park/office/cafe/home/street/etc.; weather/timeOfDay overlays.
+- **Emotions/actions**: smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, yawn, dance, kick, read, eat, drink, listen, whisper, give, take, search, sleep, wake; 15 new expressions; react accepts all.
+- **Layout engine** (`layout.js` + validation): deterministic resolution for presentation/props/captions before compile; sampled collision gate for presentation–presentation, presentation–caption/bubble/actor, bubble–bubble/caption/actor, prop–prop/actor; manual edits use `lockedLayout`.
+- **Persian bidi fix** (`bidi.js` + text/captions/presentation/bubbles/image/emblem): root cause was Canvas/Skia LTR paragraph placement of trailing punctuation; now splits runs/punctuation, resolves neutrals, mirrors brackets, reorders RTL/LTR/digit runs. Studio inputs `dir="auto"` + Vazirmatn.
+- **Optional assets & image processing** (`assets.js`, `draw/image.js`): Openverse search, SSRF/size/type/SVG-safe download/import into `assets/`, async Node preloading, browser image loading; image items with fit/frame/shape/reveal/ken-burns/filter/duotone/tint/gradient/caption processing. Offline-safe.
+- **Lightweight studio** (`studio.html`, server APIs, `applySceneEdit`/`addAsset`/`compose`): clear new-project panel, project list, live shared-renderer preview, element inspector (edit text/bubbles/images, nudge, delete, actors/props), settings, preview/full render jobs, outputs; CLI `scene-edit`.
+- **One self-contained skill** (`skills/stickstudio/`): SKILL.md + references (CLI, intake, automatic clarification, narration-first, scene tools, design, assets, studio) + attached detailed sample prompt. Maintainer skill and docs updated (modes, agent-tools, studio, README, AGENTS, check-docs).
+- **Samples**: `example-agent-en` (director dialogue park+office, bubbles, emotions, locations, image processing, pop text, 20s preview) and `example-agent-fa` (narration-first Persian, verbatim RTL captions with punctuation/mixed digits+English, source-heading pop-ups, 24s preview). `npm test` 32/32; `verify:done` 86/86; `doctor` READY.
+
+## 2.0 final polish (Phase 2)
+
+- **Movement contract**: added `src/video/movement.js`; linear constant-velocity enter/exit/walk/run/sneak, compile travel duration caps + overlap trimming/shifting, `movement` validation gate. New planners start actors visible; DirectorScript travel durations auto-normalize.
+- **Plain characters**: removed scarf tail, collar band and default scarf/bag; only plain rig + hair + face (optional explicit bag).
+- **Minimal speech boxes**: `draw/bubbles.js` rewritten as cut-corner boxes with slim tails anchored above `solved.head` (16px clearance, box bottom 30px above tail tip); cloud design removed. Added `box` style; legacy styles map to box.
+- **Shared shape language**: `primitives.panelPath/panel` cut-corner panels applied to cards, captions, speech boxes, pills and image frames/placeholders.
+- **Themes & readability**: `util.bestInk` pure white titles on dark backgrounds; `drawChrome` opaque white label (Persian top title); title/pop/caption contrast fixes. Daylight backdrop `drawDayBackdrop` + day prop palette for outdoor daytime settings independent of theme; backdrop caches keyed by `bgTime`. Captions centered (EN + FA) with vertical centering and intelligent fit.
+- **Collision/free-motion**: layout resolver densely samples actor paths for presentation, cues and props; validation samples ~48 times/scene + action/cue/dialogue times; bubble layout prevents own-head overlap; locked manual button collisions are re-resolved on save.
+- **Custom fonts**: `src/video/custom-fonts.js`, `assets/fonts/custom/` (README + `fonts.json`), Node registration, `/api/fonts`, studio FontFace loading and scene/element font selectors, `scene.font`/element `font` fields, `themeWithFont`/`fontString` override, DSL font validation, `doctor` custom-font inventory.
+- **Studio fix & polish**: exported `saveSceneRevision` (fixes `/api/scene/save` TypeError); human-edit repair (text/dialogue timing, scene/story/brief duration sync, textless auto, causal opener, font/role normalization, locked nudge resolution); studio auto-saves before preview/render and reloads after save; responsive grid CSS, scene font/duration controls, add text/bubble/pop/prop, Ctrl+S, font selectors.
+- **Samples & README**: re-rendered all final samples (animation 16s, dialogue 20s, explainer 18s, narration FA 24s, presentation EN/FA 20s, context guide EN/FA 20s), regenerated theme demos, created `scripts/make-posters.js` (`npm run posters`) and `docs/previews/*.jpg`; README rewritten with clean poster grid and exact video links. Removed duplicate/obsolete sample projects and old docs/planning/templates; `.gitignore` extended.
+- **Docs/skills**: added `docs/usage-guide.md`; updated design/modes/studio/agent-tools/architecture/quality/quickstart/concepts/api/READMEs, prompts, `skills/stickstudio` (fonts reference, box bubbles, movement, studio, sample prompt) and `skills/stickstudio-maintainer` lessons; `verify-done` required list updated.

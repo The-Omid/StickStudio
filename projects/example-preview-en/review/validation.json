@@ -20,6 +20,10 @@
       "ok": true,
       "scenes": 28
     },
+    "movement": {
+      "ok": true,
+      "scenes": 28
+    },
     "text": {
       "ok": true,
       "scenes": 28
@@ -53,6 +57,14 @@
       "scenes": 28
     },
     "timeline": {
+      "ok": true,
+      "scenes": 28
+    },
+    "layout": {
+      "ok": true,
+      "scenes": 28
+    },
+    "dialogue": {
       "ok": true,
       "scenes": 28
     },
@@ -108,7 +120,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -150,6 +170,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -181,7 +207,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -223,6 +257,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -254,7 +294,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -296,6 +344,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -327,7 +381,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -369,6 +431,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -400,7 +468,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -442,6 +518,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -473,7 +555,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -515,6 +605,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -546,7 +642,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -588,6 +692,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -619,7 +729,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -661,6 +779,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -692,7 +816,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -734,6 +866,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -765,7 +903,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -807,6 +953,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -838,7 +990,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -880,6 +1040,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -911,7 +1077,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -953,6 +1127,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -984,7 +1164,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1026,6 +1214,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1057,7 +1251,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1099,6 +1301,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1130,7 +1338,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1172,6 +1388,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1203,7 +1425,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1245,6 +1475,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1276,7 +1512,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1318,6 +1562,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1349,7 +1599,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1391,6 +1649,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1422,7 +1686,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1464,6 +1736,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1495,7 +1773,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1537,6 +1823,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1568,7 +1860,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1610,6 +1910,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1641,7 +1947,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1683,6 +1997,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1714,7 +2034,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1756,6 +2084,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1787,7 +2121,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1829,6 +2171,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1860,7 +2208,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1902,6 +2258,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -1933,7 +2295,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -1975,6 +2345,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -2006,7 +2382,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -2048,6 +2432,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -2079,7 +2469,15 @@
           "ok": true,
           "errors": 0
         },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
         "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
           "ok": true,
           "errors": 0
         },
@@ -2121,6 +2519,12 @@
           "ok": true,
           "errors": 0
         },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
         "schema": {
           "ok": true
         },
@@ -2143,7 +2547,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2159,7 +2563,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2185,7 +2589,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2201,7 +2605,7 @@
               "facing": -1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2227,7 +2631,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2236,7 +2640,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2252,7 +2656,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2265,7 +2669,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2291,7 +2695,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2307,7 +2711,7 @@
               "facing": -1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2333,7 +2737,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2349,7 +2753,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2375,7 +2779,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2391,7 +2795,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2417,7 +2821,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2426,7 +2830,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2442,7 +2846,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2455,7 +2859,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2481,7 +2885,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2497,7 +2901,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2523,7 +2927,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2539,7 +2943,7 @@
               "facing": -1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2565,7 +2969,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2581,7 +2985,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2607,7 +3011,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2616,7 +3020,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2632,7 +3036,7 @@
               "facing": -1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2645,7 +3049,7 @@
               "facing": -1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2671,7 +3075,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2687,7 +3091,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2713,7 +3117,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2729,7 +3133,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2755,7 +3159,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2771,7 +3175,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2797,7 +3201,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2806,7 +3210,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2822,7 +3226,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2835,7 +3239,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2861,7 +3265,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2877,7 +3281,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2903,7 +3307,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2919,7 +3323,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2945,7 +3349,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2961,7 +3365,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -2987,7 +3391,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -2996,7 +3400,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3012,7 +3416,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3025,7 +3429,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3051,7 +3455,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3067,7 +3471,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3093,7 +3497,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3109,7 +3513,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3135,7 +3539,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3151,7 +3555,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3177,7 +3581,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3186,7 +3590,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3202,7 +3606,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3215,7 +3619,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3241,7 +3645,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3257,7 +3661,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3283,7 +3687,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3299,7 +3703,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3325,7 +3729,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3341,7 +3745,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3367,7 +3771,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3376,7 +3780,7 @@
             "castId": "sam",
             "height": 350,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3392,7 +3796,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3405,7 +3809,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3431,7 +3835,7 @@
             "castId": "alex",
             "height": 360,
             "accessories": {
-              "scarf": true,
+              "scarf": false,
               "hair": true,
               "bag": false
             }
@@ -3447,7 +3851,7 @@
               "facing": 1,
               "pose": "stand",
               "accessories": {
-                "scarf": true,
+                "scarf": false,
                 "hair": true,
                 "bag": false
               }
@@ -3473,7 +3877,7 @@
         "castId": "alex",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         },
@@ -3484,7 +3888,7 @@
         "castId": "sam",
         "height": 350,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         },
@@ -3498,6 +3902,6 @@
     "targetSec": 720,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-25T13:58:50.771Z"
+    "generatedAt": "2026-12-25T22:22:20.393Z"
   }
 }

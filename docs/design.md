@@ -11,25 +11,38 @@ StickStudio is a **silent 2026 animated editorial** system: warm or cinematic ba
 - **Actor evaluation** (`actor.js`) is stateless: position, facing, base pose, transient action pose, gait, expression and visibility are computed from scene time. Actions include enter/exit/walk/run/jump/fall/land/sit/stand/look/point/reach/grab/push/pull/place/open/press/react/gesture/type/think/wave/celebrate/facepalm/cry/laugh/reflect and more.
 - **Pose library** (`pose.js`): rest, point, think, reach, carry, sit, surprise, slump, celebrate, wave, shrug, facepalm, type/write/draw, cry, crouch, fall, land, jump, ride, climb, hug, reflect, offer, openHands. Idle motion adds breathing, head drift and pose-specific secondary motion (wave, type, laugh, cry, celebrate).
 - **Expressions** (`expressions.js`): eye openness, brow angle/height, mouth shape (line, softSmile, smile, grin, smallO, o, frown, smirk, wavy, pursed), deterministic blink.
-- **Rendering** (`character.js`): outlined capsule limbs, tapered joints, shaded back limbs, radial-lit head, rim arc, hair tuft, accent collar, flowing scarf (secondary motion), optional bag, contact shadow. Back/front limbs draw in depth order. `hand_drawn` themes add a tiny deterministic wobble.
+- **Rendering** (`character.js`): intentionally simple and plain — outlined capsule limbs, tapered joints, shaded back limbs, radial-lit head, rim arc, small hair tuft, contact shadow, expressive face and speaking mouth. No scarf, cape, collar or extra accessories are drawn (an explicit `accessories.bag` remains optional). Back/front limbs draw in depth order. `hand_drawn` themes add a tiny deterministic wobble.
 
 ## Motion principles (applied lightly)
 
-Anticipation → action → overshoot/settle (`snap`, `easeOutBack`); overlapping secondary motion (scarf, head drift); arcs; contrast between fast accents and held reading beats; pose-to-pose acting driven by beats, never random jitter. Camera moves are subtle (default 1.0→1.035 push) and never substitute for principal picture progress.
+Anticipation → action → overshoot/settle (`snap`, `easeOutBack`); overlapping secondary motion (head drift, arm follow-through); arcs; contrast between fast accents and held reading beats; pose-to-pose acting driven by beats, never random jitter. Camera moves are subtle (default 1.0→1.035 push) and never substitute for principal picture progress.
+
+**Movement contract** (`src/video/movement.js`): walk 240 px/s (cap 360), run 440 (cap 620), sneak 120 (cap 200), scaled by figure height. Travel cycles are strictly constant-velocity (linear root + linear gait progress) — no ease-in/ease-out speed changes. Compile lengthens over-fast travel to the cap, trims overlapping non-travel actions, and shifts later beats after a travel arrival; validation fails `movement_too_fast`. Actors never rush in and stall.
 
 ## Presentation + story hybrid
 
 Each scene has an archetype (`registry/archetypes.js`): `character-stage`, `interaction-contact`, `split-screen`, `scale-contrast`, `crowd-reaction`, `big-typo-banner`, `editorial-spread`, `kinetic-concept-card`, `diagram-build`, `timeline-build`, `counter-chart`, `quote-card`, `chapter-card`, `recap`, `stairs-progress`, `domino-chain`, `spotlight-reveal`, `mirror-compare`, `bridge-cross`, `orbit-network`, `iceberg-layers`. These are data/templates (rects, reveal timing, components), not free-form code.
 
-Layout: 1920×1080; safe margins 96 px sides / 72 px top-bottom; ground at y=760; captions boxed at y≈780 above the bottom safe area; presentation lives in the upper side region (right in LTR, mirrored left in RTL); characters play on the stage with props; captions are readable on their own card with accent bar and emphasized keywords.
+Layout: 1920×1080; safe margins 96 px sides / 72 px top-bottom; ground at y=760; captions sit centered in the minimal reading card at y≈780; presentation lives in the upper side region (right in LTR, mirrored left in RTL); characters play on the stage with props. A deterministic layout resolver samples moving actor paths, moves colliding presentation/props/cues and keeps them out of the caption band; speech boxes auto-avoid pop-ups/captions/other actors and stay strictly above the speaker's head. Validation samples densely across the timeline for every pair (presentation, caption, speech box, actor, prop, image).
+
+**Shape language** (`primitives.panelPath`): all cards, caption boxes, speech boxes, badges and image frames use one modern cut-corner panel (top-right and bottom-left chamfered, tiny radius elsewhere) with consistent stroke weights and flat faux shadows. Speech boxes are minimal frames (cloud shapes removed) with a crisp triangular tail that stops 16 px above the head silhouette. Captions are centered in their box with vertical centering and RTL/LTR bidi order preserved.
+
+Modes & content: pure animation (no text), dialogue (minimal speech boxes with tail above the speaker and mouth animation), explainer (situational story), presentation (opt-in pop-ups/captions). Nothing is shown unless requested. Large requested text uses pop-style outline/shadow (`popText`/`layout:"pop"`). Locations add simple readable environment props (park: bench/tree/lamp post; office: desk/monitor/keyboard/chair/cup; etc.). Emotions use explicit pose+face actions (`smile, frown, grieve, cheer, tremble, sigh, dance, …`) and expanded expressions (`grief, angry, scared, proud, hopeful, determined, awed, …`).
+
+Persian/RTL: `src/video/bidi.js` implements directional run layout for Canvas2D so sentence-final punctuation stays at the end and mixed Persian/English/numbers reorder correctly in captions, bubbles, pop-ups, labels and studio. Captions are fully centered in both English and Persian while preserving RTL direction. Titles use contrast-safe ink: pure white on dark themes (including the Persian top label) and dark ink on light themes.
+
+**Setting vs theme**: outdoor daytime settings (`park, beach, forest, mountain, street` with `timeOfDay !== 'night'`) draw a bright daylight environment and daylight prop palette independent of the theme; `timeOfDay: 'night'` restores night colors. Dark themes never turn a daytime scene into night.
+
+Images can be filtered/framed/animated (fit, panel cut-corner frame, shape, reveal, ken-burns, filters, duotone, tint, caption).
 
 ## Typography
 
 - Display: Poppins Bold (`SS-Display`) / Vazirmatn Bold (`SS-FaBold` for Persian).
 - Body/captions: Poppins SemiBold (`SS-Body`) / Vazirmatn (`SS-Fa`, SemiBold for labels).
 - Sizes per theme: title ≈ 92–104 px, keyword ≈ 68–74 px, explanation 44–45 px, quote ≈ 52–54 px, takeaway ≈ 50–52 px, body 38 px.
-- Captions: 2 lines max, auto-shrink to 70% then validation fails; word-level accent highlight for emphasis; RTL word ordering; Persian digits; Vazirmatn shaping via Skia/HarfBuzz; glyph coverage check.
-- Fonts are OFL and bundled in `assets/fonts/` (see `THIRD_PARTY_NOTICES.md`).
+- Captions: 2 lines max, auto-shrink to 72% then validation fails; centered alignment inside the reading box (both EN and FA); word-level accent highlight for emphasis; RTL bidi run ordering (punctuation at sentence end, mixed digits/Latin); Persian digits; Vazirmatn shaping via Skia/HarfBuzz; glyph coverage check.
+- Built-in fonts are OFL and bundled in `assets/fonts/` (see `THIRD_PARTY_NOTICES.md`).
+- **Custom fonts**: put `.ttf/.otf/.woff/.woff2` files in `assets/fonts/custom/`; refer to the font by filename base (or via `assets/fonts/custom/fonts.json`) using `scene.font` or `font` on any `text`, `dialogue`, `presentation`/`popText`/`image` item. Node registers them automatically; studio loads them from `/api/fonts` and offers font selectors; `npm run doctor` lists them. Font names are validated (`SAFE_FONT_NAME`) and sanitized before building canvas font strings.
 
 ## Three StylePacks (data only: `themes/*.json`)
 

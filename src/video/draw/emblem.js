@@ -264,8 +264,13 @@ const EMBLEMS = {
       const wh = 0.34 * v;
       h.rr(x, 0.26 + (0.34 - wh), w, wh, 0.04); ctx.fill();
       if (labels[i]) {
-        ctx.fillStyle = util.rgba(c.ink, 0.85); ctx.font = Math.round(0.085 * b.h) + 'px "SS-Body"'; ctx.textAlign = 'center';
-        ctx.fillText(labels[i], h.X(x + w / 2), h.Y(0.72));
+        const fontSize = Math.round(0.085 * b.h);
+        const loc = /[\u0600-\u06FF]/.test(String(labels[i])) ? 'fa' : 'en';
+        const font = fontSize + 'px "SS-Body"';
+        const lay = require('../text').layoutBidiLine(ctx, String(labels[i]), { font, locale: loc });
+        require('../text').drawBidiLine(ctx, lay, h.X(x + w / 2) - lay.width / 2, h.Y(0.72), {
+          ink: util.rgba(c.ink, 0.85), accent: util.rgba(c.ink, 0.85), baseline: 'middle'
+        });
       }
     }
   },
@@ -462,6 +467,212 @@ const EMBLEMS = {
     ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
     ctx.strokeStyle = c.accent; ctx.lineWidth = h.lw(0.02);
     ctx.beginPath(); ctx.ellipse(h.X(0.5), h.Y(0.5), 0.4 * b.w, 0.16 * b.h, -0.5, 0, Math.PI * 2); ctx.stroke();
+  },
+  bench(ctx, b, c, h) {
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.02);
+    ctx.fillStyle = util.mixHex(c.accent2, c.ink, 0.32);
+    h.rr(0.1, 0.34, 0.8, 0.16, 0.04); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = util.rgba(c.ink, 0.16);
+    h.rr(0.12, 0.55, 0.76, 0.07, 0.02); ctx.fill();
+    ctx.fillStyle = c.muted;
+    h.rr(0.17, 0.58, 0.06, 0.3, 0.02); ctx.fill();
+    h.rr(0.77, 0.58, 0.06, 0.3, 0.02); ctx.fill();
+  },
+  lampPost(ctx, b, c, h) {
+    ctx.fillStyle = c.muted;
+    h.rr(0.47, 0.2, 0.06, 0.72, 0.02); ctx.fill(); ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.016); ctx.stroke();
+    ctx.fillStyle = util.rgba(c.accent2, 0.28);
+    h.circle(0.5, 0.16, 0.32, 0.16); ctx.fill();
+    ctx.fillStyle = c.accent2;
+    h.rr(0.28, 0.06, 0.44, 0.16, 0.08); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.ink;
+    h.rr(0.36, 0.9, 0.28, 0.06, 0.02); ctx.fill();
+  },
+  monitor(ctx, b, c, h) {
+    ctx.fillStyle = c.surface;
+    h.rr(0.1, 0.1, 0.8, 0.56, 0.04); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.02); ctx.stroke();
+    ctx.fillStyle = util.mixHex(c.accent1, c.bg, 0.42);
+    h.rr(0.16, 0.16, 0.68, 0.44, 0.02); ctx.fill();
+    ctx.fillStyle = c.accent1;
+    h.rr(0.22, 0.24, 0.3, 0.05, 0.02); ctx.fill();
+    h.rr(0.22, 0.34, 0.5, 0.04, 0.02); ctx.fill();
+    h.rr(0.22, 0.43, 0.38, 0.04, 0.02); ctx.fill();
+    ctx.fillStyle = c.muted;
+    h.rr(0.44, 0.66, 0.12, 0.18, 0.02); ctx.fill();
+    h.rr(0.28, 0.82, 0.44, 0.08, 0.03); ctx.fill();
+  },
+  keyboard(ctx, b, c, h) {
+    ctx.fillStyle = c.muted;
+    h.rr(0.08, 0.32, 0.84, 0.42, 0.06); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.surface;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) h.rr(0.14 + i * 0.125, 0.39 + r * 0.14, 0.09, 0.09, 0.015), ctx.fill();
+  },
+  laptop(ctx, b, c, h) {
+    ctx.fillStyle = c.surface;
+    h.rr(0.16, 0.14, 0.68, 0.46, 0.04); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.02); ctx.stroke();
+    ctx.fillStyle = util.mixHex(c.accent1, c.bg, 0.42);
+    h.rr(0.22, 0.2, 0.56, 0.34, 0.02); ctx.fill();
+    ctx.fillStyle = c.muted;
+    ctx.beginPath(); ctx.moveTo(h.X(0.08), h.Y(0.7)); ctx.lineTo(h.X(0.92), h.Y(0.7)); ctx.lineTo(h.X(0.84), h.Y(0.82)); ctx.lineTo(h.X(0.16), h.Y(0.82)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  },
+  chair(ctx, b, c, h) {
+    ctx.fillStyle = util.mixHex(c.accent1, c.surface, 0.55);
+    h.rr(0.24, 0.12, 0.52, 0.44, 0.06); ctx.fill(); ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.muted;
+    h.rr(0.2, 0.56, 0.6, 0.12, 0.04); ctx.fill();
+    h.rr(0.28, 0.68, 0.06, 0.24, 0.02); ctx.fill();
+    h.rr(0.66, 0.68, 0.06, 0.24, 0.02); ctx.fill();
+  },
+  table(ctx, b, c, h) {
+    ctx.fillStyle = util.mixHex(c.accent2, c.ink, 0.34);
+    h.rr(0.06, 0.34, 0.88, 0.12, 0.03); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.muted;
+    h.rr(0.14, 0.46, 0.07, 0.42, 0.02); ctx.fill();
+    h.rr(0.79, 0.46, 0.07, 0.42, 0.02); ctx.fill();
+  },
+  sofa(ctx, b, c, h) {
+    ctx.fillStyle = util.mixHex(c.accent3, c.surface, 0.45);
+    h.rr(0.08, 0.28, 0.84, 0.5, 0.12); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = util.rgba(c.ink, 0.16);
+    h.rr(0.16, 0.52, 0.68, 0.18, 0.06); ctx.fill();
+    ctx.fillStyle = c.muted;
+    h.rr(0.12, 0.76, 0.08, 0.12, 0.02); ctx.fill();
+    h.rr(0.8, 0.76, 0.08, 0.12, 0.02); ctx.fill();
+  },
+  bed(ctx, b, c, h) {
+    ctx.fillStyle = c.muted;
+    h.rr(0.06, 0.46, 0.88, 0.26, 0.04); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.surface;
+    h.rr(0.12, 0.34, 0.26, 0.18, 0.06); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = util.mixHex(c.accent1, c.surface, 0.5);
+    h.rr(0.4, 0.38, 0.5, 0.22, 0.06); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.muted;
+    h.rr(0.08, 0.7, 0.07, 0.2, 0.02); ctx.fill();
+    h.rr(0.85, 0.7, 0.07, 0.2, 0.02); ctx.fill();
+  },
+  whiteboard(ctx, b, c, h) {
+    ctx.fillStyle = c.surface;
+    h.rr(0.08, 0.1, 0.84, 0.56, 0.04); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.02); ctx.stroke();
+    ctx.strokeStyle = c.accent1; ctx.lineWidth = h.lw(0.02);
+    h.line(0.18, 0.28, 0.5, 0.28); h.line(0.18, 0.4, 0.68, 0.4); h.line(0.18, 0.52, 0.42, 0.52);
+    ctx.fillStyle = c.muted;
+    h.rr(0.3, 0.68, 0.4, 0.05, 0.02); ctx.fill();
+  },
+  cup(ctx, b, c, h) {
+    ctx.fillStyle = c.surface;
+    h.rr(0.26, 0.3, 0.44, 0.46, 0.08); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.beginPath(); ctx.arc(h.X(0.76), h.Y(0.52), 0.15 * b.w, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.strokeStyle = util.rgba(c.ink, 0.5); ctx.lineWidth = h.lw(0.014);
+    for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(h.X(0.4 + i * 0.16), h.Y(0.24)); ctx.lineTo(h.X(0.4 + i * 0.16), h.Y(0.14)); ctx.stroke(); }
+  },
+  ball(ctx, b, c, h) {
+    ctx.fillStyle = c.accent2;
+    h.circle(0.5, 0.5, 0.36, 0.36); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.02); ctx.stroke();
+    ctx.strokeStyle = util.rgba(c.ink, 0.4); ctx.lineWidth = h.lw(0.016);
+    ctx.beginPath(); ctx.moveTo(h.X(0.18), h.Y(0.5)); ctx.lineTo(h.X(0.82), h.Y(0.5)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(h.X(0.5), h.Y(0.5), 0.24 * b.w, 0.2, Math.PI - 0.2); ctx.stroke();
+  },
+  mountain(ctx, b, c, h) {
+    ctx.fillStyle = util.mixHex(c.accent3, c.surface, 0.35);
+    ctx.beginPath(); ctx.moveTo(h.X(0.04), h.Y(0.86)); ctx.lineTo(h.X(0.38), h.Y(0.22)); ctx.lineTo(h.X(0.64), h.Y(0.86)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.016); ctx.stroke();
+    ctx.fillStyle = c.surface;
+    ctx.beginPath(); ctx.moveTo(h.X(0.3), h.Y(0.38)); ctx.lineTo(h.X(0.38), h.Y(0.22)); ctx.lineTo(h.X(0.46), h.Y(0.38)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = util.mixHex(c.accent1, c.surface, 0.35);
+    ctx.beginPath(); ctx.moveTo(h.X(0.4), h.Y(0.86)); ctx.lineTo(h.X(0.7), h.Y(0.4)); ctx.lineTo(h.X(0.96), h.Y(0.86)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  },
+  sun(ctx, b, c, h) {
+    ctx.fillStyle = c.accent2;
+    h.circle(0.5, 0.5, 0.22, 0.22); ctx.fill();
+    ctx.strokeStyle = c.accent2; ctx.lineWidth = h.lw(0.028);
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; ctx.beginPath(); ctx.moveTo(h.X(0.5 + Math.cos(a) * 0.3), h.Y(0.5 + Math.sin(a) * 0.3)); ctx.lineTo(h.X(0.5 + Math.cos(a) * 0.42), h.Y(0.5 + Math.sin(a) * 0.42)); ctx.stroke(); }
+  },
+  moon(ctx, b, c, h) {
+    ctx.fillStyle = c.highlight;
+    h.circle(0.5, 0.5, 0.34, 0.34); ctx.fill();
+    ctx.fillStyle = c.surface;
+    h.circle(0.62, 0.4, 0.28, 0.28); ctx.fill();
+  },
+  building(ctx, b, c, h) {
+    ctx.fillStyle = util.mixHex(c.accent3, c.surface, 0.4);
+    h.rr(0.26, 0.12, 0.48, 0.76, 0.03); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.accent2;
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 2; i++) { h.rr(0.34 + i * 0.17, 0.2 + r * 0.15, 0.11, 0.08, 0.01); ctx.fill(); }
+    ctx.fillStyle = c.surface;
+    h.rr(0.44, 0.72, 0.12, 0.16, 0.02); ctx.fill(); ctx.stroke();
+  },
+  streetLamp(ctx, b, c, h) { EMBLEMS.lampPost(ctx, b, c, h); },
+  sign(ctx, b, c, h) {
+    ctx.fillStyle = c.accent1;
+    h.rr(0.08, 0.14, 0.84, 0.34, 0.06); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.surface;
+    h.rr(0.2, 0.25, 0.6, 0.06, 0.02); ctx.fill();
+    ctx.fillStyle = c.muted;
+    h.rr(0.47, 0.48, 0.06, 0.4, 0.02); ctx.fill();
+  },
+  guitar(ctx, b, c, h) {
+    ctx.fillStyle = c.accent2;
+    h.circle(0.42, 0.66, 0.22, 0.22); ctx.fill();
+    h.circle(0.55, 0.48, 0.15, 0.15); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.muted;
+    ctx.beginPath(); ctx.moveTo(h.X(0.56), h.Y(0.36)); ctx.lineTo(h.X(0.84), h.Y(0.12)); ctx.lineTo(h.X(0.9), h.Y(0.18)); ctx.lineTo(h.X(0.64), h.Y(0.44)); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.ink;
+    h.circle(0.44, 0.62, 0.07, 0.07); ctx.fill();
+  },
+  microphone(ctx, b, c, h) {
+    ctx.fillStyle = c.muted;
+    h.rr(0.46, 0.42, 0.08, 0.44, 0.02); ctx.fill();
+    ctx.fillStyle = c.accent1;
+    h.rr(0.34, 0.08, 0.32, 0.36, 0.14); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.fillStyle = c.muted;
+    h.rr(0.3, 0.84, 0.4, 0.06, 0.03); ctx.fill();
+  },
+  trophy(ctx, b, c, h) {
+    ctx.fillStyle = c.accent2;
+    h.rr(0.3, 0.12, 0.4, 0.36, 0.08); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.strokeStyle = c.accent2; ctx.lineWidth = h.lw(0.034);
+    ctx.beginPath(); ctx.arc(h.X(0.2), h.Y(0.26), 0.13 * b.w, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(h.X(0.8), h.Y(0.26), 0.13 * b.w, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+    ctx.fillStyle = c.muted;
+    h.rr(0.45, 0.48, 0.1, 0.24, 0.02); ctx.fill();
+    h.rr(0.3, 0.72, 0.4, 0.1, 0.03); ctx.fill();
+  },
+  flag(ctx, b, c, h) {
+    ctx.fillStyle = c.muted;
+    h.rr(0.22, 0.1, 0.06, 0.8, 0.02); ctx.fill();
+    ctx.fillStyle = c.accent1;
+    ctx.beginPath(); ctx.moveTo(h.X(0.28), h.Y(0.14)); ctx.lineTo(h.X(0.84), h.Y(0.24)); ctx.lineTo(h.X(0.28), h.Y(0.44)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.016); ctx.stroke();
+  },
+  umbrella(ctx, b, c, h) {
+    ctx.fillStyle = c.accent1;
+    ctx.beginPath(); ctx.arc(h.X(0.5), h.Y(0.42), 0.42 * Math.min(b.w, b.h), Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.016); ctx.stroke();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = h.lw(0.03);
+    ctx.beginPath(); ctx.moveTo(h.X(0.5), h.Y(0.4)); ctx.lineTo(h.X(0.5), h.Y(0.82)); ctx.arc(h.X(0.44), h.Y(0.82), 0.06 * b.w, 0, Math.PI); ctx.stroke();
+  },
+  backpack(ctx, b, c, h) {
+    ctx.fillStyle = c.accent2;
+    h.rr(0.24, 0.22, 0.52, 0.62, 0.1); ctx.fill();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = h.lw(0.024);
+    ctx.beginPath(); ctx.arc(h.X(0.5), h.Y(0.22), 0.14 * b.w, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = util.rgba(c.ink, 0.2);
+    h.rr(0.32, 0.52, 0.36, 0.2, 0.05); ctx.fill();
   }
 };
 

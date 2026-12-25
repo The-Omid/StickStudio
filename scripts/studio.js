@@ -9,8 +9,11 @@ const StickStudio = require(path.join(root, 'index.js'));
 const core = StickStudio.studio;
 const parse = StickStudio.video.context.parse;
 
-const VALUE_FLAGS = new Set(['context', 'lang', 'locale', 'duration', 'style', 'theme', 'audience', 'tone', 'title', 'id', 'set', 'seconds', 'workers', 'preset', 'crf', 'output', 'frames', 'mock', 'logline', 'prompt', 'owner']);
-const BOOL_FLAGS = new Set(['auto', 'json', 'yes', 'accept', 'preview', 'force', 'help', 'version', 'no-cache', 'render-preview', 'render', 'mock']);
+const VALUE_FLAGS = new Set(['context', 'lang', 'locale', 'duration', 'style', 'theme', 'audience', 'tone', 'title', 'id', 'set', 'seconds', 'workers', 'preset', 'crf', 'output', 'frames', 'mock', 'logline', 'prompt', 'owner',
+  'mode', 'narration', 'source', 'director', 'script', 'query', 'limit', 'scene', 'item-id', 'name', 'url', 'file', 'alt', 'license', 'creator', 'fit', 'frame', 'shape', 'reveal', 'filter', 'duotone', 'tint', 'caption', 'label', 'top-text', 'bottom-text',
+  'x', 'y', 'w', 'h', 'at', 'dur', 'rotate', 'op', 'edit', 'nudge', 'delete', 'scene-json', 'source-url', 'timeout', 'project']);
+const BOOL_FLAGS = new Set(['auto', 'json', 'yes', 'accept', 'preview', 'force', 'help', 'version', 'no-cache', 'render-preview', 'render', 'mock',
+  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns']);
 
 function parseArgs(argv) {
   const flags = {};
@@ -84,6 +87,13 @@ Usage:
 Commands:
   create "<prompt>"             One-prompt wizard. Use --auto for a one-shot project.
   create --context <file>       Build from a Markdown context guide (high-fidelity mode).
+  create --narration <file>     Narration-first: captions follow the source verbatim; duration estimated.
+  create --director <file>      Compose scenes from a DirectorScript JSON (agent tools).
+  compose <script.json>         Create + plan from a DirectorScript JSON (auto by default).
+  asset search <query>          Search Openverse for optional internet images (offline-safe).
+  asset add <id> --url|--file   Download/import an image and place it in a scene (--scene, --at, --x...).
+  scene-edit <id> <sceneId>     Human edit: --edit kind:id:field=value | --nudge kind:id:dx:dy | --delete kind:id
+  tools                         Print the DirectorScript scene-tool vocabulary + schemas (JSON).
   answer <id> --set k=v ...     Answer wizard questions (--auto fills defaults and plans).
   confirm <id> [--title ...]    Confirm/edit the brief (--plan to plan immediately).
   plan <id>                     Generate story, scenes, validation, storyboard.
@@ -103,8 +113,9 @@ Commands:
 
 Common flags:
   --lang en|fa   --duration 10m|12m|15m|20m|90s   --style midnight-glass|ink-paper|signal-pop
-  --context <file>   --auto   --yes   --accept   --workers N   --seconds N   --preset fast|medium|veryfast
-  --mock   --json   --id <projectId>   --title <title>   --audience <text>   --tone <text>
+  --mode animation|dialogue|explainer|presentation   --captions/--no-captions   --popups/--no-popups   --bubbles/--no-bubbles
+  --context <file>   --narration <file>   --director <file>   --auto   --yes   --accept   --workers N   --seconds N   --preset fast|medium|veryfast
+  --mock   --json   --id <projectId>   --title <title>   --audience <text>   --tone <text>   --allow-network
 `);
 }
 
@@ -199,21 +210,46 @@ async function interactiveWizard(createResult, flags) {
   return state;
 }
 
+function featureOpts(flags) {
+  const f = {};
+  if (flags.captions !== undefined) f.captions = true;
+  if (flags.popups !== undefined) f.popups = true;
+  if (flags.bubbles !== undefined) f.bubbles = true;
+  if (flags.text !== undefined) f.text = true;
+  if (flags.chrome !== undefined) f.chrome = true;
+  if (flags['no-captions']) f.noCaptions = true;
+  if (flags['no-popups']) f.noPopups = true;
+  if (flags['no-bubbles']) f.noBubbles = true;
+  if (flags['no-text']) f.noText = true;
+  return f;
+}
+
 async function cmdCreate(pos, flags) {
   const contextPath = flags.context && flags.context !== true ? path.resolve(process.cwd(), String(flags.context)) : null;
+  const resolveInput = (val) => {
+    if (val === undefined || val === true) return null;
+    const str = String(val);
+    if (fs.existsSync(path.resolve(process.cwd(), str))) return { path: path.resolve(process.cwd(), str) };
+    return { text: str };
+  };
+  const narr = resolveInput(flags.narration || flags.source);
+  const dirInput = resolveInput(flags.director || flags.script);
   const prompt = flags.context ? (flags.prompt || '') : pos.join(' ');
-  if (!contextPath && !prompt) { console.error('create requires a prompt or --context <file>'); return 2; }
-  const opts = {
+  if (!contextPath && !prompt && !narr && !dirInput) { console.error('create requires a prompt, --context, --narration, or --director'); return 2; }
+  const opts = Object.assign({
     prompt: prompt || undefined, contextPath,
     auto: Boolean(flags.auto), approve: Boolean(flags.approve || flags.yes), id: flags.id === true ? undefined : flags.id,
     locale: flags.lang || flags.locale, durationSec: flags.duration, stylePack: flags.style || flags.theme, audience: flags.audience, tone: flags.tone, title: flags.title,
-    mock: flags.mock, preview: flags.preview
-  };
+    mock: flags.mock, preview: flags.preview, mode: flags.mode, allowNetwork: Boolean(flags['allow-network'])
+  }, featureOpts(flags));
+  if (narr) { if (narr.path) opts.narrationPath = narr.path; else opts.narration = narr.text; }
+  if (dirInput) { if (dirInput.path) opts.directorPath = dirInput.path; else opts.director = dirInput.text; }
   if (opts.durationSec === undefined && flags.duration) opts.durationSec = core.parseDurationOption(flags.duration);
   let result = await core.create(opts);
   if (flags.json && result.needsAnswers) { out(result, flags); return 0; }
   console.log('Project: ' + result.projectId + ' (' + result.projectDir + ')');
   if (result.contextGuideSummary) console.log('Context guide parsed: ' + result.contextGuideSummary.scenes + ' scenes, ' + result.contextGuideSummary.durationSec + 's, bullets ' + result.contextGuideSummary.topLevelDirections + '+' + result.contextGuideSummary.subitems);
+  if (result.mode) console.log('Mode: ' + result.mode + (result.features ? ' · ' + JSON.stringify(result.features) : ''));
   if (!flags.auto) result = await interactiveWizard(result, flags);
   if (result.ok === false && flags.auto) { out(result, flags); return 1; }
   if (flags.auto) {
@@ -227,6 +263,106 @@ async function cmdCreate(pos, flags) {
   }
   if (flags.json) out(Object.assign({}, result, { plan: result.plan ? { ok: result.plan.ok, scenes: result.plan.scenes, durationSec: result.plan.durationSec, validationOk: result.plan.validationOk } : undefined }), flags);
   return 0;
+}
+
+async function cmdCompose(file, flags) {
+  if (!file) { console.error('compose requires a DirectorScript JSON file'); return 2; }
+  const scriptPath = path.resolve(process.cwd(), String(file));
+  if (!fs.existsSync(scriptPath)) { console.error('Script file not found: ' + file); return 2; }
+  const opts = Object.assign({
+    id: flags.id === true ? undefined : flags.id, title: flags.title, locale: flags.lang || flags.locale,
+    stylePack: flags.style || flags.theme, auto: true, mock: flags.mock, preview: flags.preview,
+    mode: flags.mode, allowNetwork: Boolean(flags['allow-network'])
+  }, featureOpts(flags));
+  let result = await core.compose(scriptPath, opts);
+  if (flags.json) { out(result, flags); return result.ok === false ? 1 : 0; }
+  console.log('Project: ' + result.projectId + ' (' + result.projectDir + ')');
+  console.log('Plan: ' + (result.plan ? (result.plan.ok ? 'PASS' : 'FAIL') + ' · ' + result.plan.scenes + ' scenes · ' + result.plan.durationSec + 's · errors ' + result.plan.errors : 'none'));
+  if (flags.preview && result.ok !== false) {
+    const pv = await core.preview(result.projectId, { seconds: flags.seconds ? Number(flags.seconds) : 20, accept: true, workers: flags.workers ? Number(flags.workers) : 1, preset: flags.preset, crf: flags.crf ? Number(flags.crf) : undefined });
+    console.log('Preview: ' + (pv.ok ? pv.output : JSON.stringify(pv.errors || pv)));
+    if (!pv.ok) return 1;
+  }
+  return result.ok === false ? 1 : 0;
+}
+
+async function cmdSceneEdit(id, sceneId, flags) {
+  if (!id || !sceneId) { console.error('scene-edit requires <projectId> <sceneId>'); return 2; }
+  let ops = [];
+  const parseOp = (raw) => { try { return JSON.parse(String(raw)); } catch (e) { return null; } };
+  if (flags.op && typeof flags.op === 'string') {
+    const p = parseOp(flags.op);
+    if (p) { if (Array.isArray(p)) ops = p; else if (p.operations) ops = p.operations; else ops.push(p); }
+  } else if (Array.isArray(flags.op)) {
+    for (const raw of flags.op) { const p = parseOp(raw); if (p) ops.push(p); }
+  }
+  if (flags['scene-json']) {
+    const sc = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), String(flags['scene-json'])), 'utf8'));
+    const res = await core.regenerateScene(id, sceneId, { scene: sc });
+    if (flags.json) out(res, flags); else console.log(res.ok ? 'Scene saved: ' + sceneId : 'Edit failed: ' + (res.message || (res.errors || []).map((e) => e.code).join(',')));
+    return res.ok ? 0 : 1;
+  }
+  const list = (v) => Array.isArray(v) ? v : (v && v !== true ? [v] : []);
+  for (const raw of list(flags.edit)) {
+    const m = String(raw).match(/^([^:]+):([^:]+):([^=]+)=(.*)$/s);
+    if (!m) { console.error('Invalid --edit (expected kind:id:field=value): ' + raw); return 2; }
+    ops.push({ op: 'edit', target: { kind: m[1], id: m[2] }, field: m[3], value: m[4] });
+  }
+  for (const raw of list(flags.nudge)) {
+    const m = String(raw).match(/^([^:]+):([^:]+):(-?[0-9.]+):(-?[0-9.]+)$/);
+    if (!m) { console.error('Invalid --nudge (expected kind:id:dx:dy): ' + raw); return 2; }
+    ops.push({ op: 'nudge', target: { kind: m[1], id: m[2] }, dx: Number(m[3]), dy: Number(m[4]) });
+  }
+  for (const raw of list(flags.delete)) {
+    const m = String(raw).match(/^([^:]+):(.+)$/);
+    if (!m) { console.error('Invalid --delete (expected kind:id): ' + raw); return 2; }
+    ops.push({ op: 'delete', target: { kind: m[1], id: m[2] } });
+  }
+  if (!ops.length) { console.error('scene-edit requires --op, --edit, --nudge, --delete, or --scene-json'); return 2; }
+  const res = await core.applySceneEdit(id, sceneId, ops, { force: Boolean(flags.force) });
+  if (flags.json) out(res, flags);
+  else if (!res.ok) { console.log('Edit failed: ' + (res.message || res.code)); for (const e of (res.errors || []).slice(0, 12)) console.log('  ' + e.code + ': ' + (e.message || '')); }
+  else console.log('Scene ' + sceneId + ' updated (' + res.applied.length + ' operation(s)). Validation: ' + (res.validation ? res.validation.ok : true));
+  return res.ok ? 0 : 1;
+}
+
+async function cmdAsset(args, flags) {
+  const assetsLib = require('../src/video/assets');
+  const action = args[0];
+  if (action === 'search') {
+    const query = flags.query || args.slice(1).join(' ');
+    if (!query) { console.error('asset search requires a query'); return 2; }
+    const res = await assetsLib.searchAssets(query, { limit: flags.limit ? Number(flags.limit) : 6, timeoutMs: flags.timeout ? Number(flags.timeout) : 12000 });
+    out(res, flags);
+    if (!res.ok) console.error('Search failed: ' + res.error + (res.offline ? ' (offline-safe: continue with local files or no assets)' : ''));
+    return res.ok ? 0 : 1;
+  }
+  if (action === 'add' || action === 'fetch') {
+    const id = args[1] || (flags.project && String(flags.project));
+    if (!id) { console.error('asset add requires a project id'); return 2; }
+    if (!flags.url && !flags.file) { console.error('asset add requires --url or --file'); return 2; }
+    let filter;
+    if (flags.filter) { try { filter = typeof flags.filter === 'string' ? JSON.parse(flags.filter) : flags.filter; } catch (e) { filter = { grayscale: flags.filter }; } }
+    let kenBurns;
+    if (flags['ken-burns']) kenBurns = { panX: 0.07, panY: 0.02, zoomTo: 1.12, zoomFrom: 1.03 };
+    const res = await core.addAsset(id, {
+      url: flags.url, file: flags.file, name: flags.name, sceneId: flags.scene,
+      at: flags.at !== undefined ? Number(flags.at) : undefined, dur: flags.dur !== undefined ? Number(flags.dur) : undefined,
+      x: flags.x !== undefined ? Number(flags.x) : undefined, y: flags.y !== undefined ? Number(flags.y) : undefined,
+      w: flags.w !== undefined ? Number(flags.w) : undefined, h: flags.h !== undefined ? Number(flags.h) : undefined,
+      fit: flags.fit, frame: flags.frame, shape: flags.shape, reveal: flags.reveal, filter, duotone: flags.duotone, tint: flags.tint,
+      caption: flags.caption, topText: flags['top-text'], bottomText: flags['bottom-text'], label: flags.label,
+      rotate: flags.rotate !== undefined ? Number(flags.rotate) : undefined,
+      alt: flags.alt, license: flags.license, creator: flags.creator, source: flags['source-url'], kenBurns,
+      place: flags['no-place'] ? false : true, allowNetwork: flags['allow-network'] !== false, force: Boolean(flags.force)
+    });
+    if (flags.json) out(res, flags);
+    else if (!res.ok) { console.log('Asset failed: ' + (res.error || res.message || res.code)); for (const e of (res.errors || []).slice(0, 10)) console.log('  ' + e.code + ': ' + (e.message || '')); }
+    else console.log('Asset ' + res.asset.id + ' -> ' + res.asset.file + (res.placed ? ' placed in ' + res.sceneId : ''));
+    return res.ok ? 0 : 1;
+  }
+  console.error('asset requires subcommand: search | add');
+  return 2;
 }
 
 async function cmdAnswer(id, flags) {
@@ -270,7 +406,7 @@ async function cmdConfirm(id, flags) {
 
 async function cmdPlan(id, flags) {
   if (!id) { console.error('plan requires a project id'); return 2; }
-  const plan = await core.planProject(id, { auto: Boolean(flags.auto), mock: flags.mock });
+  const plan = await core.planProject(id, { auto: Boolean(flags.auto), mock: flags.mock, allowNetwork: Boolean(flags['allow-network']) });
   if (flags.json) { out({ ok: plan.ok, projectId: id, scenes: plan.scenesCount, durationSec: plan.durationSec, validation: plan.validation, provider: plan.provider, storyboard: plan.storyboardPath }, flags); return plan.ok ? 0 : 1; }
   console.log('Planned ' + plan.scenesCount + ' scenes for ' + plan.durationSec + 's (' + (plan.durationSec / 60).toFixed(1) + ' min)');
   console.log('Validation: ' + (plan.ok ? 'PASS' : 'FAIL') + ' · errors ' + plan.validation.errors.length + ' · warnings ' + plan.validation.warnings.length);
@@ -384,6 +520,22 @@ async function main() {
     case 'doctor': return cmdDoctor(flags);
     case 'parse-context': return cmdParseContext(args[0], flags);
     case 'create': return cmdCreate(args, flags);
+    case 'compose': return cmdCompose(args[0], flags);
+    case 'scene-edit': return cmdSceneEdit(args[0], args[1], flags);
+    case 'asset': return cmdAsset(args, flags);
+    case 'tools': {
+      const composer = require('../src/video/composer');
+      const schemaDir = path.join(root, 'schemas');
+      const outObj = {
+        tools: composer.describeTools(), actions: StickStudio.video.registry.actions.list(),
+        props: StickStudio.video.registry.props.list(),
+        locations: Object.keys(require('../src/video/locations').CATALOG),
+        expressions: Object.keys(require('../src/video/rig/expressions').EXPRESSIONS),
+        directorSchema: path.join(schemaDir, 'director.schema.json'), sceneSchema: path.join(schemaDir, 'scene.schema.json')
+      };
+      if (flags.json) out(outObj, flags); else console.log(JSON.stringify(outObj, null, 2));
+      return 0;
+    }
     case 'answer': return cmdAnswer(args[0], flags);
     case 'confirm': return cmdConfirm(args[0], flags);
     case 'plan': return cmdPlan(args[0], flags);

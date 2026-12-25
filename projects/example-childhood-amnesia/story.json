@@ -21,7 +21,7 @@
       "role": "lead",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -33,7 +33,7 @@
       "role": "support",
       "height": 300,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -45,7 +45,7 @@
       "role": "support",
       "height": 350,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -250,7 +250,7 @@
       "castId": "alex",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -259,7 +259,7 @@
       "castId": "alex-young",
       "height": 300,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -268,7 +268,7 @@
       "castId": "sam",
       "height": 350,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }

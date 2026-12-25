@@ -1,0 +1,294 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DirectorScript",
+  "type": "object",
+  "required": [
+    "title",
+    "scenes"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 180
+    },
+    "logline": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "topic": {
+      "type": "string"
+    },
+    "locale": {
+      "enum": [
+        "en",
+        "fa"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "animation",
+        "dialogue",
+        "explainer",
+        "presentation"
+      ]
+    },
+    "theme": {
+      "type": "string"
+    },
+    "features": {
+      "type": "object"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "actors"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "chapterId": {
+            "type": "string"
+          },
+          "chapterTitle": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "setting": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "weather": {
+            "enum": [
+              "rain",
+              "snow",
+              null
+            ]
+          },
+          "timeOfDay": {
+            "enum": [
+              "night",
+              null
+            ]
+          },
+          "duration": {
+            "type": "number"
+          },
+          "mood": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "boolean"
+          },
+          "chrome": {
+            "type": "boolean"
+          },
+          "textless": {
+            "type": "boolean"
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "facing": {
+                  "enum": [
+                    -1,
+                    1,
+                    "left",
+                    "right"
+                  ]
+                },
+                "height": {
+                  "type": "number"
+                },
+                "expression": {
+                  "type": "string"
+                },
+                "pose": {
+                  "type": "string"
+                },
+                "accessories": {
+                  "type": "object"
+                },
+                "color": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind"
+              ]
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "actor",
+                "action"
+              ]
+            }
+          },
+          "beats": {
+            "type": "array"
+          },
+          "emotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "actor",
+                "emotion"
+              ]
+            }
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "actor": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "number"
+                },
+                "dur": {
+                  "type": "number"
+                },
+                "end": {
+                  "type": "number"
+                },
+                "style": {
+                  "enum": [
+                    "cloud",
+                    "round",
+                    "speech",
+                    "thought",
+                    "shout",
+                    "whisper"
+                  ]
+                },
+                "lang": {
+                  "enum": [
+                    "en",
+                    "fa",
+                    "both"
+                  ]
+                }
+              }
+            }
+          },
+          "text": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text"
+              ]
+            }
+          },
+          "popups": {
+            "type": "array"
+          },
+          "presentation": {
+            "type": "array"
+          },
+          "popTexts": {
+            "type": "array"
+          },
+          "images": {
+            "type": "array"
+          },
+          "effects": {
+            "type": "array"
+          },
+          "assets": {
+            "type": "array"
+          },
+          "camera": {
+            "type": "object"
+          },
+          "transitions": {
+            "type": "object"
+          },
+          "font": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9 _.-]{1,64}$"
+          }
+        }
+      }
+    },
+    "font": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9 _.-]{1,64}$"
+    }
+  }
+}

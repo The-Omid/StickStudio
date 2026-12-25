@@ -31,3 +31,18 @@ projects/*/review/index.html
 !projects/*/output/preview*.mp4
 !projects/*/review/preview-*
 !projects/*/review/keyframes/preview-*
+
+# editor / OS / tooling leftovers
+*.swp
+*.swo
+*.orig
+*.rej
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.npm/
+.cache/
+coverage/
+*.mp4.tmp
+*.mp4.part

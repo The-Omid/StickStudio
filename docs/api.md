@@ -1,6 +1,8 @@
 # API
 
-## CLI (`npm run studio -- ...`)
+## CLI
+
+New commands: `compose <script.json>`, `create --narration <file>`, `create --director <file>`, `asset search`, `asset add`, `scene-edit <id> <sceneId> --edit/--nudge/--delete/--op`, and `create --mode animation|dialogue|explainer|presentation` with `--captions/--no-captions`, `--popups/--no-popups`, `--bubbles/--no-bubbles`, `--text/--no-text`. Full reference: [`agent-tools.md`](agent-tools.md), [`modes.md`](modes.md), [`studio.md`](studio.md), and the skill `skills/stickstudio/references/cli.md`. (`npm run studio -- ...`)
 
 | Command | Purpose |
 |---|---|
@@ -22,6 +24,8 @@
 All commands accept `--json` for machine-readable output. `--mock` forces the offline planner (also default with no API key).
 
 ## CommonJS API
+
+`studio.compose(script, opts)`, `studio.applySceneEdit(id, sceneId, ops)`, `studio.addAsset(id, opts)`, `studio.saveSceneRevision(...)`; `video.composer.compileDirector`, `video.narration.buildNarrationScenes`, `video.layout.resolveSceneLayout`, `video.locations.environmentProps`, `video.modes.resolveFeatures`, `video.bidi.layoutLine`.
 
 ```js
 const StickStudio = require('stickstudio'); // or require('./index.js')
@@ -47,7 +51,9 @@ Other methods: `studio.answer(id, answers, opts)`, `studio.confirmBrief(id, edit
 
 Node entry: `index.js`; browser bundle entry: `src/index.js` + `src/video/browser-api.js` (`StickStudio.video`).
 
-## HTTP API (local studio server)
+## HTTP API
+
+New endpoints: `POST /api/compose`, `/api/scene/save`, `/api/scene/edit`, `/api/asset/add`; project payloads include full scenes, mode/features and asset URLs. See [`studio.md`](studio.md). (local studio server)
 
 `npm run start` → `http://127.0.0.1:4173/studio` (also `/` legacy viewer, `/projects/...` artifacts).
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-childhood-amnesia",
   "createdAt": "2026-12-25T13:57:58.135Z",
-  "updatedAt": "2026-12-25T14:07:21.602Z",
+  "updatedAt": "2026-12-25T22:25:57.554Z",
   "brief": {
     "id": "example-childhood-amnesia",
     "rawPrompt": "Context guide: Childhood Amnesia — Context Guide Sample",
@@ -70,7 +70,15 @@
       "questionsOffered": []
     },
     "autoMode": true,
-    "createdAt": "2026-12-25T13:57:58.134Z"
+    "createdAt": "2026-12-25T13:57:58.134Z",
+    "mode": "explainer",
+    "features": {
+      "captions": false,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    }
   },
   "theme": "ink-paper",
   "stylePack": "ink-paper",
@@ -79,7 +87,7 @@
       "castId": "alex",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -88,7 +96,7 @@
       "castId": "alex-young",
       "height": 300,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -97,7 +105,7 @@
       "castId": "sam",
       "height": 350,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -230,24 +238,23 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-25T14:07:21.601Z",
+      "renderedAt": "2026-12-25T22:25:57.544Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T14:07:21.601Z",
+      "acceptedAt": "2026-12-25T22:25:57.544Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-contact-sheet.png",
-      "evaluation_mode": "metadata_and_frames",
-      "bytes": 1518535
+      "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
     "localizations": {},
     "lastError": null
   },
   "hashes": {
-    "story": "9676eb9cb4eb402582d4e09395bcfc11cdc0a6f992c2d32d1ce769de06102702",
-    "scenes": "6a4fad733a8d80259f32ae5808e355f4e059bb217fe41fdc21004d297b9584ec",
-    "validation": "22bd2ef0f12102406aa25af6026fede20677ca54f460dbdf839ec0b3450109a8",
-    "preview": "98a72bf3158ecabe043a757ef52266d95ab6b513aa4095076d61d360be0f4c74"
+    "story": "13aa9ff4d14bedd815299737d59946919ed39ed5838a63c9e38ebaae591ae4b0",
+    "scenes": "f1c38d36972dc8462008a9557ccd1ed7a06f90e36f58898b101a5cd035ff3687",
+    "validation": "c9c7532648751fe0cb1a2cde34844e6d45bea9d5ce291caedd606aa2fe629c0e",
+    "preview": "8b05ca8ac575c6a15689eac3e22a1e0a0544396f75dc96d476ecda3dfdd9d98e"
   },
   "directions": [
     {
@@ -294,14 +301,14 @@
   "validation": {
     "ok": true,
     "errors": 0,
-    "warnings": 0,
+    "warnings": 1,
     "summary": {
       "scenes": 8,
       "durationSec": 418,
       "targetSec": 418,
       "errors": 0,
-      "warnings": 0,
-      "generatedAt": "2026-12-25T14:07:15.469Z"
+      "warnings": 1,
+      "generatedAt": "2026-12-25T22:25:06.290Z"
     },
     "checks": {
       "schema": {
@@ -317,6 +324,10 @@
         "scenes": 8
       },
       "gait": {
+        "ok": true,
+        "scenes": 8
+      },
+      "movement": {
         "ok": true,
         "scenes": 8
       },
@@ -353,6 +364,14 @@
         "scenes": 8
       },
       "timeline": {
+        "ok": true,
+        "scenes": 8
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 8
+      },
+      "dialogue": {
         "ok": true,
         "scenes": 8
       },
@@ -994,7 +1013,7 @@
         "role": "lead",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1006,7 +1025,7 @@
         "role": "support",
         "height": 300,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1018,7 +1037,7 @@
         "role": "support",
         "height": 350,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1223,7 +1242,7 @@
         "castId": "alex",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1232,7 +1251,7 @@
         "castId": "alex-young",
         "height": 300,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1241,7 +1260,7 @@
         "castId": "sam",
         "height": 350,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1343,5 +1362,13 @@
     "blueprint": "context-guide"
   },
   "storyTitle": "Childhood Amnesia",
-  "activeLocale": "fa"
+  "activeLocale": "fa",
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  }
 }

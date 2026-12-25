@@ -2,6 +2,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const customFonts = require('../custom-fonts');
 
 let registered = null;
 
@@ -36,15 +37,22 @@ function ensureFonts() {
     try { ok = canvas.GlobalFonts.registerFromPath(info.path, alias); } catch (error) { ok = false; }
     results.push({ alias, file: info.file, ok: Boolean(ok) });
   }
-  registered = { results, ok: results.every((r) => r.ok || r.alias === 'SS-Fallback') };
+  const custom = customFonts.registerCustomFonts(canvas);
+  for (const r of custom.results) results.push(r);
+  registered = { results, ok: results.filter((r) => !r.custom).every((r) => r.ok || r.alias === 'SS-Fallback'), customDir: custom.dir, customCount: custom.results.filter((r) => r.ok).length };
   return registered;
 }
 
 function fontInventory() {
-  return Object.keys(fontFiles()).map((alias) => {
+  const builtin = Object.keys(fontFiles()).map((alias) => {
     const info = fontFiles()[alias];
-    return { alias, file: info.file, path: info.path, present: fs.existsSync(info.path), bytes: fs.existsSync(info.path) ? fs.statSync(info.path).size : 0 };
+    return { alias, file: info.file, path: info.path, present: fs.existsSync(info.path), bytes: fs.existsSync(info.path) ? fs.statSync(info.path).size : 0, custom: false };
   });
+  const custom = customFonts.scanCustomFonts().map((f) => ({
+    alias: f.name, file: 'custom/' + f.file, path: f.path, present: true,
+    bytes: fs.existsSync(f.path) ? fs.statSync(f.path).size : 0, custom: true, weight: f.weight, style: f.style, locale: f.locale
+  }));
+  return builtin.concat(custom);
 }
 
-module.exports = { fontFiles, ensureFonts, fontInventory };
+module.exports = { fontFiles, ensureFonts, fontInventory, customFonts };

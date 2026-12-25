@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "تمرکز در دفتر کار",
+  "title": "تمرکز در دفتر کار",
+  "duration": 25.19,
+  "summary": "تمرکز در دفتر کار",
+  "setting": "office",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 732362395,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 25.19,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "الکس",
+      "name": "الکس",
+      "role": "lead",
+      "start": {
+        "x": 1360,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-office-window",
+      "kind": "window",
+      "x": 1660,
+      "y": 300,
+      "scale": 1.15,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-office-shelf",
+      "kind": "library",
+      "x": 260,
+      "y": 330,
+      "scale": 0.8,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-office-desk",
+      "kind": "table",
+      "x": 1220,
+      "y": 682,
+      "scale": 0.86,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-monitor",
+      "kind": "monitor",
+      "x": 1218,
+      "y": 548,
+      "scale": 0.72,
+      "z": 3,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-keyboard",
+      "kind": "keyboard",
+      "x": 1234,
+      "y": 638,
+      "scale": 0.58,
+      "z": 3,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-chair",
+      "kind": "chair",
+      "x": 1430,
+      "y": 702,
+      "scale": 0.72,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-cup",
+      "kind": "cup",
+      "x": 1132,
+      "y": 642,
+      "scale": 0.6,
+      "z": 3,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-plant",
+      "kind": "plant",
+      "x": 210,
+      "y": 724,
+      "scale": 0.84,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02-b1",
+      "at": 0.2,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "open"
+      },
+      "description": "الکس opens the scene with a gentle gesture."
+    },
+    {
+      "id": "s02-b2",
+      "at": 0.9,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 1270
+      },
+      "description": "Visual beat for: بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم."
+    },
+    {
+      "id": "s02-b3",
+      "at": 2.9,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 1210,
+        "y": 480
+      },
+      "description": "Visual beat for: بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم."
+    },
+    {
+      "id": "s02-b4",
+      "at": 4.9,
+      "dur": 0.75,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Visual beat for: بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم."
+    },
+    {
+      "id": "s02-b5",
+      "at": 6.05,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Visual beat for: مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم"
+    },
+    {
+      "id": "s02-b6",
+      "at": 8.05,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {},
+      "description": "Visual beat for: مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم"
+    },
+    {
+      "id": "s02-b7",
+      "at": 10.05,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Visual beat for: مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم"
+    },
+    {
+      "id": "s02-b8",
+      "at": 12.66,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 1210,
+        "y": 480
+      },
+      "description": "Visual beat for: تمرکز کنم."
+    },
+    {
+      "id": "s02-b9",
+      "at": 14.74,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Visual beat for: با خودم گفتم: «همین حالا شروع می‌کنم؛ نه فردا!»"
+    },
+    {
+      "id": "s02-b10",
+      "at": 16.74,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Visual beat for: با خودم گفتم: «همین حالا شروع می‌کنم؛ نه فردا!»"
+    },
+    {
+      "id": "s02-b11",
+      "at": 19.25,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "smile",
+      "params": {},
+      "description": "Visual beat for: وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم."
+    },
+    {
+      "id": "s02-b12",
+      "at": 21.25,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "shrug",
+      "params": {},
+      "description": "Visual beat for: وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم."
+    },
+    {
+      "id": "s02-b13",
+      "at": 23.25,
+      "dur": 1.29,
+      "kind": "action",
+      "actor": "alex",
+      "action": "listen",
+      "params": {},
+      "description": "Visual beat for: وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم."
+    }
+  ],
+  "text": [
+    {
+      "id": "s02-cue-1",
+      "lang": "fa",
+      "text": "بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 5.72,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s02-cue-2",
+      "lang": "fa",
+      "text": "مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم",
+      "role": "explanation",
+      "start": 5.9,
+      "end": 12.33,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s02-cue-3",
+      "lang": "fa",
+      "text": "تمرکز کنم.",
+      "role": "explanation",
+      "start": 12.51,
+      "end": 14.41,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s02-cue-4",
+      "lang": "fa",
+      "text": "با خودم گفتم: «همین حالا شروع می‌کنم؛ نه فردا!»",
+      "role": "explanation",
+      "start": 14.59,
+      "end": 18.92,
+      "emphasis": [],
+      "layout": "auto"
+    },
+    {
+      "id": "s02-cue-5",
+      "lang": "fa",
+      "text": "وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم.",
+      "role": "explanation",
+      "start": 19.1,
+      "end": 24.69,
+      "emphasis": [],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s02-pop1",
+      "type": "popText",
+      "at": 0.35,
+      "dur": 2.6,
+      "text": "تمرکز در دفتر کار",
+      "align": "right"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

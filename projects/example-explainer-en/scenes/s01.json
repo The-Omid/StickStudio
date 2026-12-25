@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "A Small Reset",
+  "title": "Overwhelmed",
+  "duration": 6,
+  "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+  "setting": "office",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 3013171780,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": false,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": true,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 6,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 700,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "worried",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-office-window",
+      "kind": "window",
+      "x": 1660,
+      "y": 300,
+      "scale": 1.15,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-office-shelf",
+      "kind": "library",
+      "x": 260,
+      "y": 330,
+      "scale": 0.8,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-office-desk",
+      "kind": "table",
+      "x": 840,
+      "y": 682,
+      "scale": 0.86,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-monitor",
+      "kind": "monitor",
+      "x": 842,
+      "y": 548,
+      "scale": 0.72,
+      "z": 3,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-keyboard",
+      "kind": "keyboard",
+      "x": 826,
+      "y": 638,
+      "scale": 0.58,
+      "z": 3,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-chair",
+      "kind": "chair",
+      "x": 630,
+      "y": 702,
+      "scale": 0.72,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-cup",
+      "kind": "cup",
+      "x": 928,
+      "y": 642,
+      "scale": 0.6,
+      "z": 3,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-office-plant",
+      "kind": "plant",
+      "x": 210,
+      "y": 724,
+      "scale": 0.84,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.3,
+      "dur": 1.15,
+      "kind": "action",
+      "actor": "alex",
+      "action": "sigh",
+      "params": {},
+      "description": "alex sighs"
+    },
+    {
+      "id": "s01-b2",
+      "at": 1.55,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "alex reflects"
+    },
+    {
+      "id": "s01-b3",
+      "at": 2.7,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "type",
+      "params": {},
+      "description": "alex types"
+    },
+    {
+      "id": "s01-b4",
+      "at": 3.9,
+      "dur": 1.35,
+      "kind": "action",
+      "actor": "alex",
+      "action": "grieve",
+      "params": {},
+      "description": "alex grieves"
+    },
+    {
+      "id": "s01-b5",
+      "at": 5.35,
+      "dur": 0.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 900,
+        "y": 620
+      },
+      "description": "alex lookAts"
+    }
+  ],
+  "text": [],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

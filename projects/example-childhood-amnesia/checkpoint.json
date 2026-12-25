@@ -8,12 +8,12 @@
       "auto": true
     },
     "plan": {
-      "completedAt": "2026-12-25T13:57:58.949Z",
+      "completedAt": "2026-12-25T21:48:56.421Z",
       "scenes": 8,
       "durationSec": 418,
       "validationOk": true,
       "errors": 0,
-      "warnings": 0,
+      "warnings": 1,
       "provider": {
         "name": "mock",
         "model": "mock",
@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-25T14:07:21.620Z",
+      "completedAt": "2026-12-25T22:25:57.582Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/output/preview-fa.mp4",
       "locale": "fa",
       "frames": 600,
@@ -37,5 +37,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-25T14:07:21.620Z"
+  "updatedAt": "2026-12-25T22:25:57.582Z"
 }

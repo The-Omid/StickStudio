@@ -49,10 +49,10 @@
         "height": 360,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -70,10 +70,10 @@
         "height": 300,
         "scale": 1,
         "z": 4,
-        "visible": false
+        "visible": true
       },
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -101,31 +101,27 @@
   ],
   "beats": [
     {
-      "at": 0.15,
-      "dur": 1.4,
+      "at": 0.18,
+      "dur": 1.2,
       "kind": "action",
       "actor": "alex",
-      "action": "enter",
+      "action": "gesture",
       "params": {
-        "from": "left",
-        "x": 540,
-        "y": 760
+        "style": "open"
       },
-      "description": "Alex enters the scene.",
+      "description": "Alex opens the scene with a clear gesture.",
       "id": "s08-b1"
     },
     {
-      "at": 0.55,
-      "dur": 1.3,
+      "at": 0.45,
+      "dur": 1.1,
       "kind": "action",
       "actor": "young",
-      "action": "enter",
+      "action": "lookAt",
       "params": {
-        "from": "right",
-        "x": 820,
-        "y": 760
+        "target": "alex"
       },
-      "description": "A younger Alex enters beside the older self.",
+      "description": "A younger Alex looks up at the older self.",
       "id": "s08-b2"
     },
     {
@@ -321,7 +317,7 @@
     },
     {
       "id": "s08-fx-1",
-      "at": 3.453,
+      "at": 3.303,
       "dur": 1,
       "kind": "effect",
       "action": "particles",
@@ -966,7 +962,8 @@
       "icon": "mirror",
       "title": "Adult Alex stands beside his child self.",
       "body": "Visual beat from the context guide.",
-      "id": "s08-pres-1"
+      "id": "s08-pres-1",
+      "dur": 7.047
     },
     {
       "type": "timeline",
@@ -991,7 +988,8 @@
         }
       ],
       "highlightLast": true,
-      "id": "s08-pres-2"
+      "id": "s08-pres-2",
+      "dur": 4.798
     },
     {
       "type": "callout",
@@ -1003,7 +1001,8 @@
       "icon": "key",
       "title": "Language organizes experience",
       "body": "Words connect one event to another.",
-      "id": "s08-pres-3"
+      "id": "s08-pres-3",
+      "dur": 4.798
     },
     {
       "type": "photoStrip",
@@ -1024,7 +1023,8 @@
           "icon": "photo"
         }
       ],
-      "id": "s08-pres-4"
+      "id": "s08-pres-4",
+      "dur": 22.822
     },
     {
       "type": "icon",
@@ -1035,7 +1035,8 @@
       "h": 400,
       "kind": "lightbulb",
       "sublabel": "Toward the light",
-      "id": "s08-pres-5"
+      "id": "s08-pres-5",
+      "dur": 6.883
     },
     {
       "type": "takeawayStrip",
@@ -1045,7 +1046,8 @@
       "w": 750,
       "h": 132,
       "text": "Your first memories may be missing.   ·   Your first experiences were not.",
-      "id": "s08-pres-6"
+      "id": "s08-pres-6",
+      "dur": 5.2
     }
   ],
   "effects": [],

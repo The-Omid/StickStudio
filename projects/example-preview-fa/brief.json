@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "example-preview-fa",
-  "createdAt": "2026-12-25T13:40:02.994Z",
+  "createdAt": "2026-12-25T21:48:29.335Z",
   "rawPrompt": "مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز",
   "locale": "fa",
   "secondaryLocale": null,
@@ -18,8 +18,8 @@
   "audience": "Curious general audience",
   "purpose": "Explain the idea through a visual story with a clear takeaway.",
   "tone": "آرام، روشنگر، داستانی",
-  "stylePack": "signal-pop",
-  "theme": "signal-pop",
+  "stylePack": "midnight-glass",
+  "theme": "midnight-glass",
   "audio": false,
   "voice_over": false,
   "mustInclude": [],
@@ -27,11 +27,13 @@
   "keyTakeaways": [],
   "wizard": {
     "answers": {
-      "style": "signal-pop",
+      "duration": 720,
+      "language": "fa",
+      "style": "midnight-glass",
       "audience": "Curious general audience"
     },
     "openQuestions": [],
-    "questionsAsked": 1,
+    "questionsAsked": 3,
     "questionsOffered": [
       {
         "id": "audience",
@@ -71,14 +73,25 @@
     }
   ],
   "approved": true,
-  "approvedAt": "2026-12-25T13:40:03.004Z",
+  "approvedAt": "2026-12-25T21:48:29.336Z",
   "revision": 0,
   "contextGuidePath": null,
   "sourceFacts": [],
   "fromContextGuide": false,
   "autoMode": true,
+  "mode": "presentation",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": true,
+    "bubbles": false,
+    "chrome": true
+  },
+  "inputType": "prompt",
   "answers": {
-    "stylePack": "signal-pop",
+    "durationSec": 720,
+    "locale": "fa",
+    "stylePack": "midnight-glass",
     "audience": "Curious general audience"
   }
 }

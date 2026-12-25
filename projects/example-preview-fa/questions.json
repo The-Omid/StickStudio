@@ -30,7 +30,9 @@
     }
   ],
   "answers": {
-    "style": "signal-pop",
+    "duration": 720,
+    "language": "fa",
+    "style": "midnight-glass",
     "audience": "Curious general audience"
   }
 }

@@ -1,6 +1,7 @@
 'use strict';
 
 const util = require('../util');
+const textLib = require('../text');
 
 function hex(theme, role, fallback) {
   const p = (theme && theme.palette) || {};
@@ -11,10 +12,49 @@ function withAlpha(theme, role, alpha) {
   return util.rgba(hex(theme, role), alpha);
 }
 
+
+// One shared shape language for panels, bubbles, captions, cards, badges:
+// a modern "cut-corner" panel (top-right and bottom-left chamfered, tiny
+// radius on the other corners). Every UI-like element uses this helper so
+// corners/radii stay consistent and intentionally non-generic.
+function panelPath(ctx, x, y, w, h, options) {
+  const o = options || {};
+  const minDim = Math.max(1, Math.min(Math.abs(w), Math.abs(h)));
+  const cut = Math.max(0, Math.min(o.cut === undefined ? Math.min(20, minDim * 0.24) : o.cut, Math.abs(w) * 0.42, Math.abs(h) * 0.42));
+  const r = Math.max(0, Math.min(o.radius === undefined ? 6 : o.radius, minDim * 0.22));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - cut, y);
+  ctx.lineTo(x + w, y + cut);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + cut, y + h);
+  ctx.lineTo(x, y + h - cut);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function panel(ctx, rect, options) {
+  const o = options || {};
+  panelPath(ctx, rect.x, rect.y, rect.w, rect.h, o);
+  if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+  if (o.stroke) {
+    ctx.strokeStyle = o.stroke;
+    ctx.lineWidth = o.lineWidth === undefined ? 2 : o.lineWidth;
+    ctx.stroke();
+  }
+  return rect;
+}
+
 function card(ctx, rect, theme, options) {
   const opts = options || {};
   const pal = theme.palette;
-  const radius = opts.radius === undefined ? 26 : opts.radius;
+  const design = theme.design || {};
+  const shapeOpts = {
+    cut: opts.cut === undefined ? Math.min(design.panelCut === undefined ? 20 : design.panelCut, rect.h * 0.26, rect.w * 0.14) : opts.cut,
+    radius: Math.min(opts.radius === undefined ? (design.panelRadius === undefined ? 7 : design.panelRadius) : opts.radius, design.panelRadius === undefined ? 7 : Math.max(design.panelRadius, 9))
+  };
   const alpha = opts.alpha === undefined ? 1 : opts.alpha;
   if (alpha <= 0.001) return;
   ctx.save();
@@ -23,34 +63,36 @@ function card(ctx, rect, theme, options) {
     const sh = (theme.character.shadow || '#000000');
     const baseAlpha = ((theme.effects && theme.effects.shadowAlpha) || 0.3) * 0.42;
     ctx.save();
-    util.roundedRect(ctx, rect.x + 4, rect.y + 14, rect.w - 8, rect.h, radius + 4);
+    panelPath(ctx, rect.x + 4, rect.y + 14, rect.w - 8, rect.h, shapeOpts);
     ctx.fillStyle = util.rgba(sh, baseAlpha * 0.55);
     ctx.fill();
-    util.roundedRect(ctx, rect.x + 2, rect.y + 7, rect.w - 4, rect.h, radius + 2);
+    panelPath(ctx, rect.x + 2, rect.y + 7, rect.w - 4, rect.h, shapeOpts);
     ctx.fillStyle = util.rgba(sh, baseAlpha * 0.7);
     ctx.fill();
     ctx.restore();
   }
-  util.roundedRect(ctx, rect.x, rect.y, rect.w, rect.h, radius);
+  panelPath(ctx, rect.x, rect.y, rect.w, rect.h, shapeOpts);
   ctx.fillStyle = opts.fill || util.rgba(pal.surface, 0.95);
   ctx.fill();
   if (opts.fill2) {
     ctx.save();
-    util.roundedRect(ctx, rect.x, rect.y + rect.h * 0.62, rect.w, rect.h * 0.38, radius);
+    panelPath(ctx, rect.x, rect.y, rect.w, rect.h, shapeOpts);
+    ctx.clip();
     ctx.fillStyle = opts.fill2;
     ctx.globalAlpha *= 0.35;
-    ctx.fill();
+    ctx.fillRect(rect.x, rect.y + rect.h * 0.62, rect.w, rect.h * 0.38);
     ctx.restore();
   }
-  const bw = opts.borderWidth === undefined ? 2 : opts.borderWidth;
+  const bw = opts.borderWidth === undefined ? 0 : opts.borderWidth;
   if (bw > 0) {
+    panelPath(ctx, rect.x, rect.y, rect.w, rect.h, shapeOpts);
     ctx.lineWidth = bw;
     ctx.strokeStyle = opts.border || (theme.caption && theme.caption.border ? util.rgba(theme.caption.border, (theme.caption.borderAlpha || 0.5)) : util.rgba(pal.line, 0.35));
     ctx.stroke();
   }
   if (opts.accent) {
     ctx.save();
-    util.roundedRect(ctx, rect.x, rect.y, rect.w, rect.h, radius);
+    panelPath(ctx, rect.x, rect.y, rect.w, rect.h, shapeOpts);
     ctx.clip();
     ctx.fillStyle = opts.accent;
     ctx.globalAlpha *= opts.accentAlpha === undefined ? 0.9 : opts.accentAlpha;
@@ -59,7 +101,7 @@ function card(ctx, rect, theme, options) {
   }
   if (opts.glow && (theme.effects && theme.effects.glow)) {
     ctx.save();
-    util.roundedRect(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, radius + 2);
+    panelPath(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, shapeOpts);
     ctx.lineWidth = 2;
     ctx.strokeStyle = util.rgba(opts.glow, 0.28 * (theme.effects.glow || 0.3));
     ctx.stroke();
@@ -71,12 +113,13 @@ function card(ctx, rect, theme, options) {
 function pill(ctx, text, x, y, theme, options) {
   const opts = options || {};
   const size = opts.size || 26;
-  ctx.save();
-  ctx.font = opts.font || (size + 'px "SS-Body"');
-  const w = ctx.measureText(text).width + size * 1.5;
+  const locale = opts.locale || 'en';
+  const font = opts.font || (size + 'px "SS-Body"');
+  const layout = textLib.layoutBidiLine(ctx, text, { font, locale });
+  const w = layout.width + size * 1.5;
   const h = size * 1.9;
   const rx = opts.align === 'right' ? x - w : x;
-  util.roundedRect(ctx, rx, y, w, h, h / 2);
+  panelPath(ctx, rx, y, w, h, { cut: Math.min(12, h * 0.3), radius: 5 });
   ctx.fillStyle = opts.background || (theme.caption ? theme.caption.pillBackground : theme.palette.surfaceAlt);
   ctx.fill();
   if (opts.border) {
@@ -84,11 +127,11 @@ function pill(ctx, text, x, y, theme, options) {
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
-  ctx.fillStyle = opts.ink || (theme.caption ? theme.caption.pillInk : theme.palette.accent1);
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  ctx.fillText(text, rx + w / 2, y + h / 2 + 1);
-  ctx.restore();
+  textLib.drawBidiLine(ctx, layout, rx + (w - layout.width) / 2, y + h / 2 + 1, {
+    ink: opts.ink || (theme.caption ? theme.caption.pillInk : theme.palette.accent1),
+    accent: opts.ink || (theme.caption ? theme.caption.pillInk : theme.palette.accent1),
+    baseline: 'middle'
+  });
   return { x: rx, y, w, h };
 }
 
@@ -185,4 +228,4 @@ function resetShadow(ctx) {
   ctx.shadowOffsetY = 0;
 }
 
-module.exports = { hex, withAlpha, card, pill, arrow, checkMark, crossMark, glowCircle, roundedPath, applyShadow, resetShadow };
+module.exports = { hex, withAlpha, panelPath, panel, card, pill, arrow, checkMark, crossMark, glowCircle, roundedPath, applyShadow, resetShadow };

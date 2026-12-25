@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "example-preview-en",
-  "createdAt": "2026-12-25T13:39:55.512Z",
-  "updatedAt": "2026-12-25T13:59:32.377Z",
+  "createdAt": "2026-12-25T21:48:25.428Z",
+  "updatedAt": "2026-12-25T22:23:07.631Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-preview-en",
-    "createdAt": "2026-12-25T13:39:55.506Z",
+    "createdAt": "2026-12-25T21:48:25.427Z",
     "rawPrompt": "Why habits defeat us and how to build focus",
     "locale": "en",
     "secondaryLocale": null,
@@ -32,44 +32,13 @@
     "keyTakeaways": [],
     "wizard": {
       "answers": {
+        "duration": 720,
         "style": "midnight-glass",
-        "duration": "12m",
         "audience": "Curious general audience"
       },
       "openQuestions": [],
-      "questionsAsked": 1,
+      "questionsAsked": 2,
       "questionsOffered": [
-        {
-          "id": "duration",
-          "prompt": "How long should the film be?",
-          "type": "choice",
-          "options": [
-            {
-              "value": "10m",
-              "label": "10 min"
-            },
-            {
-              "value": "12m",
-              "label": "12 min",
-              "recommended": true
-            },
-            {
-              "value": "15m",
-              "label": "15 min"
-            },
-            {
-              "value": "20m",
-              "label": "20 min"
-            },
-            {
-              "value": "auto",
-              "label": "Auto (decide for me)"
-            }
-          ],
-          "default": "12m",
-          "why": "Duration drives chapter count, scene count, and writing depth.",
-          "allowAuto": true
-        },
         {
           "id": "audience",
           "prompt": "Who is the main audience?",
@@ -101,12 +70,6 @@
     },
     "assumptions": [
       {
-        "field": "durationSec",
-        "value": 720,
-        "why": "No duration in the prompt; guided default 12 minutes.",
-        "confidence": 0.65
-      },
-      {
         "field": "audience",
         "value": "Curious general audience",
         "why": "Audience tunes examples and vocabulary.",
@@ -114,15 +77,24 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T13:39:55.511Z",
+    "approvedAt": "2026-12-25T21:48:25.428Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
     "fromContextGuide": false,
     "autoMode": true,
+    "mode": "presentation",
+    "features": {
+      "captions": true,
+      "popups": true,
+      "text": true,
+      "bubbles": false,
+      "chrome": true
+    },
+    "inputType": "prompt",
     "answers": {
-      "stylePack": "midnight-glass",
       "durationSec": 720,
+      "stylePack": "midnight-glass",
       "audience": "Curious general audience"
     }
   },
@@ -133,7 +105,7 @@
       "castId": "alex",
       "height": 360,
       "accessories": {
-        "scarf": true,
+        "scarf": false,
         "hair": true,
         "bag": false
       }
@@ -290,24 +262,23 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-25T13:59:32.371Z",
+      "renderedAt": "2026-12-25T22:23:07.616Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T13:59:32.371Z",
+      "acceptedAt": "2026-12-25T22:23:07.616Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-contact-sheet.png",
-      "evaluation_mode": "metadata_and_frames",
-      "bytes": 1095965
+      "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
     "localizations": {},
     "lastError": null
   },
   "hashes": {
-    "story": "4d92efc1e9fb0c1aedc47f4c8a1312aaecd77dd9d0eadf11eebb45e63952210d",
-    "scenes": "a85d3d4286baa9135e0a71dcd09601789e5ab61d61a5eebdade0cf73213a07b3",
-    "validation": "70f4a6e5c86b73742747a2bb2d7cf8b3d030a6d1e26ac20a33cd7df10b78a292",
-    "preview": "5732eb0ae0ac4619fd2f4026dba97ac3bfa396e47f4047a9b84c745609035b6d"
+    "story": "642b3d34256341ec670c879faa9875fcdfb5e5f594894161baadfe71fb5a8c2e",
+    "scenes": "14c6da6fb9c0727c2a6c7ac6defef02346a21816303d509668df91ee99c16e8c",
+    "validation": "3ef9e8391ea10b7dd86ca6e28bd1b0dffb863d9df76ddf21628e7c95da7bec30",
+    "preview": "e93ea89a3478c70e0eef6490d5b2e31492d3e50b6a9fb0e89a80b986b7b22c49"
   },
   "directions": [
     {
@@ -1217,7 +1188,7 @@
       "targetSec": 720,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-25T13:58:50.771Z"
+      "generatedAt": "2026-12-25T22:22:20.393Z"
     },
     "checks": {
       "schema": {
@@ -1233,6 +1204,10 @@
         "scenes": 28
       },
       "gait": {
+        "ok": true,
+        "scenes": 28
+      },
+      "movement": {
         "ok": true,
         "scenes": 28
       },
@@ -1269,6 +1244,14 @@
         "scenes": 28
       },
       "timeline": {
+        "ok": true,
+        "scenes": 28
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 28
+      },
+      "dialogue": {
         "ok": true,
         "scenes": 28
       },
@@ -1314,6 +1297,15 @@
     },
     "mock": true
   },
+  "mode": "presentation",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": true,
+    "bubbles": false,
+    "chrome": true
+  },
+  "inputType": "prompt",
   "story": {
     "schemaVersion": 1,
     "title": "Why habits defeat us and how to build focus",
@@ -1333,7 +1325,7 @@
         "role": "lead",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }
@@ -1524,7 +1516,7 @@
         "castId": "alex",
         "height": 360,
         "accessories": {
-          "scarf": true,
+          "scarf": false,
           "hair": true,
           "bag": false
         }

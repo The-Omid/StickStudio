@@ -29,3 +29,24 @@
 **Continuity ledger** — `continuity` records actor/prop/location state out of each scene; validation checks cast identity (height/accessories) and handoffs.
 
 **Mock planner** — Deterministic offline planner. Generates complete blueprint-based films with template content; logs assumptions. The real text-LLM adapter only improves story/text, never drawing code.
+
+
+**Mode** — User-controlled output style: `animation` (visuals only), `dialogue` (speech bubbles), `explainer` (situational story), `presentation` (captions + pop-ups). Features (`captions, popups, bubbles, text, chrome`) gate on-screen text; nothing is inserted unless requested. See [`modes.md`](modes.md).
+
+**DirectorScript** — Agent-composed JSON describing scenes with actors, settings, props, actions, emotions, dialogue, requested text, images and camera. Compiled through the flexible scene tools (`composer.js`) with collision-free layout and normal validation. See [`agent-tools.md`](agent-tools.md).
+
+**Narration-first** — Treats a complete narration/source document as the full track: captions verbatim in order, duration estimated from reading time, light visuals drawn from the content's own words, no padding or invented data.
+
+**Dialogue / speech bubble** — `scene.dialogue[]` cues rendered as minimal cut-corner speech boxes above the speaker with a slim tail that stops above the head and speaking mouth animation; collisions with pop-ups/captions/other boxes/actors are avoided deterministically.
+
+**Layout engine** — `layout.js` resolves presentation/prop/caption collisions deterministically and validation samples the timeline for overlaps across characters, props, bubbles, pop-ups, subtitles and assets.
+
+**Bidi text** — `bidi.js` splits text into directional runs and reorders them for Canvas2D, keeping Persian sentence-final punctuation at the end and mixed Persian/English/numbers correct in captions, bubbles, pop-ups, labels and studio. Captions are centered in both English and Persian.
+
+**Movement contract** — `movement.js` defines walk/run/sneak speeds and caps; travel is constant-velocity, compile normalizes durations/overlaps and validation rejects fast or snapping motion.
+
+**Custom font** — `.ttf/.otf/.woff/.woff2` files in `assets/fonts/custom/` registered by name (filename or `fonts.json`) and usable via `scene.font` or per-element `font` in Node and browser.
+
+**Setting vs theme** — outdoor daytime settings use a daylight palette regardless of theme; `timeOfDay:'night'` restores night.
+
+**Optional asset** — Images/vectors fetched explicitly via `asset search`/`asset add` (Openverse or direct URL) or imported from a local file into `projects/<id>/assets/`; offline production works without it. Images support fit/frame/shape/reveal/ken-burns/filters/duotone/tint/caption processing.

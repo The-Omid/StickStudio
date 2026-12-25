@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "example-agent-en",
+  "createdAt": "2026-12-25T21:48:20.968Z",
+  "rawPrompt": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
+  "locale": "en",
+  "secondaryLocale": null,
+  "title": "One Small Step",
+  "logline": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
+  "topic": "one small step and focus",
+  "durationSec": 20,
+  "ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Composed by the director/agent tools.",
+  "tone": "expressive, visual",
+  "stylePack": "midnight-glass",
+  "theme": "midnight-glass",
+  "audio": false,
+  "voice_over": false,
+  "mode": "dialogue",
+  "features": {
+    "captions": false,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "inputType": "director",
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {},
+    "openQuestions": [],
+    "questionsAsked": 0,
+    "questionsOffered": []
+  },
+  "assumptions": [
+    {
+      "field": "inputType",
+      "value": "director",
+      "why": "Scene composition supplied as a DirectorScript.",
+      "confidence": 1
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-25T21:48:20.968Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true
+}

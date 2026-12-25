@@ -11,13 +11,185 @@ const propsReg = require('../registry/props');
 const actorLib = require('../rig/actor');
 const character = require('../rig/character');
 const canvasLib = require('../draw/canvas');
+const i18n = require('../i18n');
+const textLib = require('../text');
+const locations = require('../locations');
+const bubbles = require('../draw/bubbles');
 
-function drawStaticBackdrop(ctx, theme, setting, dims, seed) {
+
+const DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
+const DAY_PAL = {
+  skyTop: '#6fc3ff', skyMid: '#bde7ff', skyWarm: '#ffeccb', sun: '#ffe08a', sunGlow: 'rgba(255,224,138,0.28)',
+  cloud: '#ffffff', cloudShade: '#e7f4ff', grass: '#66b86d', grassDark: '#3f8e54', grassLight: '#8ed08a',
+  path: '#ead8b0', pavement: '#aeb9c8', pavementDark: '#7f8b9c', water: '#57b4e6', waterDeep: '#2d85bd',
+  sand: '#f0d9a6', sandDark: '#d9bc82', forest: '#2f7d4d', forestDark: '#1e5a38', forestLight: '#4b9a63',
+  mountain: '#7d9cba', mountainDark: '#55728f', snow: '#ffffff', building: '#dbe7f2', building2: '#c3d4e3',
+  ink: '#1c2a3a', shadow: 'rgba(20,35,55,0.25)', road: '#6f7b8b'
+};
+
+function isDaySetting(setting, timeOfDay) {
+  return timeOfDay !== 'night' && DAY_SETTINGS.has(setting);
+}
+
+function dayEnvironmentTheme(theme) {
+  const t = Object.assign({}, theme);
+  t.palette = Object.assign({}, theme.palette, {
+    bg: DAY_PAL.skyMid, bgAlt: DAY_PAL.grassLight,
+    surface: '#fff8e8', surfaceAlt: '#eef6ea',
+    ink: DAY_PAL.ink, body: '#283847', muted: '#506274', line: '#41525a',
+    accent1: '#1f8f86', accent2: '#3f8e54', accent3: '#c7912f', highlight: '#ffd97a',
+    textOnAccent: '#ffffff'
+  });
+  t.id = (theme.id || 'theme') + '-day';
+  return t;
+}
+
+function drawDayBackdrop(ctx, setting, W, H, horizon, seed) {
+  const D = DAY_PAL;
+  // bright daytime sky independent of theme
+  const sky = ctx.createLinearGradient(0, 0, 0, horizon + 40);
+  sky.addColorStop(0, D.skyTop);
+  sky.addColorStop(0.62, D.skyMid);
+  sky.addColorStop(1, D.skyWarm);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // sun + soft glow
+  const sunX = W * 0.82, sunY = H * 0.17, sunR = H * 0.075;
+  ctx.save();
+  const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 4.2);
+  glow.addColorStop(0, D.sunGlow);
+  glow.addColorStop(1, 'rgba(255,224,138,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(sunX - sunR * 4.2, sunY - sunR * 4.2, sunR * 8.4, sunR * 8.4);
+  ctx.fillStyle = D.sun;
+  ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // shared clouds (flat geometric)
+  const rnd = util.rng((seed || 11) + 707);
+  ctx.save();
+  ctx.fillStyle = D.cloud;
+  for (let i = 0; i < 6; i++) {
+    const cx = rnd() * W, cy = H * (0.09 + rnd() * 0.17), rw = 60 + rnd() * 90;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rw, rw * 0.28, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - rw * 0.45, cy + rw * 0.06, rw * 0.52, rw * 0.22, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + rw * 0.42, cy + rw * 0.08, rw * 0.48, rw * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (setting === 'park') {
+    // distant park hill + lawn
+    ctx.fillStyle = D.grassLight;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon + 10);
+    ctx.quadraticCurveTo(W * 0.22, horizon - 120, W * 0.46, horizon - 10);
+    ctx.quadraticCurveTo(W * 0.7, horizon - 90, W, horizon + 10);
+    ctx.lineTo(W, horizon); ctx.lineTo(0, horizon); ctx.closePath(); ctx.fill();
+    const lawn = ctx.createLinearGradient(0, horizon, 0, H);
+    lawn.addColorStop(0, D.grass); lawn.addColorStop(1, D.grassDark);
+    ctx.fillStyle = lawn;
+    ctx.fillRect(0, horizon, W, H - horizon);
+    // path
+    ctx.fillStyle = util.rgba(D.path, 0.85);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.32, horizon);
+    ctx.quadraticCurveTo(W * 0.48, horizon + (H - horizon) * 0.45, W * 0.72, H);
+    ctx.lineTo(W * 0.9, H);
+    ctx.quadraticCurveTo(W * 0.62, horizon + (H - horizon) * 0.5, W * 0.42, horizon);
+    ctx.closePath(); ctx.fill();
+    // flowers/grass tufts
+    for (let i = 0; i < 34; i++) {
+      const fx = rnd() * W, fy = horizon + 30 + rnd() * (H - horizon - 60);
+      ctx.fillStyle = i % 5 === 0 ? '#ffd45e' : (i % 5 === 1 ? '#f7a8b8' : D.grassDark);
+      ctx.beginPath(); ctx.arc(fx, fy, i % 5 < 2 ? 4 : 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (setting === 'beach') {
+    ctx.fillStyle = D.water;
+    ctx.fillRect(0, horizon - 100, W, 108);
+    ctx.fillStyle = D.waterDeep;
+    ctx.fillRect(0, horizon - 22, W, 22);
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = util.rgba('#ffffff', 0.45);
+      const wx = (i * 173 + 40) % W, wy = horizon - 86 + (i % 3) * 24;
+      ctx.fillRect(wx, wy, 84 - (i % 3) * 14, 4);
+    }
+    const sand = ctx.createLinearGradient(0, horizon, 0, H);
+    sand.addColorStop(0, D.sand); sand.addColorStop(1, D.sandDark);
+    ctx.fillStyle = sand;
+    ctx.fillRect(0, horizon, W, H - horizon);
+  } else if (setting === 'forest') {
+    ctx.fillStyle = D.forestDark;
+    for (let i = 0; i < 12; i++) {
+      const x = W * (0.02 + i * 0.09), bh = 210 + (i % 4) * 70;
+      ctx.beginPath(); ctx.moveTo(x - 120, horizon); ctx.lineTo(x, horizon - bh); ctx.lineTo(x + 120, horizon); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = D.forest;
+    for (let i = 0; i < 10; i++) {
+      const x = W * (0.06 + i * 0.105), bh = 140 + (i % 3) * 55;
+      ctx.beginPath(); ctx.moveTo(x - 110, horizon); ctx.lineTo(x, horizon - bh); ctx.lineTo(x + 110, horizon); ctx.closePath(); ctx.fill();
+    }
+    const lawn = ctx.createLinearGradient(0, horizon, 0, H);
+    lawn.addColorStop(0, D.grass); lawn.addColorStop(1, D.forestDark);
+    ctx.fillStyle = lawn;
+    ctx.fillRect(0, horizon, W, H - horizon);
+  } else if (setting === 'mountain') {
+    ctx.fillStyle = D.mountainDark;
+    ctx.beginPath(); ctx.moveTo(-100, horizon); ctx.lineTo(W * 0.22, horizon - 360); ctx.lineTo(W * 0.5, horizon); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = D.mountain;
+    ctx.beginPath(); ctx.moveTo(W * 0.3, horizon); ctx.lineTo(W * 0.68, horizon - 440); ctx.lineTo(W, horizon); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = D.snow;
+    ctx.beginPath(); ctx.moveTo(W * 0.54, horizon - 270); ctx.lineTo(W * 0.68, horizon - 440); ctx.lineTo(W * 0.82, horizon - 260); ctx.closePath(); ctx.fill();
+    const lawn = ctx.createLinearGradient(0, horizon, 0, H);
+    lawn.addColorStop(0, D.grass); lawn.addColorStop(1, D.grassDark);
+    ctx.fillStyle = lawn;
+    ctx.fillRect(0, horizon, W, H - horizon);
+  } else if (setting === 'street') {
+    // bright city blocks
+    const cols = [D.building, D.building2, '#e8dff0', '#d9e8df'];
+    for (let i = 0; i < 11; i++) {
+      const bw = 110 + ((i * 47) % 90);
+      const bh = 160 + ((i * 71) % 260);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(i * W / 11 - 26, horizon - bh, bw, bh);
+      ctx.fillStyle = 'rgba(95,130,165,0.35)';
+      for (let r = 0; r < Math.floor(bh / 60); r++) for (let c = 0; c < 2; c++) ctx.fillRect(i * W / 11 + 8 + c * 34, horizon - bh + 20 + r * 52, 18, 24);
+    }
+    const road = ctx.createLinearGradient(0, horizon, 0, H);
+    road.addColorStop(0, D.pavement); road.addColorStop(1, D.road);
+    ctx.fillStyle = road;
+    ctx.fillRect(0, horizon, W, H - horizon);
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 6;
+    ctx.setLineDash([44, 34]);
+    ctx.beginPath(); ctx.moveTo(0, horizon + (H - horizon) * 0.42); ctx.lineTo(W, horizon + (H - horizon) * 0.42); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawStaticBackdrop(ctx, theme, setting, dims, seed, timeOfDay) {
   const W = dims.width;
   const H = dims.height;
   const pal = theme.palette;
   const fx = theme.effects || {};
   const rnd = util.rng(seed || 11);
+  const horizon = (theme.layout && theme.layout.groundY) || 884;
+  if (isDaySetting(setting, timeOfDay)) {
+    drawDayBackdrop(ctx, setting, W, H, horizon, seed);
+    // subtle paper/grain for cohesion, no dark vignette that would fake night
+    if (fx.grain) {
+      const rg = util.rng((seed || 11) + 991);
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.05, fx.grain * 0.5);
+      ctx.fillStyle = '#17324a';
+      const n = Math.round(Math.min(W, H) * 1.1);
+      for (let i = 0; i < n; i++) ctx.fillRect(rg() * W, rg() * H, rg() < 0.86 ? 1 : 2, 1);
+      ctx.restore();
+    }
+    return;
+  }
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -79,7 +251,6 @@ function drawStaticBackdrop(ctx, theme, setting, dims, seed) {
     ctx.restore();
   }
 
-  const horizon = (theme.layout && theme.layout.groundY) || 884;
   // Soft setting shapes
   ctx.save();
   ctx.globalAlpha = 0.5;
@@ -148,6 +319,128 @@ function drawStaticBackdrop(ctx, theme, setting, dims, seed) {
     ctx.stroke();
     ctx.fillStyle = util.rgba(pal.bgAlt, 0.7);
     ctx.fillRect(0, horizon, W, H - horizon);
+  } else if (setting === 'office' || setting === 'studio' || setting === 'home' || setting === 'bedroom' || setting === 'classroom' || setting === 'kitchen') {
+    // interior wall + floor
+    ctx.fillStyle = util.rgba(pal.surface, 0.26);
+    ctx.fillRect(0, 0, W, horizon);
+    ctx.fillStyle = util.rgba(pal.bgAlt, 0.78);
+    ctx.fillRect(0, horizon, W, H - horizon);
+    // soft wall panels
+    ctx.strokeStyle = util.rgba(pal.line, 0.13);
+    ctx.lineWidth = 3;
+    for (let i = 1; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo((W * i) / 6, 0);
+      ctx.lineTo((W * i) / 6, horizon);
+      ctx.stroke();
+    }
+    if (setting === 'office' || setting === 'studio') {
+      // skyline through a large window? subtle accent blinds
+      ctx.fillStyle = util.rgba(pal.accent3, 0.12);
+      ctx.fillRect(W * 0.66, H * 0.14, W * 0.22, H * 0.38);
+      ctx.strokeStyle = util.rgba(pal.ink, 0.16);
+      ctx.lineWidth = 5;
+      ctx.strokeRect(W * 0.66, H * 0.14, W * 0.22, H * 0.38);
+    }
+    if (setting === 'kitchen') {
+      ctx.fillStyle = util.rgba(pal.surfaceAlt, 0.5);
+      ctx.fillRect(W * 0.06, H * 0.42, W * 0.3, H * 0.12);
+      ctx.fillRect(W * 0.64, H * 0.42, W * 0.3, H * 0.12);
+    }
+  } else if (setting === 'cafe') {
+    ctx.fillStyle = util.rgba(pal.surface, 0.24);
+    ctx.fillRect(0, 0, W, horizon);
+    ctx.fillStyle = util.rgba(pal.bgAlt, 0.76);
+    ctx.fillRect(0, horizon, W, H - horizon);
+    // warm awning stripes
+    ctx.fillStyle = util.rgba(pal.accent2, 0.13);
+    for (let i = 0; i < 9; i++) ctx.fillRect(i * W / 9, 0, W / 18, 120);
+    ctx.strokeStyle = util.rgba(pal.accent2, 0.28);
+    ctx.lineWidth = 6;
+    for (let i = 0; i < 3; i++) {
+      const lx = W * (0.28 + i * 0.22);
+      ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 150); ctx.stroke();
+      ctx.fillStyle = util.rgba(pal.accent2, 0.35);
+      ctx.beginPath(); ctx.arc(lx, 170, 24, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (setting === 'street' || setting === 'transit' || setting === 'hospital') {
+    // skyline + road
+    ctx.fillStyle = util.rgba(pal.accent3, 0.13);
+    for (let i = 0; i < 10; i++) {
+      const bw = 100 + ((i * 37) % 90);
+      const bh = 120 + ((i * 53) % 220);
+      ctx.fillRect(i * W / 10 - 20, horizon - bh, bw, bh);
+    }
+    ctx.fillStyle = util.rgba(pal.bgAlt, 0.84);
+    ctx.fillRect(0, horizon, W, H - horizon);
+    ctx.strokeStyle = util.rgba(pal.accent2, 0.22);
+    ctx.lineWidth = 5;
+    ctx.setLineDash([46, 36]);
+    ctx.beginPath(); ctx.moveTo(0, horizon + (H - horizon) * 0.45); ctx.lineTo(W, horizon + (H - horizon) * 0.45); ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (setting === 'gym') {
+    ctx.fillStyle = util.rgba(pal.surface, 0.24);
+    ctx.fillRect(0, 0, W, horizon);
+    ctx.fillStyle = util.rgba(pal.accent2, 0.12);
+    ctx.fillRect(0, horizon - 14, W, 14);
+    ctx.fillStyle = util.rgba(pal.bgAlt, 0.78);
+    ctx.fillRect(0, horizon, W, H - horizon);
+    ctx.strokeStyle = util.rgba(pal.line, 0.2);
+    ctx.lineWidth = 5;
+    for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo((W * i) / 5, 0); ctx.lineTo((W * i) / 5, horizon); ctx.stroke(); }
+  } else if (setting === 'beach') {
+    const g = ctx.createLinearGradient(0, horizon - 40, 0, H);
+    g.addColorStop(0, util.rgba(pal.accent1, 0.22));
+    g.addColorStop(0.35, util.rgba(pal.bgAlt, 0.4));
+    g.addColorStop(1, util.rgba(pal.accent2, 0.18));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, horizon - 40, W, H - horizon + 40);
+    ctx.fillStyle = util.rgba(pal.accent1, 0.14);
+    ctx.fillRect(0, horizon - 90, W, 80);
+  } else if (setting === 'forest') {
+    ctx.fillStyle = util.rgba(pal.accent2, 0.12);
+    ctx.fillRect(0, horizon - 60, W, H - horizon + 60);
+    ctx.fillStyle = util.rgba(pal.accent3, 0.12);
+    for (let i = 0; i < 9; i++) {
+      const x = W * (0.04 + i * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(x - 130, horizon - 40);
+      ctx.lineTo(x, horizon - 300 - (i % 3) * 55);
+      ctx.lineTo(x + 130, horizon - 40);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (setting === 'mountain') {
+    ctx.fillStyle = util.rgba(pal.accent3, 0.16);
+    ctx.beginPath();
+    ctx.moveTo(-60, horizon);
+    ctx.lineTo(W * 0.2, horizon - 330);
+    ctx.lineTo(W * 0.42, horizon);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = util.rgba(pal.accent1, 0.12);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.36, horizon);
+    ctx.lineTo(W * 0.68, horizon - 420);
+    ctx.lineTo(W, horizon);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = util.rgba(pal.surface, 0.5);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.6, horizon - 300);
+    ctx.lineTo(W * 0.68, horizon - 420);
+    ctx.lineTo(W * 0.76, horizon - 290);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = util.rgba(pal.accent2, 0.14);
+    ctx.fillRect(0, horizon, W, H - horizon);
+  } else if (setting === 'space') {
+    ctx.fillStyle = util.rgba(pal.bg, 0.9);
+    ctx.fillRect(0, 0, W, H);
+    const r = util.rng(91);
+    for (let i = 0; i < 130; i++) {
+      ctx.fillStyle = util.rgba(i % 9 === 0 ? pal.accent1 : pal.ink, 0.2 + r() * 0.5);
+      ctx.beginPath(); ctx.arc(r() * W, r() * H * 0.85, 0.8 + r() * 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = util.rgba(pal.accent3, 0.16);
+    ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 20, W * 0.55, 60, 0, 0, Math.PI * 2); ctx.fill();
   } else {
     ctx.fillStyle = util.rgba(pal.bgAlt, 0.6);
     ctx.fillRect(0, horizon, W, H - horizon);
@@ -171,7 +464,7 @@ function drawStaticBackdrop(ctx, theme, setting, dims, seed) {
   }
 }
 
-function drawDynamicBackdrop(ctx, theme, setting, t, dims, seed) {
+function drawDynamicBackdrop(ctx, theme, setting, t, dims, seed, compiled) {
   const W = dims.width;
   const H = dims.height;
   const pal = theme.palette;
@@ -183,6 +476,8 @@ function drawDynamicBackdrop(ctx, theme, setting, t, dims, seed) {
   ctx.arc(W * (0.72 + drift * 0.012), H * 0.18, Math.min(W, H) * 0.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+  const dayCheck = compiled ? isDaySetting(locations.normalizeLocation(setting), compiled.timeOfDay) : false;
+  if (!dayCheck) {
   ctx.save();
   ctx.globalAlpha = 0.5;
   const dots = 18;
@@ -195,10 +490,47 @@ function drawDynamicBackdrop(ctx, theme, setting, t, dims, seed) {
     ctx.fill();
   }
   ctx.restore();
+  }
+  const norm = locations.normalizeLocation(setting);
+  const day = compiled ? isDaySetting(norm, compiled.timeOfDay) : false;
+  if (['park', 'forest', 'beach', 'mountain'].includes(norm)) {
+    ctx.save();
+    ctx.globalAlpha = day ? 0.5 : 0.18;
+    ctx.fillStyle = day ? '#ffffff' : pal.accent3;
+    for (let i = 0; i < 5; i++) {
+      const x = ((i * 421 + t * (18 + i * 4)) % (W + 400)) - 200;
+      const y = 120 + i * 46 + Math.sin(t * 0.6 + i) * 10;
+      ctx.beginPath(); ctx.ellipse(x, y, 80, 26, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  const weather = compiled && compiled.weather;
+  if (weather === 'rain') {
+    ctx.save();
+    ctx.strokeStyle = util.rgba(pal.accent1, 0.22);
+    ctx.lineWidth = 2.5;
+    const r = util.rng((seed || 1) + 33);
+    for (let i = 0; i < 90; i++) {
+      const x = (r() * W + t * 360) % W;
+      const y = (r() * H + t * 780) % H;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 12, y + 30); ctx.stroke();
+    }
+    ctx.restore();
+  } else if (weather === 'snow') {
+    ctx.save();
+    ctx.fillStyle = util.rgba(pal.ink, 0.55);
+    const r = util.rng((seed || 1) + 44);
+    for (let i = 0; i < 90; i++) {
+      const x = (r() * W + Math.sin(t * 0.8 + i) * 40 + W) % W;
+      const y = (r() * H + t * (60 + (i % 5) * 18)) % H;
+      ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
 }
 
-function drawStaticBackground(ctx, theme, setting, dims, seed) {
-  drawStaticBackdrop(ctx, theme, setting, dims, seed);
+function drawStaticBackground(ctx, theme, setting, dims, seed, timeOfDay) {
+  drawStaticBackdrop(ctx, theme, setting, dims, seed, timeOfDay);
 }
 
 function evaluateProp(prop, t) {
@@ -268,8 +600,15 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
     });
   }
   const actorStates = [];
+  const speakingSet = new Set((compiled.dialogue || []).filter((d) => {
+    if (d.lang && d.lang !== 'both' && d.lang !== locale) return false;
+    const start = d.at === undefined ? 0 : d.at;
+    const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+    return t >= start && t <= end;
+  }).map((d) => d.actor));
   for (const actor of compiled.actors || []) {
     const st = actorLib.evaluateActor(actor, t);
+    st.speaking = speakingSet.has(actor.id);
     actorStates.push(st);
     if (st.visible) worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
   }
@@ -294,7 +633,8 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
       ctx.translate(state.x, state.y);
       ctx.scale(state.scale, state.scale);
       ctx.translate(-state.x, -state.y);
-      propsReg.drawProp(ctx, Object.assign({}, prop, { x: state.x, y: state.y }), theme, t, {
+      const propTheme = isDaySetting(locations.normalizeLocation(compiled.setting || 'stage'), compiled.timeOfDay) ? dayEnvironmentTheme(theme) : theme;
+      propsReg.drawProp(ctx, Object.assign({}, prop, { x: state.x, y: state.y }), propTheme, t, {
         t: util.clamp01((t - (prop.at || 0)) / Math.max(0.3, prop.revealDur || 0.7)),
         lit: state.lit, crossed: state.crossed, highlight: state.highlight,
         values: prop.values, labels: prop.labels, nodes: prop.nodes, accent: prop.color ? theme.resolveAccent(theme, prop.color) : undefined
@@ -314,8 +654,12 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
   return { camera, actorStates, propStates };
 }
 
+function isDarkBg(theme) {
+  try { return util.luminance(theme.palette.bg) < 0.45; } catch (e) { return true; }
+}
+
 function drawChrome(ctx, compiled, theme, locale, t, dims) {
-  if (compiled.textless) return;
+  if (compiled.textless || compiled.chromeEnabled === false) return;
   const W = dims.width;
   const H = dims.height;
   const L = theme.layout || {};
@@ -335,19 +679,16 @@ function drawChrome(ctx, compiled, theme, locale, t, dims) {
   ctx.restore();
   if (chrome.label) {
     ctx.save();
-    ctx.globalAlpha = 0.62;
-    const rtl = i18nRtl(locale);
-    ctx.font = require('../text').fontString(theme, 'label', 26, locale);
-    ctx.fillStyle = theme.palette.muted;
-    ctx.textAlign = rtl ? 'left' : 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(require('../i18n').localizeSceneName(chrome.label, locale), rtl ? safeX : W - safeX, 54);
+    ctx.globalAlpha = 1;
+    const rtl = i18n.isRtl(locale);
+    const label = i18n.localizeSceneName(chrome.label, locale);
+    textLib.drawBidiText(ctx, label, rtl ? safeX : W - safeX, 54, {
+      font: textLib.fontString(theme, 'label', 26, locale, compiled.font || null), locale,
+      align: rtl ? 'left' : 'right', baseline: 'middle',
+      ink: (theme.palette && (theme.palette.chromeInk || (isDarkBg(theme) ? '#ffffff' : theme.palette.ink))) || '#ffffff'
+    });
     ctx.restore();
   }
-}
-
-function i18nRtl(locale) {
-  return locale === 'fa';
 }
 
 function drawTransitionOverlay(ctx, compiled, t, theme, dims) {
@@ -392,23 +733,31 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   const localT = util.clamp(t, 0, compiled.duration);
   ctx.save();
   canvasLib.resetTransform(ctx, dims.width, dims.height);
-  const setting = compiled.setting || 'stage';
-  if (cache.bgImageData && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+  const setting = locations.normalizeLocation(compiled.setting || 'stage');
+  const timeOfDay = compiled.timeOfDay || null;
+  if (cache.bgImageData && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
     ctx.putImageData(cache.bgImageData, 0, 0);
-  } else if (cache.bgCanvas && cache.bgSetting === setting && cache.bgTheme === theme.id) {
+  } else if (cache.bgCanvas && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay) {
     ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
   } else {
-    drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11);
+    drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
   }
-  drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11);
+  drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
   const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale);
   presentation.drawPresentation(ctx, compiled, theme, locale, localT, compiled.duration, cache, dims);
+  bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates);
   const cues = (compiled.text || []).slice().sort((a, b) => a.start - b.start);
   for (const cue of cues) {
     if (cue.lang !== locale && cue.lang !== 'both') continue;
     captions.drawCue(ctx, cue, theme, locale, localT, cache, dims);
   }
   drawChrome(ctx, compiled, theme, locale, localT, dims);
+  if (compiled.timeOfDay === 'night') {
+    ctx.save();
+    ctx.fillStyle = util.rgba(theme.palette.bg, 0.22);
+    ctx.fillRect(0, 0, dims.width, dims.height);
+    ctx.restore();
+  }
   effects.drawScanlines(ctx, dims.width, dims.height, theme);
   effects.drawGrain(ctx, dims.width, dims.height, theme, localT, compiled.seed || 1);
   drawTransitionOverlay(ctx, compiled, localT, theme, dims);

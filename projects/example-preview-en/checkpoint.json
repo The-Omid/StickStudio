@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "stages": {
     "brief": {
-      "completedAt": "2026-12-25T13:39:55.528Z",
+      "completedAt": "2026-12-25T21:48:25.438Z",
       "questions": 0,
       "approved": true,
       "auto": true
     },
     "plan": {
-      "completedAt": "2026-12-25T13:39:57.098Z",
+      "completedAt": "2026-12-25T21:48:28.141Z",
       "scenes": 28,
       "durationSec": 720,
       "validationOk": true,
@@ -28,7 +28,7 @@
       "directionMemory": 24
     },
     "preview": {
-      "completedAt": "2026-12-25T13:59:32.403Z",
+      "completedAt": "2026-12-25T22:23:07.678Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/output/preview.mp4",
       "locale": "en",
       "frames": 600,
@@ -37,5 +37,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-25T13:59:32.404Z"
+  "updatedAt": "2026-12-25T22:23:07.678Z"
 }

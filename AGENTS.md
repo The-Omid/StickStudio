@@ -5,25 +5,35 @@ Project-level guide for AI agents and contributors.
 ## Read first
 1. `README.md` — product overview, previews, quick commands.
 2. `skills/stickstudio-maintainer/SKILL.md` — **required context** for any change/update to this repo (architecture, invariants, recipes, pitfalls, verification).
-3. `docs/architecture.md`, `docs/design.md`, `docs/quality.md`, `docs/api.md`.
+3. `skills/stickstudio/SKILL.md` — self-contained production skill (modes, intake, clarification, narration-first, scene tools, assets, studio, sample prompt).
+4. `docs/architecture.md`, `docs/design.md`, `docs/quality.md`, `docs/api.md`, `docs/modes.md`, `docs/agent-tools.md`, `docs/studio.md`.
 
 ## Non-negotiable invariants
 - **Silent film only**: no audio/music/SFX/voice/TTS; final MP4 is `-an` and ffprobe-verified to have 0 audio streams. Metadata `"audio": false`, `"voice_over": false`.
+- **Nothing appears unless requested**: pop-ups, captions, subtitles, titles, speech boxes and other text are gated by mode/features (`src/video/modes.js`); never invent facts/content. Narration-first preserves source text verbatim.
+- **Plain characters & one shape language**: no scarf/cape/collar accessories are drawn (`character.js`). Cards, captions, speech boxes, badges and image frames use `primitives.panelPath` cut-corner geometry; speech boxes are minimal frames, not clouds, with tails that stay above the head.
+- **Movement contract**: walk/run/sneak speeds live in `src/video/movement.js`; travel is constant velocity, compile caps too-fast durations and normalizes overlapping actor actions, validation fails `movement_too_fast`. Never re-introduce easing on root travel or overlapping same-actor actions.
+- **Theme vs setting**: daytime outdoor settings use a daylight palette independent of theme; `timeOfDay:'night'` restores night. Titles use contrast-safe ink (white on dark, including Persian chrome); captions are centered inside their box with bidi order preserved.
+- **Custom fonts**: `assets/fonts/custom/` is scanned/registered in Node; studio reads `/api/fonts`; `scene.font` propagates to elements; `text.fontString` sanitizes the name. Keep `custom-fonts.js` Node-only (skipped in browser bundle).
 - **No image/video generation models, no paid APIs**: visuals are procedural Canvas2D; only an optional text-only LLM returns JSON data.
 - **LLM produces data, never code**: no eval/dynamic code/shell. Audio/code/SVG-script fields are rejected in `scene/dsl.js` and `sanitize-text.js`.
 - **Deterministic**: same `SceneSpec` + theme + locale + time = same frame. No `Math.random` in rendering; use `util.rng(seed)`.
 - **Shared renderer**: browser preview and Node export both use `src/video/render/frame.js:renderSceneFrame`. Do not fork visual logic.
+- **Bidi everywhere**: Canvas text must go through `text.js`/`bidi.js` layout (Persian punctuation at sentence ends, mixed RTL/LTR/digits). Never draw RTL text with hardcoded Latin font or raw `fillText` ordering.
+- **Collision-free layout**: `layout.js` resolves scene collisions and `validate.js` enforces sampled overlap checks across presentation, bubbles, captions, actors, props and assets. Manual immutable placement uses `lockedLayout`.
+- **Agent data only**: DirectorScript/composer/LLM produce data; DSL rejects audio/code/scripts/URLs. Optional assets are explicit (`asset search|add`) and local at render time; offline must always work.
 - **Legacy viewer preserved**: `index.html` + `src/{math,miobject,style,renderer,studio}.js` smoke test must pass (`npm test`).
 - **Truthful evidence**: never claim visual approval from automated metrics; review packets state their limits.
 - **16:9 only** is shipped/tested (1920×1080, 30 fps default; 60 optional).
 
 ## Commands
 ```bash
-npm test              # build bundle + legacy smoke + 31-test suite
-npm run doctor        # runtime/fonts/Persian shaping/ffmpeg probes
+npm test              # build bundle + legacy smoke + test suite
+npm run doctor        # runtime/fonts/custom-fonts/Persian shaping/ffmpeg probes
 npm run verify:done   # tests + docs check + sample artifact/ffprobe checks
-npm run studio -- <command> ...   # CLI (see docs/api.md or --help)
-npm run start         # local server + studio UI at /studio
+npm run posters       # regenerate docs/previews/*.jpg from compiled samples
+npm run studio -- <command> ...   # CLI (see docs/usage-guide.md, docs/api.md, docs/modes.md, docs/agent-tools.md, --help)
+npm run start         # local server + lightweight studio UI at /studio
 ```
 
 ## Change discipline
