@@ -315,6 +315,7 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
 }
 
 function drawChrome(ctx, compiled, theme, locale, t, dims) {
+  if (compiled.textless) return;
   const W = dims.width;
   const H = dims.height;
   const L = theme.layout || {};

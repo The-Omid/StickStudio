@@ -70,3 +70,8 @@ Final sample renders (after fixes):
 - Removed project caches and unused empty directories; local full film for `example-habits-e2e` retained but git-ignored.
 - Maintainer skill written at `skills/stickstudio-maintainer/SKILL.md` and copied to the local skills collection (`AI-Skills-Not-Awesome/skills/stickstudio-maintainer/SKILL.md`).
 - Final verification: `npm run verify:done` → **PASS (66/66 checks)** including `npm test` (31/31) + legacy smoke + docs link/command check + all sample ffprobe/packet/zero-audio checks.
+
+## Textless scenes (2026-12-25)
+- Added opt-in `SceneSpec.textless` (schema + compiler): allows `text: []` without the `empty_scene` validation error and suppresses chrome (progress bar and label) in `drawChrome`.
+- `studio-core.checkLocaleReady` treats an all-textless project as preview/render-ready.
+- Registered in `scripts/test.js` (32 suites); verified textless renders show only actors/background with no captions, cards, popups, or chrome.

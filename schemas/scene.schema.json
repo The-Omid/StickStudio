@@ -15,6 +15,7 @@
     "archetype": { "type": "string" },
     "seed": { "type": "integer" },
     "locked": { "type": "boolean" },
+    "textless": { "type": "boolean" },
     "camera": { "type": "object" },
     "actors": { "type": "array", "items": { "type": "object", "required": ["id", "castId", "start"], "properties": { "id": { "type": "string" }, "castId": { "type": "string" }, "start": { "type": "object" }, "actions": { "type": "array" } } } },
     "props": { "type": "array", "items": { "type": "object", "required": ["id", "kind"] } },

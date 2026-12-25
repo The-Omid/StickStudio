@@ -250,7 +250,7 @@ function validateCompiledScene(compiled, options) {
   for (const a of compiled.actors || []) for (const act of a.actions || []) maxEnd = Math.max(maxEnd, act.at + act.dur);
   if (maxEnd > compiled.duration + 0.6) pushErr('timeline_overflow', 'content extends past scene duration', { maxEnd: Math.round(maxEnd * 100) / 100, duration: compiled.duration });
   const cuesWordCount = (compiled.text || []).reduce((n, c) => n + i18n.wordCount(c.text), 0);
-  if ((compiled.duration || 0) > 4 && cuesWordCount === 0) pushErr('empty_scene', 'scene has no on-screen text');
+  if ((compiled.duration || 0) > 4 && cuesWordCount === 0 && !compiled.textless) pushErr('empty_scene', 'scene has no on-screen text');
   checks.timeline = { ok: maxEnd <= compiled.duration + 0.6, maxContentEnd: Math.round(maxEnd * 100) / 100, duration: compiled.duration, wordCount: cuesWordCount };
 
   // Story: causal action presence

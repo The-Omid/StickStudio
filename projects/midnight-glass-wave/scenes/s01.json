@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "Midnight Glass",
+  "title": "A Friendly Wave",
+  "duration": 10,
+  "summary": "A lone stickman walks into the midnight spotlight, waves hello, and exits to the right.",
+  "setting": "stage",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 101025,
+  "locked": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 4.9,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      },
+      {
+        "at": 10,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.02,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 720,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "beats": [
+    {
+      "id": "s01-enter",
+      "at": 0.2,
+      "dur": 2.3,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 720,
+        "y": 760
+      },
+      "description": "Alex walks in from the left and arrives at center stage."
+    },
+    {
+      "id": "s01-wave",
+      "at": 2.85,
+      "dur": 2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "wave",
+      "params": {},
+      "description": "Alex raises a hand and waves hello."
+    },
+    {
+      "id": "s01-exit",
+      "at": 5.25,
+      "dur": 4.35,
+      "kind": "action",
+      "actor": "alex",
+      "action": "exit",
+      "params": {
+        "to": "right"
+      },
+      "description": "Alex turns and walks out of the scene to the right."
+    }
+  ],
+  "text": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "continuation": {},
+  "continuity": {},
+  "textless": true
+}

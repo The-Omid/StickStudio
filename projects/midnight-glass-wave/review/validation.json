@@ -1,0 +1,231 @@
+{
+  "ok": true,
+  "strict": false,
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "schema": {
+      "ok": true,
+      "scenes": 1
+    },
+    "ik": {
+      "ok": true,
+      "scenes": 1
+    },
+    "contact": {
+      "ok": true,
+      "scenes": 1
+    },
+    "gait": {
+      "ok": true,
+      "scenes": 1
+    },
+    "text": {
+      "ok": true,
+      "scenes": 1
+    },
+    "readingTime": {
+      "ok": true,
+      "scenes": 1
+    },
+    "contrast": {
+      "ok": true,
+      "scenes": 1
+    },
+    "motion": {
+      "ok": true,
+      "scenes": 1
+    },
+    "vector": {
+      "ok": true,
+      "scenes": 1
+    },
+    "sanitize": {
+      "ok": true,
+      "scenes": 1
+    },
+    "antiRepetition": {
+      "ok": true,
+      "scenes": 1
+    },
+    "story": {
+      "ok": true,
+      "scenes": 1
+    },
+    "timeline": {
+      "ok": true,
+      "scenes": 1
+    },
+    "continuity": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "contextCoverage": {
+      "ok": true,
+      "scenes": 1
+    },
+    "duration": {
+      "ok": true,
+      "actual": 10,
+      "target": 10
+    },
+    "chapterCoverage": {
+      "ok": true
+    },
+    "ffprobe": {
+      "ok": true,
+      "packetCount": 300,
+      "expectedFrames": 300,
+      "durationSec": 10,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "pixFmt": "yuv420p",
+      "audioStreams": 0
+    },
+    "hashes": {
+      "ok": true,
+      "fileHash": "6736153e70ebe98c0fd1b6d93fec538c13fd4d5c9ef9da6f2338824fbfc7b984"
+    },
+    "evaluation_mode": "metadata_and_frames"
+  },
+  "scenes": [
+    {
+      "sceneId": "s01",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 6
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 9.6,
+          "duration": 10,
+          "wordCount": 0
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 3,
+          "presentation": 0
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "not_applicable": true
+        }
+      }
+    }
+  ],
+  "continuity": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "ledger": [
+      {
+        "sceneId": "s01",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 2160,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [],
+          "location": "stage",
+          "motif": null
+        }
+      }
+    ],
+    "cast": {
+      "alex": {
+        "id": "alex",
+        "castId": "alex",
+        "height": 360,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      }
+    }
+  },
+  "summary": {
+    "scenes": 1,
+    "durationSec": 10,
+    "targetSec": 10,
+    "errors": 0,
+    "warnings": 0,
+    "generatedAt": "2026-12-25T18:18:07.753Z"
+  }
+}

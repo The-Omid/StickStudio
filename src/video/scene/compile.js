@@ -375,6 +375,7 @@ function compileScene(input, options) {
     continuity: scene.continuity || {},
     context: scene.context || null,
     layout: scene.layout || null,
+    textless: scene.textless === true,
     reachIssues: resolved.reachIssues,
     targets: resolved.compiledTargets,
     warnings: check.warnings,

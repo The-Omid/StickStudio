@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "evaluation_mode": "metadata_and_frames",
+  "projectId": "reverse-engineering-fa",
+  "projectTitle": "مهندسی معکوس",
+  "mode": "preview",
+  "locale": "fa",
+  "theme": "midnight-glass",
+  "generatedAt": "2026-12-25T17:33:45.575Z",
+  "output": {
+    "path": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/output/preview.mp4",
+    "durationSec": 30,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "packetCount": 900,
+    "verification": {
+      "ok": true,
+      "errors": [],
+      "info": {
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "start_time": "0.000000",
+          "duration": "30.000000",
+          "size": "13137032"
+        },
+        "video": {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "start_time": "0.000000",
+          "duration": "30.000000",
+          "nb_read_packets": "900"
+        },
+        "audioStreams": 0,
+        "packetCount": 900,
+        "fps": 30,
+        "duration": 30,
+        "startTime": 0,
+        "width": 1920,
+        "height": 1080,
+        "codec": "h264",
+        "pixFmt": "yuv420p"
+      }
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 3,
+      "durationSec": 30,
+      "targetSec": 30,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-25T17:32:32.466Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 3
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 3
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 3
+      },
+      "text": {
+        "ok": true,
+        "scenes": 3
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 3
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 3
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 3
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 3
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "story": {
+        "ok": true,
+        "scenes": 3
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 3
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 3
+      },
+      "duration": {
+        "ok": true,
+        "actual": 30,
+        "target": 30
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": true,
+    "frames": [
+      {
+        "t": 0.9,
+        "sceneId": "s01",
+        "localT": 0.9,
+        "meanLuma": 23.69,
+        "contrastStd": 22.36,
+        "centerStd": 5.91,
+        "activityRatio": 0.101,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011000000110000001100000011000000110000011100001111000000000",
+        "frameHash": "07b23d1906060606060e1e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 3.6,
+        "sceneId": "s01",
+        "localT": 3.6,
+        "meanLuma": 24.59,
+        "contrastStd": 27.08,
+        "centerStd": 53.33,
+        "activityRatio": 0.098,
+        "bottomSafeRatio": 0.001,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011000000110000001100000011000001100000011000000110000000000",
+        "frameHash": "9982c005060606060c0c0c00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 7.8,
+        "sceneId": "s01",
+        "localT": 7.8,
+        "meanLuma": 24.36,
+        "contrastStd": 25.64,
+        "centerStd": 43.36,
+        "activityRatio": 0.104,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011000000110000001100000011000001100000001000000111000000000",
+        "frameHash": "7926f87c060606060c040e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 12.6,
+        "sceneId": "s02",
+        "localT": 2.6,
+        "meanLuma": 27.34,
+        "contrastStd": 33.22,
+        "centerStd": 47.93,
+        "activityRatio": 0.116,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011000100110011001100110110000000100000011000000111000000000",
+        "frameHash": "20c46f8c0626666c040c0e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-04-s02.png"
+      },
+      {
+        "t": 17.4,
+        "sceneId": "s02",
+        "localT": 7.4,
+        "meanLuma": 27.48,
+        "contrastStd": 32.18,
+        "centerStd": 43.05,
+        "activityRatio": 0.12,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011000100110011001100110010000000100000001000000010000000000",
+        "frameHash": "973e8a6f0626666404040400",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-05-s02.png"
+      },
+      {
+        "t": 22.2,
+        "sceneId": "s03",
+        "localT": 2.2,
+        "meanLuma": 29.99,
+        "contrastStd": 40.27,
+        "centerStd": 52.84,
+        "activityRatio": 0.127,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011001100110011001100010110000000100000111000000111000000000",
+        "frameHash": "c52c64240666662c041c0e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-06-s03.png"
+      },
+      {
+        "t": 27,
+        "sceneId": "s03",
+        "localT": 7,
+        "meanLuma": 29.71,
+        "contrastStd": 39.91,
+        "centerStd": 51.15,
+        "activityRatio": 0.121,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.054,
+        "issues": [],
+        "fingerprint": "0000011001100110011001100010010000001100000011000000010000000000",
+        "frameHash": "c935a92b066666240c0c0400",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-07-s03.png"
+      }
+    ],
+    "issues": [],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 26.74,
+      "meanContrast": 31.52,
+      "meanActivity": 0.11,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 0,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "contextCoverage": {
+    "guide": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "covered": 3,
+        "total": 3,
+        "unmapped": 0
+      },
+      {
+        "sceneId": "s02",
+        "covered": 3,
+        "total": 3,
+        "unmapped": 0
+      },
+      {
+        "sceneId": "s03",
+        "covered": 3,
+        "total": 3,
+        "unmapped": 0
+      }
+    ]
+  },
+  "directionChoices": [
+    {
+      "sceneId": "s01",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s02",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s03",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    }
+  ],
+  "honest_limits": [
+    "Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.",
+    "The implementation agent could not view images directly; human review of the contact sheet, keyframes, and encoded video is required for visual acceptance.",
+    "ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality."
+  ],
+  "artifacts": {
+    "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/preview-contact-sheet.png",
+    "keyframes": [
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-01-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-02-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-03-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-04-s02.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-05-s02.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-06-s03.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/keyframes/preview-07-s03.png"
+    ],
+    "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/preview-review.json",
+    "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/preview-review.html",
+    "metrics": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/preview-metrics.json"
+  },
+  "jsonPath": "/home/opium/Desktop/workspace/stickstudio/projects/reverse-engineering-fa/review/preview-review.json"
+}

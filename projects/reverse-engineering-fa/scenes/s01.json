@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "مهندسی معکوس چیست؟",
+  "title": "مهندسی معکوس چیست؟",
+  "duration": 10,
+  "summary": "تعریف ساده و دقیق مهندسی معکوس برای دانش‌آموزان.",
+  "setting": "void",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 2876392893,
+  "locked": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 10,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.028,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 1380,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop-box",
+      "kind": "box",
+      "x": 1272,
+      "y": 558.4,
+      "scale": 0.66,
+      "z": 4,
+      "at": 1
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.15,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "right",
+        "x": 1380,
+        "y": 760
+      },
+      "description": "Alex enters the scene.",
+      "id": "s01-b1"
+    },
+    {
+      "at": 0.85,
+      "dur": 1.2,
+      "kind": "camera",
+      "action": "cameraTo",
+      "params": {
+        "x": 1380,
+        "y": 472,
+        "zoom": 1.32,
+        "ease": "easeInOutCubic"
+      },
+      "description": "Camera pushes toward the character to match: Camera pushes toward a mysterious box.",
+      "id": "s01-b2"
+    },
+    {
+      "at": 3.766,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "press",
+      "params": {
+        "target": "prop-box"
+      },
+      "description": "Alex presses the button on the box.",
+      "id": "s01-b3"
+    },
+    {
+      "at": 6.554,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "point",
+      "params": {
+        "target": "prop-box"
+      },
+      "description": "Alex points at the opened box.",
+      "id": "s01-b4"
+    },
+    {
+      "at": 5.4,
+      "dur": 0.6,
+      "kind": "prop",
+      "target": "prop-box",
+      "action": "open",
+      "params": {},
+      "description": "The box lights up after the button press.",
+      "id": "s01-b5"
+    },
+    {
+      "at": 6.6,
+      "dur": 0.7,
+      "kind": "prop",
+      "target": "prop-box",
+      "action": "pulse",
+      "params": {
+        "amount": 0.14
+      },
+      "description": "The lit box glows in response.",
+      "id": "s01-b6"
+    },
+    {
+      "id": "s01-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "مهندسی معکوس باز کردن یک وسیله است."
+      },
+      "description": "Caption reveal: مهندسی معکوس باز کردن یک وسیله است."
+    },
+    {
+      "id": "s01-txt-2",
+      "at": 3.766,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "تا بفهمیم دقیقاً چطور کار می‌کند."
+      },
+      "description": "Caption reveal: تا بفهمیم دقیقاً چطور کار می‌کند."
+    },
+    {
+      "id": "s01-txt-3",
+      "at": 6.554,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "و راز ساخت آن را کشف کنیم."
+      },
+      "description": "Caption reveal: و راز ساخت آن را کشف کنیم."
+    },
+    {
+      "id": "s01-fx-1",
+      "at": 2.658,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 1460,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    }
+  ],
+  "text": [
+    {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "مهندسی معکوس باز کردن یک وسیله است.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.546,
+      "emphasis": [
+        "مهندسی",
+        "معکوس",
+        "وسیله",
+        "راز",
+        "محصول",
+        "اجزا",
+        "دقت",
+        "اخلاق",
+        "کارآگاه",
+        "قطعه",
+        "نرم‌افزار",
+        "مدار"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "تا بفهمیم دقیقاً چطور کار می‌کند.",
+      "role": "explanation",
+      "start": 3.766,
+      "end": 6.334,
+      "emphasis": [
+        "مهندسی",
+        "معکوس",
+        "وسیله",
+        "راز",
+        "محصول",
+        "اجزا",
+        "دقت",
+        "اخلاق",
+        "کارآگاه",
+        "قطعه",
+        "نرم‌افزار",
+        "مدار"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "و راز ساخت آن را کشف کنیم.",
+      "role": "explanation",
+      "start": 6.554,
+      "end": 9.55,
+      "emphasis": [
+        "مهندسی",
+        "معکوس",
+        "وسیله",
+        "راز",
+        "محصول",
+        "اجزا",
+        "دقت",
+        "اخلاق",
+        "کارآگاه",
+        "قطعه",
+        "نرم‌افزار",
+        "مدار"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.5
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "box",
+  "context": {
+    "guideSceneId": "s01",
+    "goal": "تعریف ساده و دقیق مهندسی معکوس برای دانش‌آموزان.",
+    "directions": [
+      {
+        "id": "s01-d1",
+        "text": "Camera pushes toward a mysterious box.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s01-b2"
+          }
+        ]
+      },
+      {
+        "id": "s01-d2",
+        "text": "Alex presses the button and the box glows.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s01-b3"
+          }
+        ]
+      },
+      {
+        "id": "s01-d3",
+        "text": "Alex points at the opened box.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s01-b4"
+          }
+        ]
+      }
+    ],
+    "pacingNotes": [
+      "calm opening, then a bright pulse when the box opens.",
+      "---"
+    ],
+    "patternInterrupt": null,
+    "pacingMap": [
+      {
+        "note": "calm opening, then a bright pulse when the box opens.",
+        "implementation": "energy"
+      },
+      {
+        "note": "---",
+        "implementation": "energy"
+      }
+    ],
+    "strictCoverage": true,
+    "added": false,
+    "coverage": {
+      "total": 3,
+      "covered": 3,
+      "unmapped": 0,
+      "strict": true,
+      "ok": true,
+      "map": [
+        {
+          "id": "s01-d1",
+          "text": "Camera pushes toward a mysterious box.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s01-b2"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s01-d2",
+          "text": "Alex presses the button and the box glows.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s01-b3"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s01-d3",
+          "text": "Alex points at the opened box.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s01-b4"
+            }
+          ],
+          "covered": true
+        }
+      ]
+    }
+  }
+}

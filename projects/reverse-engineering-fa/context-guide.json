@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "title": "مهندسی معکوس",
+  "durationSec": 30,
+  "locales": [
+    "fa"
+  ],
+  "global": {
+    "raw": {
+      "title / عنوان": "مهندسی معکوس",
+      "total duration": "00:30",
+      "format": "16:9, 1920×1080, 30 fps, silent",
+      "languages": "Persian",
+      "visual throughline": "کشف راز یک وسیله، از ظاهر تا درون",
+      "lead character": "Alex the Stickman",
+      "recurring motifs": "box, puzzle, light",
+      "design tone": "cinematic, curious, precise, student-friendly"
+    },
+    "title": "مهندسی معکوس",
+    "durationSec": 30,
+    "format": {
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "silent": true
+    },
+    "languages": [
+      "fa"
+    ],
+    "visualThroughline": "کشف راز یک وسیله، از ظاهر تا درون",
+    "leadCharacter": "Alex the Stickman",
+    "motifs": [
+      "box",
+      "puzzle",
+      "light"
+    ],
+    "designTone": "cinematic, curious, precise, student-friendly"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "number": 1,
+      "name": "مهندسی معکوس چیست؟",
+      "startSec": 0,
+      "endSec": 10,
+      "goal": "تعریف ساده و دقیق مهندسی معکوس برای دانش‌آموزان.",
+      "textByLocale": {
+        "fa": "مهندسی معکوس باز کردن یک وسیله است.\nتا بفهمیم دقیقاً چطور کار می‌کند.\nو راز ساخت آن را کشف کنیم."
+      },
+      "directions": [
+        {
+          "id": "s01-d1",
+          "text": "Camera pushes toward a mysterious box.",
+          "subitems": []
+        },
+        {
+          "id": "s01-d2",
+          "text": "Alex presses the button and the box glows.",
+          "subitems": []
+        },
+        {
+          "id": "s01-d3",
+          "text": "Alex points at the opened box.",
+          "subitems": []
+        }
+      ],
+      "pacingNotes": [
+        "calm opening, then a bright pulse when the box opens.",
+        "---"
+      ],
+      "patternInterrupt": null,
+      "raw": "**Narrative goal:** تعریف ساده و دقیق مهندسی معکوس برای دانش‌آموزان.\n\n### Persian\n\n```text\nمهندسی معکوس باز کردن یک وسیله است.\nتا بفهمیم دقیقاً چطور کار می‌کند.\nو راز ساخت آن را کشف کنیم.\n```\n\n### Animation direction\n\n- Camera pushes toward a mysterious box.\n- Alex presses the button and the box glows.\n- Alex points at the opened box.\n\n**Pacing/emotion notes:** calm opening, then a bright pulse when the box opens.\n\n---"
+    },
+    {
+      "id": "s02",
+      "number": 2,
+      "name": "از محصول تا راز",
+      "startSec": 10,
+      "endSec": 20,
+      "goal": "نشان دادن مسیر معکوس از محصول آماده تا اجزای سازنده.",
+      "textByLocale": {
+        "fa": "از یک محصول آماده شروع می‌کنیم.\nقدم‌به‌قدم همه اجزا را با دقت جدا می‌کنیم.\nو به راز ساختش می‌رسیم."
+      },
+      "directions": [
+        {
+          "id": "s02-d1",
+          "text": "Camera pushes toward four puzzle pieces.",
+          "subitems": [
+            "بدنه",
+            "برد",
+            "نرم‌افزار",
+            "مدار"
+          ]
+        },
+        {
+          "id": "s02-d2",
+          "text": "Alex points at the puzzle pieces.",
+          "subitems": []
+        },
+        {
+          "id": "s02-d3",
+          "text": "Alex thinks about the secret inside.",
+          "subitems": []
+        }
+      ],
+      "pacingNotes": [
+        "steady investigative rhythm; the puzzle pieces converge as they are revealed.",
+        "---"
+      ],
+      "patternInterrupt": null,
+      "raw": "**Narrative goal:** نشان دادن مسیر معکوس از محصول آماده تا اجزای سازنده.\n\n### Persian\n\n```text\nاز یک محصول آماده شروع می‌کنیم.\nقدم‌به‌قدم همه اجزا را با دقت جدا می‌کنیم.\nو به راز ساختش می‌رسیم.\n```\n\n### Animation direction\n\n- Camera pushes toward four puzzle pieces.\n  - بدنه\n  - برد\n  - نرم‌افزار\n  - مدار\n- Alex points at the puzzle pieces.\n- Alex thinks about the secret inside.\n\n**Pacing/emotion notes:** steady investigative rhythm; the puzzle pieces converge as they are revealed.\n\n---"
+    },
+    {
+      "id": "s03",
+      "number": 3,
+      "name": "مثل یک کارآگاه",
+      "startSec": 20,
+      "endSec": 30,
+      "goal": "یادآوری دقت، اخلاق و یادگیری در مهندسی معکوس.",
+      "textByLocale": {
+        "fa": "مثل یک کارآگاه با دقت می‌آزماییم.\nو اخلاق حرفه‌ای را هرگز فراموش نمی‌کنیم.\nو از هر قطعه یاد می‌گیریم."
+      },
+      "directions": [
+        {
+          "id": "s03-d1",
+          "text": "Camera pushes toward the light.",
+          "subitems": []
+        },
+        {
+          "id": "s03-d2",
+          "text": "Alex thinks carefully like a detective.",
+          "subitems": []
+        },
+        {
+          "id": "s03-d3",
+          "text": "Alex celebrates the bright idea.",
+          "subitems": []
+        }
+      ],
+      "pacingNotes": [
+        "thoughtful middle beat, confident bright ending."
+      ],
+      "patternInterrupt": null,
+      "raw": "**Narrative goal:** یادآوری دقت، اخلاق و یادگیری در مهندسی معکوس.\n\n### Persian\n\n```text\nمثل یک کارآگاه با دقت می‌آزماییم.\nو اخلاق حرفه‌ای را هرگز فراموش نمی‌کنیم.\nو از هر قطعه یاد می‌گیریم.\n```\n\n### Animation direction\n\n- Camera pushes toward the light.\n- Alex thinks carefully like a detective.\n- Alex celebrates the bright idea.\n\n**Pacing/emotion notes:** thoughtful middle beat, confident bright ending."
+    }
+  ],
+  "sourceMeta": {
+    "hasGlobal": true,
+    "hasTimings": true
+  },
+  "warnings": [],
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "requestedDurationSec": 30,
+  "reconciliation": {
+    "guideDurationSec": 30,
+    "requestedDurationSec": 30,
+    "action": "honor",
+    "mapping": [
+      {
+        "guideSceneId": "s01",
+        "projectSceneId": "s01",
+        "status": "preserved",
+        "durationSec": 10,
+        "startSec": 0,
+        "endSec": 10
+      },
+      {
+        "guideSceneId": "s02",
+        "projectSceneId": "s02",
+        "status": "preserved",
+        "durationSec": 10,
+        "startSec": 10,
+        "endSec": 20
+      },
+      {
+        "guideSceneId": "s03",
+        "projectSceneId": "s03",
+        "status": "preserved",
+        "durationSec": 10,
+        "startSec": 20,
+        "endSec": 30
+      }
+    ],
+    "added": false
+  },
+  "strictCoverage": true
+}

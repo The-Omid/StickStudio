@@ -48,7 +48,7 @@ Context guide (.md) ─┤→ context/parse → context/normalize → wizard/que
 
 ## SceneSpec contract (core fields)
 
-`schemaVersion: 1`, `id`, `chapterId`, `title`, `duration`, `summary`, `setting`, `mood`, `archetype`, `seed`, `camera {start,keyframes}`, `actors[] {id,castId,start{...},accessories}`, `props[] {id,kind,x,y,scale,z,at,vector?}`, `beats[] {id,at,dur,kind,actor|target,action,params,description,protected?}`, `text[] {id,lang,text,role,start,end,emphasis,layout}`, `presentation[] {id,type,at,...}`, `transitionIn/Out`, `continuity`, `context` (guide directions + coverage), `locked`. Full schema: `schemas/scene.schema.json`.
+`schemaVersion: 1`, `id`, `chapterId`, `title`, `duration`, `summary`, `setting`, `mood`, `archetype`, `seed`, `camera {start,keyframes}`, `actors[] {id,castId,start{...},accessories}`, `props[] {id,kind,x,y,scale,z,at,vector?}`, `beats[] {id,at,dur,kind,actor|target,action,params,description,protected?}`, `text[] {id,lang,text,role,start,end,emphasis,layout}`, `presentation[] {id,type,at,...}`, `transitionIn/Out`, `continuity`, `context` (guide directions + coverage), `locked`, `textless` (opt-in: allows empty `text[]` and suppresses chrome). Full schema: `schemas/scene.schema.json`.
 
 ## Compiler
 

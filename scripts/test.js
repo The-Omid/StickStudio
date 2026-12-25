@@ -247,6 +247,28 @@ async function main() {
     assert.strictEqual(dsl.validateScene(protectedScene).errors.some((e) => e.code === 'repeated_gesture'), false);
   });
 
+  await test('textless scenes: allow zero on-screen text and suppress chrome overlays', () => {
+    const scene = sampleScene();
+    scene.text = [];
+    scene.presentation = [];
+    scene.beats = scene.beats.filter((b) => b.kind !== 'text');
+    let compiled = compile.compileScene(scene, { fps: 30, width: 1920, height: 1080 });
+    let res = validate.validateCompiledScene(compiled, { theme: 'midnight-glass', locales: ['en'] });
+    assert.ok(res.errors.some((e) => e.code === 'empty_scene'), 'regular scenes still require on-screen text');
+    scene.textless = true;
+    compiled = compile.compileScene(scene, { fps: 30, width: 1920, height: 1080 });
+    res = validate.validateCompiledScene(compiled, { theme: 'midnight-glass', locales: ['en'] });
+    assert.strictEqual(res.ok, true, JSON.stringify(res.errors));
+    assert.strictEqual(compiled.textless, true);
+    const { canvas, ctx } = ctxCanvas(1920, 1080);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, 1920, 1080);
+    const before = canvas.toBuffer('image/png');
+    video.render.frame.drawChrome(ctx, compiled, themeLib.get('midnight-glass'), 'en', 2, { width: 1920, height: 1080 });
+    const after = canvas.toBuffer('image/png');
+    assert.strictEqual(before.equals(after), true, 'textless scenes draw no chrome progress bar or label');
+  });
+
   await test('scene graph: stable unique IDs, time recompute, migration, registry sync, roundtrip', () => {
     const g = graphLib.buildGraph(sampleScene());
     assert.strictEqual(g.errors.length, 0);

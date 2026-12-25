@@ -446,7 +446,8 @@ async function planProject(id, options) {
 
 function checkLocaleReady(scenes, locale) {
   const has = scenes.some((s) => (s.text || []).some((c) => c.lang === locale || c.lang === 'both'));
-  return has;
+  const allTextless = scenes.length > 0 && scenes.every((s) => s.textless === true);
+  return has || allTextless;
 }
 
 async function preview(id, options) {

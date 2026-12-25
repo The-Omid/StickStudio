@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "از محصول تا راز",
+  "title": "از محصول تا راز",
+  "duration": 10,
+  "summary": "نشان دادن مسیر معکوس از محصول آماده تا اجزای سازنده.",
+  "setting": "stage",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 1537856675,
+  "locked": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 10,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.028,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 1380,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "beats": [
+    {
+      "at": 0.15,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "right",
+        "x": 1380,
+        "y": 760
+      },
+      "description": "Alex enters the scene.",
+      "id": "s02-b1"
+    },
+    {
+      "at": 0.85,
+      "dur": 1.2,
+      "kind": "camera",
+      "action": "cameraTo",
+      "params": {
+        "x": 1380,
+        "y": 472,
+        "zoom": 1.32,
+        "ease": "easeInOutCubic"
+      },
+      "description": "Camera pushes toward the character to match: Camera pushes toward four puzzle pieces.",
+      "id": "s02-b2"
+    },
+    {
+      "at": 3.473,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "point",
+      "params": {},
+      "description": "Alex points at the puzzle pieces.",
+      "id": "s02-b3"
+    },
+    {
+      "at": 7.297,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex thinks about the secret inside.",
+      "id": "s02-b4"
+    },
+    {
+      "id": "s02-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "از یک محصول آماده شروع می‌کنیم."
+      },
+      "description": "Caption reveal: از یک محصول آماده شروع می‌کنیم."
+    },
+    {
+      "id": "s02-txt-2",
+      "at": 3.473,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "قدم‌به‌قدم همه اجزا را با دقت جدا می‌کنیم."
+      },
+      "description": "Caption reveal: قدم‌به‌قدم همه اجزا را با دقت جدا…"
+    },
+    {
+      "id": "s02-txt-3",
+      "at": 7.297,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "و به راز ساختش می‌رسیم."
+      },
+      "description": "Caption reveal: و به راز ساختش می‌رسیم."
+    },
+    {
+      "id": "s02-fx-1",
+      "at": 6.135,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 1460,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    }
+  ],
+  "text": [
+    {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "از یک محصول آماده شروع می‌کنیم.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.253,
+      "emphasis": [
+        "مهندسی",
+        "معکوس",
+        "وسیله",
+        "راز",
+        "محصول",
+        "اجزا",
+        "دقت",
+        "اخلاق",
+        "کارآگاه",
+        "قطعه",
+        "نرم‌افزار",
+        "مدار"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "قدم‌به‌قدم همه اجزا را با دقت جدا می‌کنیم.",
+      "role": "explanation",
+      "start": 3.473,
+      "end": 7.077,
+      "emphasis": [
+        "مهندسی",
+        "معکوس",
+        "وسیله",
+        "راز",
+        "محصول",
+        "اجزا",
+        "دقت",
+        "اخلاق",
+        "کارآگاه",
+        "قطعه",
+        "نرم‌افزار",
+        "مدار"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "و به راز ساختش می‌رسیم.",
+      "role": "explanation",
+      "start": 7.297,
+      "end": 9.55,
+      "emphasis": [
+        "مهندسی",
+        "معکوس",
+        "وسیله",
+        "راز",
+        "محصول",
+        "اجزا",
+        "دقت",
+        "اخلاق",
+        "کارآگاه",
+        "قطعه",
+        "نرم‌افزار",
+        "مدار"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "type": "puzzle",
+      "at": 0.85,
+      "x": 110,
+      "y": 160,
+      "w": 780,
+      "h": 440,
+      "items": [
+        {
+          "label": "بدنه",
+          "icon": "box"
+        },
+        {
+          "label": "برد",
+          "icon": "hardDrive"
+        },
+        {
+          "label": "نرم‌افزار",
+          "icon": "key"
+        },
+        {
+          "label": "مدار",
+          "icon": "target"
+        }
+      ],
+      "id": "s02-pres-1"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "puzzle",
+  "context": {
+    "guideSceneId": "s02",
+    "goal": "نشان دادن مسیر معکوس از محصول آماده تا اجزای سازنده.",
+    "directions": [
+      {
+        "id": "s02-d1",
+        "text": "Camera pushes toward four puzzle pieces.",
+        "subitems": [
+          "بدنه",
+          "برد",
+          "نرم‌افزار",
+          "مدار"
+        ],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s02-b2"
+          },
+          {
+            "type": "presentation",
+            "id": "s02-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s02-d2",
+        "text": "Alex points at the puzzle pieces.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s02-b3"
+          },
+          {
+            "type": "presentation",
+            "id": "s02-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s02-d3",
+        "text": "Alex thinks about the secret inside.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s02-b4"
+          }
+        ]
+      }
+    ],
+    "pacingNotes": [
+      "steady investigative rhythm; the puzzle pieces converge as they are revealed.",
+      "---"
+    ],
+    "patternInterrupt": null,
+    "pacingMap": [
+      {
+        "note": "steady investigative rhythm; the puzzle pieces converge as they are revealed.",
+        "implementation": "energy"
+      },
+      {
+        "note": "---",
+        "implementation": "energy"
+      }
+    ],
+    "strictCoverage": true,
+    "added": false,
+    "coverage": {
+      "total": 3,
+      "covered": 3,
+      "unmapped": 0,
+      "strict": true,
+      "ok": true,
+      "map": [
+        {
+          "id": "s02-d1",
+          "text": "Camera pushes toward four puzzle pieces.",
+          "subitems": [
+            "بدنه",
+            "برد",
+            "نرم‌افزار",
+            "مدار"
+          ],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s02-b2"
+            },
+            {
+              "type": "presentation",
+              "id": "s02-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s02-d2",
+          "text": "Alex points at the puzzle pieces.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s02-b3"
+            },
+            {
+              "type": "presentation",
+              "id": "s02-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s02-d3",
+          "text": "Alex thinks about the secret inside.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s02-b4"
+            }
+          ],
+          "covered": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "id": "midnight-glass-wave",
+  "createdAt": "2026-12-25T17:50:55.045Z",
+  "updatedAt": "2026-12-25T18:18:11.654Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "midnight-glass-wave",
+    "createdAt": "2026-12-25T17:50:55.043Z",
+    "rawPrompt": "A lone stickman walks into the midnight light, waves hello, and strolls off into the night — 10 second Midnight Glass vignette.",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "Midnight Glass — A Friendly Wave",
+    "logline": "A lone stickman steps into the midnight light, waves hello, and strolls off into the night.",
+    "topic": "A friendly wave in the midnight glass",
+    "durationSec": 10,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "General audience",
+    "purpose": "Explain the idea through a visual story with a clear takeaway.",
+    "tone": "minimal, cinematic, friendly",
+    "stylePack": "midnight-glass",
+    "theme": "midnight-glass",
+    "audio": false,
+    "voice_over": false,
+    "mustInclude": [
+      "midnight-glass theme",
+      "stickman enters",
+      "waves hand",
+      "walks out",
+      "no on-screen text"
+    ],
+    "mustAvoid": [
+      "audio",
+      "on-screen text",
+      "pop-up cards"
+    ],
+    "keyTakeaways": [
+      "A small hello can fill an empty stage."
+    ],
+    "wizard": {
+      "answers": {
+        "style": "midnight-glass",
+        "durationSec": 10,
+        "language": "en",
+        "audience": "General audience"
+      },
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [],
+    "approved": true,
+    "approvedAt": "2026-12-25T17:50:55.080Z",
+    "revision": 2,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "answers": {
+      "durationSec": 10,
+      "locale": "en",
+      "stylePack": "midnight-glass",
+      "audience": "General audience",
+      "tone": "minimal, cinematic, friendly"
+    },
+    "updatedAt": "2026-12-25T18:14:51.474Z"
+  },
+  "theme": "midnight-glass",
+  "stylePack": "midnight-glass",
+  "cast": [
+    {
+      "castId": "alex",
+      "height": 360,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "stage"
+  ],
+  "props": [],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "Midnight Glass",
+      "actId": "act1",
+      "sceneIds": [
+        "s01"
+      ],
+      "durationSec": 10
+    }
+  ],
+  "sceneIds": [
+    "s01"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": false,
+    "voice_over": false,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-an"
+  },
+  "pipeline": {
+    "stage": "rendered",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/output/preview.mp4",
+      "locale": "en",
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
+      "verified": true,
+      "packetCount": 300,
+      "renderedAt": "2026-12-25T18:18:00.995Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-25T18:18:00.995Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/review/preview-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/review/preview-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/output/film.mp4",
+      "locale": "en",
+      "bytes": 720045,
+      "durationSec": 10,
+      "frames": 300,
+      "verified": true,
+      "packetCount": 300,
+      "renderMs": 1344,
+      "renderedAt": "2026-12-25T18:18:11.640Z",
+      "workers": 4,
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/review/film-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/review/film-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/review/film-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "localizations": {
+      "en": {
+        "film": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/output/film.mp4",
+        "preview": "/home/opium/Desktop/workspace/stickstudio/projects/midnight-glass-wave/output/preview.mp4"
+      }
+    },
+    "lastError": null
+  },
+  "hashes": {
+    "story": "f729d6a4b17e1bfc6aa0f9e10d68e6ca8511031c1dc150ab37c5642aa7d22846",
+    "scenes": "90e72addff258b337be880d618e42c49e511157691656fadda59c07bb7066efe",
+    "validation": "942730cf499e4aaf402dace1c546df685e1e5e8c0048c6cb4d32dc985ab0c430",
+    "preview": "c3093d89183fade8ed919b504e318e148327199e857eb133c44b1231f7380e0d",
+    "film": "6736153e70ebe98c0fd1b6d93fec538c13fd4d5c9ef9da6f2338824fbfc7b984",
+    "filmMeta": "1c12cc827e9ea71b2aa1be90029df1c96aa5d4fd16365946fc20e283ab532163"
+  },
+  "directions": [
+    {
+      "sceneId": "s01",
+      "chosen": "locked",
+      "reason": "handcrafted single-scene vignette"
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 1,
+      "durationSec": 10,
+      "targetSec": 10,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-25T18:18:07.753Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 1
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 1
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 1
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 1
+      },
+      "text": {
+        "ok": true,
+        "scenes": 1
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 1
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 1
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 1
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 1
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 1
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 1
+      },
+      "story": {
+        "ok": true,
+        "scenes": 1
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 1
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 1
+      },
+      "duration": {
+        "ok": true,
+        "actual": 10,
+        "target": 10
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": true,
+        "packetCount": 300,
+        "expectedFrames": 300,
+        "durationSec": 10,
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "codec": "h264",
+        "pixFmt": "yuv420p",
+        "audioStreams": 0
+      },
+      "hashes": {
+        "ok": true,
+        "fileHash": "6736153e70ebe98c0fd1b6d93fec538c13fd4d5c9ef9da6f2338824fbfc7b984"
+      },
+      "evaluation_mode": "metadata_and_frames"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "manual",
+    "model": "handcrafted",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "storyTitle": "Midnight Glass — A Friendly Wave",
+  "activeLocale": "en"
+}
