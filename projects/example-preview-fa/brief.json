@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "example-preview-fa",
+  "createdAt": "2026-12-25T13:40:02.994Z",
+  "rawPrompt": "مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز",
+  "locale": "fa",
+  "secondaryLocale": null,
+  "title": "چرا عادت‌ها ما را شکست می‌دهند",
+  "logline": "یک مقاله تصویری بی‌صدا درباره چرا عادت‌ها ما را شکست می‌دهند.",
+  "topic": "چرا عادت‌ها ما را شکست می‌دهند",
+  "durationSec": 720,
+  "ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Explain the idea through a visual story with a clear takeaway.",
+  "tone": "آرام، روشنگر، داستانی",
+  "stylePack": "signal-pop",
+  "theme": "signal-pop",
+  "audio": false,
+  "voice_over": false,
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {
+      "style": "signal-pop",
+      "audience": "Curious general audience"
+    },
+    "openQuestions": [],
+    "questionsAsked": 1,
+    "questionsOffered": [
+      {
+        "id": "audience",
+        "prompt": "Who is the main audience?",
+        "type": "choice",
+        "options": [
+          {
+            "value": "Curious general audience",
+            "label": "Curious general audience",
+            "recommended": true
+          },
+          {
+            "value": "Students",
+            "label": "Students"
+          },
+          {
+            "value": "Professionals",
+            "label": "Professionals"
+          },
+          {
+            "value": "auto",
+            "label": "Auto"
+          }
+        ],
+        "default": "Curious general audience",
+        "why": "Audience tunes examples and vocabulary.",
+        "allowAuto": true
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "field": "audience",
+      "value": "Curious general audience",
+      "why": "Audience tunes examples and vocabulary.",
+      "confidence": 0.65
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-25T13:40:03.004Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true,
+  "answers": {
+    "stylePack": "signal-pop",
+    "audience": "Curious general audience"
+  }
+}

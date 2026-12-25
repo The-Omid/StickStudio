@@ -1,0 +1,33 @@
+# dependencies & runtime noise
+node_modules/
+.DS_Store
+*.log
+*.err
+*.tmp
+*.tmp-*
+.env
+.env.*
+.kilocode/
+.kilo/agent-manager.json
+scratch/
+tmp/
+
+# generated caches (any project) — safe to delete, rebuilt deterministically
+cache/
+projects/*/cache/
+**/cache/
+
+# large rendered full films are local artifacts, not committed
+projects/*/output/film*.mp4
+
+# full-film review packets reference large film files and keyframes; keep previews only
+projects/*/review/film-*
+projects/*/review/keyframes/film-*
+
+# landing page can link to local-only film artifacts; preview review pages are tracked
+projects/*/review/index.html
+
+# explicitly keep lightweight preview artifacts in the repo
+!projects/*/output/preview*.mp4
+!projects/*/review/preview-*
+!projects/*/review/keyframes/preview-*

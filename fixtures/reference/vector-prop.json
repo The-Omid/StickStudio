@@ -1,0 +1,63 @@
+{
+  "width": 256,
+  "height": 256,
+  "layers": [
+    {
+      "kind": "rect",
+      "color": "#5eead4",
+      "x": 0.1,
+      "y": 0.1,
+      "width": 0.8,
+      "height": 0.8,
+      "r": 0.1
+    },
+    {
+      "kind": "ellipse",
+      "color": "#fbbf24",
+      "x": 0.5,
+      "y": 0.5,
+      "rx": 0.2,
+      "ry": 0.2,
+      "keys": [
+        {
+          "t": 0,
+          "opacity": 0
+        },
+        {
+          "t": 1,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "color": "#f4f0e6",
+      "stroke": 0.04,
+      "points": [
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.5,
+          0.28
+        ],
+        [
+          0.75,
+          0.5
+        ]
+      ],
+      "closed": false
+    }
+  ],
+  "anchors": {
+    "center": [
+      0.5,
+      0.5
+    ],
+    "hand": [
+      0.7,
+      0.5
+    ]
+  }
+}

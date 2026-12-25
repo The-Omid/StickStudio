@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "id": "s22",
+  "chapterId": "ch06",
+  "chapterNumber": 6,
+  "chapterTitle": "The Life That Fits",
+  "title": "The Life That Fits - How It Works",
+  "duration": 25,
+  "summary": "Look at the mechanism hiding inside The Life That Fits. the identity that keeps the loop honest is the link most people skip.",
+  "setting": "room",
+  "mood": "calm",
+  "archetype": "diagram-build",
+  "seed": 613180014,
+  "locked": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 25,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.045,
+        "ease": "easeInOutSine"
+      },
+      {
+        "at": 25,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 380,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop1",
+      "kind": "clock",
+      "x": 650,
+      "y": 650,
+      "scale": 0.9,
+      "z": 4,
+      "at": 1.2
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.25,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 520,
+        "y": 760
+      },
+      "description": "Alex enters the stage and arrives at the mark.",
+      "id": "s22-b1"
+    },
+    {
+      "at": 5.3,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "point",
+      "params": {
+        "target": "prop1"
+      },
+      "description": "Alex points at the first part of the mechanism.",
+      "id": "s22-b2"
+    },
+    {
+      "at": 8.5,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "Alex explains how the parts connect.",
+      "id": "s22-b3"
+    },
+    {
+      "at": 11.7,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex pauses to consider the consequence.",
+      "id": "s22-b4"
+    },
+    {
+      "id": "s22-bprop",
+      "at": 13.75,
+      "dur": 0.8,
+      "kind": "prop",
+      "target": "prop1",
+      "action": "pulse",
+      "params": {
+        "amount": 0.12
+      },
+      "description": "The anchoring prop pulses as the idea lands."
+    },
+    {
+      "at": 2.7,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Alex gestures while the idea develops.",
+      "id": "s22-b5"
+    },
+    {
+      "at": 14.95,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex thinks while the idea develops.",
+      "id": "s22-b6"
+    },
+    {
+      "at": 17.4,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "shrug",
+      "params": {},
+      "description": "Alex shrugs while the idea develops.",
+      "id": "s22-b7"
+    },
+    {
+      "at": 19.85,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "wave",
+      "params": {},
+      "description": "Alex waves while the idea develops.",
+      "id": "s22-b8"
+    },
+    {
+      "at": 22.3,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Alex reflects while the idea develops.",
+      "id": "s22-b9"
+    },
+    {
+      "id": "s22-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Look at the mechanism hiding inside The Life That Fits."
+      },
+      "description": "Caption reveal: Look at the mechanism hiding…"
+    },
+    {
+      "id": "s22-txt-2",
+      "at": 4.01,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "the identity that keeps the loop honest is the link most people skip."
+      },
+      "description": "Caption reveal: the identity that keeps the loop…"
+    },
+    {
+      "id": "s22-txt-3",
+      "at": 8.442,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "A cue appears, and your mind predicts what comes next."
+      },
+      "description": "Caption reveal: A cue appears, and your mind…"
+    },
+    {
+      "id": "s22-txt-4",
+      "at": 11.902,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "The routine follows quickly, almost without effort."
+      },
+      "description": "Caption reveal: The routine follows quickly,…"
+    },
+    {
+      "id": "s22-txt-5",
+      "at": 14.39,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "A small reward confirms that the loop worked."
+      },
+      "description": "Caption reveal: A small reward confirms that the…"
+    },
+    {
+      "id": "s22-txt-6",
+      "at": 17.202,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Repeat it, and the path becomes easier to travel."
+      },
+      "description": "Caption reveal: Repeat it, and the path becomes…"
+    },
+    {
+      "id": "s22-txt-7",
+      "at": 20.338,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Understanding Why habits defeat us and how to means seeing this loop clearly."
+      },
+      "description": "Caption reveal: Understanding Why habits defeat us…"
+    }
+  ],
+  "text": [
+    {
+      "id": "t1",
+      "lang": "en",
+      "text": "Look at the mechanism hiding inside The Life That Fits.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.79,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t2",
+      "lang": "en",
+      "text": "the identity that keeps the loop honest is the link most people skip.",
+      "role": "explanation",
+      "start": 4.01,
+      "end": 8.222,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t3",
+      "lang": "en",
+      "text": "A cue appears, and your mind predicts what comes next.",
+      "role": "explanation",
+      "start": 8.442,
+      "end": 11.682,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t4",
+      "lang": "en",
+      "text": "The routine follows quickly, almost without effort.",
+      "role": "explanation",
+      "start": 11.902,
+      "end": 14.17,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t5",
+      "lang": "en",
+      "text": "A small reward confirms that the loop worked.",
+      "role": "explanation",
+      "start": 14.39,
+      "end": 16.982,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t6",
+      "lang": "en",
+      "text": "Repeat it, and the path becomes easier to travel.",
+      "role": "explanation",
+      "start": 17.202,
+      "end": 20.118,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t7",
+      "lang": "en",
+      "text": "Understanding Why habits defeat us and how to means seeing this loop clearly.",
+      "role": "explanation",
+      "start": 20.338,
+      "end": 24.55,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "id": "s22-p-diagram",
+      "type": "diagram",
+      "at": 0.8,
+      "x": 1040,
+      "y": 130,
+      "w": 750,
+      "h": 420,
+      "items": [
+        {
+          "id": "cue",
+          "label": "Cue",
+          "icon": "lightbulb",
+          "x": 0.5,
+          "y": 0.1
+        },
+        {
+          "id": "routine",
+          "label": "Routine",
+          "icon": "clock",
+          "x": 0.15,
+          "y": 0.84
+        },
+        {
+          "id": "reward",
+          "label": "Reward",
+          "icon": "star",
+          "x": 0.85,
+          "y": 0.84
+        }
+      ],
+      "edges": [
+        {
+          "from": "cue",
+          "to": "routine",
+          "at": 0.4
+        },
+        {
+          "from": "routine",
+          "to": "reward",
+          "at": 0.8
+        },
+        {
+          "from": "reward",
+          "to": "cue",
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "id": "s22-p-callout",
+      "type": "callout",
+      "at": 12.5,
+      "x": 1060,
+      "y": 590,
+      "w": 720,
+      "h": 112,
+      "icon": "clock",
+      "title": "The loop in one line",
+      "body": "the identity that keeps the loop honest"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "habit",
+  "directionChoice": {
+    "id": "balanced-left",
+    "label": "Lead on left third, presentation right",
+    "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+    "score": 0.5,
+    "frameHash": "e557d02b",
+    "candidates": [
+      {
+        "id": "balanced-left",
+        "label": "Lead on left third, presentation right",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      },
+      {
+        "id": "balanced-right",
+        "label": "Lead on right third, presentation left",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      },
+      {
+        "id": "centered-wide",
+        "label": "Centered wide composition",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      }
+    ],
+    "locked": false
+  }
+}

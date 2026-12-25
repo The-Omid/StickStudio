@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SceneGraph",
+  "type": "object",
+  "required": ["schemaVersion", "sceneId", "duration", "tracks"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sceneId": { "type": "string" },
+    "duration": { "type": "number", "minimum": 0 },
+    "tracks": {
+      "type": "object",
+      "required": ["Scenes", "Characters", "Objects", "Backgrounds", "Animations", "Camera", "Lighting", "VFX", "Transitions", "Text", "Presentation"],
+      "additionalProperties": { "type": "array", "items": { "type": "object", "required": ["id"] } }
+    }
+  }
+}

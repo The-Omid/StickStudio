@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StickStudio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #0b0e14;
+    }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    #stage {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    #status {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      max-width: min(90vw, 520px);
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      background: rgba(15, 20, 29, 0.82);
+      color: #cbd5e1;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    #status[data-state="ready"] {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #status[data-state="error"] {
+      border-radius: 14px;
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="StickStudio viewport"></canvas>
+  <div id="status" data-state="loading">Loading Stickman…</div>
+  <a href="/studio" style="position:fixed;top:14px;right:16px;z-index:10;padding:8px 14px;border-radius:999px;border:1px solid rgba(94,234,212,.4);background:rgba(7,11,22,.82);color:#5eead4;font:600 12px/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;letter-spacing:.04em;backdrop-filter:blur(10px)">Open Animation Wizard →</a>
+
+  <script src="dist/stickstudio.js"></script>
+  <script>
+    (function () {
+      var status = document.getElementById('status');
+      var params = new URLSearchParams(window.location.search);
+
+      StickStudio.mount('#stage', {
+        model: 'assets/Stickman.miobject',
+        style: {
+          colorMode: params.get('mode') === 'model' ? 'model' : 'studio'
+        },
+        onStatus: function (state, error) {
+          status.dataset.state = state;
+
+          if (state === 'loading') {
+            status.textContent = 'Loading Stickman…';
+          } else if (state === 'error') {
+            status.textContent = 'Could not load assets/Stickman.miobject. Serve this folder over HTTP with "npm start" and try again.';
+          }
+        }
+      }).catch(function (error) {
+        console.error(error);
+      });
+    })();
+  </script>
+</body>
+</html>

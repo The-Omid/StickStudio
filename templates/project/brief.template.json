@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "id": "new-project", "rawPrompt": "", "locale": "en", "title": "Untitled Film", "logline": "", "durationSec": 720, "ratio": "16:9", "resolution": { "width": 1920, "height": 1080 }, "fps": 30, "stylePack": "midnight-glass", "theme": "midnight-glass", "audio": false, "voice_over": false, "assumptions": [], "approved": false, "revision": 0 }

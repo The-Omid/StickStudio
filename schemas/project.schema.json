@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Project",
+  "type": "object",
+  "required": ["schemaVersion", "id", "brief", "theme", "render", "pipeline"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string" },
+    "brief": { "type": "object" },
+    "theme": { "type": "string" },
+    "cast": { "type": "array", "items": { "type": "object" } },
+    "locations": { "type": "array", "items": { "type": "object" } },
+    "props": { "type": "array", "items": { "type": "object" } },
+    "chapters": { "type": "array", "items": { "type": "object" } },
+    "sceneIds": { "type": "array", "items": { "type": "string" } },
+    "render": { "type": "object", "required": ["width", "height", "fps", "audio"] },
+    "pipeline": { "type": "object" },
+    "hashes": { "type": "object" },
+    "contextGuide": { "type": ["object", "null"] }
+  }
+}

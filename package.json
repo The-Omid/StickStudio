@@ -1,0 +1,29 @@
+{
+  "name": "stickstudio",
+  "version": "2.0.0",
+  "description": "StickStudio — text-LLM-driven silent 2D stickman animation studio (CommonJS + HTML). 1920x1080, 30fps, Persian + English, no audio.",
+  "main": "index.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/build.js && node scripts/serve.js",
+    "serve": "node scripts/serve.js",
+    "studio": "node scripts/studio.js",
+    "doctor": "node scripts/doctor.js",
+    "benchmark": "node scripts/benchmark-render.js",
+    "test": "node scripts/build.js && node scripts/smoke-test.js && node scripts/test.js",
+    "check:docs": "node scripts/check-docs.js",
+    "verify:done": "node scripts/verify-done.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80"
+  },
+  "bin": {
+    "stickstudio": "scripts/studio.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

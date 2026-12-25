@@ -1,0 +1,89 @@
+{
+  "themes": {
+    "ink-paper": {
+      "contrast": [
+        {
+          "name": "ink/bg",
+          "ratio": 14.38
+        },
+        {
+          "name": "body/bg",
+          "ratio": 11.67
+        },
+        {
+          "name": "accent1/bg",
+          "ratio": 3.84
+        },
+        {
+          "name": "accent2/bg",
+          "ratio": 5.17
+        },
+        {
+          "name": "accent1/surface",
+          "ratio": 4.34
+        },
+        {
+          "name": "caption ink/bg",
+          "ratio": 16.24
+        }
+      ]
+    },
+    "midnight-glass": {
+      "contrast": [
+        {
+          "name": "ink/bg",
+          "ratio": 17.73
+        },
+        {
+          "name": "body/bg",
+          "ratio": 15.37
+        },
+        {
+          "name": "accent1/bg",
+          "ratio": 13.29
+        },
+        {
+          "name": "accent2/bg",
+          "ratio": 11.77
+        },
+        {
+          "name": "accent1/surface",
+          "ratio": 11.48
+        },
+        {
+          "name": "caption ink/bg",
+          "ratio": 15.78
+        }
+      ]
+    },
+    "signal-pop": {
+      "contrast": [
+        {
+          "name": "ink/bg",
+          "ratio": 16.15
+        },
+        {
+          "name": "body/bg",
+          "ratio": 12.57
+        },
+        {
+          "name": "accent1/bg",
+          "ratio": 6.5
+        },
+        {
+          "name": "accent2/bg",
+          "ratio": 2.79
+        },
+        {
+          "name": "accent1/surface",
+          "ratio": 7.09
+        },
+        {
+          "name": "caption ink/bg",
+          "ratio": 17.61
+        }
+      ]
+    }
+  },
+  "note": "Static 1920x1080 frame from fixtures/reference/sample-scene.json at t=2.6s per theme. Technical contrast audit only; visual review of PNGs is required."
+}

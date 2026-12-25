@@ -1,0 +1,68 @@
+{
+  "questions": [],
+  "offered": [
+    {
+      "id": "duration",
+      "prompt": "How long should the film be?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "10m",
+          "label": "10 min"
+        },
+        {
+          "value": "12m",
+          "label": "12 min",
+          "recommended": true
+        },
+        {
+          "value": "15m",
+          "label": "15 min"
+        },
+        {
+          "value": "20m",
+          "label": "20 min"
+        },
+        {
+          "value": "auto",
+          "label": "Auto (decide for me)"
+        }
+      ],
+      "default": "12m",
+      "why": "Duration drives chapter count, scene count, and writing depth.",
+      "allowAuto": true
+    },
+    {
+      "id": "audience",
+      "prompt": "Who is the main audience?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Curious general audience",
+          "label": "Curious general audience",
+          "recommended": true
+        },
+        {
+          "value": "Students",
+          "label": "Students"
+        },
+        {
+          "value": "Professionals",
+          "label": "Professionals"
+        },
+        {
+          "value": "auto",
+          "label": "Auto"
+        }
+      ],
+      "default": "Curious general audience",
+      "why": "Audience tunes examples and vocabulary.",
+      "allowAuto": true
+    }
+  ],
+  "answers": {
+    "style": "midnight-glass",
+    "duration": "12m",
+    "audience": "Curious general audience"
+  }
+}

@@ -1,0 +1,1376 @@
+{
+  "schemaVersion": 1,
+  "id": "example-habits-e2e",
+  "createdAt": "2026-12-25T13:40:13.243Z",
+  "updatedAt": "2026-12-25T13:56:52.887Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-habits-e2e",
+    "createdAt": "2026-12-25T13:40:13.232Z",
+    "rawPrompt": "Why habits defeat us and how to build focus",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "Why habits defeat us and how to build focus",
+    "logline": "A silent visual essay about Why habits defeat us and how to build focus.",
+    "topic": "Why habits defeat us and how to build focus",
+    "durationSec": 600,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Explain the idea through a visual story with a clear takeaway.",
+    "tone": "calm, wry, explanatory",
+    "stylePack": "midnight-glass",
+    "theme": "midnight-glass",
+    "audio": false,
+    "voice_over": false,
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {
+        "duration": 600,
+        "style": "midnight-glass",
+        "audience": "Curious general audience"
+      },
+      "openQuestions": [],
+      "questionsAsked": 2,
+      "questionsOffered": [
+        {
+          "id": "audience",
+          "prompt": "Who is the main audience?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "Curious general audience",
+              "label": "Curious general audience",
+              "recommended": true
+            },
+            {
+              "value": "Students",
+              "label": "Students"
+            },
+            {
+              "value": "Professionals",
+              "label": "Professionals"
+            },
+            {
+              "value": "auto",
+              "label": "Auto"
+            }
+          ],
+          "default": "Curious general audience",
+          "why": "Audience tunes examples and vocabulary.",
+          "allowAuto": true
+        }
+      ]
+    },
+    "assumptions": [
+      {
+        "field": "audience",
+        "value": "Curious general audience",
+        "why": "Audience tunes examples and vocabulary.",
+        "confidence": 0.65
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-25T13:40:13.242Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "answers": {
+      "durationSec": 600,
+      "stylePack": "midnight-glass",
+      "audience": "Curious general audience"
+    }
+  },
+  "theme": "midnight-glass",
+  "stylePack": "midnight-glass",
+  "cast": [
+    {
+      "castId": "alex",
+      "height": 360,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "stage",
+    "room",
+    "timeline"
+  ],
+  "props": [
+    "clock",
+    "plant",
+    "target"
+  ],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "The Moment You Repeat",
+      "actId": "act1",
+      "sceneIds": [
+        "s01",
+        "s02",
+        "s03",
+        "s04"
+      ],
+      "durationSec": 100
+    },
+    {
+      "id": "ch02",
+      "title": "The Cue You Miss",
+      "actId": "act1",
+      "sceneIds": [
+        "s05",
+        "s06",
+        "s07",
+        "s08"
+      ],
+      "durationSec": 100
+    },
+    {
+      "id": "ch03",
+      "title": "The Routine That Damps the Signal",
+      "actId": "act2",
+      "sceneIds": [
+        "s09",
+        "s10",
+        "s11",
+        "s12"
+      ],
+      "durationSec": 100
+    },
+    {
+      "id": "ch04",
+      "title": "The Environment Trap",
+      "actId": "act2",
+      "sceneIds": [
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ],
+      "durationSec": 100
+    },
+    {
+      "id": "ch05",
+      "title": "The Smaller Loop",
+      "actId": "act3",
+      "sceneIds": [
+        "s17",
+        "s18",
+        "s19",
+        "s20"
+      ],
+      "durationSec": 100
+    },
+    {
+      "id": "ch06",
+      "title": "The Life That Fits",
+      "actId": "act3",
+      "sceneIds": [
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "durationSec": 100
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21",
+    "s22",
+    "s23",
+    "s24"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": false,
+    "voice_over": false,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-an"
+  },
+  "pipeline": {
+    "stage": "rendered",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/output/preview.mp4",
+      "locale": "en",
+      "seconds": 20,
+      "durationSec": 20,
+      "frames": 600,
+      "verified": true,
+      "packetCount": 600,
+      "renderedAt": "2026-12-25T13:42:10.692Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-25T13:42:10.692Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/review/preview-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/review/preview-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames",
+      "bytes": 1078713
+    },
+    "film": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/output/film.mp4",
+      "locale": "en",
+      "bytes": 184573027,
+      "durationSec": 600,
+      "frames": 18000,
+      "verified": true,
+      "packetCount": 18000,
+      "renderMs": 854776,
+      "renderedAt": "2026-12-25T13:56:52.823Z",
+      "workers": 4,
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/review/film-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/review/film-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/review/film-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "localizations": {
+      "en": {
+        "film": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/output/film.mp4",
+        "preview": "/home/opium/Desktop/workspace/stickstudio/projects/example-habits-e2e/output/preview.mp4"
+      }
+    },
+    "lastError": null
+  },
+  "hashes": {
+    "story": "c01cf05eb2768eb48e0132f2d7cf402347317a3128966132e86c482e6209da58",
+    "scenes": "ab57a32c2cf1dd5f811aa5d4f4c5d37f8e4cf13fab4876b57bd5d3bbdd780ace",
+    "validation": "72cb2835c6280900ec7a1b2ddd42f4a13b9afd4a853405d361f5118f88f0f2ae",
+    "preview": "43b19b79a811734c25c8c833f142cf5c127b7247904a73b2e6e2f24bfe471e4c",
+    "film": "b408b96f328a0a16c210234a53ed5cecc4d2cf906ef9eee016a2b7bcb410492b",
+    "filmMeta": "96dc1c5b7c2aaca16615cb03b050b2f5b46d300ee79b4e2637ffe543d0f7f88c"
+  },
+  "directions": [
+    {
+      "sceneId": "s01",
+      "chosen": "balanced-left",
+      "reason": "selected balanced-left with score 1.2 and memory distance 1 from metadata fingerprint",
+      "score": 1.2,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 1,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 1,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 1,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s02",
+      "chosen": "balanced-right",
+      "reason": "selected balanced-right with score 1.2 and memory distance 0.219 from metadata fingerprint",
+      "score": 1.2,
+      "candidates": [
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 0.219,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 0.188,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.656,
+          "duplicate": true,
+          "minMemoryDistance": 0.094,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s03",
+      "chosen": "balanced-left",
+      "reason": "selected balanced-left with score 1.2 and memory distance 0.141 from metadata fingerprint",
+      "score": 1.2,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 0.141,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 1.2,
+          "duplicate": false,
+          "minMemoryDistance": 0.156,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.63,
+          "duplicate": true,
+          "minMemoryDistance": 0.078,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s04",
+      "chosen": "balanced-right",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-right)",
+      "score": 0.656,
+      "candidates": [
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.656,
+          "duplicate": true,
+          "minMemoryDistance": 0.094,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.63,
+          "duplicate": true,
+          "minMemoryDistance": 0.078,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.578,
+          "duplicate": true,
+          "minMemoryDistance": 0.047,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s05",
+      "chosen": "centered-wide",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (centered-wide)",
+      "score": 0.656,
+      "candidates": [
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.656,
+          "duplicate": true,
+          "minMemoryDistance": 0.094,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.63,
+          "duplicate": true,
+          "minMemoryDistance": 0.078,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s06",
+      "chosen": "centered-wide",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (centered-wide)",
+      "score": 0.63,
+      "candidates": [
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.63,
+          "duplicate": true,
+          "minMemoryDistance": 0.078,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.578,
+          "duplicate": true,
+          "minMemoryDistance": 0.047,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s07",
+      "chosen": "centered-wide",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (centered-wide)",
+      "score": 0.604,
+      "candidates": [
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.604,
+          "duplicate": true,
+          "minMemoryDistance": 0.063,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.578,
+          "duplicate": true,
+          "minMemoryDistance": 0.047,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s08",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.578,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.578,
+          "duplicate": true,
+          "minMemoryDistance": 0.047,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s09",
+      "chosen": "balanced-right",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-right)",
+      "score": 0.63,
+      "candidates": [
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.63,
+          "duplicate": true,
+          "minMemoryDistance": 0.078,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s10",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s11",
+      "chosen": "balanced-right",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-right)",
+      "score": 0.578,
+      "candidates": [
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.578,
+          "duplicate": true,
+          "minMemoryDistance": 0.047,
+          "samples": 0
+        },
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s12",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s13",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s14",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s15",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s16",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s17",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s18",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s19",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s20",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s21",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s22",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s23",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    },
+    {
+      "sceneId": "s24",
+      "chosen": "balanced-left",
+      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+      "score": 0.5,
+      "candidates": [
+        {
+          "id": "balanced-left",
+          "label": "Lead on left third, presentation right",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "balanced-right",
+          "label": "Lead on right third, presentation left",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        },
+        {
+          "id": "centered-wide",
+          "label": "Centered wide composition",
+          "score": 0.5,
+          "duplicate": true,
+          "minMemoryDistance": 0,
+          "samples": 0
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 24,
+      "durationSec": 600,
+      "targetSec": 600,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-25T13:42:11.218Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 24
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 24
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 24
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 24
+      },
+      "text": {
+        "ok": true,
+        "scenes": 24
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 24
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 24
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 24
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 24
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 24
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 24
+      },
+      "story": {
+        "ok": true,
+        "scenes": 24
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 24
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 24
+      },
+      "duration": {
+        "ok": true,
+        "actual": 600,
+        "target": 600
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": true,
+        "packetCount": 18000,
+        "expectedFrames": 18000,
+        "durationSec": 600,
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "codec": "h264",
+        "pixFmt": "yuv420p",
+        "audioStreams": 0
+      },
+      "hashes": {
+        "ok": true,
+        "fileHash": "b408b96f328a0a16c210234a53ed5cecc4d2cf906ef9eee016a2b7bcb410492b"
+      },
+      "evaluation_mode": "metadata_and_frames"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "story": {
+    "schemaVersion": 1,
+    "title": "Why habits defeat us and how to build focus",
+    "thesis": "Habits defeat us when we treat Why habits defeat us and how to as a willpower problem instead of a system problem.",
+    "hook": "It starts with a moment you have lived through many times before.",
+    "throughline": "Cue, routine, reward, and environment: each scene changes one link and shows the result.",
+    "motifs": [
+      "the loop",
+      "one smaller step",
+      "the return"
+    ],
+    "characters": [
+      {
+        "id": "alex",
+        "castId": "alex",
+        "name": "Alex",
+        "role": "lead",
+        "height": 360,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I - The Setup",
+        "goal": "Open the question and establish the pattern.",
+        "durationSec": 200,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "The Moment You Repeat",
+            "hook": "It starts with a moment you have lived through many times before.",
+            "summary": "Start with a small moment in an ordinary day. It starts with a moment you have lived through many times before. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a…",
+            "beats": [
+              "Start with a small moment in an ordinary day.",
+              "It starts with a moment you have lived through many times before.",
+              "It is easy to call this a personal failure.",
+              "But Why habits defeat us and how to rarely begins with a decision."
+            ],
+            "payoff": "A habit is a loop you can redesign, not a character flaw you have to carry.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01",
+              "s02",
+              "s03",
+              "s04"
+            ],
+            "durationSec": 100,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch02",
+            "title": "The Cue You Miss",
+            "hook": "The cue is easy to miss because it never feels like the beginning.",
+            "summary": "Start with a small moment in an ordinary day. The cue is easy to miss because it never feels like the beginning. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a…",
+            "beats": [
+              "Start with a small moment in an ordinary day.",
+              "The cue is easy to miss because it never feels like the beginning.",
+              "It is easy to call this a personal failure.",
+              "But Why habits defeat us and how to rarely begins with a decision."
+            ],
+            "payoff": "When the cue becomes visible, the routine stops being automatic.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s05",
+              "s06",
+              "s07",
+              "s08"
+            ],
+            "durationSec": 100,
+            "guideSceneId": null
+          }
+        ]
+      },
+      {
+        "id": "act2",
+        "title": "Act II - The Mechanism",
+        "goal": "Reveal the mechanism and turn the assumption.",
+        "durationSec": 200,
+        "chapters": [
+          {
+            "id": "ch03",
+            "title": "The Routine That Damps the Signal",
+            "hook": "The routine is not random; it is doing a job for you.",
+            "summary": "Start with a small moment in an ordinary day. The routine is not random; it is doing a job for you. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision. It…",
+            "beats": [
+              "Start with a small moment in an ordinary day.",
+              "The routine is not random; it is doing a job for you.",
+              "It is easy to call this a personal failure.",
+              "But Why habits defeat us and how to rarely begins with a decision."
+            ],
+            "payoff": "Replace the job, not just the behavior, and the loop has less reason to return.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s09",
+              "s10",
+              "s11",
+              "s12"
+            ],
+            "durationSec": 100,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch04",
+            "title": "The Environment Trap",
+            "hook": "Willpower loses more often to environment than to temptation.",
+            "summary": "Start with a small moment in an ordinary day. Willpower loses more often to environment than to temptation. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision.…",
+            "beats": [
+              "Start with a small moment in an ordinary day.",
+              "Willpower loses more often to environment than to temptation.",
+              "It is easy to call this a personal failure.",
+              "But Why habits defeat us and how to rarely begins with a decision."
+            ],
+            "payoff": "Change the room, the time, or the default, and the same person makes a different choice.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s13",
+              "s14",
+              "s15",
+              "s16"
+            ],
+            "durationSec": 100,
+            "guideSceneId": null
+          }
+        ]
+      },
+      {
+        "id": "act3",
+        "title": "Act III - The Payoff",
+        "goal": "Land the practical rule and resolved image.",
+        "durationSec": 200,
+        "chapters": [
+          {
+            "id": "ch05",
+            "title": "The Smaller Loop",
+            "hook": "Big plans fail quietly when the first step is too large.",
+            "summary": "Start with a small moment in an ordinary day. Big plans fail quietly when the first step is too large. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision. It…",
+            "beats": [
+              "Start with a small moment in an ordinary day.",
+              "Big plans fail quietly when the first step is too large.",
+              "It is easy to call this a personal failure.",
+              "But Why habits defeat us and how to rarely begins with a decision."
+            ],
+            "payoff": "Make the loop smaller than the excuse, and consistency becomes possible.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s17",
+              "s18",
+              "s19",
+              "s20"
+            ],
+            "durationSec": 100,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch06",
+            "title": "The Life That Fits",
+            "hook": "What you repeat becomes evidence for who you think you are.",
+            "summary": "Start with a small moment in an ordinary day. What you repeat becomes evidence for who you think you are. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision.…",
+            "beats": [
+              "Start with a small moment in an ordinary day.",
+              "What you repeat becomes evidence for who you think you are.",
+              "It is easy to call this a personal failure.",
+              "But Why habits defeat us and how to rarely begins with a decision."
+            ],
+            "payoff": "A good system gives you evidence that the new story is already true.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s21",
+              "s22",
+              "s23",
+              "s24"
+            ],
+            "durationSec": 100,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "alex",
+        "height": 360,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [
+      "clock",
+      "plant",
+      "target"
+    ],
+    "locations": [
+      "stage",
+      "room",
+      "timeline"
+    ],
+    "continuityNotes": [
+      "Alex keeps the same height, scarf, and hair tuft across every scene."
+    ],
+    "reconciliation": null,
+    "blueprint": "habit-loop"
+  },
+  "storyTitle": "Why habits defeat us and how to build focus",
+  "activeLocale": "en"
+}

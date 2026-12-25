@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "example-preview-en",
+  "createdAt": "2026-12-25T13:39:55.506Z",
+  "rawPrompt": "Why habits defeat us and how to build focus",
+  "locale": "en",
+  "secondaryLocale": null,
+  "title": "Why habits defeat us and how to build focus",
+  "logline": "A silent visual essay about Why habits defeat us and how to build focus.",
+  "topic": "Why habits defeat us and how to build focus",
+  "durationSec": 720,
+  "ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Explain the idea through a visual story with a clear takeaway.",
+  "tone": "calm, wry, explanatory",
+  "stylePack": "midnight-glass",
+  "theme": "midnight-glass",
+  "audio": false,
+  "voice_over": false,
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {
+      "style": "midnight-glass",
+      "duration": "12m",
+      "audience": "Curious general audience"
+    },
+    "openQuestions": [],
+    "questionsAsked": 1,
+    "questionsOffered": [
+      {
+        "id": "duration",
+        "prompt": "How long should the film be?",
+        "type": "choice",
+        "options": [
+          {
+            "value": "10m",
+            "label": "10 min"
+          },
+          {
+            "value": "12m",
+            "label": "12 min",
+            "recommended": true
+          },
+          {
+            "value": "15m",
+            "label": "15 min"
+          },
+          {
+            "value": "20m",
+            "label": "20 min"
+          },
+          {
+            "value": "auto",
+            "label": "Auto (decide for me)"
+          }
+        ],
+        "default": "12m",
+        "why": "Duration drives chapter count, scene count, and writing depth.",
+        "allowAuto": true
+      },
+      {
+        "id": "audience",
+        "prompt": "Who is the main audience?",
+        "type": "choice",
+        "options": [
+          {
+            "value": "Curious general audience",
+            "label": "Curious general audience",
+            "recommended": true
+          },
+          {
+            "value": "Students",
+            "label": "Students"
+          },
+          {
+            "value": "Professionals",
+            "label": "Professionals"
+          },
+          {
+            "value": "auto",
+            "label": "Auto"
+          }
+        ],
+        "default": "Curious general audience",
+        "why": "Audience tunes examples and vocabulary.",
+        "allowAuto": true
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "field": "durationSec",
+      "value": 720,
+      "why": "No duration in the prompt; guided default 12 minutes.",
+      "confidence": 0.65
+    },
+    {
+      "field": "audience",
+      "value": "Curious general audience",
+      "why": "Audience tunes examples and vocabulary.",
+      "confidence": 0.65
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-25T13:39:55.511Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true,
+  "answers": {
+    "stylePack": "midnight-glass",
+    "durationSec": 720,
+    "audience": "Curious general audience"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-25T13:39:55.528Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-25T13:39:57.098Z",
+      "scenes": 28,
+      "durationSec": 720,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 24
+    },
+    "preview": {
+      "completedAt": "2026-12-25T13:59:32.403Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/output/preview.mp4",
+      "locale": "en",
+      "frames": 600,
+      "verified": true,
+      "accepted": true
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-25T13:59:32.404Z"
+}

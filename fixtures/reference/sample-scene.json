@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "id": "ref01",
+  "chapterId": "refch",
+  "title": "Reference motion study",
+  "duration": 6,
+  "summary": "A small character enters, points, reacts and settles.",
+  "setting": "stage",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 42,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 6,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "start": {
+        "x": 560,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "box1",
+      "kind": "box",
+      "x": 668,
+      "y": 558,
+      "scale": 0.66,
+      "z": 4,
+      "at": 0.8
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "at": 0.1,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 560,
+        "y": 760
+      },
+      "description": "Alex enters from the left."
+    },
+    {
+      "id": "b2",
+      "at": 1.8,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "press",
+      "params": {
+        "target": "box1"
+      },
+      "description": "Alex presses the box button."
+    },
+    {
+      "id": "b3",
+      "at": 3.8,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "surprised"
+      },
+      "description": "Alex reacts as the box lights up."
+    },
+    {
+      "id": "b4",
+      "at": 2.4,
+      "dur": 0.6,
+      "kind": "prop",
+      "target": "box1",
+      "action": "open",
+      "params": {},
+      "description": "The box lights up."
+    },
+    {
+      "id": "b5",
+      "at": 2,
+      "dur": 0.7,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Press the button to open the box."
+      },
+      "description": "Caption reveals the action."
+    }
+  ],
+  "text": [
+    {
+      "id": "t1",
+      "lang": "en",
+      "text": "Press the button to open the box.",
+      "role": "explanation",
+      "start": 1.9,
+      "end": 3.8,
+      "emphasis": [
+        "button",
+        "box"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "id": "p1",
+      "type": "callout",
+      "at": 0.8,
+      "x": 1060,
+      "y": 220,
+      "w": 720,
+      "h": 120,
+      "icon": "box",
+      "title": "One small action",
+      "body": "Press, then notice the consequence."
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {}
+}

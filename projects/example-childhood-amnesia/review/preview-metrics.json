@@ -1,0 +1,242 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.6,
+        "sceneId": "s01",
+        "localT": 0.6,
+        "meanLuma": 218,
+        "contrastStd": 9.83,
+        "centerStd": 4.4,
+        "activityRatio": 0.407,
+        "bottomSafeRatio": 0.146,
+        "edgeRatio": 0.055,
+        "issues": [
+          "excessive_empty_space"
+        ],
+        "fingerprint": "0011100001111000011110000111100001111100001111100011111000011100",
+        "frameHash": "b73f46f7387878787c3e3e1c",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 2.4,
+        "sceneId": "s01",
+        "localT": 2.4,
+        "meanLuma": 217.26,
+        "contrastStd": 27.46,
+        "centerStd": 28.73,
+        "activityRatio": 0.462,
+        "bottomSafeRatio": 0.111,
+        "edgeRatio": 0.055,
+        "issues": [],
+        "fingerprint": "0011100001111000011110000111100001111100010010100111111000111100",
+        "frameHash": "45c8df2b387878787c4a7e3c",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01",
+        "localT": 5.2,
+        "meanLuma": 217.34,
+        "contrastStd": 28.73,
+        "centerStd": 27.95,
+        "activityRatio": 0.474,
+        "bottomSafeRatio": 0.185,
+        "edgeRatio": 0.055,
+        "issues": [],
+        "fingerprint": "0011100001111000011110000111100001011100010010100011111000111100",
+        "frameHash": "42a0f8ca387878785c4a3e3c",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 8.4,
+        "sceneId": "s01",
+        "localT": 8.4,
+        "meanLuma": 217.28,
+        "contrastStd": 29.01,
+        "centerStd": 28.28,
+        "activityRatio": 0.477,
+        "bottomSafeRatio": 0.185,
+        "edgeRatio": 0.055,
+        "issues": [],
+        "fingerprint": "0011100001111000011110000111100001011100011010100011111000111100",
+        "frameHash": "17921100387878785c6a3e3c",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s01",
+        "localT": 11.6,
+        "meanLuma": 213.74,
+        "contrastStd": 28.94,
+        "centerStd": 36.05,
+        "activityRatio": 0.443,
+        "bottomSafeRatio": 0.132,
+        "edgeRatio": 0.055,
+        "issues": [],
+        "fingerprint": "0111100001111001111110000111100001011100010010100011111000111110",
+        "frameHash": "ed10a8177879f8785c4a3e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s01",
+        "localT": 14.8,
+        "meanLuma": 214.15,
+        "contrastStd": 29.84,
+        "centerStd": 38.48,
+        "activityRatio": 0.49,
+        "bottomSafeRatio": 0.11,
+        "edgeRatio": 0.055,
+        "issues": [],
+        "fingerprint": "0111100001111001011110000111100001011100011011000111111000111110",
+        "frameHash": "26a39699787978785c6c7e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 18,
+        "sceneId": "s01",
+        "localT": 18,
+        "meanLuma": 213.31,
+        "contrastStd": 36.18,
+        "centerStd": 41.45,
+        "activityRatio": 0.509,
+        "bottomSafeRatio": 0.185,
+        "edgeRatio": 0.062,
+        "issues": [],
+        "fingerprint": "0111000001110001011110000111100001011100011011100111111000111110",
+        "frameHash": "98e11e36707178785c6e7e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/keyframes/preview-07-s01.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 0.6,
+        "sceneId": "s01",
+        "issue": "excessive_empty_space"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 215.87,
+      "meanContrast": 27.14,
+      "meanActivity": 0.47,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 2,
+          "text": 28,
+          "presentation": 6
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 30,
+          "presentation": 3
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 2,
+          "text": 26,
+          "presentation": 3
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 30,
+          "presentation": 5
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 24,
+          "presentation": 5
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 35,
+          "presentation": 6
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 25,
+          "presentation": 5
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 25,
+          "presentation": 6
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-25T14:01:10.222Z"
+}

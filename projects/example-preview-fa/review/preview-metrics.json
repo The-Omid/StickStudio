@@ -1,0 +1,494 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": true,
+    "frames": [
+      {
+        "t": 0.6,
+        "sceneId": "s01",
+        "localT": 0.6,
+        "meanLuma": 232.03,
+        "contrastStd": 23.71,
+        "centerStd": 7.65,
+        "activityRatio": 0.231,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.021,
+        "issues": [],
+        "fingerprint": "0111100011100000011111100111100001111100001111000011110000011100",
+        "frameHash": "c8eaa80d78e07e787c3c3c1c",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 2.4,
+        "sceneId": "s01",
+        "localT": 2.4,
+        "meanLuma": 232.49,
+        "contrastStd": 30.04,
+        "centerStd": 19.45,
+        "activityRatio": 0.353,
+        "bottomSafeRatio": 0.017,
+        "edgeRatio": 0.021,
+        "issues": [],
+        "fingerprint": "0111100011100000011111100111100001111000011110100111111000011100",
+        "frameHash": "1c730e7778e07e78787a7e1c",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01",
+        "localT": 5.2,
+        "meanLuma": 230.74,
+        "contrastStd": 26.96,
+        "centerStd": 23.14,
+        "activityRatio": 0.258,
+        "bottomSafeRatio": 0.017,
+        "edgeRatio": 0.021,
+        "issues": [],
+        "fingerprint": "0011000010111000111110001111100001111000011110100111111000111110",
+        "frameHash": "5ff79b3e30b8f8f8787a7e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 8.4,
+        "sceneId": "s01",
+        "localT": 8.4,
+        "meanLuma": 229.72,
+        "contrastStd": 23.69,
+        "centerStd": 21.69,
+        "activityRatio": 0.151,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.02,
+        "issues": [],
+        "fingerprint": "0111100010111000111110001111100001111000001110000011111000111110",
+        "frameHash": "d939284278b8f8f878383e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s01",
+        "localT": 11.6,
+        "meanLuma": 230.06,
+        "contrastStd": 24.61,
+        "centerStd": 21.6,
+        "activityRatio": 0.157,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.02,
+        "issues": [],
+        "fingerprint": "0111100010111000111110001111100001111000011110100111111000111110",
+        "frameHash": "4382a1f578b8f8f8787a7e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s01",
+        "localT": 14.8,
+        "meanLuma": 230.33,
+        "contrastStd": 27.69,
+        "centerStd": 23.68,
+        "activityRatio": 0.26,
+        "bottomSafeRatio": 0.017,
+        "edgeRatio": 0.021,
+        "issues": [],
+        "fingerprint": "0111100010111000111110001111100001110000011110100111111000111110",
+        "frameHash": "58d7149d78b8f8f8707a7e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 18,
+        "sceneId": "s01",
+        "localT": 18,
+        "meanLuma": 230.5,
+        "contrastStd": 27,
+        "centerStd": 23.41,
+        "activityRatio": 0.258,
+        "bottomSafeRatio": 0.017,
+        "edgeRatio": 0.021,
+        "issues": [],
+        "fingerprint": "0011100010111000111110001111100001110000011110100111111000111110",
+        "frameHash": "1ba3fa8d38b8f8f8707a7e3e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/keyframes/preview-07-s01.png"
+      }
+    ],
+    "issues": [],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 230.84,
+      "meanContrast": 26.24,
+      "meanActivity": 0.24,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 6,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 7,
+          "presentation": 2
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-25T14:00:17.303Z"
+}

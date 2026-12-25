@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StickStudio — Animation Wizard</title>
+<style>
+@font-face { font-family: 'SS-Display'; src: url('/assets/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'SS-Body'; src: url('/assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'SS-Fa'; src: url('/assets/fonts/Vazirmatn-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'SS-FaSemi'; src: url('/assets/fonts/Vazirmatn-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'SS-FaBold'; src: url('/assets/fonts/Vazirmatn-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+:root {
+  --bg: #070b16; --bg2: #0c1326; --panel: rgba(16, 24, 44, 0.86); --panel2: rgba(22, 32, 58, 0.9);
+  --line: rgba(128, 150, 200, 0.22); --line2: rgba(128, 150, 200, 0.38);
+  --ink: #f4f0e6; --body: #c9d5ee; --muted: #8798ba;
+  --cyan: #5eead4; --amber: #fbbf24; --violet: #8b9cf9; --rose: #fb7185; --green: #34d399;
+  --radius: 18px; --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --sans: 'SS-Body', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --display: 'SS-Display', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background:
+    radial-gradient(1100px 620px at 84% -8%, rgba(94, 234, 212, 0.10), transparent 62%),
+    radial-gradient(900px 600px at 4% 102%, rgba(251, 191, 36, 0.08), transparent 60%),
+    var(--bg);
+  color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; overflow: hidden;
+}
+button, input, select, textarea { font-family: inherit; font-size: 13px; color: var(--ink); }
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  height: 62px; display: flex; align-items: center; gap: 16px; padding: 0 22px;
+  border-bottom: 1px solid var(--line); background: rgba(7, 11, 22, 0.72); backdrop-filter: blur(14px);
+  position: relative; z-index: 5;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; letter-spacing: 0.02em; }
+.brand b { font-family: var(--serif); font-size: 24px; font-weight: 600; }
+.brand span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; }
+.topbar .spacer { flex: 1; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; color: var(--body); background: rgba(255,255,255,0.03); }
+.badge.ok { border-color: rgba(52, 211, 153, 0.4); color: var(--green); }
+.badge.warn { border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
+.badge.bad { border-color: rgba(251, 113, 133, 0.45); color: var(--rose); }
+.layout { display: grid; grid-template-columns: 330px minmax(0, 1fr) 360px; height: calc(100vh - 62px); }
+.col { overflow-y: auto; padding: 18px; }
+.col.left { border-right: 1px solid var(--line); background: rgba(9, 14, 28, 0.55); }
+.col.right { border-left: 1px solid var(--line); background: rgba(9, 14, 28, 0.55); }
+.col.center { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px; overflow-y: auto; }
+h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0 0 10px; letter-spacing: 0.01em; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: 0 18px 40px -28px rgba(0,0,0,0.8); }
+.card + .card { margin-top: 14px; }
+.card h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.card h3 .num { color: var(--cyan); font-family: var(--display); font-size: 12px; opacity: 0.9; }
+label.f { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 10px 0 5px; }
+textarea, input[type=text], input[type=number], select {
+  width: 100%; background: rgba(6, 10, 20, 0.72); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none;
+}
+textarea { min-height: 88px; resize: vertical; line-height: 1.55; }
+textarea:focus, input:focus, select:focus { border-color: rgba(94, 234, 212, 0.62); box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.10); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--body); font-size: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 10px 14px; cursor: pointer;
+  border: 1px solid var(--line2); background: rgba(255,255,255,0.04); color: var(--ink); transition: all 0.16s ease; font-weight: 600;
+}
+.btn:hover { border-color: var(--cyan); background: rgba(94, 234, 212, 0.08); }
+.btn.primary { background: linear-gradient(180deg, rgba(94,234,212,0.92), rgba(52,196,178,0.9)); color: #05151a; border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.amber { background: linear-gradient(180deg, rgba(251,191,36,0.92), rgba(230,166,20,0.92)); color: #1b1203; border-color: transparent; }
+.btn.wide { width: 100%; margin-top: 12px; }
+.btn.small { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.project-list { display: flex; flex-direction: column; gap: 8px; }
+.project-item { border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; cursor: pointer; background: rgba(255,255,255,0.02); }
+.project-item:hover { border-color: rgba(94, 234, 212, 0.5); }
+.project-item.active { border-color: var(--cyan); background: rgba(94, 234, 212, 0.07); }
+.project-item b { display: block; font-size: 13px; font-weight: 600; }
+.project-item span { color: var(--muted); font-size: 11px; }
+.stage-wrap { position: relative; background: #03060d; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px -40px #000; }
+#stageCanvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #050912; }
+.stage-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--muted); text-align: center; padding: 30px; pointer-events: none; }
+.stage-empty b { font-family: var(--serif); font-weight: 600; font-size: 22px; color: var(--ink); }
+.controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.controls .grow { flex: 1; min-width: 140px; }
+input[type=range] { width: 100%; accent-color: var(--cyan); }
+.mono { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; }
+.time { color: var(--body); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+.video-box video { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.03); color: var(--body); }
+.tab.active { border-color: var(--cyan); color: var(--cyan); }
+.kv { display: grid; grid-template-columns: 108px 1fr; gap: 6px 10px; font-size: 12.5px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; color: var(--body); word-break: break-word; }
+.checks { display: flex; flex-direction: column; gap: 5px; }
+.checkrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 4px 0; border-bottom: 1px dashed rgba(128,150,200,0.14); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.dot.ok { background: var(--green); } .dot.bad { background: var(--rose); } .dot.na { background: var(--muted); }
+.scene-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; padding-right: 2px; }
+.scene-item { display: flex; justify-content: space-between; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 7px 9px; cursor: pointer; background: rgba(255,255,255,0.02); }
+.scene-item:hover { border-color: var(--line2); }
+.scene-item.active { border-color: rgba(94, 234, 212, 0.5); background: rgba(94, 234, 212, 0.06); }
+.scene-item b { font-size: 12px; font-weight: 600; display: block; }
+.scene-item span { font-size: 11px; color: var(--muted); }
+.assumptions { margin: 6px 0 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
+.question { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: rgba(255,255,255,0.02); }
+.question p { margin: 0 0 6px; font-weight: 600; font-size: 13px; }
+.question .why { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.option-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; background: rgba(255,255,255,0.03); }
+.chip.sel { border-color: var(--cyan); color: var(--cyan); background: rgba(94,234,212,0.08); }
+.toast { position: fixed; right: 22px; bottom: 22px; background: var(--panel2); border: 1px solid var(--line2); color: var(--ink); padding: 12px 16px; border-radius: 14px; z-index: 30; max-width: 460px; display: none; box-shadow: 0 20px 50px -20px #000; }
+.toast.show { display: block; }
+.jobbar { display: none; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.07); border-radius: 12px; font-size: 12px; color: var(--amber); }
+.jobbar.show { display: flex; }
+.spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.3); border-top-color: var(--amber); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.rtl { direction: rtl; text-align: right; }
+@media (max-width: 1280px) { .layout { grid-template-columns: 300px minmax(0, 1fr); } .col.right { display: none; } }
+@media (max-width: 900px) { .layout { display: block; height: auto; overflow: visible; } body { overflow: auto; } .col { overflow: visible; height: auto; } .col.left { border-right: none; border-bottom: 1px solid var(--line); } .col.center { padding: 16px; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><b>StickStudio</b><span>Silent Animation Wizard</span></div>
+  <span class="badge" id="engineBadge">1920×1080 · 30 fps · no audio</span>
+  <div class="spacer"></div>
+  <span class="badge ok" id="apiBadge">local engine</span>
+  <a class="btn small" href="/" target="_blank" rel="noopener">Model viewer</a>
+</header>
+<main class="layout">
+  <aside class="col left">
+    <div class="card">
+      <h3><span class="num">01</span> Create a film</h3>
+      <label class="f" for="prompt">One prompt (English or Persian)</label>
+      <textarea id="prompt" placeholder="e.g. Why habits defeat us and how to build focus — a 12 minute animation&#10;مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز"></textarea>
+      <label class="f" for="contextFile">…or a context guide (.md)</label>
+      <input type="file" id="contextFile" accept=".md,.txt,text/markdown,text/plain" style="width:100%;color:var(--body);font-size:12px">
+      <div class="row">
+        <div><label class="f" for="langSel">Language</label><select id="langSel"><option value="">Auto</option><option value="en">English</option><option value="fa">فارسی</option></select></div>
+        <div><label class="f" for="durSel">Duration</label><select id="durSel"><option value="">Auto / guide</option><option value="10m">10 min</option><option value="12m">12 min</option><option value="15m">15 min</option><option value="20m">20 min</option></select></div>
+      </div>
+      <div class="row">
+        <div><label class="f" for="styleSel">Visual direction</label><select id="styleSel"><option value="">Auto</option><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink &amp; Paper</option><option value="signal-pop">Signal Pop</option></select></div>
+        <div><label class="f">Mode</label><label class="check" style="margin-top:8px"><input type="checkbox" id="autoChk" checked> One-shot auto</label></div>
+      </div>
+      <button class="btn primary wide" id="createBtn">Create project</button>
+      <p class="hint" style="margin:10px 0 0">Auto mode asks no questions and records assumptions. Uncheck it for the minimal question wizard (2–5 high-impact questions, each with an auto default).</p>
+    </div>
+    <div class="card" id="questionsCard" style="display:none">
+      <h3><span class="num">02</span> A few choices</h3>
+      <div id="questionsBox"></div>
+      <button class="btn primary wide" id="answerBtn">Continue</button>
+    </div>
+    <div class="card" id="confirmCard" style="display:none">
+      <h3><span class="num">03</span> Confirm the brief</h3>
+      <div id="confirmBox"></div>
+      <button class="btn primary wide" id="confirmBtn">Confirm &amp; generate</button>
+    </div>
+    <div class="card">
+      <h3><span class="num">·</span> Projects</h3>
+      <div class="project-list" id="projectList"><span class="hint">No projects yet.</span></div>
+    </div>
+  </aside>
+
+  <section class="col center">
+    <div class="stage-wrap">
+      <canvas id="stageCanvas" width="1920" height="1080"></canvas>
+      <div class="stage-empty" id="stageEmpty"><b>StickStudio</b><span>Create a project or pick one on the left.<br>Your scene plays here at 1920×1080, 30 fps — silent, procedural, deterministic.</span></div>
+    </div>
+    <div class="card" style="padding:12px 14px">
+      <div class="controls">
+        <button class="btn primary small" id="playBtn">Pause</button>
+        <input class="grow" type="range" id="scrub" min="0" max="100" step="0.01" value="0">
+        <span class="time mono" id="timeLabel">00:00 / 00:00</span>
+        <select id="sceneSel" style="width:auto;max-width:240px"></select>
+        <select id="themeSel" style="width:auto"></select>
+        <select id="localeSel" style="width:auto"></select>
+      </div>
+      <div class="jobbar" id="jobBar"><span class="spinner"></span><span id="jobText">Working…</span></div>
+    </div>
+    <div class="card" id="playerCard" style="display:none">
+      <h3>Encoded output</h3>
+      <div class="video-box"><video id="outVideo" controls preload="metadata" playsinline></video></div>
+      <div class="links" id="outputLinks"></div>
+    </div>
+  </section>
+
+  <aside class="col right">
+    <div class="card">
+      <h3>Project</h3>
+      <div id="briefInfo"><span class="hint">No project loaded.</span></div>
+    </div>
+    <div class="card">
+      <h3>Quality gates</h3>
+      <div id="validationBox"><span class="hint">Validation appears after planning.</span></div>
+    </div>
+    <div class="card">
+      <h3>Scenes</h3>
+      <div class="scene-list" id="sceneList"><span class="hint">-</span></div>
+    </div>
+    <div class="card" id="coverageCard" style="display:none">
+      <h3>Context-guide coverage</h3>
+      <div id="coverageBox" class="checks"></div>
+    </div>
+    <div class="card">
+      <h3>Render</h3>
+      <button class="btn wide" id="previewBtn" disabled>Render 20s preview</button>
+      <button class="btn amber wide" id="renderBtn" disabled>Render full film</button>
+      <p class="hint" style="margin:8px 0 0">Preview renders ~20 s with review artifacts. Full render is gated by preview acceptance (auto projects accept automatically) and verifies the final MP4 with ffprobe, including packet count and zero audio streams.</p>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="/dist/stickstudio.js"></script>
+<script>
+(function () {
+  'use strict';
+  const V = window.StickStudio && window.StickStudio.video;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('stageCanvas');
+  const ctx = canvas.getContext('2d');
+  const dims = { width: 1920, height: 1080 };
+  const state = {
+    data: null, compiled: [], projectId: null, themeId: 'midnight-glass', locale: 'en',
+    playing: true, time: 0, total: 0, caches: new Map(), lastTs: 0, lastDraw: 0, jobTimer: null,
+    pollToken: 0, lastJob: null, fontsReady: false
+  };
+
+  function toast(msg, ms) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), ms || 4200);
+  }
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }
+  async function api(url, opts) {
+    const res = await fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && !data.error) throw new Error('request failed: ' + res.status);
+    if (data.error && data.ok === false && !data.code) throw new Error(data.error);
+    return data;
+  }
+
+  async function loadFonts() {
+    const fonts = [
+      ['SS-Display', '/assets/fonts/Poppins-Bold.ttf'], ['SS-Body', '/assets/fonts/Poppins-SemiBold.ttf'],
+      ['SS-Fa', '/assets/fonts/Vazirmatn-Regular.ttf'], ['SS-FaSemi', '/assets/fonts/Vazirmatn-SemiBold.ttf'], ['SS-FaBold', '/assets/fonts/Vazirmatn-Bold.ttf']
+    ];
+    try {
+      await Promise.all(fonts.map(async ([name, url]) => {
+        try { const f = new FontFace(name, 'url(' + url + ')'); await f.load(); document.fonts.add(f); } catch (e) { /* fallback */ }
+      }));
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch (e) { /* ignore */ }
+    state.fontsReady = true;
+  }
+
+  function getCache(scene, theme) {
+    const key = scene.sceneId + '|' + theme.id;
+    if (state.caches.has(key)) return state.caches.get(key);
+    const bg = document.createElement('canvas');
+    bg.width = dims.width; bg.height = dims.height;
+    const bctx = bg.getContext('2d');
+    V.render.drawStaticBackdrop(bctx, theme, scene.setting || 'stage', dims, scene.seed || 11);
+    let bgImageData = null;
+    try { bgImageData = bctx.getImageData(0, 0, dims.width, dims.height); } catch (e) { /* ignore */ }
+    const cache = { textLayouts: new Map(), bgCanvas: bg, bgImageData, bgWidth: dims.width, bgHeight: dims.height, bgSetting: scene.setting || 'stage', bgTheme: theme.id };
+    state.caches.set(key, cache);
+    return cache;
+  }
+
+  function sceneAt(time) {
+    let cursor = 0;
+    for (let i = 0; i < state.compiled.length; i++) {
+      const sc = state.compiled[i];
+      if (time < cursor + sc.duration) return { scene: sc, localT: Math.max(0, time - cursor), index: i, start: cursor };
+      cursor += sc.duration;
+    }
+    const last = state.compiled[state.compiled.length - 1];
+    return last ? { scene: last, localT: Math.max(0, last.duration - 0.05), index: state.compiled.length - 1, start: Math.max(0, cursor - last.duration) } : null;
+  }
+
+  function draw() {
+    if (!state.compiled.length) return;
+    const hit = sceneAt(state.time);
+    if (!hit) return;
+    let theme;
+    try { theme = V.theme.get(state.themeId); } catch (e) { theme = V.theme.get('midnight-glass'); }
+    const cache = getCache(hit.scene, theme);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, dims.width, dims.height);
+    V.render.renderSceneFrame(ctx, hit.scene, hit.localT, theme, state.locale, { width: dims.width, height: dims.height, cache });
+    $('timeLabel').textContent = fmt(state.time) + ' / ' + fmt(state.total);
+    $('scrub').value = state.total ? (state.time / state.total) * 100 : 0;
+    const current = $('sceneSel').value;
+    if (current !== String(hit.index)) $('sceneSel').value = String(hit.index);
+    document.querySelectorAll('.scene-item').forEach((el) => el.classList.toggle('active', el.dataset.index === String(hit.index)));
+  }
+
+  function tick(ts) {
+    if (!state.lastTs) state.lastTs = ts;
+    const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+    if (state.playing && state.compiled.length) {
+      state.time += dt;
+      if (state.time >= state.total) state.time = 0;
+      if (ts - state.lastDraw > 55) { state.lastDraw = ts; draw(); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function updateStageFromData() {
+    const d = state.data;
+    if (!d) return;
+    state.compiled = d.compiledScenes || [];
+    state.projectId = d.id;
+    state.themeId = d.theme || (d.brief && d.brief.theme) || 'midnight-glass';
+    state.locale = d.activeLocale || (d.brief && d.brief.locale) || 'en';
+    state.total = state.compiled.reduce((s, c) => s + c.duration, 0);
+    state.time = Math.min(state.time || 0, Math.max(0, state.total - 0.01));
+    state.caches.clear();
+    $('stageEmpty').style.display = state.compiled.length ? 'none' : 'flex';
+    // selects
+    $('themeSel').innerHTML = V.theme.list().map((id) => '<option value="' + id + '"' + (id === state.themeId ? ' selected' : '') + '>' + V.theme.get(id).name + '</option>').join('');
+    $('localeSel').innerHTML = (d.locales || [state.locale]).map((l) => '<option value="' + l + '"' + (l === state.locale ? ' selected' : '') + '>' + (l === 'fa' ? 'فارسی' : 'English') + '</option>').join('');
+    let cursor = 0;
+    $('sceneSel').innerHTML = state.compiled.map((sc, i) => {
+      const start = cursor; cursor += sc.duration;
+      return '<option value="' + i + '">' + sc.sceneId + ' — ' + String(sc.title || '').slice(0, 34) + ' (' + Math.round(sc.duration) + 's)</option>';
+    }).join('');
+    // video/outputs
+    const film = d.outputs && d.outputs.film && d.outputs.film.url;
+    const prev = d.outputs && d.outputs.preview && d.outputs.preview.url;
+    const out = film || prev;
+    $('playerCard').style.display = out ? 'block' : 'none';
+    if (out) { const v = $('outVideo'); if (v.getAttribute('src') !== out) v.setAttribute('src', out); }
+    const links = [];
+    if (film) links.push('<a class="badge ok" href="' + film + '" target="_blank" rel="noopener">Film MP4</a>');
+    if (prev) links.push('<a class="badge" href="' + prev + '" target="_blank" rel="noopener">Preview MP4</a>');
+    if (d.storyboard) links.push('<a class="badge" href="' + d.storyboard + '" target="_blank" rel="noopener">Storyboard</a>');
+    if (d.review && d.review.index) links.push('<a class="badge" href="' + d.review.index + '" target="_blank" rel="noopener">Review packet</a>');
+    if (d.review && d.review.validation) links.push('<a class="badge" href="' + d.review.validation + '" target="_blank" rel="noopener">validation.json</a>');
+    if (d.review && d.review.preview) links.push('<a class="badge" href="' + d.review.preview + '" target="_blank" rel="noopener">Preview review</a>');
+    if (d.review && d.review.film) links.push('<a class="badge" href="' + d.review.film + '" target="_blank" rel="noopener">Film review</a>');
+    $('outputLinks').innerHTML = links.join(' ');
+    // brief
+    const b = d.brief || {};
+    const ass = (b.assumptions || []).map((a) => '<li><b>' + esc(a.field) + '</b> = ' + esc(typeof a.value === 'object' ? JSON.stringify(a.value) : a.value) + ' — ' + esc(a.why) + '</li>').join('');
+    $('briefInfo').innerHTML = '<dl class="kv">' +
+      '<dt>Title</dt><dd><b>' + esc(b.title || '') + '</b></dd>' +
+      '<dt>Logline</dt><dd>' + esc(b.logline || '') + '</dd>' +
+      '<dt>Language</dt><dd>' + esc((d.locales || []).join(' + ') || b.locale) + '</dd>' +
+      '<dt>Duration</dt><dd>' + esc(Math.round(b.durationSec || 0)) + 's · ' + Math.round((b.durationSec || 0) / 60 * 10) / 10 + ' min</dd>' +
+      '<dt>Audience</dt><dd>' + esc(b.audience || '') + '</dd>' +
+      '<dt>Tone</dt><dd>' + esc(b.tone || '') + '</dd>' +
+      '<dt>Style</dt><dd>' + esc(b.stylePack || '') + '</dd>' +
+      '<dt>Audio</dt><dd>disabled (silent film, -an)</dd>' +
+      '<dt>Stage</dt><dd>' + esc((d.pipeline && d.pipeline.stage) || '') + '</dd>' +
+      '</dl>' + (ass ? '<label class="f">Assumptions</label><ul class="assumptions">' + ass + '</ul>' : '') +
+      '<p class="hint" style="margin-top:8px">' + (d.contextGuide ? 'Context guide: ' + d.contextGuide.scenes + ' scenes, ' + d.contextGuide.durationSec + 's' + (d.contextGuide.reconciliation ? ' · reconciliation: ' + esc(d.contextGuide.reconciliation.action) : '') : 'Prompt mode') + '</p>';
+    // validation
+    const val = d.validation;
+    if (val && val.checks) {
+      const rows = Object.keys(val.checks).map((k) => {
+        const c = val.checks[k]; const status = c.ok === null || c.ok === undefined ? 'na' : (c.ok ? 'ok' : 'bad');
+        const label = status === 'ok' ? 'pass' : status === 'bad' ? 'fail' : 'not checked';
+        return '<div class="checkrow"><span><span class="dot ' + status + '"></span>' + esc(k) + '</span><span class="hint">' + label + '</span></div>';
+      }).join('');
+      const errs = (val.errors || 0) > 0 ? '<p class="hint" style="color:var(--rose)">' + esc(val.errors) + ' error(s), ' + esc(val.warnings || 0) + ' warning(s)</p>' : '<p class="hint">' + esc(val.errors || 0) + ' errors · ' + esc(val.warnings || 0) + ' warnings</p>';
+      $('validationBox').innerHTML = '<div class="checks">' + rows + '</div>' + errs;
+    } else { $('validationBox').innerHTML = '<span class="hint">No validation yet.</span>'; }
+    // scenes
+    $('sceneList').innerHTML = state.compiled.map((sc, i) => '<div class="scene-item" data-index="' + i + '"><div><b>' + esc(sc.sceneId) + ' · ' + esc(sc.title) + '</b><span>' + esc((sc.chapterTitle || sc.chapterId || '')) + ' · ' + Math.round(sc.duration) + 's · ' + esc(sc.setting) + '</span></div><span>' + (sc.context && sc.context.coverage ? sc.context.coverage.covered + '/' + sc.context.coverage.total : sc.archetype || '') + '</span></div>').join('');
+    $('sceneList').querySelectorAll('.scene-item').forEach((el) => el.addEventListener('click', () => {
+      const idx = Number(el.dataset.index); let start = 0; for (let i = 0; i < idx; i++) start += state.compiled[i].duration;
+      state.time = start + Math.min(0.6, state.compiled[idx].duration * 0.2); draw();
+    }));
+    // coverage
+    const hasCov = d.compiledScenes && d.compiledScenes.some((sc) => sc.context && sc.context.coverage && sc.context.coverage.total > 0);
+    $('coverageCard').style.display = hasCov ? 'block' : 'none';
+    if (hasCov) {
+      $('coverageBox').innerHTML = d.compiledScenes.map((sc) => {
+        const c = sc.context && sc.context.coverage;
+        if (!c || !c.total) return '<div class="checkrow"><span><span class="dot na"></span>' + esc(sc.sceneId) + ' ' + esc(sc.title) + '</span><span class="hint">added scene</span></div>';
+        return '<div class="checkrow"><span><span class="dot ' + (c.unmapped ? 'bad' : 'ok') + '"></span>' + esc(sc.sceneId) + ' ' + esc(sc.title) + '</span><span class="hint">' + c.covered + '/' + c.total + ' directions</span></div>';
+      }).join('');
+    }
+    $('previewBtn').disabled = !state.compiled.length;
+    $('renderBtn').disabled = !state.compiled.length;
+    draw();
+  }
+
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  async function loadProjects() {
+    try {
+      const r = await api('/api/projects');
+      const list = r.projects || [];
+      $('projectList').innerHTML = list.length ? list.map((p) => '<div class="project-item' + (p.id === state.projectId ? ' active' : '') + '" data-id="' + esc(p.id) + '"><b>' + esc(p.title) + '</b><span>' + esc(p.id) + ' · ' + p.scenes + ' scenes · ' + esc(p.locale) + ' · ' + esc(p.stage) + ' · ' + (p.validationOk === true ? 'PASS' : p.validationOk === false ? 'FAIL' : '—') + '</span></div>').join('') : '<span class="hint">No projects yet.</span>';
+      $('projectList').querySelectorAll('.project-item').forEach((el) => el.addEventListener('click', () => loadProject(el.dataset.id)));
+    } catch (e) { /* ignore */ }
+  }
+
+  async function loadProject(id) {
+    try {
+      $('stageEmpty').style.display = 'flex';
+      const d = await api('/api/project/' + encodeURIComponent(id));
+      state.data = d; state.time = 0; state.playing = true; $('playBtn').textContent = 'Pause';
+      updateStageFromData();
+      history.replaceState(null, '', '/studio?project=' + encodeURIComponent(id));
+      loadProjects();
+    } catch (e) { toast('Could not load project: ' + e.message); }
+  }
+
+  function renderQuestions(questions, projectId) {
+    $('questionsCard').style.display = 'block';
+    $('questionsBox').innerHTML = questions.map((q) => {
+      const opts = (q.options || []).map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(q.default) ? ' selected' : '') + '>' + esc(o.label) + (o.recommended ? ' (recommended)' : '') + '</option>').join('') + '<option value="auto">Auto</option>';
+      return '<div class="question" data-id="' + esc(q.id) + '"><p>' + esc(q.prompt) + '</p><div class="why">' + esc(q.why || '') + '</div>' + (q.type === 'text' ? '<input type="text" class="qval" value="' + esc(q.default || '') + '">' : '<select class="qval">' + opts + '</select>') + '</div>';
+    }).join('');
+    const btn = $('answerBtn');
+    btn.onclick = async () => {
+      const answers = {};
+      $('questionsBox').querySelectorAll('.question').forEach((el) => { answers[el.dataset.id] = el.querySelector('.qval').value; });
+      try {
+        const r = await api('/api/answer', { method: 'POST', body: JSON.stringify({ id: projectId, answers }) });
+        if (r.needsAnswers && r.questions && r.questions.length) renderQuestions(r.questions, projectId);
+        else { $('questionsCard').style.display = 'none'; renderConfirm(r.brief, projectId); }
+      } catch (e) { toast('Answer failed: ' + e.message); }
+    };
+  }
+
+  function renderConfirm(brief, projectId) {
+    $('confirmCard').style.display = 'block';
+    const b = brief || {};
+    $('confirmBox').innerHTML =
+      '<label class="f">Title</label><input type="text" id="cTitle" value="' + esc(b.title || '') + '">' +
+      '<label class="f">Logline</label><textarea id="cLogline" style="min-height:60px">' + esc(b.logline || '') + '</textarea>' +
+      '<div class="row"><div><label class="f">Duration seconds</label><input type="number" id="cDur" min="30" step="10" value="' + esc(b.durationSec || 720) + '"></div><div><label class="f">Language</label><select id="cLang"><option value="en"' + (b.locale === 'en' ? ' selected' : '') + '>English</option><option value="fa"' + (b.locale === 'fa' ? ' selected' : '') + '>فارسی</option></select></div></div>' +
+      '<div class="row"><div><label class="f">Style</label><select id="cStyle">' + V.theme.list().map((id) => '<option value="' + id + '"' + (id === b.stylePack ? ' selected' : '') + '>' + V.theme.get(id).name + '</option>').join('') + '</select></div><div><label class="f">Audience</label><input type="text" id="cAud" value="' + esc(b.audience || '') + '"></div></div>' +
+      '<p class="hint" style="margin-top:8px">' + ((b.assumptions || []).map((a) => esc(a.field) + ' = ' + esc(typeof a.value === 'object' ? JSON.stringify(a.value) : a.value)).join(' · ') || '') + '</p>';
+    $('confirmBtn').onclick = async () => {
+      const edits = { title: $('cTitle').value, logline: $('cLogline').value, durationSec: Number($('cDur').value), locale: $('cLang').value, stylePack: $('cStyle').value, audience: $('cAud').value };
+      try {
+        $('confirmBtn').disabled = true; $('confirmBtn').textContent = 'Generating story & scenes…';
+        const r = await api('/api/confirm', { method: 'POST', body: JSON.stringify({ id: projectId, edits, plan: true }) });
+        $('confirmCard').style.display = 'none';
+        if (r.plan && r.plan.ok === false) toast('Plan validation reported errors — inspect the quality gates.');
+        await loadProject(projectId);
+      } catch (e) { toast('Confirm failed: ' + e.message); }
+      finally { $('confirmBtn').disabled = false; $('confirmBtn').textContent = 'Confirm & generate'; }
+    };
+  }
+
+  async function onCreate() {
+    const btn = $('createBtn');
+    btn.disabled = true; btn.textContent = 'Creating…';
+    try {
+      const file = $('contextFile').files && $('contextFile').files[0];
+      let context = null;
+      if (file) context = await file.text();
+      const payload = {
+        prompt: $('prompt').value.trim() || undefined, context: context || undefined,
+        auto: $('autoChk').checked, locale: $('langSel').value || undefined,
+        duration: $('durSel').value || undefined, style: $('styleSel').value || undefined
+      };
+      const r = await api('/api/create', { method: 'POST', body: JSON.stringify(payload) });
+      $('questionsCard').style.display = 'none'; $('confirmCard').style.display = 'none';
+      if (r.needsAnswers && r.questions && r.questions.length) {
+        renderQuestions(r.questions, r.projectId);
+        toast('Project ' + r.projectId + ' created — answer a few choices.');
+      } else if (r.needsConfirmation && r.brief) {
+        renderConfirm(r.brief, r.projectId);
+        toast('Project ' + r.projectId + ' created — confirm the brief.');
+      } else {
+        await loadProject(r.projectId);
+        toast(r.ok === false ? 'Project created with validation issues — inspect the quality gates.' : 'Project ' + r.projectId + ' generated and validated.');
+      }
+    } catch (e) { toast('Create failed: ' + e.message, 6000); }
+    finally { btn.disabled = false; btn.textContent = 'Create project'; }
+  }
+
+  function setJobBar(show, text) {
+    const bar = $('jobBar');
+    bar.classList.toggle('show', show);
+    if (text) $('jobText').textContent = text;
+  }
+  async function pollJob(jobId, kind, locale) {
+    const token = ++state.pollToken;
+    const started = Date.now();
+    clearInterval(state.jobTimer);
+    $('previewBtn').disabled = true; $('renderBtn').disabled = true;
+    setJobBar(true, kind === 'render' ? 'Rendering full film in background — this can take several minutes…' : 'Rendering 20s preview…');
+    state.jobTimer = setInterval(async () => {
+      if (token !== state.pollToken) return;
+      try {
+        const r = await api('/api/job/' + encodeURIComponent(jobId));
+        const job = r.job;
+        const elapsed = Math.round((Date.now() - started) / 1000);
+        if (job.status === 'running') {
+          setJobBar(true, (kind === 'render' ? 'Rendering full film' : 'Rendering preview') + ' · ' + elapsed + 's elapsed');
+          return;
+        }
+        clearInterval(state.jobTimer);
+        if (job.status === 'done') {
+          setJobBar(true, 'Done · ' + elapsed + 's — reloading project…');
+          await loadProject(state.projectId || job.result.projectId);
+          if (locale) { state.locale = locale; }
+          toast(kind === 'render' ? 'Full film rendered and verified.' : 'Preview rendered. Review the packet before the full render.');
+          setTimeout(() => setJobBar(false), 1800);
+        } else {
+          setJobBar(true, 'Failed: ' + ((job.result && (job.result.message || job.result.error)) || job.error || 'unknown error'));
+          toast('Job failed — see the job bar for details.', 7000);
+          $('previewBtn').disabled = false; $('renderBtn').disabled = false;
+        }
+      } catch (e) { /* keep polling */ }
+    }, 1500);
+  }
+  async function startPreview() {
+    if (!state.projectId) return;
+    try {
+      const r = await api('/api/preview', { method: 'POST', body: JSON.stringify({ id: state.projectId, seconds: 20, workers: 1, locale: state.locale }) });
+      if (r.jobId) pollJob(r.jobId, 'preview', state.locale); else toast('Could not start preview job.');
+    } catch (e) { toast('Preview failed: ' + e.message); }
+  }
+  async function startRender() {
+    if (!state.projectId) return;
+    const ok = window.confirm('Render the full film now? It runs in the background and can take several minutes. The preview is accepted automatically for auto-mode projects.');
+    if (!ok) return;
+    try {
+      const r = await api('/api/render', { method: 'POST', body: JSON.stringify({ id: state.projectId, workers: 4, locale: state.locale }) });
+      if (r.jobId) pollJob(r.jobId, 'render', state.locale); else toast('Could not start render job.');
+    } catch (e) { toast('Render failed: ' + e.message); }
+  }
+
+  function wire() {
+    $('createBtn').addEventListener('click', onCreate);
+    $('playBtn').addEventListener('click', () => { state.playing = !state.playing; $('playBtn').textContent = state.playing ? 'Pause' : 'Play'; if (state.playing) state.lastTs = 0; });
+    $('scrub').addEventListener('input', (e) => { if (!state.total) return; state.time = (Number(e.target.value) / 100) * state.total; draw(); });
+    $('sceneSel').addEventListener('change', (e) => { const idx = Number(e.target.value); let start = 0; for (let i = 0; i < idx; i++) start += state.compiled[i].duration; state.time = start + 0.1; draw(); });
+    $('themeSel').addEventListener('change', (e) => { state.themeId = e.target.value; state.caches.clear(); draw(); });
+    $('localeSel').addEventListener('change', (e) => { state.locale = e.target.value; draw(); toast('Previewing ' + (state.locale === 'fa' ? 'Persian (RTL)' : 'English') + ' text cues. Rendered MP4s are per-locale.'); });
+    $('previewBtn').addEventListener('click', startPreview);
+    $('renderBtn').addEventListener('click', startRender);
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('playBtn').click(); } });
+  }
+
+  async function init() {
+    wire();
+    await loadFonts();
+    await loadProjects();
+    const params = new URLSearchParams(location.search);
+    const pid = params.get('project');
+    if (pid) await loadProject(pid);
+    requestAnimationFrame(tick);
+  }
+  init().catch((e) => toast('Studio init failed: ' + e.message, 8000));
+})();
+</script>
+</body>
+</html>

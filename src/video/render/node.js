@@ -1,0 +1,253 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { fork } = require('child_process');
+const themeLib = require('../theme');
+const frame = require('./frame');
+const ffmpeg = require('./ffmpeg');
+const verify = require('./verify');
+const cacheLib = require('./cache');
+const fonts = require('./fonts');
+
+function createRenderer(options) {
+  const opts = options || {};
+  return {
+    name: 'node-canvas',
+    renderFilm: (args) => renderProject(args),
+    renderSegment: (args) => renderSegment(args),
+    renderFrame: (args) => renderFrameToPng(args),
+    benchmark: (args) => benchmark(args)
+  };
+}
+
+function getCanvas(width, height) {
+  fonts.ensureFonts();
+  const canvas = require('@napi-rs/canvas');
+  return canvas.createCanvas(width, height);
+}
+
+function prepareSceneCache(compiled, themeInput, width, height) {
+  fonts.ensureFonts();
+  const theme = themeLib.get(themeInput);
+  const bgCanvas = getCanvas(width, height);
+  const bgCtx = bgCanvas.getContext('2d');
+  frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11);
+  let bgImageData;
+  try { bgImageData = bgCtx.getImageData(0, 0, width, height); } catch (e) { bgImageData = null; }
+  return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, theme };
+}
+
+function renderFrameToCanvas(ctx, compiled, t, theme, locale, cache, dims) {
+  frame.renderSceneFrame(ctx, compiled, t, theme, locale, Object.assign({ width: dims.width, height: dims.height, cache }, dims));
+}
+
+async function renderFrameToPng(args) {
+  const { compiled, t, theme, locale, outPath, width, height } = args;
+  const w = width || compiled.width || 1920;
+  const h = height || compiled.height || 1080;
+  const cache = prepareSceneCache(compiled, theme, w, h);
+  const canvas = getCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  renderFrameToCanvas(ctx, compiled, t, cache.theme, locale || 'en', cache, { width: w, height: h });
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, canvas.toBuffer('image/png'));
+  return { ok: true, path: outPath };
+}
+
+async function renderSegment(args) {
+  const a = args || {};
+  const fps = a.fps || 30;
+  const width = a.width || 1920;
+  const height = a.height || 1080;
+  const frameCount = a.frameCount;
+  const startFrame = a.startFrame || 0;
+  if (!a.compiled || !a.outPath || !frameCount || frameCount < 1) throw new Error('renderSegment: compiled, outPath and frameCount are required');
+  fs.mkdirSync(path.dirname(a.outPath), { recursive: true });
+  const cache = prepareSceneCache(a.compiled, a.theme, width, height);
+  const canvas = getCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  const start = Date.now();
+  let lastProgress = 0;
+  await ffmpeg.encodeRawFrames({ outPath: a.outPath, width, height, fps, frameCount, crf: a.crf === undefined ? 19 : a.crf, preset: a.preset || 'medium' }, async (i) => {
+    const t = (startFrame + i) / fps;
+    renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height });
+    if (typeof a.onProgress === 'function' && (i % 30 === 0 || i === frameCount - 1)) {
+      const now = Date.now();
+      if (now - lastProgress > 400) {
+        lastProgress = now;
+        a.onProgress({ frame: i + 1, frameCount, elapsedMs: now - start });
+      }
+    }
+    return canvas.data();
+  });
+  const elapsedMs = Date.now() - start;
+  return { ok: true, outPath: a.outPath, frames: frameCount, elapsedMs, fps: Math.round((frameCount / Math.max(1, elapsedMs)) * 1000 * 10) / 10 };
+}
+
+function buildTasks(args) {
+  const { compiledScenes, theme, locale, fps, width, height, previewSeconds, cacheDir, crf } = args;
+  const tasks = [];
+  if (previewSeconds) {
+    const targetFrames = Math.max(1, Math.ceil(previewSeconds * fps));
+    let remaining = targetFrames;
+    for (let i = 0; i < compiledScenes.length && remaining > 0; i++) {
+      const c = compiledScenes[i];
+      const totalFrames = c.frames || Math.max(1, Math.round(c.duration * fps));
+      const frameCount = Math.min(totalFrames, remaining);
+      const hash = cacheLib.segmentHash(c, { theme, locale, fps, width, height, startFrame: 0, frameCount, crf });
+      tasks.push({ index: tasks.length, sceneIndex: i, sceneId: c.sceneId, startFrame: 0, frameCount, hash, cachePath: cacheLib.segmentCachePath(cacheDir, hash), expected: { width, height, fps, frameCount }, compiled: c });
+      remaining -= frameCount;
+    }
+  } else {
+    for (let i = 0; i < compiledScenes.length; i++) {
+      const c = compiledScenes[i];
+      const frameCount = c.frames || Math.max(1, Math.round(c.duration * fps));
+      const hash = cacheLib.segmentHash(c, { theme, locale, fps, width, height, startFrame: 0, frameCount, crf });
+      tasks.push({ index: tasks.length, sceneIndex: i, sceneId: c.sceneId, startFrame: 0, frameCount, hash, cachePath: cacheLib.segmentCachePath(cacheDir, hash), expected: { width, height, fps, frameCount }, compiled: c });
+    }
+  }
+  return tasks;
+}
+
+function runWorkerPool(tasks, args) {
+  const workers = Math.max(1, Math.min(args.workers || 1, tasks.length));
+  if (workers <= 1) {
+    return (async () => {
+      const out = [];
+      for (const task of tasks) {
+        if (args.reuseCache && await verify.isSegmentValid(task.cachePath, task.expected)) {
+          out[task.index] = { ok: true, outPath: task.cachePath, cached: true, frames: task.frameCount };
+          continue;
+        }
+        const tmp = task.cachePath + '.tmp-' + process.pid + '.mp4';
+        const res = await renderSegment({ compiled: task.compiled, theme: args.theme, locale: args.locale, width: task.expected.width, height: task.expected.height, fps: task.expected.fps, startFrame: task.startFrame, frameCount: task.frameCount, outPath: tmp, crf: args.crf, preset: args.preset, onProgress: args.onProgress });
+        const verified = await verify.verifyVideo(tmp, task.expected);
+        if (!verified.ok) {
+          try { fs.unlinkSync(tmp); } catch (e) { /* ignore */ }
+          throw new Error('segment verification failed for ' + task.sceneId + ': ' + verified.errors.map((e) => e.code).join(','));
+        }
+        fs.mkdirSync(path.dirname(task.cachePath), { recursive: true });
+        fs.renameSync(tmp, task.cachePath);
+        out[task.index] = { ok: true, outPath: task.cachePath, frames: task.frameCount, elapsedMs: res.elapsedMs };
+      }
+      return out;
+    })();
+  }
+  const workerScript = path.join(__dirname, '..', '..', '..', 'scripts', 'render-worker.js');
+  if (!fs.existsSync(workerScript)) return runWorkerPool(tasks, Object.assign({}, args, { workers: 1 }));
+  return new Promise((resolve, reject) => {
+    const queue = tasks.slice();
+    const results = new Array(tasks.length);
+    let completed = 0;
+    let failed = null;
+    const children = [];
+    for (let w = 0; w < workers; w++) {
+      const child = fork(workerScript, [], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+      children.push(child);
+      let current = null;
+      const assignNext = () => {
+        if (failed) return;
+        const next = queue.shift();
+        if (!next) {
+          child.send({ type: 'shutdown' });
+          return;
+        }
+        current = next;
+        child.send({
+          type: 'task',
+          task: {
+            hash: next.hash, cachePath: next.cachePath, startFrame: next.startFrame, frameCount: next.frameCount,
+            sceneId: next.sceneId, compiled: next.compiled, theme: args.theme, locale: args.locale,
+            width: next.expected.width, height: next.expected.height, fps: next.expected.fps,
+            crf: args.crf, preset: args.preset, reuseCache: Boolean(args.reuseCache)
+          }
+        });
+      };
+      child.on('message', (msg) => {
+        if (!msg || msg.type !== 'result') return;
+        if (msg.ok) {
+          results[current.index] = msg.result;
+          completed++;
+          if (typeof args.onProgress === 'function') args.onProgress({ task: current.index + 1, tasks: tasks.length, sceneId: current.sceneId, cached: msg.result.cached });
+          if (completed === tasks.length) {
+            for (const c of children) { try { c.send({ type: 'shutdown' }); } catch (e) { /* ignore */ } }
+            resolve(results);
+          } else assignNext();
+        } else {
+          failed = new Error('worker failed for ' + current.sceneId + ': ' + msg.error);
+          for (const c of children) { try { c.kill('SIGKILL'); } catch (e) { /* ignore */ } }
+          reject(failed);
+        }
+      });
+      child.on('error', (err) => { failed = err; reject(err); });
+      child.on('exit', (code) => {
+        if (failed) return;
+        if (completed < tasks.length && code !== 0) {
+          // If a worker died while queue remained and no one else is active
+          const alive = children.filter((c) => c.exitCode === null);
+          if (!alive.length && completed < tasks.length) { failed = new Error('worker exited with code ' + code); reject(failed); }
+        }
+      });
+      assignNext();
+    }
+  });
+}
+
+async function renderProject(args) {
+  const a = args || {};
+  const fps = a.fps || 30;
+  const width = a.width || 1920;
+  const height = a.height || 1080;
+  const themeId = typeof a.theme === 'string' ? a.theme : (a.theme && a.theme.id) || 'midnight-glass';
+  const locale = a.locale || 'en';
+  const outPath = a.outPath;
+  if (!outPath) throw new Error('renderProject: outPath required');
+  if (!a.compiledScenes || !a.compiledScenes.length) throw new Error('renderProject: compiledScenes required');
+  const cacheDir = a.cacheDir || path.join(a.projectDir || path.dirname(outPath), 'cache');
+  const tasks = buildTasks({ compiledScenes: a.compiledScenes, theme: themeId, locale, fps, width, height, previewSeconds: a.previewSeconds, cacheDir, crf: a.crf });
+  const totalFrames = tasks.reduce((s, t) => s + t.frameCount, 0);
+  const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, reuseCache: a.reuseCache !== false, onProgress: a.onProgress });
+  const segmentPaths = results.map((r, i) => r.outPath || tasks[i].cachePath);
+  const tmpPath = outPath + '.tmp-' + process.pid + '-' + Date.now() + '.mp4';
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  await ffmpeg.concatWithFallback(segmentPaths, tmpPath, { fps, crf: a.crf, preset: a.preset });
+  const expected = { width, height, fps, frameCount: totalFrames };
+  const verification = await verify.verifyAndReplace(tmpPath, outPath, expected);
+  if (!verification.ok) {
+    try { fs.unlinkSync(tmpPath); } catch (e) { /* ignore */ }
+    const err = new Error('final verification failed: ' + verification.errors.map((e) => e.code + ':' + e.message).join('; '));
+    err.verification = verification;
+    throw err;
+  }
+  return {
+    ok: true,
+    output: outPath,
+    expected,
+    verification,
+    tasks: tasks.map((t, i) => ({ sceneId: t.sceneId, frameCount: t.frameCount, hash: t.hash, cached: Boolean(results[i] && results[i].cached), cachePath: t.cachePath })),
+    segments: segmentPaths,
+    renderer: 'node-canvas',
+    theme: themeId,
+    locale,
+    previewSeconds: a.previewSeconds || null,
+    durationSec: Math.round((totalFrames / fps) * 1000) / 1000
+  };
+}
+
+async function benchmark(args) {
+  const a = args || {};
+  const compiled = a.compiled;
+  if (!compiled) throw new Error('benchmark: compiled scene required');
+  const width = a.width || 1920;
+  const height = a.height || 1080;
+  const fps = a.fps || 30;
+  const frames = a.frames || 90;
+  const outPath = a.outPath || path.join(require('os').tmpdir(), 'stickstudio-bench-' + process.pid + '.mp4');
+  const res = await renderSegment({ compiled, theme: a.theme || 'midnight-glass', locale: a.locale || 'en', width, height, fps, frameCount: frames, outPath, crf: 22, preset: 'veryfast', onProgress: a.onProgress });
+  const effectiveFps = frames / (res.elapsedMs / 1000);
+  try { fs.unlinkSync(outPath); } catch (e) { /* ignore */ }
+  return { frames, elapsedMs: res.elapsedMs, msPerFrame: Math.round((res.elapsedMs / frames) * 100) / 100, effectiveFps: Math.round(effectiveFps * 10) / 10, width, height };
+}
+
+module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, renderFrameToCanvas, renderFrameToPng, renderSegment, renderProject, buildTasks, benchmark };

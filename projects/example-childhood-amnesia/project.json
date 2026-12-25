@@ -1,0 +1,1347 @@
+{
+  "schemaVersion": 1,
+  "id": "example-childhood-amnesia",
+  "createdAt": "2026-12-25T13:57:58.135Z",
+  "updatedAt": "2026-12-25T14:07:21.602Z",
+  "brief": {
+    "id": "example-childhood-amnesia",
+    "rawPrompt": "Context guide: Childhood Amnesia — Context Guide Sample",
+    "locale": "en",
+    "secondaryLocale": "fa",
+    "title": "Childhood Amnesia",
+    "logline": "the contrast between missing memories and experiences that still shaped you",
+    "durationSec": 418,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "curious general audience",
+    "purpose": "Explain the idea through a visual story with a clear takeaway.",
+    "tone": "curious, calm, editorial, warm at the ending; no forced CTA",
+    "stylePack": "ink-paper",
+    "theme": "ink-paper",
+    "audio": false,
+    "voice_over": false,
+    "mustInclude": [
+      "birthday cake",
+      "family photographs",
+      "first-years timeline",
+      "memory library",
+      "mirror",
+      "puzzle pieces",
+      "video strip"
+    ],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "assumptions": [
+      {
+        "field": "stylePack",
+        "value": "ink-paper",
+        "why": "Inferred from guide tone and visual throughline.",
+        "confidence": 0.72
+      },
+      {
+        "field": "audience",
+        "value": "curious general audience",
+        "why": "Guide does not specify an audience; general explainer default.",
+        "confidence": 0.6
+      },
+      {
+        "field": "fps",
+        "value": 30,
+        "why": "Silent 1080p default.",
+        "confidence": 0.95
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-25T13:57:58.134Z",
+    "revision": 0,
+    "contextGuidePath": "/home/opium/Desktop/workspace/stickstudio/docs/examples/childhood-amnesia.md",
+    "sourceFacts": [
+      "The core asset of this film is the contrast between **not having the memory** and **having had the experience**. Preserve that contrast in the visuals, pacing, and voice of every scene. If the viewer ends feeling they understood the opening question and see their own past with fresh eyes, the film has fulfilled its promise."
+    ],
+    "fromContextGuide": true,
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "autoMode": true,
+    "createdAt": "2026-12-25T13:57:58.134Z"
+  },
+  "theme": "ink-paper",
+  "stylePack": "ink-paper",
+  "cast": [
+    {
+      "castId": "alex",
+      "height": 360,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "alex-young",
+      "height": 300,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "sam",
+      "height": 350,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "room",
+    "library",
+    "stage",
+    "park",
+    "mirror"
+  ],
+  "props": [
+    "cake",
+    "photos",
+    "box",
+    "lightbulb",
+    "book",
+    "tree",
+    "bird",
+    "key",
+    "hand"
+  ],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "Hook",
+      "actId": "act1",
+      "sceneIds": [
+        "s01"
+      ],
+      "durationSec": 48
+    },
+    {
+      "id": "ch02",
+      "title": "Story Development",
+      "actId": "act1",
+      "sceneIds": [
+        "s02"
+      ],
+      "durationSec": 52
+    },
+    {
+      "id": "ch03",
+      "title": "Scientific Explanation",
+      "actId": "act1",
+      "sceneIds": [
+        "s03"
+      ],
+      "durationSec": 56
+    },
+    {
+      "id": "ch04",
+      "title": "Rehook + Evidence",
+      "actId": "act2",
+      "sceneIds": [
+        "s04"
+      ],
+      "durationSec": 52
+    },
+    {
+      "id": "ch05",
+      "title": "Story Development",
+      "actId": "act2",
+      "sceneIds": [
+        "s05"
+      ],
+      "durationSec": 48
+    },
+    {
+      "id": "ch06",
+      "title": "Emotional + Curiosity",
+      "actId": "act3",
+      "sceneIds": [
+        "s06"
+      ],
+      "durationSec": 61
+    },
+    {
+      "id": "ch07",
+      "title": "Final Reveal",
+      "actId": "act3",
+      "sceneIds": [
+        "s07"
+      ],
+      "durationSec": 53
+    },
+    {
+      "id": "ch08",
+      "title": "Resolution + Ending",
+      "actId": "act3",
+      "sceneIds": [
+        "s08"
+      ],
+      "durationSec": 48
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": false,
+    "voice_over": false,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-an"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/output/preview-fa.mp4",
+      "locale": "fa",
+      "seconds": 20,
+      "durationSec": 20,
+      "frames": 600,
+      "verified": true,
+      "packetCount": 600,
+      "renderedAt": "2026-12-25T14:07:21.601Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-25T14:07:21.601Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames",
+      "bytes": 1518535
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "9676eb9cb4eb402582d4e09395bcfc11cdc0a6f992c2d32d1ce769de06102702",
+    "scenes": "6a4fad733a8d80259f32ae5808e355f4e059bb217fe41fdc21004d297b9584ec",
+    "validation": "22bd2ef0f12102406aa25af6026fede20677ca54f460dbdf839ec0b3450109a8",
+    "preview": "98a72bf3158ecabe043a757ef52266d95ab6b513aa4095076d61d360be0f4c74"
+  },
+  "directions": [
+    {
+      "sceneId": "s01",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s02",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s03",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s04",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s05",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s06",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s07",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    },
+    {
+      "sceneId": "s08",
+      "chosen": "locked",
+      "reason": "context-guide anchor locked"
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 8,
+      "durationSec": 418,
+      "targetSec": 418,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-25T14:07:15.469Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 8
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 8
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 8
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 8
+      },
+      "text": {
+        "ok": true,
+        "scenes": 8
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 8
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 8
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 8
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 8
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 8
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 8
+      },
+      "story": {
+        "ok": true,
+        "scenes": 8
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 8
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 8
+      },
+      "duration": {
+        "ok": true,
+        "actual": 418,
+        "target": 418
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": {
+    "schemaVersion": 1,
+    "title": "Childhood Amnesia",
+    "durationSec": 418,
+    "locales": [
+      "en",
+      "fa"
+    ],
+    "global": {
+      "raw": {
+        "title": "Childhood Amnesia / فراموشی دوران کودکی",
+        "total duration": "06:58",
+        "format": "16:9, 1920×1080, 30 fps, silent",
+        "languages": "English + Persian",
+        "visual throughline": "the contrast between *missing memories* and *experiences that still shaped you*",
+        "lead character": "Alex the Stickman (baby/child/adult variants)",
+        "recurring motifs": "birthday cake, family photographs, first-years timeline, memory library, mirror, puzzle pieces, video strip",
+        "design tone": "curious, calm, editorial, warm at the ending; no forced CTA"
+      },
+      "title": "Childhood Amnesia / فراموشی دوران کودکی",
+      "durationSec": 418,
+      "format": {
+        "ratio": "16:9",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "silent": true
+      },
+      "languages": [
+        "en",
+        "fa"
+      ],
+      "visualThroughline": "the contrast between *missing memories* and *experiences that still shaped you*",
+      "leadCharacter": "Alex the Stickman (baby/child/adult variants)",
+      "motifs": [
+        "birthday cake",
+        "family photographs",
+        "first-years timeline",
+        "memory library",
+        "mirror",
+        "puzzle pieces",
+        "video strip"
+      ],
+      "designTone": "curious, calm, editorial, warm at the ending; no forced CTA"
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "number": 1,
+        "name": "Hook",
+        "startSec": 0,
+        "endSec": 48,
+        "goal": "create personal curiosity, introduce the puzzle, establish the video's promise.",
+        "textByLocale": {
+          "en": "Try to remember your third birthday.\nNot the photos. Not the story your family keeps telling. The actual day. The room. The cake. The people singing. What did it feel like to be you?\nFor most adults, those first years are strangely hard to reach. You learned to walk, speak, recognize faces, and explore an entire world. But the memories that should show you what it was like are mostly missing.\nScientists call this childhood amnesia. And the strange part is not simply that babies forget. It is that babies can remember things — sometimes for months — while the adults they become may have almost no conscious memory of them.",
+          "fa": "سعی کن سومین سالگرد تولدت را به یاد بیاوری.\nنه عکس‌ها را. نه داستانی را که خانواده‌ات مدام تعریف می‌کند. خود آن روز را. اتاق را. کیک را. آدم‌هایی را که برایت آواز می‌خواندند. چه حسی داشت که خودت، همان کودک آن روز بودی؟\nبرای بیشتر بزرگسالان، دسترسی به آن سال‌های ابتدایی زندگی به شکل عجیبی دشوار است. تو راه‌رفتن، حرف‌زدن، تشخیص چهره‌ها و کشف یک دنیای کامل را یاد گرفتی. اما خاطراتی که باید به تو نشان دهند آن دوران چگونه بوده، عمدتاً وجود ندارند یا در دسترس نیستند.\nدانشمندان به این پدیده فراموشی دوران کودکی می‌گویند. اما بخش عجیب ماجرا صرفاً این نیست که نوزادان فراموش می‌کنند. مسئله این است که نوزادان می‌توانند چیزهایی را به خاطر بسپارند، گاهی حتی برای چندین ماه، در حالی که همان افراد وقتی بزرگ می‌شوند، ممکن است تقریباً هیچ خاطره آگاهانه‌ای از آن تجربه‌ها نداشته باشند."
+        },
+        "directions": [
+          {
+            "id": "s01-d1",
+            "text": "Start on a white page with a Baby Stickman in the center.",
+            "subitems": []
+          },
+          {
+            "id": "s01-d2",
+            "text": "Show a birthday cake with the number 3.",
+            "subitems": []
+          },
+          {
+            "id": "s01-d3",
+            "text": "On “Not the photos,” family photos appear and then move aside.",
+            "subitems": []
+          },
+          {
+            "id": "s01-d4",
+            "text": "Push the camera toward the child's face.",
+            "subitems": []
+          },
+          {
+            "id": "s01-d5",
+            "text": "On “mostly missing,” a timeline of the first three years appears and the memory section gradually fades.",
+            "subitems": []
+          },
+          {
+            "id": "s01-d6",
+            "text": "When Childhood Amnesia is introduced, show the term on screen.",
+            "subitems": []
+          }
+        ],
+        "pacingNotes": [
+          "start quiet and curious; short pause after the first line; on “mostly missing,” drop the music for a moment (silent timing: hold with no new motion for one beat).",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** create personal curiosity, introduce the puzzle, establish the video's promise.\n\n### English\n\n```text\nTry to remember your third birthday.\nNot the photos. Not the story your family keeps telling. The actual day. The room. The cake. The people singing. What did it feel like to be you?\nFor most adults, those first years are strangely hard to reach. You learned to walk, speak, recognize faces, and explore an entire world. But the memories that should show you what it was like are mostly missing.\nScientists call this childhood amnesia. And the strange part is not simply that babies forget. It is that babies can remember things — sometimes for months — while the adults they become may have almost no conscious memory of them.\n```\n\n### Persian\n\n```text\nسعی کن سومین سالگرد تولدت را به یاد بیاوری.\nنه عکس‌ها را. نه داستانی را که خانواده‌ات مدام تعریف می‌کند. خود آن روز را. اتاق را. کیک را. آدم‌هایی را که برایت آواز می‌خواندند. چه حسی داشت که خودت، همان کودک آن روز بودی؟\nبرای بیشتر بزرگسالان، دسترسی به آن سال‌های ابتدایی زندگی به شکل عجیبی دشوار است. تو راه‌رفتن، حرف‌زدن، تشخیص چهره‌ها و کشف یک دنیای کامل را یاد گرفتی. اما خاطراتی که باید به تو نشان دهند آن دوران چگونه بوده، عمدتاً وجود ندارند یا در دسترس نیستند.\nدانشمندان به این پدیده فراموشی دوران کودکی می‌گویند. اما بخش عجیب ماجرا صرفاً این نیست که نوزادان فراموش می‌کنند. مسئله این است که نوزادان می‌توانند چیزهایی را به خاطر بسپارند، گاهی حتی برای چندین ماه، در حالی که همان افراد وقتی بزرگ می‌شوند، ممکن است تقریباً هیچ خاطره آگاهانه‌ای از آن تجربه‌ها نداشته باشند.\n```\n\n### Animation direction\n\n- Start on a white page with a Baby Stickman in the center.\n- Show a birthday cake with the number 3.\n- On “Not the photos,” family photos appear and then move aside.\n- Push the camera toward the child's face.\n- On “mostly missing,” a timeline of the first three years appears and the memory section gradually fades.\n- When Childhood Amnesia is introduced, show the term on screen.\n\n**Pacing/emotion notes:** start quiet and curious; short pause after the first line; on “mostly missing,” drop the music for a moment (silent timing: hold with no new motion for one beat).\n\n---"
+      },
+      {
+        "id": "s02",
+        "number": 2,
+        "name": "Story Development",
+        "startSec": 48,
+        "endSec": 100,
+        "goal": "break the viewer's initial assumption and open a new question.",
+        "textByLocale": {
+          "en": "Imagine a tiny stick figure named Alex. At two years old, Alex visits a room with a strange toy: a box that lights up when a button is pressed. Alex learns exactly what to do.\nNow jump forward. Alex is grown up. Ask about that afternoon, and there may be nothing. No room. No toy. No feeling of being there.\nSo did the memory never form? Not necessarily. Memory is not one single recording system. Recognizing a face, learning a routine, remembering a fact, and reliving a personal event are different abilities.\nA baby can learn and retain information without building the kind of detailed, lasting autobiographical memory that an adult can later describe as, “I remember being there.”",
+          "fa": "یک آدمک کوچک به نام الکس را تصور کن. الکس در دو سالگی وارد اتاقی می‌شود که یک اسباب‌بازی عجیب در آن قرار دارد: جعبه‌ای که با فشردن یک دکمه روشن می‌شود. الکس یاد می‌گیرد دقیقاً چه کاری باید انجام دهد.\nحالا چند سال به جلو برویم. الکس بزرگ شده است. از او درباره آن بعدازظهر سؤال کن؛ شاید هیچ چیزی به یاد نداشته باشد. نه اتاقی، نه اسباب‌بازی‌ای و نه حتی حسی از حضور در آن موقعیت.\nپس آیا آن خاطره اصلاً شکل نگرفته بود؟ لزوماً نه. حافظه یک سیستم ضبط واحد نیست. تشخیص چهره، یادگیری یک روال، به خاطر سپردن یک واقعیت و دوباره تجربه‌کردن یک رویداد شخصی، توانایی‌های متفاوتی هستند.\nیک نوزاد می‌تواند اطلاعات را یاد بگیرد و حفظ کند، بدون اینکه لزوماً خاطره زندگی‌نامه‌ای دقیق و ماندگاری بسازد که یک بزرگسال سال‌ها بعد بتواند آن را به شکل «یادم هست که آنجا بودم» توصیف کند."
+        },
+        "directions": [
+          {
+            "id": "s02-d1",
+            "text": "Introduce Alex as the main character.",
+            "subitems": []
+          },
+          {
+            "id": "s02-d2",
+            "text": "Show a simple room with a box that has a button.",
+            "subitems": []
+          },
+          {
+            "id": "s02-d3",
+            "text": "Alex presses the button and the box lights up.",
+            "subitems": []
+          },
+          {
+            "id": "s02-d4",
+            "text": "Quick transition to adult Alex.",
+            "subitems": []
+          },
+          {
+            "id": "s02-d5",
+            "text": "The box appears in his mind, then fades.",
+            "subitems": []
+          },
+          {
+            "id": "s02-d6",
+            "text": "Show a memory bar with four icons: Face Recognition, Skills, Facts, Personal Experiences.",
+            "subitems": []
+          },
+          {
+            "id": "s02-d7",
+            "text": "The first three are bright; the personal-experience section is dim.",
+            "subitems": []
+          }
+        ],
+        "pacingNotes": [
+          "pause on “So did the memory never form?”; on the memory-types reveal, shift the visual energy.",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** break the viewer's initial assumption and open a new question.\n\n### English\n\n```text\nImagine a tiny stick figure named Alex. At two years old, Alex visits a room with a strange toy: a box that lights up when a button is pressed. Alex learns exactly what to do.\nNow jump forward. Alex is grown up. Ask about that afternoon, and there may be nothing. No room. No toy. No feeling of being there.\nSo did the memory never form? Not necessarily. Memory is not one single recording system. Recognizing a face, learning a routine, remembering a fact, and reliving a personal event are different abilities.\nA baby can learn and retain information without building the kind of detailed, lasting autobiographical memory that an adult can later describe as, “I remember being there.”\n```\n\n### Persian\n\n```text\nیک آدمک کوچک به نام الکس را تصور کن. الکس در دو سالگی وارد اتاقی می‌شود که یک اسباب‌بازی عجیب در آن قرار دارد: جعبه‌ای که با فشردن یک دکمه روشن می‌شود. الکس یاد می‌گیرد دقیقاً چه کاری باید انجام دهد.\nحالا چند سال به جلو برویم. الکس بزرگ شده است. از او درباره آن بعدازظهر سؤال کن؛ شاید هیچ چیزی به یاد نداشته باشد. نه اتاقی، نه اسباب‌بازی‌ای و نه حتی حسی از حضور در آن موقعیت.\nپس آیا آن خاطره اصلاً شکل نگرفته بود؟ لزوماً نه. حافظه یک سیستم ضبط واحد نیست. تشخیص چهره، یادگیری یک روال، به خاطر سپردن یک واقعیت و دوباره تجربه‌کردن یک رویداد شخصی، توانایی‌های متفاوتی هستند.\nیک نوزاد می‌تواند اطلاعات را یاد بگیرد و حفظ کند، بدون اینکه لزوماً خاطره زندگی‌نامه‌ای دقیق و ماندگاری بسازد که یک بزرگسال سال‌ها بعد بتواند آن را به شکل «یادم هست که آنجا بودم» توصیف کند.\n```\n\n### Animation direction\n\n- Introduce Alex as the main character.\n- Show a simple room with a box that has a button.\n- Alex presses the button and the box lights up.\n- Quick transition to adult Alex.\n- The box appears in his mind, then fades.\n- Show a memory bar with four icons: Face Recognition, Skills, Facts, Personal Experiences.\n- The first three are bright; the personal-experience section is dim.\n\n**Pacing/emotion notes:** pause on “So did the memory never form?”; on the memory-types reveal, shift the visual energy.\n\n---"
+      },
+      {
+        "id": "s03",
+        "number": 3,
+        "name": "Scientific Explanation",
+        "startSec": 100,
+        "endSec": 156,
+        "goal": "give the first scientific explanation and build a simple mental image.",
+        "textByLocale": {
+          "en": "One important part of this puzzle is the hippocampus — a brain structure involved in forming and organizing memories of events.\nIn early childhood, the brain systems that support memory are still developing. The hippocampus and its connections are changing, and the wider brain is also building the networks needed to connect an experience to its time, place, and personal meaning.\nThink of it like a library that is open for business while it is still being built. Books are arriving. Some can be found again. But the cataloguing system, shelves, and map are still changing.\nThat does not mean a baby's brain is blank. It means the ability to create a memory and the ability to keep retrieving that memory years later are not the same thing.",
+          "fa": "یکی از بخش‌های مهم این معما، هیپوکامپ است؛ ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.\nدر دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند. هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز شبکه‌هایی را می‌سازند که برای مرتبط‌کردن یک تجربه با زمان، مکان و معنای شخصی آن لازم هستند.\nتصور کن یک کتابخانه در حالی که هنوز در حال ساخت است، فعالیت خود را آغاز کرده باشد. کتاب‌ها وارد می‌شوند. بعضی از آن‌ها دوباره قابل‌پیداکردن هستند. اما سیستم فهرست‌بندی، قفسه‌ها و نقشه کتابخانه همچنان در حال تغییرند.\nاین به معنی خالی‌بودن مغز نوزاد نیست. بلکه به این معنی است که توانایی ساختن یک خاطره و توانایی بازیابی مداوم آن خاطره، حتی سال‌ها بعد، دو موضوع یکسان نیستند."
+        },
+        "directions": [
+          {
+            "id": "s03-d1",
+            "text": "A simple stickman brain appears on screen.",
+            "subitems": []
+          },
+          {
+            "id": "s03-d2",
+            "text": "Highlight the hippocampus in yellow.",
+            "subitems": []
+          },
+          {
+            "id": "s03-d3",
+            "text": "Transform the brain into a library.",
+            "subitems": []
+          },
+          {
+            "id": "s03-d4",
+            "text": "Books enter the library as memories.",
+            "subitems": []
+          },
+          {
+            "id": "s03-d5",
+            "text": "Shelves and the cataloguing system are still being built.",
+            "subitems": []
+          },
+          {
+            "id": "s03-d6",
+            "text": "One book leaves a shelf and returns.",
+            "subitems": []
+          },
+          {
+            "id": "s03-d7",
+            "text": "At the end, return to the brain and show two concepts:",
+            "subitems": [
+              "Memory Formation — توانایی ایجاد خاطره",
+              "Memory Retrieval — توانایی بازیابی خاطره",
+              "Two related, but different, processes."
+            ]
+          }
+        ],
+        "pacingNotes": [
+          "slow the explanatory rhythm during the hippocampus section; use a subtle magical transition for the brain-to-library transformation.",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** give the first scientific explanation and build a simple mental image.\n\n### English\n\n```text\nOne important part of this puzzle is the hippocampus — a brain structure involved in forming and organizing memories of events.\nIn early childhood, the brain systems that support memory are still developing. The hippocampus and its connections are changing, and the wider brain is also building the networks needed to connect an experience to its time, place, and personal meaning.\nThink of it like a library that is open for business while it is still being built. Books are arriving. Some can be found again. But the cataloguing system, shelves, and map are still changing.\nThat does not mean a baby's brain is blank. It means the ability to create a memory and the ability to keep retrieving that memory years later are not the same thing.\n```\n\n### Persian\n\n```text\nیکی از بخش‌های مهم این معما، هیپوکامپ است؛ ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.\nدر دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند. هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز شبکه‌هایی را می‌سازند که برای مرتبط‌کردن یک تجربه با زمان، مکان و معنای شخصی آن لازم هستند.\nتصور کن یک کتابخانه در حالی که هنوز در حال ساخت است، فعالیت خود را آغاز کرده باشد. کتاب‌ها وارد می‌شوند. بعضی از آن‌ها دوباره قابل‌پیداکردن هستند. اما سیستم فهرست‌بندی، قفسه‌ها و نقشه کتابخانه همچنان در حال تغییرند.\nاین به معنی خالی‌بودن مغز نوزاد نیست. بلکه به این معنی است که توانایی ساختن یک خاطره و توانایی بازیابی مداوم آن خاطره، حتی سال‌ها بعد، دو موضوع یکسان نیستند.\n```\n\n### Animation direction\n\n- A simple stickman brain appears on screen.\n- Highlight the hippocampus in yellow.\n- Transform the brain into a library.\n- Books enter the library as memories.\n- Shelves and the cataloguing system are still being built.\n- One book leaves a shelf and returns.\n- At the end, return to the brain and show two concepts:\n  - **Memory Formation** — توانایی ایجاد خاطره\n  - **Memory Retrieval** — توانایی بازیابی خاطره\n  - Two related, but different, processes.\n\n**Pacing/emotion notes:** slow the explanatory rhythm during the hippocampus section; use a subtle magical transition for the brain-to-library transformation.\n\n---"
+      },
+      {
+        "id": "s04",
+        "number": 4,
+        "name": "Rehook + Evidence",
+        "startSec": 156,
+        "endSec": 208,
+        "goal": "present research evidence and challenge the idea that the memory never formed.",
+        "textByLocale": {
+          "en": "And there is a twist: young children can remember events that adults later struggle to recall.\nIn research on children's earliest memories, children have sometimes described events from very early in life — but those memories can shift or become harder to retrieve as the children grow older. A memory reported at one age may not be reported in the same way a few years later.\nSo the missing years are not a simple hard drive wipe. Memory changes as the brain develops, and what a person can recall depends on more than whether an experience was stored in the first place.\nThe question becomes: what helps a memory become part of the story you can tell about yourself?",
+          "fa": "اما یک نکته شگفت‌انگیز وجود دارد: کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در بزرگسالی برای یادآوری آن‌ها دچار مشکل می‌شوند.\nدر پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده، گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند؛ اما با بزرگ‌ترشدن آن‌ها، این خاطرات ممکن است تغییر کنند یا بازیابی‌شان دشوارتر شود. خاطره‌ای که کودک در یک سن گزارش می‌کند، ممکن است چند سال بعد به همان شکل گزارش نشود.\nبنابراین، سال‌های گمشده زندگی مانند پاک‌شدن ساده یک هارددیسک نیستند. حافظه هم‌زمان با رشد مغز تغییر می‌کند و اینکه فرد چه چیزی را می‌تواند به یاد بیاورد، به چیزی فراتر از ذخیره‌شدن اولیه یک تجربه بستگی دارد.\nحالا سؤال اصلی این است: چه چیزی باعث می‌شود یک خاطره به بخشی از داستانی تبدیل شود که می‌توانی درباره خودت تعریف کنی؟"
+        },
+        "directions": [
+          {
+            "id": "s04-d1",
+            "text": "Show Alex at two ages: child and adult.",
+            "subitems": []
+          },
+          {
+            "id": "s04-d2",
+            "text": "The child marks a memory on a timeline.",
+            "subitems": []
+          },
+          {
+            "id": "s04-d3",
+            "text": "Advance a few years and show the same timeline again.",
+            "subitems": []
+          },
+          {
+            "id": "s04-d4",
+            "text": "Some images change shape or drift out of reach.",
+            "subitems": []
+          },
+          {
+            "id": "s04-d5",
+            "text": "Show a hard drive labeled “Memory,” then cross it out.",
+            "subitems": []
+          },
+          {
+            "id": "s04-d6",
+            "text": "Replace it with a dynamic, changing timeline.",
+            "subitems": []
+          }
+        ],
+        "pacingNotes": [
+          "“And there is a twist” changes the visual/musical energy; the closing question gets a pause and emphasis.",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** present research evidence and challenge the idea that the memory never formed.\n\n### English\n\n```text\nAnd there is a twist: young children can remember events that adults later struggle to recall.\nIn research on children's earliest memories, children have sometimes described events from very early in life — but those memories can shift or become harder to retrieve as the children grow older. A memory reported at one age may not be reported in the same way a few years later.\nSo the missing years are not a simple hard drive wipe. Memory changes as the brain develops, and what a person can recall depends on more than whether an experience was stored in the first place.\nThe question becomes: what helps a memory become part of the story you can tell about yourself?\n```\n\n### Persian\n\n```text\nاما یک نکته شگفت‌انگیز وجود دارد: کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در بزرگسالی برای یادآوری آن‌ها دچار مشکل می‌شوند.\nدر پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده، گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند؛ اما با بزرگ‌ترشدن آن‌ها، این خاطرات ممکن است تغییر کنند یا بازیابی‌شان دشوارتر شود. خاطره‌ای که کودک در یک سن گزارش می‌کند، ممکن است چند سال بعد به همان شکل گزارش نشود.\nبنابراین، سال‌های گمشده زندگی مانند پاک‌شدن ساده یک هارددیسک نیستند. حافظه هم‌زمان با رشد مغز تغییر می‌کند و اینکه فرد چه چیزی را می‌تواند به یاد بیاورد، به چیزی فراتر از ذخیره‌شدن اولیه یک تجربه بستگی دارد.\nحالا سؤال اصلی این است: چه چیزی باعث می‌شود یک خاطره به بخشی از داستانی تبدیل شود که می‌توانی درباره خودت تعریف کنی؟\n```\n\n### Animation direction\n\n- Show Alex at two ages: child and adult.\n- The child marks a memory on a timeline.\n- Advance a few years and show the same timeline again.\n- Some images change shape or drift out of reach.\n- Show a hard drive labeled “Memory,” then cross it out.\n- Replace it with a dynamic, changing timeline.\n\n**Pacing/emotion notes:** “And there is a twist” changes the visual/musical energy; the closing question gets a pause and emphasis.\n\n---"
+      },
+      {
+        "id": "s05",
+        "number": 5,
+        "name": "Story Development",
+        "startSec": 208,
+        "endSec": 256,
+        "goal": "introduce language as a second factor and deepen the science.",
+        "textByLocale": {
+          "en": "Language may be one piece of the answer.\nBefore you can speak, an experience is not organized into a neat sentence like, “I went to the park with Dad on Saturday.” It may be represented through sights, sounds, feelings, and patterns of action.\nAs language develops, children gain new tools for organizing experiences: names, time words, explanations, and stories. They can talk about what happened, revisit it with someone else, and connect one event to another.\nBut language is not a magic switch. People can remember experiences from before they could speak, and language alone cannot explain childhood amnesia. It is one part of a much bigger developmental change.",
+          "fa": "زبان می‌تواند یکی از بخش‌های پاسخ این معما باشد.\nپیش از آنکه بتوانی صحبت کنی، یک تجربه لزوماً به شکل یک جمله منظم مانند «شنبه با بابا به پارک رفتم» سازمان‌دهی نمی‌شود. ممکن است آن تجربه از طریق تصاویر، صداها، احساسات و الگوهای رفتاری بازنمایی شده باشد.\nبا رشد زبان، کودکان ابزارهای جدیدی برای سازمان‌دهی تجربه‌های خود به دست می‌آورند: اسم‌ها، واژه‌های مربوط به زمان، توضیحات و داستان‌ها. آن‌ها می‌توانند درباره اتفاقی که افتاده صحبت کنند، دوباره آن را با شخص دیگری مرور کنند و یک رویداد را به رویداد دیگری مرتبط سازند.\nاما زبان یک کلید جادویی نیست. انسان‌ها می‌توانند تجربه‌هایی را از دوران پیش از توانایی صحبت‌کردن به یاد بیاورند و زبان به‌تنهایی نمی‌تواند فراموشی دوران کودکی را توضیح دهد. زبان تنها بخشی از یک تغییر رشدی بسیار بزرگ‌تر است."
+        },
+        "directions": [
+          {
+            "id": "s05-d1",
+            "text": "Young Alex enters without a speech bubble.",
+            "subitems": []
+          },
+          {
+            "id": "s05-d2",
+            "text": "Show a park experience with three icons: tree, bird sound, father's hand.",
+            "subitems": []
+          },
+          {
+            "id": "s05-d3",
+            "text": "Repeat the same scene with older Alex.",
+            "subitems": []
+          },
+          {
+            "id": "s05-d4",
+            "text": "A speech bubble appears with the sentence on screen.",
+            "subitems": []
+          },
+          {
+            "id": "s05-d5",
+            "text": "Show three keywords in sequence:",
+            "subitems": [
+              "Names — نام‌ها",
+              "Time — زمان",
+              "Stories — داستان‌ها"
+            ]
+          },
+          {
+            "id": "s05-d6",
+            "text": "Scattered images organize into one coherent picture story.",
+            "subitems": []
+          },
+          {
+            "id": "s05-d7",
+            "text": "At the end, a small cross appears over “Language = Everything” to show language is not the only factor.",
+            "subitems": []
+          }
+        ],
+        "pacingNotes": [
+          "calm, rhythmic pacing; sync brief visual accents with keyword reveals.",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** introduce language as a second factor and deepen the science.\n\n### English\n\n```text\nLanguage may be one piece of the answer.\nBefore you can speak, an experience is not organized into a neat sentence like, “I went to the park with Dad on Saturday.” It may be represented through sights, sounds, feelings, and patterns of action.\nAs language develops, children gain new tools for organizing experiences: names, time words, explanations, and stories. They can talk about what happened, revisit it with someone else, and connect one event to another.\nBut language is not a magic switch. People can remember experiences from before they could speak, and language alone cannot explain childhood amnesia. It is one part of a much bigger developmental change.\n```\n\n### Persian\n\n```text\nزبان می‌تواند یکی از بخش‌های پاسخ این معما باشد.\nپیش از آنکه بتوانی صحبت کنی، یک تجربه لزوماً به شکل یک جمله منظم مانند «شنبه با بابا به پارک رفتم» سازمان‌دهی نمی‌شود. ممکن است آن تجربه از طریق تصاویر، صداها، احساسات و الگوهای رفتاری بازنمایی شده باشد.\nبا رشد زبان، کودکان ابزارهای جدیدی برای سازمان‌دهی تجربه‌های خود به دست می‌آورند: اسم‌ها، واژه‌های مربوط به زمان، توضیحات و داستان‌ها. آن‌ها می‌توانند درباره اتفاقی که افتاده صحبت کنند، دوباره آن را با شخص دیگری مرور کنند و یک رویداد را به رویداد دیگری مرتبط سازند.\nاما زبان یک کلید جادویی نیست. انسان‌ها می‌توانند تجربه‌هایی را از دوران پیش از توانایی صحبت‌کردن به یاد بیاورند و زبان به‌تنهایی نمی‌تواند فراموشی دوران کودکی را توضیح دهد. زبان تنها بخشی از یک تغییر رشدی بسیار بزرگ‌تر است.\n```\n\n### Animation direction\n\n- Young Alex enters without a speech bubble.\n- Show a park experience with three icons: tree, bird sound, father's hand.\n- Repeat the same scene with older Alex.\n- A speech bubble appears with the sentence on screen.\n- Show three keywords in sequence:\n  - **Names** — نام‌ها\n  - **Time** — زمان\n  - **Stories** — داستان‌ها\n- Scattered images organize into one coherent picture story.\n- At the end, a small cross appears over “Language = Everything” to show language is not the only factor.\n\n**Pacing/emotion notes:** calm, rhythmic pacing; sync brief visual accents with keyword reveals.\n\n---"
+      },
+      {
+        "id": "s06",
+        "number": 6,
+        "name": "Emotional + Curiosity",
+        "startSec": 256,
+        "endSec": 317,
+        "goal": "create emotional connection and introduce the role of the autobiographical self.",
+        "textByLocale": {
+          "en": "Another piece is the developing sense of self.\nTo remember an event as part of your own life, it helps to connect it to a continuing idea of “me”: this happened to me, at that place, before this other thing.\nThat personal timeline develops gradually. As children grow, they become better at organizing memories into a story with a past, a present, and a person who links them together.\nAnd here's why family stories and photographs can be confusing. If you have seen the same birthday picture a hundred times, you may feel as if you remember the party. But sometimes what you remember is the photograph, or the story told about it — not the original experience.\nA memory can be shaped by what you learn later. Confidence is not proof that every detail is an untouched recording.",
+          "fa": "بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت شخصی مربوط می‌شود.\nبرای اینکه بتوانی یک رویداد را به‌عنوان بخشی از زندگی خودت به یاد بیاوری، کمک می‌کند آن را به یک تصور نسبتاً پیوسته از «من» متصل کنی: این اتفاق برای من افتاد، در آن مکان، پیش از اتفاق دیگری.\nاین خط زمانی شخصی به‌تدریج شکل می‌گیرد. با بزرگ‌ترشدن کودکان، آن‌ها بهتر می‌توانند خاطرات را در قالب داستانی سازمان‌دهی کنند که گذشته، حال و فردی را که این دو را به هم پیوند می‌دهد، در بر می‌گیرد.\nو اینجاست که داستان‌های خانوادگی و عکس‌ها می‌توانند گمراه‌کننده باشند. اگر یک عکس از جشن تولدت را صد بار دیده باشی، ممکن است احساس کنی خود آن مهمانی را به یاد می‌آوری. اما گاهی چیزی که به خاطر داری، خود عکس یا داستانی است که درباره آن تعریف شده است، نه تجربه اصلی.\nیک خاطره می‌تواند تحت تأثیر اطلاعاتی قرار بگیرد که بعدها یاد می‌گیری. مطمئن‌بودن از یک خاطره، به این معنی نیست که تمام جزئیات آن یک ضبط دست‌نخورده و دقیق از گذشته هستند."
+        },
+        "directions": [
+          {
+            "id": "s06-d1",
+            "text": "Alex stands in front of a mirror.",
+            "subitems": []
+          },
+          {
+            "id": "s06-d2",
+            "text": "His reflection changes from child to adult.",
+            "subitems": []
+          },
+          {
+            "id": "s06-d3",
+            "text": "A timeline forms with three parts: Past, Present, Future.",
+            "subitems": []
+          },
+          {
+            "id": "s06-d4",
+            "text": "A birthday photo appears.",
+            "subitems": []
+          },
+          {
+            "id": "s06-d5",
+            "text": "The image repeats several times quickly.",
+            "subitems": []
+          },
+          {
+            "id": "s06-d6",
+            "text": "The photo turns into a moving scene, then reveals that Alex only saw the photo and heard the family story.",
+            "subitems": []
+          },
+          {
+            "id": "s06-d7",
+            "text": "At the end, show one memory image labeled “Original Experience” and another labeled “Reconstructed Memory.”",
+            "subitems": []
+          }
+        ],
+        "pacingNotes": [
+          "warm the visual tone during the family-photo section; emphasize “Confidence is not proof” with a pause.",
+          "---"
+        ],
+        "patternInterrupt": "at the moment the viewer assumes the photo equals a real memory, freeze the photo into a static frame and stop scene motion.",
+        "raw": "**Narrative goal:** create emotional connection and introduce the role of the autobiographical self.\n\n### English\n\n```text\nAnother piece is the developing sense of self.\nTo remember an event as part of your own life, it helps to connect it to a continuing idea of “me”: this happened to me, at that place, before this other thing.\nThat personal timeline develops gradually. As children grow, they become better at organizing memories into a story with a past, a present, and a person who links them together.\nAnd here's why family stories and photographs can be confusing. If you have seen the same birthday picture a hundred times, you may feel as if you remember the party. But sometimes what you remember is the photograph, or the story told about it — not the original experience.\nA memory can be shaped by what you learn later. Confidence is not proof that every detail is an untouched recording.\n```\n\n### Persian\n\n```text\nبخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت شخصی مربوط می‌شود.\nبرای اینکه بتوانی یک رویداد را به‌عنوان بخشی از زندگی خودت به یاد بیاوری، کمک می‌کند آن را به یک تصور نسبتاً پیوسته از «من» متصل کنی: این اتفاق برای من افتاد، در آن مکان، پیش از اتفاق دیگری.\nاین خط زمانی شخصی به‌تدریج شکل می‌گیرد. با بزرگ‌ترشدن کودکان، آن‌ها بهتر می‌توانند خاطرات را در قالب داستانی سازمان‌دهی کنند که گذشته، حال و فردی را که این دو را به هم پیوند می‌دهد، در بر می‌گیرد.\nو اینجاست که داستان‌های خانوادگی و عکس‌ها می‌توانند گمراه‌کننده باشند. اگر یک عکس از جشن تولدت را صد بار دیده باشی، ممکن است احساس کنی خود آن مهمانی را به یاد می‌آوری. اما گاهی چیزی که به خاطر داری، خود عکس یا داستانی است که درباره آن تعریف شده است، نه تجربه اصلی.\nیک خاطره می‌تواند تحت تأثیر اطلاعاتی قرار بگیرد که بعدها یاد می‌گیری. مطمئن‌بودن از یک خاطره، به این معنی نیست که تمام جزئیات آن یک ضبط دست‌نخورده و دقیق از گذشته هستند.\n```\n\n### Animation direction\n\n- Alex stands in front of a mirror.\n- His reflection changes from child to adult.\n- A timeline forms with three parts: Past, Present, Future.\n- A birthday photo appears.\n- The image repeats several times quickly.\n- The photo turns into a moving scene, then reveals that Alex only saw the photo and heard the family story.\n- At the end, show one memory image labeled “Original Experience” and another labeled “Reconstructed Memory.”\n\n**Pattern interrupt:** at the moment the viewer assumes the photo equals a real memory, freeze the photo into a static frame and stop scene motion.\n\n**Pacing/emotion notes:** warm the visual tone during the family-photo section; emphasize “Confidence is not proof” with a pause.\n\n---"
+      },
+      {
+        "id": "s07",
+        "number": 7,
+        "name": "Final Reveal",
+        "startSec": 317,
+        "endSec": 370,
+        "goal": "connect all clues and deliver the core answer.",
+        "textByLocale": {
+          "en": "So, why can't you remember being a baby?\nThere is no single switch that turns early memories off. Researchers point to several interacting factors: developing brain systems, changes in how memories are organized and retrieved, the growth of language, and the gradual formation of autobiographical self.\nAnd the answer depends on what kind of memory we mean. You may not remember your first steps as a scene in your mind. But the learning from those early years helped build the skills, expectations, and connections you use today.\nThe past is not necessarily sitting in your head like a video waiting to play. Some of it survives as knowledge, habits, emotional associations, and abilities — without a clear story attached.",
+          "fa": "پس چرا نمی‌توانی دوران نوزادی خودت را به یاد بیاوری؟\nهیچ کلید واحدی وجود ندارد که خاطرات اولیه زندگی را خاموش کند. پژوهشگران به چند عامل مرتبط با یکدیگر اشاره می‌کنند: رشد سیستم‌های مغزی، تغییر در نحوه سازمان‌دهی و بازیابی خاطرات، رشد زبان و شکل‌گیری تدریجی هویت زندگی‌نامه‌ای.\nپاسخ همچنین به این بستگی دارد که منظورمان کدام نوع حافظه باشد. شاید نتوانی نخستین قدم‌های خودت را مانند یک صحنه در ذهنت به یاد بیاوری. اما یادگیری‌های آن سال‌های اولیه به ساخت مهارت‌ها، انتظارات و ارتباطاتی کمک کرده‌اند که امروز از آن‌ها استفاده می‌کنی.\nگذشته لزوماً مانند یک ویدیو در ذهن تو قرار نگرفته که هر لحظه منتظر پخش‌شدن باشد. بخشی از آن به شکل دانش، عادت‌ها، پیوندهای احساسی و توانایی‌ها باقی می‌ماند، بدون آنکه داستانی واضح به آن متصل باشد."
+        },
+        "directions": [
+          {
+            "id": "s07-d1",
+            "text": "Four puzzle pieces enter:",
+            "subitems": [
+              "Brain Development",
+              "Memory Organization",
+              "Language",
+              "Sense of Self"
+            ]
+          },
+          {
+            "id": "s07-d2",
+            "text": "The pieces connect.",
+            "subitems": []
+          },
+          {
+            "id": "s07-d3",
+            "text": "A complete brain forms at the center.",
+            "subitems": []
+          },
+          {
+            "id": "s07-d4",
+            "text": "Child Alex and adult Alex stand side by side.",
+            "subitems": []
+          },
+          {
+            "id": "s07-d5",
+            "text": "An explicit-memory video strip appears with empty sections.",
+            "subitems": []
+          },
+          {
+            "id": "s07-d6",
+            "text": "In contrast, icons for Skills, Knowledge, and Emotional Associations light up.",
+            "subitems": []
+          }
+        ],
+        "pacingNotes": [
+          "build visual energy to the reveal; explain slightly faster at first, then slow for the conclusion.",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** connect all clues and deliver the core answer.\n\n### English\n\n```text\nSo, why can't you remember being a baby?\nThere is no single switch that turns early memories off. Researchers point to several interacting factors: developing brain systems, changes in how memories are organized and retrieved, the growth of language, and the gradual formation of autobiographical self.\nAnd the answer depends on what kind of memory we mean. You may not remember your first steps as a scene in your mind. But the learning from those early years helped build the skills, expectations, and connections you use today.\nThe past is not necessarily sitting in your head like a video waiting to play. Some of it survives as knowledge, habits, emotional associations, and abilities — without a clear story attached.\n```\n\n### Persian\n\n```text\nپس چرا نمی‌توانی دوران نوزادی خودت را به یاد بیاوری؟\nهیچ کلید واحدی وجود ندارد که خاطرات اولیه زندگی را خاموش کند. پژوهشگران به چند عامل مرتبط با یکدیگر اشاره می‌کنند: رشد سیستم‌های مغزی، تغییر در نحوه سازمان‌دهی و بازیابی خاطرات، رشد زبان و شکل‌گیری تدریجی هویت زندگی‌نامه‌ای.\nپاسخ همچنین به این بستگی دارد که منظورمان کدام نوع حافظه باشد. شاید نتوانی نخستین قدم‌های خودت را مانند یک صحنه در ذهنت به یاد بیاوری. اما یادگیری‌های آن سال‌های اولیه به ساخت مهارت‌ها، انتظارات و ارتباطاتی کمک کرده‌اند که امروز از آن‌ها استفاده می‌کنی.\nگذشته لزوماً مانند یک ویدیو در ذهن تو قرار نگرفته که هر لحظه منتظر پخش‌شدن باشد. بخشی از آن به شکل دانش، عادت‌ها، پیوندهای احساسی و توانایی‌ها باقی می‌ماند، بدون آنکه داستانی واضح به آن متصل باشد.\n```\n\n### Animation direction\n\n- Four puzzle pieces enter:\n  1. Brain Development\n  2. Memory Organization\n  3. Language\n  4. Sense of Self\n- The pieces connect.\n- A complete brain forms at the center.\n- Child Alex and adult Alex stand side by side.\n- An explicit-memory video strip appears with empty sections.\n- In contrast, icons for Skills, Knowledge, and Emotional Associations light up.\n\n**Pacing/emotion notes:** build visual energy to the reveal; explain slightly faster at first, then slow for the conclusion.\n\n---"
+      },
+      {
+        "id": "s08",
+        "number": 8,
+        "name": "Resolution + Ending",
+        "startSec": 370,
+        "endSec": 418,
+        "goal": "close the story loop, fulfill the promise, and leave a satisfying feeling.",
+        "textByLocale": {
+          "en": "So the first years of your life were not empty. You were learning at astonishing speed. You were building the systems that would later help you remember.\nYou may not be able to replay your third birthday. But the person who learned to walk, recognize a parent, and make sense of the world did not disappear. That early learning became part of the foundation you stand on.\nYour first memories may be missing. Your first experiences were not.\nAnd that is the remarkable part: before you could tell the story of who you were, your brain was already helping you become who you are.",
+          "fa": "پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند. تو با سرعتی شگفت‌انگیز در حال یادگیری بودی. در همان زمان، سیستم‌هایی را می‌ساختی که بعدها به تو کمک می‌کردند خاطراتت را به یاد بیاوری.\nشاید نتوانی سومین سالگرد تولدت را دوباره در ذهنت پخش کنی. اما آن فردی که راه‌رفتن، تشخیص والدین و درک جهان را یاد گرفت، ناپدید نشده است. آن یادگیری‌های اولیه به بخشی از بنیادی تبدیل شدند که امروز بر روی آن ایستاده‌ای.\nشاید نخستین خاطراتت گم شده باشند؛ اما نخستین تجربه‌هایت نه.\nو این بخش شگفت‌انگیز ماجراست: پیش از آنکه بتوانی داستان اینکه چه کسی بودی را تعریف کنی، مغزت از قبل به تو کمک می‌کرد تا به کسی تبدیل شوی که امروز هستی."
+        },
+        "directions": [
+          {
+            "id": "s08-d1",
+            "text": "Adult Alex stands beside his child self.",
+            "subitems": []
+          },
+          {
+            "id": "s08-d2",
+            "text": "The original timeline appears again.",
+            "subitems": []
+          },
+          {
+            "id": "s08-d3",
+            "text": "The faded images from the opening gradually become bright and colorful.",
+            "subitems": []
+          },
+          {
+            "id": "s08-d4",
+            "text": "The child learns to walk and takes a parent's hand.",
+            "subitems": []
+          },
+          {
+            "id": "s08-d5",
+            "text": "Adult Alex looks at his child self.",
+            "subitems": []
+          },
+          {
+            "id": "s08-d6",
+            "text": "Both characters walk toward the light.",
+            "subitems": []
+          },
+          {
+            "id": "s08-d7",
+            "text": "Final typography:",
+            "subitems": [
+              "Your first memories may be missing.",
+              "Your first experiences were not."
+            ]
+          }
+        ],
+        "pacingNotes": [
+          "warm, emotional ending; pause after “Your first experiences were not”; final line lands slowly with emphasis on “become who you are.” End on the emotional resolution — no forced CTA.",
+          "---"
+        ],
+        "patternInterrupt": null,
+        "raw": "**Narrative goal:** close the story loop, fulfill the promise, and leave a satisfying feeling.\n\n### English\n\n```text\nSo the first years of your life were not empty. You were learning at astonishing speed. You were building the systems that would later help you remember.\nYou may not be able to replay your third birthday. But the person who learned to walk, recognize a parent, and make sense of the world did not disappear. That early learning became part of the foundation you stand on.\nYour first memories may be missing. Your first experiences were not.\nAnd that is the remarkable part: before you could tell the story of who you were, your brain was already helping you become who you are.\n```\n\n### Persian\n\n```text\nپس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند. تو با سرعتی شگفت‌انگیز در حال یادگیری بودی. در همان زمان، سیستم‌هایی را می‌ساختی که بعدها به تو کمک می‌کردند خاطراتت را به یاد بیاوری.\nشاید نتوانی سومین سالگرد تولدت را دوباره در ذهنت پخش کنی. اما آن فردی که راه‌رفتن، تشخیص والدین و درک جهان را یاد گرفت، ناپدید نشده است. آن یادگیری‌های اولیه به بخشی از بنیادی تبدیل شدند که امروز بر روی آن ایستاده‌ای.\nشاید نخستین خاطراتت گم شده باشند؛ اما نخستین تجربه‌هایت نه.\nو این بخش شگفت‌انگیز ماجراست: پیش از آنکه بتوانی داستان اینکه چه کسی بودی را تعریف کنی، مغزت از قبل به تو کمک می‌کرد تا به کسی تبدیل شوی که امروز هستی.\n```\n\n### Animation direction\n\n- Adult Alex stands beside his child self.\n- The original timeline appears again.\n- The faded images from the opening gradually become bright and colorful.\n- The child learns to walk and takes a parent's hand.\n- Adult Alex looks at his child self.\n- Both characters walk toward the light.\n- Final typography:\n  - **Your first memories may be missing.**\n  - **Your first experiences were not.**\n\n**Pacing/emotion notes:** warm, emotional ending; pause after “Your first experiences were not”; final line lands slowly with emphasis on “become who you are.” End on the emotional resolution — no forced CTA.\n\n---"
+      }
+    ],
+    "sourceMeta": {
+      "hasGlobal": true,
+      "hasTimings": true
+    },
+    "productionTakeaway": "The core asset of this film is the contrast between **not having the memory** and **having had the experience**. Preserve that contrast in the visuals, pacing, and voice of every scene. If the viewer ends feeling they understood the opening question and see their own past with fresh eyes, the film has fulfilled its promise.",
+    "warnings": [],
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    "requestedDurationSec": 418,
+    "reconciliation": {
+      "guideDurationSec": 418,
+      "requestedDurationSec": 418,
+      "action": "honor",
+      "mapping": [
+        {
+          "guideSceneId": "s01",
+          "projectSceneId": "s01",
+          "status": "preserved",
+          "durationSec": 48,
+          "startSec": 0,
+          "endSec": 48
+        },
+        {
+          "guideSceneId": "s02",
+          "projectSceneId": "s02",
+          "status": "preserved",
+          "durationSec": 52,
+          "startSec": 48,
+          "endSec": 100
+        },
+        {
+          "guideSceneId": "s03",
+          "projectSceneId": "s03",
+          "status": "preserved",
+          "durationSec": 56,
+          "startSec": 100,
+          "endSec": 156
+        },
+        {
+          "guideSceneId": "s04",
+          "projectSceneId": "s04",
+          "status": "preserved",
+          "durationSec": 52,
+          "startSec": 156,
+          "endSec": 208
+        },
+        {
+          "guideSceneId": "s05",
+          "projectSceneId": "s05",
+          "status": "preserved",
+          "durationSec": 48,
+          "startSec": 208,
+          "endSec": 256
+        },
+        {
+          "guideSceneId": "s06",
+          "projectSceneId": "s06",
+          "status": "preserved",
+          "durationSec": 61,
+          "startSec": 256,
+          "endSec": 317
+        },
+        {
+          "guideSceneId": "s07",
+          "projectSceneId": "s07",
+          "status": "preserved",
+          "durationSec": 53,
+          "startSec": 317,
+          "endSec": 370
+        },
+        {
+          "guideSceneId": "s08",
+          "projectSceneId": "s08",
+          "status": "preserved",
+          "durationSec": 48,
+          "startSec": 370,
+          "endSec": 418
+        }
+      ],
+      "added": false
+    },
+    "strictCoverage": true
+  },
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "story": {
+    "schemaVersion": 1,
+    "title": "Childhood Amnesia",
+    "thesis": "the contrast between missing memories and experiences that still shaped you",
+    "hook": "Start on a white page with a Baby Stickman in the center.",
+    "throughline": "the contrast between *missing memories* and *experiences that still shaped you*",
+    "motifs": [
+      "birthday cake",
+      "family photographs",
+      "first-years timeline",
+      "memory library",
+      "mirror",
+      "puzzle pieces",
+      "video strip"
+    ],
+    "characters": [
+      {
+        "id": "alex",
+        "castId": "alex",
+        "name": "Alex",
+        "role": "lead",
+        "height": 360,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "young",
+        "castId": "alex-young",
+        "name": "Young Alex",
+        "role": "support",
+        "height": 300,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "sam",
+        "castId": "sam",
+        "name": "Sam",
+        "role": "support",
+        "height": 350,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I - The Question",
+        "goal": "the contrast between *missing memories* and *experiences that still shaped you*",
+        "durationSec": 156,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "Hook",
+            "hook": "Start on a white page with a Baby Stickman in the center.",
+            "summary": "create personal curiosity, introduce the puzzle, establish the video's promise.",
+            "beats": [
+              "Start on a white page with a Baby Stickman in the center.",
+              "Show a birthday cake with the number 3.",
+              "On “Not the photos,” family photos appear and then move aside.",
+              "Push the camera toward the child's face.",
+              "On “mostly missing,” a timeline of the first three years appears and the memory section gradually fades.",
+              "When Childhood Amnesia is introduced, show the term on screen."
+            ],
+            "payoff": "When Childhood Amnesia is introduced, show the term on screen.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01"
+            ],
+            "durationSec": 48,
+            "guideSceneId": "s01"
+          },
+          {
+            "id": "ch02",
+            "title": "Story Development",
+            "hook": "Introduce Alex as the main character.",
+            "summary": "break the viewer's initial assumption and open a new question.",
+            "beats": [
+              "Introduce Alex as the main character.",
+              "Show a simple room with a box that has a button.",
+              "Alex presses the button and the box lights up.",
+              "Quick transition to adult Alex.",
+              "The box appears in his mind, then fades.",
+              "Show a memory bar with four icons: Face Recognition, Skills, Facts, Personal Experiences."
+            ],
+            "payoff": "The first three are bright; the personal-experience section is dim.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s02"
+            ],
+            "durationSec": 52,
+            "guideSceneId": "s02"
+          },
+          {
+            "id": "ch03",
+            "title": "Scientific Explanation",
+            "hook": "A simple stickman brain appears on screen.",
+            "summary": "give the first scientific explanation and build a simple mental image.",
+            "beats": [
+              "A simple stickman brain appears on screen.",
+              "Highlight the hippocampus in yellow.",
+              "Transform the brain into a library.",
+              "Books enter the library as memories.",
+              "Shelves and the cataloguing system are still being built.",
+              "One book leaves a shelf and returns."
+            ],
+            "payoff": "At the end, return to the brain and show two concepts:",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s03"
+            ],
+            "durationSec": 56,
+            "guideSceneId": "s03"
+          }
+        ]
+      },
+      {
+        "id": "act2",
+        "title": "Act II - The Evidence",
+        "goal": "the contrast between *missing memories* and *experiences that still shaped you*",
+        "durationSec": 100,
+        "chapters": [
+          {
+            "id": "ch04",
+            "title": "Rehook + Evidence",
+            "hook": "Show Alex at two ages: child and adult.",
+            "summary": "present research evidence and challenge the idea that the memory never formed.",
+            "beats": [
+              "Show Alex at two ages: child and adult.",
+              "The child marks a memory on a timeline.",
+              "Advance a few years and show the same timeline again.",
+              "Some images change shape or drift out of reach.",
+              "Show a hard drive labeled “Memory,” then cross it out.",
+              "Replace it with a dynamic, changing timeline."
+            ],
+            "payoff": "Replace it with a dynamic, changing timeline.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s04"
+            ],
+            "durationSec": 52,
+            "guideSceneId": "s04"
+          },
+          {
+            "id": "ch05",
+            "title": "Story Development",
+            "hook": "Young Alex enters without a speech bubble.",
+            "summary": "introduce language as a second factor and deepen the science.",
+            "beats": [
+              "Young Alex enters without a speech bubble.",
+              "Show a park experience with three icons: tree, bird sound, father's hand.",
+              "Repeat the same scene with older Alex.",
+              "A speech bubble appears with the sentence on screen.",
+              "Show three keywords in sequence:",
+              "Scattered images organize into one coherent picture story."
+            ],
+            "payoff": "At the end, a small cross appears over “Language = Everything” to show language is not the only factor.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s05"
+            ],
+            "durationSec": 48,
+            "guideSceneId": "s05"
+          }
+        ]
+      },
+      {
+        "id": "act3",
+        "title": "Act III - The Answer",
+        "goal": "the contrast between *missing memories* and *experiences that still shaped you*",
+        "durationSec": 162,
+        "chapters": [
+          {
+            "id": "ch06",
+            "title": "Emotional + Curiosity",
+            "hook": "Alex stands in front of a mirror.",
+            "summary": "create emotional connection and introduce the role of the autobiographical self.",
+            "beats": [
+              "Alex stands in front of a mirror.",
+              "His reflection changes from child to adult.",
+              "A timeline forms with three parts: Past, Present, Future.",
+              "A birthday photo appears.",
+              "The image repeats several times quickly.",
+              "The photo turns into a moving scene, then reveals that Alex only saw the photo and heard the family story."
+            ],
+            "payoff": "At the end, show one memory image labeled “Original Experience” and another labeled “Reconstructed Memory.”",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s06"
+            ],
+            "durationSec": 61,
+            "guideSceneId": "s06"
+          },
+          {
+            "id": "ch07",
+            "title": "Final Reveal",
+            "hook": "Four puzzle pieces enter:",
+            "summary": "connect all clues and deliver the core answer.",
+            "beats": [
+              "Four puzzle pieces enter:",
+              "The pieces connect.",
+              "A complete brain forms at the center.",
+              "Child Alex and adult Alex stand side by side.",
+              "An explicit-memory video strip appears with empty sections.",
+              "In contrast, icons for Skills, Knowledge, and Emotional Associations light up."
+            ],
+            "payoff": "In contrast, icons for Skills, Knowledge, and Emotional Associations light up.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s07"
+            ],
+            "durationSec": 53,
+            "guideSceneId": "s07"
+          },
+          {
+            "id": "ch08",
+            "title": "Resolution + Ending",
+            "hook": "Adult Alex stands beside his child self.",
+            "summary": "close the story loop, fulfill the promise, and leave a satisfying feeling.",
+            "beats": [
+              "Adult Alex stands beside his child self.",
+              "The original timeline appears again.",
+              "The faded images from the opening gradually become bright and colorful.",
+              "The child learns to walk and takes a parent's hand.",
+              "Adult Alex looks at his child self.",
+              "Both characters walk toward the light."
+            ],
+            "payoff": "Final typography:",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s08"
+            ],
+            "durationSec": 48,
+            "guideSceneId": "s08"
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "alex",
+        "height": 360,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "alex-young",
+        "height": 300,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "sam",
+        "height": 350,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [
+      "cake",
+      "photos",
+      "box",
+      "lightbulb",
+      "book",
+      "tree",
+      "bird",
+      "key",
+      "hand"
+    ],
+    "locations": [
+      "room",
+      "library",
+      "stage",
+      "park",
+      "mirror"
+    ],
+    "continuityNotes": [
+      "The guide's scene goals and direction bullets are preserved as anchors."
+    ],
+    "reconciliation": {
+      "guideDurationSec": 418,
+      "requestedDurationSec": 418,
+      "action": "honor",
+      "mapping": [
+        {
+          "guideSceneId": "s01",
+          "projectSceneId": "s01",
+          "status": "preserved",
+          "durationSec": 48,
+          "startSec": 0,
+          "endSec": 48
+        },
+        {
+          "guideSceneId": "s02",
+          "projectSceneId": "s02",
+          "status": "preserved",
+          "durationSec": 52,
+          "startSec": 48,
+          "endSec": 100
+        },
+        {
+          "guideSceneId": "s03",
+          "projectSceneId": "s03",
+          "status": "preserved",
+          "durationSec": 56,
+          "startSec": 100,
+          "endSec": 156
+        },
+        {
+          "guideSceneId": "s04",
+          "projectSceneId": "s04",
+          "status": "preserved",
+          "durationSec": 52,
+          "startSec": 156,
+          "endSec": 208
+        },
+        {
+          "guideSceneId": "s05",
+          "projectSceneId": "s05",
+          "status": "preserved",
+          "durationSec": 48,
+          "startSec": 208,
+          "endSec": 256
+        },
+        {
+          "guideSceneId": "s06",
+          "projectSceneId": "s06",
+          "status": "preserved",
+          "durationSec": 61,
+          "startSec": 256,
+          "endSec": 317
+        },
+        {
+          "guideSceneId": "s07",
+          "projectSceneId": "s07",
+          "status": "preserved",
+          "durationSec": 53,
+          "startSec": 317,
+          "endSec": 370
+        },
+        {
+          "guideSceneId": "s08",
+          "projectSceneId": "s08",
+          "status": "preserved",
+          "durationSec": 48,
+          "startSec": 370,
+          "endSec": 418
+        }
+      ],
+      "added": false
+    },
+    "blueprint": "context-guide"
+  },
+  "storyTitle": "Childhood Amnesia",
+  "activeLocale": "fa"
+}

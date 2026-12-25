@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CompiledTimeline",
+  "type": "object",
+  "required": ["schemaVersion", "sceneId", "duration", "frames", "fps", "width", "height", "actors", "props", "camera", "text", "presentation", "beats"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sceneId": { "type": "string" },
+    "duration": { "type": "number", "minimum": 0 },
+    "frames": { "type": "integer", "minimum": 0 },
+    "fps": { "type": "integer" },
+    "width": { "type": "integer" },
+    "height": { "type": "integer" },
+    "actors": { "type": "array" },
+    "props": { "type": "array" },
+    "camera": { "type": "object" },
+    "text": { "type": "array" },
+    "presentation": { "type": "array" },
+    "beats": { "type": "array" }
+  }
+}

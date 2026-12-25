@@ -1,0 +1,24 @@
+{
+  "gait": {
+    "distance": 240,
+    "height": 360,
+    "mode": "walk"
+  },
+  "ik": {
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "target": {
+      "x": 200,
+      "y": 20
+    },
+    "upper": 100,
+    "lower": 100
+  },
+  "contact": {
+    "action": "push",
+    "actorX": 560,
+    "propX": 668
+  }
+}

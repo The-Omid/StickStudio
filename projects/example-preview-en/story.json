@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "title": "Why habits defeat us and how to build focus",
+  "thesis": "Habits defeat us when we treat Why habits defeat us and how to as a willpower problem instead of a system problem.",
+  "hook": "It starts with a moment you have lived through many times before.",
+  "throughline": "Cue, routine, reward, and environment: each scene changes one link and shows the result.",
+  "motifs": [
+    "the loop",
+    "one smaller step",
+    "the return"
+  ],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 360,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I - The Setup",
+      "goal": "Open the question and establish the pattern.",
+      "durationSec": 206,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "The Moment You Repeat",
+          "hook": "It starts with a moment you have lived through many times before.",
+          "summary": "Start with a small moment in an ordinary day. It starts with a moment you have lived through many times before. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "It starts with a moment you have lived through many times before.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "A habit is a loop you can redesign, not a character flaw you have to carry.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01",
+            "s02",
+            "s03",
+            "s04"
+          ],
+          "durationSec": 103,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "The Cue You Miss",
+          "hook": "The cue is easy to miss because it never feels like the beginning.",
+          "summary": "Start with a small moment in an ordinary day. The cue is easy to miss because it never feels like the beginning. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "The cue is easy to miss because it never feels like the beginning.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "When the cue becomes visible, the routine stops being automatic.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s05",
+            "s06",
+            "s07",
+            "s08"
+          ],
+          "durationSec": 103,
+          "guideSceneId": null
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "title": "Act II - The Mechanism",
+      "goal": "Reveal the mechanism and turn the assumption.",
+      "durationSec": 206,
+      "chapters": [
+        {
+          "id": "ch03",
+          "title": "The Routine That Damps the Signal",
+          "hook": "The routine is not random; it is doing a job for you.",
+          "summary": "Start with a small moment in an ordinary day. The routine is not random; it is doing a job for you. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision. It…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "The routine is not random; it is doing a job for you.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "Replace the job, not just the behavior, and the loop has less reason to return.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s09",
+            "s10",
+            "s11",
+            "s12"
+          ],
+          "durationSec": 103,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch04",
+          "title": "The Environment Trap",
+          "hook": "Willpower loses more often to environment than to temptation.",
+          "summary": "Start with a small moment in an ordinary day. Willpower loses more often to environment than to temptation. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision.…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "Willpower loses more often to environment than to temptation.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "Change the room, the time, or the default, and the same person makes a different choice.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s13",
+            "s14",
+            "s15",
+            "s16"
+          ],
+          "durationSec": 103,
+          "guideSceneId": null
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "title": "Act III - The Payoff",
+      "goal": "Land the practical rule and resolved image.",
+      "durationSec": 308,
+      "chapters": [
+        {
+          "id": "ch05",
+          "title": "The Smaller Loop",
+          "hook": "Big plans fail quietly when the first step is too large.",
+          "summary": "Start with a small moment in an ordinary day. Big plans fail quietly when the first step is too large. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision. It…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "Big plans fail quietly when the first step is too large.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "Make the loop smaller than the excuse, and consistency becomes possible.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s17",
+            "s18",
+            "s19",
+            "s20"
+          ],
+          "durationSec": 103,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch06",
+          "title": "The Life That Fits",
+          "hook": "What you repeat becomes evidence for who you think you are.",
+          "summary": "Start with a small moment in an ordinary day. What you repeat becomes evidence for who you think you are. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a decision.…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "What you repeat becomes evidence for who you think you are.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "A good system gives you evidence that the new story is already true.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s21",
+            "s22",
+            "s23",
+            "s24"
+          ],
+          "durationSec": 103,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch07",
+          "title": "Going Deeper",
+          "hook": "One more distinction keeps the idea from collapsing into a slogan.",
+          "summary": "Start with a small moment in an ordinary day. One more distinction keeps the idea from collapsing into a slogan. It is easy to call this a personal failure. But Why habits defeat us and how to rarely begins with a…",
+          "beats": [
+            "Start with a small moment in an ordinary day.",
+            "One more distinction keeps the idea from collapsing into a slogan.",
+            "It is easy to call this a personal failure.",
+            "But Why habits defeat us and how to rarely begins with a decision."
+          ],
+          "payoff": "Precision protects a good idea from being used badly.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s25",
+            "s26",
+            "s27",
+            "s28"
+          ],
+          "durationSec": 102,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "alex",
+      "height": 360,
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    "clock",
+    "plant",
+    "target"
+  ],
+  "locations": [
+    "stage",
+    "room",
+    "timeline"
+  ],
+  "continuityNotes": [
+    "Alex keeps the same height, scarf, and hair tuft across every scene."
+  ],
+  "reconciliation": null,
+  "blueprint": "habit-loop"
+}

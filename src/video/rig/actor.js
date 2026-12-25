@@ -1,0 +1,468 @@
+'use strict';
+
+const util = require('../util');
+const skeleton = require('./skeleton');
+const poseLib = require('./pose');
+const gait = require('./gait');
+const contacts = require('./contacts');
+
+function startState(actor) {
+  const s = actor.start || actor.base || {};
+  return {
+    x: s.x === undefined ? 640 : s.x,
+    y: s.y === undefined ? 760 : s.y,
+    facing: s.facing === -1 ? -1 : 1,
+    height: s.height || actor.height || 360,
+    basePose: s.pose || 'stand',
+    baseExpr: s.expression || 'neutral',
+    visible: s.visible !== false,
+    accessories: Object.assign({ scarf: true, hair: true, bag: false }, actor.accessories || s.accessories || {}),
+    z: s.z === undefined ? (actor.z === undefined ? 5 : actor.z) : s.z,
+    castId: actor.castId || actor.id,
+    color: actor.color || null
+  };
+}
+
+function envPulse(u, inEnd, outStart) {
+  const enters = util.ease('easeOutCubic', util.clamp01(u / (inEnd || 0.22)));
+  const leaves = 1 - util.ease('easeInQuad', util.clamp01((u - (outStart || 0.82)) / (1 - (outStart || 0.82))));
+  return enters * leaves;
+}
+
+function sortedActions(actor) {
+  return (actor.actions || []).slice().sort((a, b) => a.at - b.at);
+}
+
+function actionPose(active, state, basePose, time) {
+  const action = active.action;
+  const a = action.action;
+  const params = action.params || {};
+  const u = util.clamp01(active.u);
+  const H = state.height;
+  const facing = state.facing;
+  const target = params.x !== undefined ? { x: params.x, y: params.y } : null;
+  const out = { pose: basePose, expression: null, x: null, y: null, rotate: 0, motion: null };
+
+  const blendInto = (targetPose, env) => {
+    out.pose = poseLib.blendPose(basePose, targetPose, env);
+  };
+
+  switch (a) {
+    case 'enter': {
+      const from = params.from || (facing === 1 ? 'left' : 'right');
+      const targetX = params.x === undefined ? state.x : params.x;
+      const startX = from === 'left' ? -220 : 2140;
+      const dir = targetX >= startX ? 1 : -1;
+      const x = util.lerp(startX, targetX, util.ease('easeInOutCubic', u));
+      const y = params.y === undefined ? state.y : util.lerp(state.y, params.y, u);
+      out.x = x;
+      out.y = y;
+      out.facing = dir;
+      out.visible = true;
+      state.facing = dir;
+      const mode = action.mode || 'walk';
+      out.pose = gait.gaitPose({ progress: u, distance: Math.abs(targetX - startX), height: H, mode, basePose });
+      out.motion = { mode, distance: Math.abs(targetX - startX), progress: u, moving: true };
+      return out;
+    }
+    case 'exit': {
+      const to = params.to || (facing === 1 ? 'right' : 'left');
+      const targetX = to === 'left' ? -240 : 2160;
+      const startX = state.x;
+      out.x = util.lerp(startX, targetX, util.ease('easeInOutQuad', u));
+      out.y = state.y;
+      out.pose = gait.gaitPose({ progress: u, distance: Math.abs(targetX - startX), height: H, mode: action.mode || 'walk', basePose });
+      out.motion = { mode: 'walk', distance: Math.abs(targetX - startX), progress: u, moving: true };
+      return out;
+    }
+    case 'walkTo':
+    case 'runTo':
+    case 'sneakTo': {
+      const fromX = params.fromX !== undefined ? params.fromX : state.x;
+      const fromY = params.fromY !== undefined ? params.fromY : state.y;
+      const toX = params.x === undefined ? fromX : params.x;
+      const toY = params.y === undefined ? fromY : params.y;
+      const mode = a === 'runTo' ? 'run' : (a === 'sneakTo' ? 'sneak' : 'walk');
+      out.x = util.lerp(fromX, toX, u);
+      out.y = util.lerp(fromY, toY, u);
+      if (!params.keepFacing) { out.facing = toX >= fromX ? 1 : -1; state.facing = out.facing; }
+      out.pose = gait.gaitPose({ progress: u, distance: Math.abs(toX - fromX), height: H, mode, basePose });
+      out.motion = { mode, distance: Math.abs(toX - fromX), progress: u, moving: true };
+      return out;
+    }
+    case 'stepBack': {
+      const dx = params.dx === undefined ? -0.22 * H * facing : params.dx;
+      const fromX = params.fromX !== undefined ? params.fromX : state.x;
+      const toX = fromX + dx;
+      out.x = util.lerp(fromX, toX, u);
+      out.y = state.y;
+      out.pose = gait.gaitPose({ progress: u, distance: dx, height: H, mode: 'walk', basePose });
+      out.motion = { mode: 'walk', distance: Math.abs(dx), progress: u, moving: true };
+      return out;
+    }
+    case 'turn': {
+      const fromFacing = params.fromFacing || facing;
+      state.facing = u >= 0.5 ? -fromFacing : fromFacing;
+      out.pose = basePose;
+      return out;
+    }
+    case 'jump': {
+      const fromX = params.fromX !== undefined ? params.fromX : state.x;
+      const toX = params.x === undefined ? fromX : params.x;
+      out.x = util.lerp(fromX, toX, u);
+      out.y = state.y - Math.sin(Math.PI * u) * (params.height || H * 0.26);
+      out.pose = poseLib.blendPose(basePose, poseLib.getPose(u < 0.5 ? 'jump' : 'land'), Math.sin(Math.PI * Math.min(1, u * 1.4)));
+      return out;
+    }
+    case 'fall': {
+      const fromY = params.fromY !== undefined ? params.fromY : state.y;
+      const toY = params.toY === undefined ? state.y : params.toY;
+      out.y = util.lerp(fromY, toY, util.ease('easeInQuad', u));
+      out.x = params.x === undefined ? state.x : util.lerp(state.x, params.x, u);
+      out.pose = poseLib.blendPose(basePose, poseLib.getPose('fall'), Math.sin(Math.PI * Math.min(1, u)) * 0.9 + 0.1);
+      out.motion = { mode: 'fall', progress: u, moving: true };
+      return out;
+    }
+    case 'land': {
+      const env = envPulse(u, 0.25, 0.7);
+      out.pose = poseLib.blendPose(basePose, poseLib.getPose('land'), env);
+      return out;
+    }
+    case 'sit': {
+      const env = util.ease('easeInOutCubic', util.clamp01(u / 0.7));
+      out.pose = poseLib.blendPose(basePose, poseLib.getPose('sit'), env);
+      out.expression = 'calm';
+      return out;
+    }
+    case 'stand': {
+      const env = util.ease('easeInOutCubic', util.clamp01(u / 0.75));
+      out.pose = poseLib.blendPose(basePose, poseLib.getPose('stand'), env);
+      return out;
+    }
+    case 'crouch': {
+      out.pose = poseLib.blendPose(basePose, poseLib.getPose('crouch'), envPulse(u, 0.25, 0.78));
+      return out;
+    }
+    case 'lean': {
+      const amt = params.amount === undefined ? 0.1 : params.amount;
+      const target = poseLib.clonePose(basePose);
+      target.lean += amt;
+      out.pose = poseLib.blendPose(basePose, target, envPulse(u, 0.25, 0.78));
+      return out;
+    }
+    case 'point':
+    case 'reach':
+    case 'lookAt':
+    case 'write':
+    case 'draw': {
+      const env = envPulse(u, 0.25, 0.82);
+      const tgt = target || { x: state.x + facing * H * 0.34, y: state.y - H * 0.62 };
+      let targetPose;
+      if (a === 'point' || a === 'reach') targetPose = poseLib.poseReachToward(state, basePose, tgt, {});
+      else if (a === 'write' || a === 'draw') {
+        targetPose = poseLib.clonePose(basePose);
+        targetPose.lean = basePose.lean + 0.08;
+        targetPose.armF = { x: 0.25, y: -0.02 + Math.sin(u * Math.PI * 6) * 0.02 };
+        targetPose.armB = { x: 0.13, y: -0.12 };
+      } else {
+        targetPose = poseLib.clonePose(basePose);
+        const headX = state.x + facing * H * 0.02;
+        const delta = (tgt.x - headX) * facing;
+        targetPose.headTilt = util.clamp(delta / (H * 1.2), -0.22, 0.22);
+      }
+      blendInto(targetPose, env);
+      if (a === 'point' || a === 'reach' || a === 'lookAt') out.expression = 'focused';
+      if (a === 'write' || a === 'draw') out.expression = 'focused';
+      if (a === 'reach' && target) {
+        out.handTarget = { x: target.x, y: target.y };
+      }
+      return out;
+    }
+    case 'grab':
+    case 'place':
+    case 'press':
+    case 'open':
+    case 'close': {
+      const env = envPulse(u, 0.25, 0.84);
+      const tgt = target || { x: state.x + facing * H * 0.3, y: state.y - H * 0.55 };
+      const targetPose = poseLib.poseReachToward(state, basePose, tgt, {});
+      targetPose.lean += a === 'press' || a === 'place' ? 0.07 : 0.03;
+      blendInto(targetPose, env);
+      out.expression = 'focused';
+      out.handTarget = { x: tgt.x, y: tgt.y };
+      return out;
+    }
+    case 'push':
+    case 'pull': {
+      const env = envPulse(u, 0.2, 0.86);
+      const tgt = target || { x: state.x + facing * H * 0.3, y: state.y - H * 0.5 };
+      const targetPose = poseLib.poseReachToward(state, basePose, tgt, { both: true });
+      targetPose.lean = basePose.lean + (a === 'push' ? 0.16 : -0.1) * env;
+      targetPose.pelvisDrop = basePose.pelvisDrop + 0.025 * env;
+      targetPose.footF = { x: 0.10, y: 0 };
+      targetPose.footB = { x: -0.11, y: 0 };
+      out.pose = targetPose;
+      out.expression = 'focused';
+      const dx = params.dx || 0;
+      if (dx) out.x = state.x + dx * 0.4 * util.ease('easeInOutCubic', u);
+      return out;
+    }
+    case 'lift':
+    case 'carry':
+    case 'hold': {
+      const env = envPulse(u, 0.25, 0.84);
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.armF = { x: 0.21, y: -0.04 };
+      targetPose.armB = { x: 0.17, y: -0.07 };
+      targetPose.lean += 0.04;
+      blendInto(targetPose, env);
+      out.expression = 'focused';
+      return out;
+    }
+    case 'throw': {
+      const targetPose = poseLib.clonePose(basePose);
+      const throwU = util.clamp01((u - 0.25) / 0.5);
+      targetPose.armF = { x: 0.16 + 0.16 * Math.sin(Math.PI * throwU), y: 0.16 * Math.sin(Math.PI * throwU) + 0.04 };
+      targetPose.lean = basePose.lean + 0.1 * Math.sin(Math.PI * u);
+      blendInto(targetPose, envPulse(u, 0.2, 0.85));
+      out.expression = 'focused';
+      return out;
+    }
+    case 'hug': {
+      const env = envPulse(u, 0.3, 0.82);
+      blendInto(poseLib.getPose('hug'), env);
+      out.expression = 'happy';
+      return out;
+    }
+    case 'react': {
+      const expr = params.expression || 'surprised';
+      const env = envPulse(u, 0.2, 0.78);
+      const targetPose = poseLib.clonePose(basePose);
+      if (expr === 'surprised' || expr === 'excited') {
+        targetPose.lean = basePose.lean - 0.06;
+        targetPose.headTilt = basePose.headTilt - 0.03;
+        targetPose.armF = { x: 0.22, y: 0.1 };
+        targetPose.armB = { x: -0.2, y: 0.08 };
+        targetPose.pelvisDrop = basePose.pelvisDrop + 0.015;
+      } else if (expr === 'sad') {
+        targetPose.lean = basePose.lean + 0.09;
+        targetPose.headTilt = basePose.headTilt + 0.14;
+        targetPose.armF = { x: 0.03, y: -0.30 };
+      } else if (expr === 'happy') {
+        targetPose.lean = basePose.lean - 0.03;
+        targetPose.armF = { x: 0.16, y: 0.12 };
+        targetPose.armB = { x: -0.12, y: 0.06 };
+      } else {
+        targetPose.headTilt = basePose.headTilt + 0.04;
+        targetPose.lean = basePose.lean + 0.03;
+      }
+      blendInto(targetPose, env);
+      out.expression = expr;
+      return out;
+    }
+    case 'nod': {
+      const targetPose = poseLib.clonePose(basePose);
+      const times = params.times || 1;
+      targetPose.headTilt = basePose.headTilt + Math.sin(u * Math.PI * 2 * times) * 0.16 * envPulse(u, 0.12, 0.88);
+      out.pose = targetPose;
+      return out;
+    }
+    case 'shakeHead': {
+      const targetPose = poseLib.clonePose(basePose);
+      targetPose.headTilt = basePose.headTilt + Math.sin(u * Math.PI * 2 * 2) * 0.14 * envPulse(u, 0.12, 0.88);
+      targetPose.armF = { x: 0.16, y: 0.04 };
+      out.pose = targetPose;
+      out.expression = 'confused';
+      return out;
+    }
+    case 'shrug': {
+      const env = envPulse(u, 0.25, 0.78);
+      blendInto(poseLib.getPose('shrug'), env);
+      out.expression = 'confused';
+      return out;
+    }
+    case 'wave': {
+      const targetPose = poseLib.getPose('wave');
+      targetPose.armF.x += Math.sin(u * Math.PI * 5) * 0.035;
+      targetPose.armF.y += Math.cos(u * Math.PI * 5) * 0.015;
+      blendInto(targetPose, envPulse(u, 0.2, 0.84));
+      out.expression = 'happy';
+      return out;
+    }
+    case 'celebrate': {
+      const targetPose = poseLib.getPose('celebrate');
+      targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 3)) * 0.02;
+      targetPose.armF.y += Math.abs(Math.sin(u * Math.PI * 3)) * 0.02;
+      targetPose.armB.y += Math.abs(Math.sin(u * Math.PI * 3)) * 0.02;
+      blendInto(targetPose, envPulse(u, 0.18, 0.86));
+      out.expression = 'excited';
+      return out;
+    }
+    case 'type': {
+      const targetPose = poseLib.getPose('type');
+      targetPose.armF.x += Math.sin(u * Math.PI * 10) * 0.016;
+      targetPose.armB.x += Math.sin(u * Math.PI * 10 + Math.PI) * 0.014;
+      blendInto(targetPose, envPulse(u, 0.2, 0.84));
+      out.expression = 'focused';
+      return out;
+    }
+    case 'think': {
+      const env = envPulse(u, 0.3, 0.82);
+      blendInto(poseLib.getPose('think'), env);
+      out.expression = 'thinking';
+      return out;
+    }
+    case 'facepalm': {
+      const env = envPulse(u, 0.25, 0.8);
+      blendInto(poseLib.getPose('facepalm'), env);
+      out.expression = 'worried';
+      return out;
+    }
+    case 'reflect': {
+      const env = envPulse(u, 0.3, 0.82);
+      blendInto(poseLib.getPose('reflect'), env);
+      out.expression = 'calm';
+      return out;
+    }
+    case 'gesture': {
+      const style = params.style || 'explain';
+      const env = envPulse(u, 0.22, 0.82);
+      let targetPose;
+      if (style === 'open') targetPose = poseLib.getPose('openHands');
+      else if (style === 'offer') targetPose = poseLib.getPose('offer');
+      else if (style === 'wave') targetPose = poseLib.getPose('wave');
+      else if (style === 'consider') targetPose = poseLib.getPose('think');
+      else targetPose = poseLib.getPose('explain');
+      if (style === 'explain') targetPose.armF.x += Math.sin(u * Math.PI * 4) * 0.025;
+      if (style === 'offer' && target) targetPose = poseLib.poseReachToward(state, targetPose, target, {});
+      blendInto(targetPose, env);
+      out.expression = style === 'consider' ? 'thinking' : 'calm';
+      return out;
+    }
+    case 'cry': {
+      const targetPose = poseLib.getPose('cry');
+      targetPose.headTilt += Math.sin(u * Math.PI * 8) * 0.02;
+      blendInto(targetPose, envPulse(u, 0.25, 0.82));
+      out.expression = 'sad';
+      return out;
+    }
+    case 'laugh': {
+      const targetPose = poseLib.getPose('laugh');
+      targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 6)) * 0.012;
+      blendInto(targetPose, envPulse(u, 0.2, 0.84));
+      out.expression = 'happy';
+      return out;
+    }
+    default:
+      out.pose = basePose;
+      return out;
+  }
+}
+
+function evaluateActor(actor, t, options) {
+  const opts = options || {};
+  const st = startState(actor);
+  const actions = sortedActions(actor);
+  let active = null;
+  let basePoseName = st.basePose;
+  let baseExpr = st.baseExpr;
+
+  for (let i = 0; i < actions.length; i++) {
+    const a = actions[i];
+    if (t < a.at) break;
+    const dur = Math.max(0.001, a.dur || 1);
+    const u = (t - a.at) / dur;
+    if (u < 1) {
+      active = { action: a, u: u, index: i };
+      break;
+    }
+    const params = a.params || {};
+    switch (a.action) {
+      case 'enter':
+        st.x = params.x === undefined ? st.x : params.x;
+        if (params.y !== undefined) st.y = params.y;
+        st.visible = true;
+        break;
+      case 'exit':
+        st.visible = false;
+        break;
+      case 'walkTo':
+      case 'runTo':
+      case 'sneakTo': {
+        const fromX = params.fromX !== undefined ? params.fromX : st.x;
+        const toX = params.x === undefined ? st.x : params.x;
+        if (!params.keepFacing) st.facing = toX >= fromX ? 1 : -1;
+        st.x = toX;
+        if (params.y !== undefined) st.y = params.y;
+        break;
+      }
+      case 'stepBack': {
+        const dx = params.dx === undefined ? -0.22 * st.height * st.facing : params.dx;
+        const fromX = params.fromX !== undefined ? params.fromX : st.x;
+        st.x = fromX + dx;
+        break;
+      }
+      case 'turn':
+        st.facing = -(params.fromFacing || st.facing);
+        break;
+      case 'jump':
+        st.x = params.x === undefined ? st.x : params.x;
+        break;
+      case 'fall':
+        if (params.x !== undefined) st.x = params.x;
+        if (params.toY !== undefined) st.y = params.toY;
+        break;
+      case 'sit':
+        basePoseName = 'sit';
+        if (params.y !== undefined) st.y = params.y;
+        break;
+      case 'stand':
+        basePoseName = 'stand';
+        break;
+      default:
+        break;
+    }
+  }
+
+  const basePose = poseLib.evaluatePose(basePoseName, t, { seed: (actor.seed || 0) + st.x * 0.001 });
+  let finalPose = basePose;
+  let expression = baseExpr || basePose.expression || 'neutral';
+  let x = st.x;
+  let y = st.y;
+  let motion = null;
+  let rotate = 0;
+  let handTarget = null;
+
+  if (active) {
+    const params = active.action.params || {};
+    const preState = Object.assign({}, st, { x: params.fromX !== undefined ? params.fromX : st.x, y: params.fromY !== undefined ? params.fromY : st.y });
+    // For actions that don't pre-record fromX, state.x is start position.
+    const res = actionPose(active, preState, basePose, t);
+    finalPose = res.pose || basePose;
+    expression = res.expression || expression;
+    if (res.x !== null && res.x !== undefined) x = res.x;
+    if (res.y !== null && res.y !== undefined) y = res.y;
+    if (res.facing !== undefined) st.facing = res.facing;
+    if (res.visible !== undefined) st.visible = res.visible;
+    motion = res.motion || null;
+    rotate = res.rotate || 0;
+    handTarget = res.handTarget || null;
+    if (active.action.action === 'enter' && params.x === undefined) x = res.x;
+  }
+
+  if (!active) {
+    // completed turn handled; if currently idle, report facing from st
+  }
+
+  const stateOut = {
+    id: actor.id, castId: st.castId, x, y, facing: st.facing, height: st.height,
+    pose: finalPose, poseName: active ? active.action.action : basePoseName,
+    expression, visible: st.visible, accessories: st.accessories, z: st.z,
+    moving: Boolean(motion && motion.moving), motion, rotate, handTarget, color: st.color,
+    activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t
+  };
+  stateOut.solved = opts.noSolve ? null : skeleton.solveSkeleton(stateOut);
+  return stateOut;
+}
+
+module.exports = { evaluateActor, startState, sortedActions };

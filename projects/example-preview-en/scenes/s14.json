@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "id": "s14",
+  "chapterId": "ch04",
+  "chapterNumber": 4,
+  "chapterTitle": "The Environment Trap",
+  "title": "The Environment Trap - How It Works",
+  "duration": 26,
+  "summary": "Look at the mechanism hiding inside The Environment Trap. the setup that makes the old choice easy is the link most people skip.",
+  "setting": "room",
+  "mood": "calm",
+  "archetype": "diagram-build",
+  "seed": 3102557145,
+  "locked": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 26,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.045,
+        "ease": "easeInOutSine"
+      },
+      {
+        "at": 26,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 380,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop1",
+      "kind": "plant",
+      "x": 650,
+      "y": 650,
+      "scale": 0.9,
+      "z": 4,
+      "at": 1.2
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.25,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 520,
+        "y": 760
+      },
+      "description": "Alex enters the stage and arrives at the mark.",
+      "id": "s14-b1"
+    },
+    {
+      "at": 5.48,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "point",
+      "params": {
+        "target": "prop1"
+      },
+      "description": "Alex points at the first part of the mechanism.",
+      "id": "s14-b2"
+    },
+    {
+      "at": 8.68,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "Alex explains how the parts connect.",
+      "id": "s14-b3"
+    },
+    {
+      "at": 11.88,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex pauses to consider the consequence.",
+      "id": "s14-b4"
+    },
+    {
+      "id": "s14-bprop",
+      "at": 14.3,
+      "dur": 0.8,
+      "kind": "prop",
+      "target": "prop1",
+      "action": "pulse",
+      "params": {
+        "amount": 0.12
+      },
+      "description": "The anchoring prop pulses as the idea lands."
+    },
+    {
+      "at": 2.7,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Alex gestures while the idea develops.",
+      "id": "s14-b5"
+    },
+    {
+      "at": 14.95,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex thinks while the idea develops.",
+      "id": "s14-b6"
+    },
+    {
+      "at": 17.4,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "shrug",
+      "params": {},
+      "description": "Alex shrugs while the idea develops.",
+      "id": "s14-b7"
+    },
+    {
+      "at": 19.85,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "wave",
+      "params": {},
+      "description": "Alex waves while the idea develops.",
+      "id": "s14-b8"
+    },
+    {
+      "at": 22.3,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Alex reflects while the idea develops.",
+      "id": "s14-b9"
+    },
+    {
+      "id": "s14-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Look at the mechanism hiding inside The Environment Trap."
+      },
+      "description": "Caption reveal: Look at the mechanism hiding…"
+    },
+    {
+      "id": "s14-txt-2",
+      "at": 3.815,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "the setup that makes the old choice easy is the link most people skip."
+      },
+      "description": "Caption reveal: the setup that makes the old…"
+    },
+    {
+      "id": "s14-txt-3",
+      "at": 8.771,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "A cue appears, and your mind predicts what comes next."
+      },
+      "description": "Caption reveal: A cue appears, and your mind…"
+    },
+    {
+      "id": "s14-txt-4",
+      "at": 12.373,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "The routine follows quickly, almost without effort."
+      },
+      "description": "Caption reveal: The routine follows quickly,…"
+    },
+    {
+      "id": "s14-txt-5",
+      "at": 14.961,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "A small reward confirms that the loop worked."
+      },
+      "description": "Caption reveal: A small reward confirms that the…"
+    },
+    {
+      "id": "s14-txt-6",
+      "at": 17.888,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Repeat it, and the path becomes easier to travel."
+      },
+      "description": "Caption reveal: Repeat it, and the path becomes…"
+    },
+    {
+      "id": "s14-txt-7",
+      "at": 21.152,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Understanding Why habits defeat us and how to means seeing this loop clearly."
+      },
+      "description": "Caption reveal: Understanding Why habits defeat us…"
+    },
+    {
+      "id": "s14-fx-1",
+      "at": 24.8,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    }
+  ],
+  "text": [
+    {
+      "id": "t1",
+      "lang": "en",
+      "text": "Look at the mechanism hiding inside The Environment Trap.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.595,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t2",
+      "lang": "en",
+      "text": "the setup that makes the old choice easy is the link most people skip.",
+      "role": "explanation",
+      "start": 3.815,
+      "end": 8.551,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t3",
+      "lang": "en",
+      "text": "A cue appears, and your mind predicts what comes next.",
+      "role": "explanation",
+      "start": 8.771,
+      "end": 12.153,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t4",
+      "lang": "en",
+      "text": "The routine follows quickly, almost without effort.",
+      "role": "explanation",
+      "start": 12.373,
+      "end": 14.741,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t5",
+      "lang": "en",
+      "text": "A small reward confirms that the loop worked.",
+      "role": "explanation",
+      "start": 14.961,
+      "end": 17.668,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t6",
+      "lang": "en",
+      "text": "Repeat it, and the path becomes easier to travel.",
+      "role": "explanation",
+      "start": 17.888,
+      "end": 20.932,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t7",
+      "lang": "en",
+      "text": "Understanding Why habits defeat us and how to means seeing this loop clearly.",
+      "role": "explanation",
+      "start": 21.152,
+      "end": 25.55,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "id": "s14-p-diagram",
+      "type": "diagram",
+      "at": 0.8,
+      "x": 1040,
+      "y": 130,
+      "w": 750,
+      "h": 420,
+      "items": [
+        {
+          "id": "cue",
+          "label": "Cue",
+          "icon": "lightbulb",
+          "x": 0.5,
+          "y": 0.1
+        },
+        {
+          "id": "routine",
+          "label": "Routine",
+          "icon": "clock",
+          "x": 0.15,
+          "y": 0.84
+        },
+        {
+          "id": "reward",
+          "label": "Reward",
+          "icon": "star",
+          "x": 0.85,
+          "y": 0.84
+        }
+      ],
+      "edges": [
+        {
+          "from": "cue",
+          "to": "routine",
+          "at": 0.4
+        },
+        {
+          "from": "routine",
+          "to": "reward",
+          "at": 0.8
+        },
+        {
+          "from": "reward",
+          "to": "cue",
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "id": "s14-p-callout",
+      "type": "callout",
+      "at": 13,
+      "x": 1060,
+      "y": 590,
+      "w": 720,
+      "h": 112,
+      "icon": "plant",
+      "title": "The loop in one line",
+      "body": "the setup that makes the old choice easy"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "habit",
+  "directionChoice": {
+    "id": "balanced-left",
+    "label": "Lead on left third, presentation right",
+    "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+    "score": 0.5,
+    "frameHash": "e557d02b",
+    "candidates": [
+      {
+        "id": "balanced-left",
+        "label": "Lead on left third, presentation right",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      },
+      {
+        "id": "balanced-right",
+        "label": "Lead on right third, presentation left",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      },
+      {
+        "id": "centered-wide",
+        "label": "Centered wide composition",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      }
+    ],
+    "locked": false
+  }
+}

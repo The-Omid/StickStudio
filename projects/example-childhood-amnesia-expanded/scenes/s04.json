@@ -1,0 +1,1321 @@
+{
+  "schemaVersion": 1,
+  "id": "s04",
+  "chapterId": "ch04",
+  "chapterNumber": 4,
+  "chapterTitle": "Rehook + Evidence",
+  "title": "Rehook + Evidence",
+  "duration": 52,
+  "summary": "present research evidence and challenge the idea that the memory never formed.",
+  "setting": "stage",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 623032151,
+  "locked": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 52,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.028,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 540,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "young",
+      "castId": "alex-young",
+      "role": "support",
+      "start": {
+        "x": 820,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 300,
+        "scale": 1,
+        "z": 4,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop-lightbulb",
+      "kind": "lightbulb",
+      "x": 760,
+      "y": 650,
+      "scale": 0.82,
+      "z": 4,
+      "at": 1
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.15,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 540,
+        "y": 760
+      },
+      "description": "Alex enters the scene.",
+      "id": "s04-b1"
+    },
+    {
+      "at": 0.55,
+      "dur": 1.3,
+      "kind": "action",
+      "actor": "young",
+      "action": "enter",
+      "params": {
+        "from": "right",
+        "x": 820,
+        "y": 760
+      },
+      "description": "A younger Alex enters beside the older self.",
+      "id": "s04-b2"
+    },
+    {
+      "id": "s04-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "And there is a twist"
+      },
+      "description": "Caption reveal: And there is a twist"
+    },
+    {
+      "id": "s04-txt-2",
+      "at": 2.8,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "young children can remember events that adults later struggle to recall."
+      },
+      "description": "Caption reveal: young children can remember events…"
+    },
+    {
+      "id": "s04-txt-3",
+      "at": 7.47,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "In research on children's earliest memories"
+      },
+      "description": "Caption reveal: In research on children's earliest…"
+    },
+    {
+      "id": "s04-txt-4",
+      "at": 10.123,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "children have sometimes described events from very early in life"
+      },
+      "description": "Caption reveal: children have sometimes described…"
+    },
+    {
+      "id": "s04-txt-5",
+      "at": 14.39,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "but those memories can shift or become harder to retrieve as the"
+      },
+      "description": "Caption reveal: but those memories can shift or…"
+    },
+    {
+      "id": "s04-txt-6",
+      "at": 19.463,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "children grow older."
+      },
+      "description": "Caption reveal: children grow older."
+    },
+    {
+      "id": "s04-txt-7",
+      "at": 20.907,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "A memory reported at one age may not be reported in the"
+      },
+      "description": "Caption reveal: A memory reported at one age may…"
+    },
+    {
+      "id": "s04-txt-8",
+      "at": 25.98,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "same way a few years later."
+      },
+      "description": "Caption reveal: same way a few years later."
+    },
+    {
+      "id": "s04-txt-9",
+      "at": 28.633,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "So the missing years are not a simple hard drive wipe."
+      },
+      "description": "Caption reveal: So the missing years are not a…"
+    },
+    {
+      "id": "s04-txt-10",
+      "at": 33.303,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Memory changes as the brain develops"
+      },
+      "description": "Caption reveal: Memory changes as the brain develops"
+    },
+    {
+      "id": "s04-txt-11",
+      "at": 35.957,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "and what a person can recall depends on more than whether an"
+      },
+      "description": "Caption reveal: and what a person can recall…"
+    },
+    {
+      "id": "s04-txt-12",
+      "at": 41.03,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "experience was stored in the first place. The question becomes"
+      },
+      "description": "Caption reveal: experience was stored in the first…"
+    },
+    {
+      "id": "s04-txt-13",
+      "at": 45.297,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "what helps a memory become part of the story you can tell"
+      },
+      "description": "Caption reveal: what helps a memory become part of…"
+    },
+    {
+      "id": "s04-txt-14",
+      "at": 50.37,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "about yourself?"
+      },
+      "description": "Caption reveal: about yourself?"
+    },
+    {
+      "id": "s04-fx-1",
+      "at": 5.485,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-2",
+      "at": 12.607,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-3",
+      "at": 17.277,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-4",
+      "at": 23.794,
+      "dur": 1,
+      "kind": "effect",
+      "action": "speedLines",
+      "params": {
+        "amount": 0.6,
+        "x": 520,
+        "y": 450
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-5",
+      "at": 31.318,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-6",
+      "at": 38.844,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-7",
+      "at": 43.514,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-8",
+      "at": 48.183,
+      "dur": 1,
+      "kind": "effect",
+      "action": "speedLines",
+      "params": {
+        "amount": 0.6,
+        "x": 520,
+        "y": 450
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-9",
+      "at": 16.184,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-10",
+      "at": 22.7,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-11",
+      "at": 37.751,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s04-fx-12",
+      "at": 47.09,
+      "dur": 1,
+      "kind": "effect",
+      "action": "speedLines",
+      "params": {
+        "amount": 0.6,
+        "x": 520,
+        "y": 450
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    }
+  ],
+  "text": [
+    {
+      "id": "t-en-1",
+      "lang": "en",
+      "text": "And there is a twist",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 2.58,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-2",
+      "lang": "en",
+      "text": "young children can remember events that adults later struggle to recall.",
+      "role": "explanation",
+      "start": 2.8,
+      "end": 7.25,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-3",
+      "lang": "en",
+      "text": "In research on children's earliest memories",
+      "role": "explanation",
+      "start": 7.47,
+      "end": 9.903,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-4",
+      "lang": "en",
+      "text": "children have sometimes described events from very early in life",
+      "role": "explanation",
+      "start": 10.123,
+      "end": 14.17,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-5",
+      "lang": "en",
+      "text": "but those memories can shift or become harder to retrieve as the",
+      "role": "explanation",
+      "start": 14.39,
+      "end": 19.243,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-6",
+      "lang": "en",
+      "text": "children grow older.",
+      "role": "explanation",
+      "start": 19.463,
+      "end": 20.687,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-7",
+      "lang": "en",
+      "text": "A memory reported at one age may not be reported in the",
+      "role": "explanation",
+      "start": 20.907,
+      "end": 25.76,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-8",
+      "lang": "en",
+      "text": "same way a few years later.",
+      "role": "explanation",
+      "start": 25.98,
+      "end": 28.413,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-9",
+      "lang": "en",
+      "text": "So the missing years are not a simple hard drive wipe.",
+      "role": "explanation",
+      "start": 28.633,
+      "end": 33.083,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-10",
+      "lang": "en",
+      "text": "Memory changes as the brain develops",
+      "role": "explanation",
+      "start": 33.303,
+      "end": 35.737,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-11",
+      "lang": "en",
+      "text": "and what a person can recall depends on more than whether an",
+      "role": "explanation",
+      "start": 35.957,
+      "end": 40.81,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-12",
+      "lang": "en",
+      "text": "experience was stored in the first place. The question becomes",
+      "role": "explanation",
+      "start": 41.03,
+      "end": 45.077,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-13",
+      "lang": "en",
+      "text": "what helps a memory become part of the story you can tell",
+      "role": "explanation",
+      "start": 45.297,
+      "end": 50.15,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-14",
+      "lang": "en",
+      "text": "about yourself?",
+      "role": "explanation",
+      "start": 50.37,
+      "end": 51.55,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "اما یک نکته شگفت‌انگیز وجود دارد",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 2.639,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در",
+      "role": "explanation",
+      "start": 2.859,
+      "end": 7.037,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "بزرگسالی برای یادآوری آن‌ها دچار مشکل می‌شوند.",
+      "role": "explanation",
+      "start": 7.257,
+      "end": 9.694,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-4",
+      "lang": "fa",
+      "text": "در پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده",
+      "role": "explanation",
+      "start": 9.914,
+      "end": 13.048,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-5",
+      "lang": "fa",
+      "text": "گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند",
+      "role": "explanation",
+      "start": 13.268,
+      "end": 17.098,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-6",
+      "lang": "fa",
+      "text": "اما با بزرگ‌ترشدن آن‌ها",
+      "role": "explanation",
+      "start": 17.318,
+      "end": 18.711,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-7",
+      "lang": "fa",
+      "text": "این خاطرات ممکن است تغییر کنند یا بازیابی‌شان دشوارتر شود.",
+      "role": "explanation",
+      "start": 18.931,
+      "end": 22.412,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-8",
+      "lang": "fa",
+      "text": "خاطره‌ای که کودک در یک سن گزارش می‌کند",
+      "role": "explanation",
+      "start": 22.632,
+      "end": 25.418,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-9",
+      "lang": "fa",
+      "text": "ممکن است چند سال بعد به همان شکل گزارش نشود.",
+      "role": "explanation",
+      "start": 25.638,
+      "end": 29.119,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-10",
+      "lang": "fa",
+      "text": "بنابراین، سال‌های گمشده زندگی مانند پاک‌شدن ساده یک هارددیسک نیستند.",
+      "role": "explanation",
+      "start": 29.339,
+      "end": 32.821,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-11",
+      "lang": "fa",
+      "text": "حافظه هم‌زمان با رشد مغز تغییر می‌کند و اینکه فرد چه چیزی",
+      "role": "explanation",
+      "start": 33.041,
+      "end": 37.219,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-12",
+      "lang": "fa",
+      "text": "را می‌تواند به یاد بیاورد",
+      "role": "explanation",
+      "start": 37.439,
+      "end": 39.18,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-13",
+      "lang": "fa",
+      "text": "به چیزی فراتر از ذخیره‌شدن اولیه یک تجربه بستگی دارد.",
+      "role": "explanation",
+      "start": 39.4,
+      "end": 42.882,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-14",
+      "lang": "fa",
+      "text": "حالا سؤال اصلی این است",
+      "role": "explanation",
+      "start": 43.102,
+      "end": 44.843,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-15",
+      "lang": "fa",
+      "text": "چه چیزی باعث می‌شود یک خاطره به بخشی از داستانی تبدیل شود",
+      "role": "explanation",
+      "start": 45.063,
+      "end": 49.241,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-16",
+      "lang": "fa",
+      "text": "که می‌توانی درباره خودت تعریف کنی؟",
+      "role": "explanation",
+      "start": 49.461,
+      "end": 51.55,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "type": "callout",
+      "at": 0.85,
+      "x": 1060,
+      "y": 140,
+      "w": 720,
+      "h": 124,
+      "icon": "orb",
+      "title": "Show Alex at two ages: child and adult.",
+      "body": "Visual beat from the context guide.",
+      "id": "s04-pres-1"
+    },
+    {
+      "type": "timeline",
+      "at": 10.123,
+      "x": 1010,
+      "y": 150,
+      "w": 800,
+      "h": 330,
+      "items": [
+        {
+          "label": "First year",
+          "icon": "star"
+        },
+        {
+          "label": "Second year",
+          "icon": "star"
+        },
+        {
+          "label": "Third year",
+          "icon": "star",
+          "highlight": true
+        }
+      ],
+      "highlightLast": true,
+      "id": "s04-pres-2"
+    },
+    {
+      "type": "callout",
+      "at": 10.123,
+      "x": 1060,
+      "y": 590,
+      "w": 720,
+      "h": 120,
+      "icon": "key",
+      "title": "Language organizes experience",
+      "body": "Words connect one event to another.",
+      "id": "s04-pres-3"
+    },
+    {
+      "type": "callout",
+      "at": 28.633,
+      "x": 1060,
+      "y": 285,
+      "w": 720,
+      "h": 124,
+      "icon": "orb",
+      "title": "Some images change shape or drift out of…",
+      "body": "Visual beat from the context guide.",
+      "id": "s04-pres-4"
+    },
+    {
+      "type": "icon",
+      "at": 35.957,
+      "x": 1180,
+      "y": 120,
+      "w": 470,
+      "h": 400,
+      "kind": "hardDrive",
+      "crossed": true,
+      "sublabel": "Not a simple wipe",
+      "id": "s04-pres-5"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "memory library",
+  "context": {
+    "guideSceneId": "s04",
+    "goal": "present research evidence and challenge the idea that the memory never formed.",
+    "directions": [
+      {
+        "id": "s04-d1",
+        "text": "Show Alex at two ages: child and adult.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s04-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s04-d2",
+        "text": "The child marks a memory on a timeline.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s04-pres-2"
+          },
+          {
+            "type": "presentation",
+            "id": "s04-pres-3"
+          }
+        ]
+      },
+      {
+        "id": "s04-d3",
+        "text": "Advance a few years and show the same timeline again.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s04-pres-2"
+          },
+          {
+            "type": "presentation",
+            "id": "s04-pres-3"
+          }
+        ]
+      },
+      {
+        "id": "s04-d4",
+        "text": "Some images change shape or drift out of reach.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s04-pres-4"
+          }
+        ]
+      },
+      {
+        "id": "s04-d5",
+        "text": "Show a hard drive labeled “Memory,” then cross it out.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s04-pres-5"
+          }
+        ]
+      },
+      {
+        "id": "s04-d6",
+        "text": "Replace it with a dynamic, changing timeline.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s04-pres-2"
+          },
+          {
+            "type": "presentation",
+            "id": "s04-pres-3"
+          }
+        ]
+      }
+    ],
+    "pacingNotes": [
+      "“And there is a twist” changes the visual/musical energy; the closing question gets a pause and emphasis.",
+      "---"
+    ],
+    "patternInterrupt": null,
+    "pacingMap": [
+      {
+        "note": "“And there is a twist” changes the visual/musical energy; the closing question gets a pause and emphasis.",
+        "implementation": "hold"
+      },
+      {
+        "note": "---",
+        "implementation": "energy"
+      }
+    ],
+    "strictCoverage": true,
+    "added": false,
+    "coverage": {
+      "total": 6,
+      "covered": 6,
+      "unmapped": 0,
+      "strict": true,
+      "ok": true,
+      "map": [
+        {
+          "id": "s04-d1",
+          "text": "Show Alex at two ages: child and adult.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s04-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s04-d2",
+          "text": "The child marks a memory on a timeline.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s04-pres-2"
+            },
+            {
+              "type": "presentation",
+              "id": "s04-pres-3"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s04-d3",
+          "text": "Advance a few years and show the same timeline again.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s04-pres-2"
+            },
+            {
+              "type": "presentation",
+              "id": "s04-pres-3"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s04-d4",
+          "text": "Some images change shape or drift out of reach.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s04-pres-4"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s04-d5",
+          "text": "Show a hard drive labeled “Memory,” then cross it out.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s04-pres-5"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s04-d6",
+          "text": "Replace it with a dynamic, changing timeline.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s04-pres-2"
+            },
+            {
+              "type": "presentation",
+              "id": "s04-pres-3"
+            }
+          ],
+          "covered": true
+        }
+      ]
+    }
+  }
+}

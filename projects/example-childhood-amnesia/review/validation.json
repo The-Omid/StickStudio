@@ -1,0 +1,1238 @@
+{
+  "ok": true,
+  "strict": false,
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "schema": {
+      "ok": true,
+      "scenes": 8
+    },
+    "ik": {
+      "ok": true,
+      "scenes": 8
+    },
+    "contact": {
+      "ok": true,
+      "scenes": 8
+    },
+    "gait": {
+      "ok": true,
+      "scenes": 8
+    },
+    "text": {
+      "ok": true,
+      "scenes": 8
+    },
+    "readingTime": {
+      "ok": true,
+      "scenes": 8
+    },
+    "contrast": {
+      "ok": true,
+      "scenes": 8
+    },
+    "motion": {
+      "ok": true,
+      "scenes": 8
+    },
+    "vector": {
+      "ok": true,
+      "scenes": 8
+    },
+    "sanitize": {
+      "ok": true,
+      "scenes": 8
+    },
+    "antiRepetition": {
+      "ok": true,
+      "scenes": 8
+    },
+    "story": {
+      "ok": true,
+      "scenes": 8
+    },
+    "timeline": {
+      "ok": true,
+      "scenes": 8
+    },
+    "continuity": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "contextCoverage": {
+      "ok": true,
+      "scenes": 8
+    },
+    "duration": {
+      "ok": true,
+      "actual": 418,
+      "target": 418
+    },
+    "chapterCoverage": {
+      "ok": true
+    },
+    "ffprobe": {
+      "ok": null,
+      "not_checked": true,
+      "reason": "ffprobe runs during render verification"
+    },
+    "hashes": {
+      "ok": null,
+      "not_checked": true,
+      "reason": "hashes recorded at render time"
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "scenes": [
+    {
+      "sceneId": "s01",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 39
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 47.55,
+          "duration": 48,
+          "wordCount": 253
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 28,
+          "presentation": 6
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 6,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s02",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 46
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 51.55,
+          "duration": 52,
+          "wordCount": 268
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 33,
+          "presentation": 3
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 7,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s03",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 41
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 55.55,
+          "duration": 56,
+          "wordCount": 256
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 32,
+          "presentation": 3
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 7,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s04",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 39
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 51.55,
+          "duration": 52,
+          "wordCount": 255
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 28,
+          "presentation": 5
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 6,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s05",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 37
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 47.55,
+          "duration": 48,
+          "wordCount": 241
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 27,
+          "presentation": 5
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 7,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s06",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 47
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 60.55,
+          "duration": 61,
+          "wordCount": 314
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 34,
+          "presentation": 6
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 7,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s07",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 44
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 52.6,
+          "duration": 53,
+          "wordCount": 248
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 31,
+          "presentation": 5
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 6,
+          "unmapped": 0
+        }
+      }
+    },
+    {
+      "sceneId": "s08",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 2.5,
+          "gaps": [],
+          "activityIntervals": 46
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 47.55,
+          "duration": 48,
+          "wordCount": 222
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 29,
+          "presentation": 6
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "covered": 7,
+          "unmapped": 0
+        }
+      }
+    }
+  ],
+  "continuity": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "ledger": [
+      {
+        "sceneId": "s01",
+        "actors": [
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex-young",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-cake",
+              "kind": "cake",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            },
+            {
+              "id": "prop-photos-2",
+              "kind": "photos",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "room",
+          "motif": "birthday cake"
+        }
+      },
+      {
+        "sceneId": "s02",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "sit",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "young",
+              "castId": "alex-young",
+              "x": 820,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-box",
+              "kind": "box",
+              "x": 648,
+              "y": 558.4,
+              "lit": true
+            },
+            {
+              "id": "prop-lightbulb-2",
+              "kind": "lightbulb",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "room",
+          "motif": "family photographs"
+        }
+      },
+      {
+        "sceneId": "s03",
+        "actors": [
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex-young",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-book",
+              "kind": "book",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            },
+            {
+              "id": "prop-lightbulb-2",
+              "kind": "lightbulb",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "library",
+          "motif": "first-years timeline"
+        }
+      },
+      {
+        "sceneId": "s04",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "young",
+              "castId": "alex-young",
+              "x": 820,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-lightbulb",
+              "kind": "lightbulb",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            }
+          ],
+          "location": "stage",
+          "motif": "memory library"
+        }
+      },
+      {
+        "sceneId": "s05",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "young",
+              "castId": "alex-young",
+              "x": 820,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-tree",
+              "kind": "tree",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            },
+            {
+              "id": "prop-bird-2",
+              "kind": "bird",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "park",
+          "motif": "mirror"
+        }
+      },
+      {
+        "sceneId": "s06",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "young",
+              "castId": "alex-young",
+              "x": 820,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-cake",
+              "kind": "cake",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            },
+            {
+              "id": "prop-photos-2",
+              "kind": "photos",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "mirror",
+          "motif": "puzzle pieces"
+        }
+      },
+      {
+        "sceneId": "s07",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 540,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "young",
+              "castId": "alex-young",
+              "x": 820,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-key",
+              "kind": "key",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            },
+            {
+              "id": "prop-lightbulb-2",
+              "kind": "lightbulb",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "stage",
+          "motif": "video strip"
+        }
+      },
+      {
+        "sceneId": "s08",
+        "actors": [
+          {
+            "castId": "alex",
+            "height": 360,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "alex-young",
+            "height": 300,
+            "accessories": {
+              "scarf": true,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "alex",
+              "castId": "alex",
+              "x": 630,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "young",
+              "castId": "alex-young",
+              "x": 890,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": true,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "prop-cake",
+              "kind": "cake",
+              "x": 760,
+              "y": 650,
+              "lit": false
+            },
+            {
+              "id": "prop-hand-2",
+              "kind": "hand",
+              "x": 1320,
+              "y": 658,
+              "lit": false
+            }
+          ],
+          "location": "stage",
+          "motif": "birthday cake"
+        }
+      }
+    ],
+    "cast": {
+      "alex-young": {
+        "id": "alex",
+        "castId": "alex-young",
+        "height": 300,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      },
+      "alex": {
+        "id": "alex",
+        "castId": "alex",
+        "height": 360,
+        "accessories": {
+          "scarf": true,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      }
+    }
+  },
+  "summary": {
+    "scenes": 8,
+    "durationSec": 418,
+    "targetSec": 418,
+    "errors": 0,
+    "warnings": 0,
+    "generatedAt": "2026-12-25T14:07:15.469Z"
+  }
+}

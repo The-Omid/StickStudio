@@ -1,0 +1,1 @@
+{ "template": "recap", "archetype": "recap", "duration": 12, "presentation": [{ "type": "timeline" }, { "type": "takeawayStrip" }] }

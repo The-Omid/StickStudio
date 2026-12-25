@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ContextGuide",
+  "type": "object",
+  "required": ["title", "durationSec", "locales", "global", "scenes"],
+  "properties": {
+    "title": { "type": "string" },
+    "durationSec": { "type": "number", "minimum": 1 },
+    "locales": { "type": "array", "minItems": 1, "items": { "enum": ["en", "fa"] } },
+    "global": { "type": "object" },
+    "scenes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "number", "name", "startSec", "endSec", "goal", "textByLocale", "directions"],
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "integer", "minimum": 1 },
+          "name": { "type": "string" },
+          "startSec": { "type": "number", "minimum": 0 },
+          "endSec": { "type": "number", "minimum": 0 },
+          "goal": { "type": "string" },
+          "textByLocale": { "type": "object" },
+          "directions": { "type": "array", "minItems": 1, "items": { "type": ["string", "object"] } },
+          "pacingNotes": { "type": "array", "items": { "type": "string" } },
+          "patternInterrupt": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

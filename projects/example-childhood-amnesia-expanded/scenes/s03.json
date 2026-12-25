@@ -1,0 +1,1312 @@
+{
+  "schemaVersion": 1,
+  "id": "s03",
+  "chapterId": "ch03",
+  "chapterNumber": 3,
+  "chapterTitle": "Scientific Explanation",
+  "title": "Scientific Explanation",
+  "duration": 56,
+  "summary": "give the first scientific explanation and build a simple mental image.",
+  "setting": "library",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 2979195605,
+  "locked": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 56,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.028,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex-young",
+      "role": "lead",
+      "start": {
+        "x": 540,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 300,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop-book",
+      "kind": "book",
+      "x": 760,
+      "y": 650,
+      "scale": 0.82,
+      "z": 4,
+      "at": 1
+    },
+    {
+      "id": "prop-lightbulb-2",
+      "kind": "lightbulb",
+      "x": 1320,
+      "y": 658,
+      "scale": 0.82,
+      "z": 3,
+      "at": 1.5
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.15,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 540,
+        "y": 760
+      },
+      "description": "Alex enters the scene.",
+      "id": "s03-b1"
+    },
+    {
+      "at": 9.219,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "point",
+      "params": {
+        "target": "prop-book"
+      },
+      "description": "Highlight the hippocampus in yellow.",
+      "id": "s03-b2"
+    },
+    {
+      "at": 42.016,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "turn",
+      "params": {},
+      "description": "One book leaves a shelf and returns.",
+      "id": "s03-b3"
+    },
+    {
+      "at": 51.06,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "turn",
+      "params": {},
+      "description": "At the end, return to the brain and show two concepts:",
+      "id": "s03-b4"
+    },
+    {
+      "id": "s03-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "One important part of this puzzle is the hippocampus"
+      },
+      "description": "Caption reveal: One important part of this puzzle…"
+    },
+    {
+      "id": "s03-txt-2",
+      "at": 4.509,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "a brain structure involved in forming and organizing memories of events."
+      },
+      "description": "Caption reveal: a brain structure involved in…"
+    },
+    {
+      "id": "s03-txt-3",
+      "at": 9.219,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "In early childhood, the brain systems that support memory are still developing."
+      },
+      "description": "Caption reveal: In early childhood, the brain…"
+    },
+    {
+      "id": "s03-txt-4",
+      "at": 14.304,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "The hippocampus and its connections are changing"
+      },
+      "description": "Caption reveal: The hippocampus and its…"
+    },
+    {
+      "id": "s03-txt-5",
+      "at": 17.512,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "and the wider brain is also building the networks needed to connect"
+      },
+      "description": "Caption reveal: and the wider brain is also…"
+    },
+    {
+      "id": "s03-txt-6",
+      "at": 22.597,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "an experience to its time place and personal meaning."
+      },
+      "description": "Caption reveal: an experience to its time place…"
+    },
+    {
+      "id": "s03-txt-7",
+      "at": 26.556,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Think of it like a library that is open for business while"
+      },
+      "description": "Caption reveal: Think of it like a library that is…"
+    },
+    {
+      "id": "s03-txt-8",
+      "at": 31.642,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "it is still being built. Books are arriving."
+      },
+      "description": "Caption reveal: it is still being built. Books are…"
+    },
+    {
+      "id": "s03-txt-9",
+      "at": 35.225,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Some can be found again."
+      },
+      "description": "Caption reveal: Some can be found again."
+    },
+    {
+      "id": "s03-txt-10",
+      "at": 37.681,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "But the cataloguing system, shelves, and map are still changing."
+      },
+      "description": "Caption reveal: But the cataloguing system,…"
+    },
+    {
+      "id": "s03-txt-11",
+      "at": 42.016,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "That does not mean a baby's brain is blank."
+      },
+      "description": "Caption reveal: That does not mean a baby's brain…"
+    },
+    {
+      "id": "s03-txt-12",
+      "at": 45.975,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "It means the ability to create a memory and the ability to"
+      },
+      "description": "Caption reveal: It means the ability to create a…"
+    },
+    {
+      "id": "s03-txt-13",
+      "at": 51.06,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "keep retrieving that memory years later are not the same thing."
+      },
+      "description": "Caption reveal: keep retrieving that memory years…"
+    },
+    {
+      "id": "s03-fx-1",
+      "at": 3.03,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-2",
+      "at": 7.214,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-3",
+      "at": 12.512,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-4",
+      "at": 16.258,
+      "dur": 1,
+      "kind": "effect",
+      "action": "speedLines",
+      "params": {
+        "amount": 0.6,
+        "x": 520,
+        "y": 450
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-5",
+      "at": 20.405,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-6",
+      "at": 24.927,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-7",
+      "at": 29.449,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-8",
+      "at": 33.784,
+      "dur": 1,
+      "kind": "effect",
+      "action": "speedLines",
+      "params": {
+        "amount": 0.6,
+        "x": 520,
+        "y": 450
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-9",
+      "at": 40.198,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-10",
+      "at": 44.746,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-11",
+      "at": 48.868,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-12",
+      "at": 54.28,
+      "dur": 1,
+      "kind": "effect",
+      "action": "speedLines",
+      "params": {
+        "amount": 0.6,
+        "x": 520,
+        "y": 450
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-13",
+      "at": 19.309,
+      "dur": 1,
+      "kind": "effect",
+      "action": "particles",
+      "params": {
+        "x": 580,
+        "y": 420,
+        "count": 14
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-14",
+      "at": 28.353,
+      "dur": 1,
+      "kind": "effect",
+      "action": "glow",
+      "params": {
+        "x": 580,
+        "y": 420
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    },
+    {
+      "id": "s03-fx-15",
+      "at": 47.772,
+      "dur": 1,
+      "kind": "effect",
+      "action": "impact",
+      "params": {
+        "x": 580,
+        "y": 430
+      },
+      "description": "Sustaining visual accent keeps the picture in motion."
+    }
+  ],
+  "text": [
+    {
+      "id": "t-en-1",
+      "lang": "en",
+      "text": "One important part of this puzzle is the hippocampus",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 4.289,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-2",
+      "lang": "en",
+      "text": "a brain structure involved in forming and organizing memories of events.",
+      "role": "explanation",
+      "start": 4.509,
+      "end": 8.999,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-3",
+      "lang": "en",
+      "text": "In early childhood, the brain systems that support memory are still developing.",
+      "role": "explanation",
+      "start": 9.219,
+      "end": 14.084,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-4",
+      "lang": "en",
+      "text": "The hippocampus and its connections are changing",
+      "role": "explanation",
+      "start": 14.304,
+      "end": 17.292,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-5",
+      "lang": "en",
+      "text": "and the wider brain is also building the networks needed to connect",
+      "role": "explanation",
+      "start": 17.512,
+      "end": 22.377,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-6",
+      "lang": "en",
+      "text": "an experience to its time place and personal meaning.",
+      "role": "explanation",
+      "start": 22.597,
+      "end": 26.336,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-7",
+      "lang": "en",
+      "text": "Think of it like a library that is open for business while",
+      "role": "explanation",
+      "start": 26.556,
+      "end": 31.422,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-8",
+      "lang": "en",
+      "text": "it is still being built. Books are arriving.",
+      "role": "explanation",
+      "start": 31.642,
+      "end": 35.005,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-9",
+      "lang": "en",
+      "text": "Some can be found again.",
+      "role": "explanation",
+      "start": 35.225,
+      "end": 37.461,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-10",
+      "lang": "en",
+      "text": "But the cataloguing system, shelves, and map are still changing.",
+      "role": "explanation",
+      "start": 37.681,
+      "end": 41.796,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-11",
+      "lang": "en",
+      "text": "That does not mean a baby's brain is blank.",
+      "role": "explanation",
+      "start": 42.016,
+      "end": 45.755,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-12",
+      "lang": "en",
+      "text": "It means the ability to create a memory and the ability to",
+      "role": "explanation",
+      "start": 45.975,
+      "end": 50.84,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-13",
+      "lang": "en",
+      "text": "keep retrieving that memory years later are not the same thing.",
+      "role": "explanation",
+      "start": 51.06,
+      "end": 55.55,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "یکی از بخش‌های مهم این معما هیپوکامپ است",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.797,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.",
+      "role": "explanation",
+      "start": 4.017,
+      "end": 8.888,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "در دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند.",
+      "role": "explanation",
+      "start": 9.108,
+      "end": 13.979,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-4",
+      "lang": "fa",
+      "text": "هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز",
+      "role": "explanation",
+      "start": 14.199,
+      "end": 19.069,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-5",
+      "lang": "fa",
+      "text": "شبکه‌هایی را می‌سازند که برای مرتبط‌کردن یک تجربه با زمان",
+      "role": "explanation",
+      "start": 19.289,
+      "end": 23.348,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-6",
+      "lang": "fa",
+      "text": "مکان و معنای شخصی آن لازم هستند.",
+      "role": "explanation",
+      "start": 23.568,
+      "end": 26.409,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-7",
+      "lang": "fa",
+      "text": "تصور کن یک کتابخانه در حالی که هنوز در حال ساخت است",
+      "role": "explanation",
+      "start": 26.629,
+      "end": 31.5,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-8",
+      "lang": "fa",
+      "text": "فعالیت خود را آغاز کرده باشد. کتاب‌ها وارد می‌شوند.",
+      "role": "explanation",
+      "start": 31.72,
+      "end": 35.373,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-9",
+      "lang": "fa",
+      "text": "بعضی از آن‌ها دوباره قابل‌پیداکردن هستند.",
+      "role": "explanation",
+      "start": 35.593,
+      "end": 38.028,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-10",
+      "lang": "fa",
+      "text": "اما سیستم فهرست‌بندی، قفسه‌ها و نقشه کتابخانه همچنان در حال تغییرند.",
+      "role": "explanation",
+      "start": 38.248,
+      "end": 42.713,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-11",
+      "lang": "fa",
+      "text": "این به معنی خالی‌بودن مغز نوزاد نیست.",
+      "role": "explanation",
+      "start": 42.933,
+      "end": 45.774,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-12",
+      "lang": "fa",
+      "text": "بلکه به این معنی است که توانایی ساختن یک خاطره و توانایی",
+      "role": "explanation",
+      "start": 45.994,
+      "end": 50.865,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-13",
+      "lang": "fa",
+      "text": "بازیابی مداوم آن خاطره حتی سال‌ها بعد دو موضوع یکسان نیستند.",
+      "role": "explanation",
+      "start": 51.085,
+      "end": 55.55,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "type": "brain",
+      "at": 0.85,
+      "x": 1140,
+      "y": 130,
+      "w": 560,
+      "h": 420,
+      "hippocampus": true,
+      "label": "Memory and the brain",
+      "id": "s03-pres-1",
+      "to": "library",
+      "books": [
+        {
+          "icon": "book"
+        },
+        {
+          "icon": "book"
+        },
+        {
+          "icon": "book"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "at": 42.016,
+      "x": 1060,
+      "y": 590,
+      "w": 720,
+      "h": 120,
+      "icon": "book",
+      "title": "A memory can be found and lost again",
+      "body": "Retrieval is not the same as formation.",
+      "id": "s03-pres-2"
+    },
+    {
+      "type": "split",
+      "at": 51.06,
+      "x": 1030,
+      "y": 160,
+      "w": 780,
+      "h": 380,
+      "items": [
+        {
+          "title": "Memory Formation",
+          "body": "توانایی ایجاد خاطره",
+          "icon": "brain"
+        },
+        {
+          "title": "Memory Retrieval",
+          "body": "توانایی بازیابی خاطره",
+          "icon": "key"
+        }
+      ],
+      "id": "s03-pres-3"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "first-years timeline",
+  "context": {
+    "guideSceneId": "s03",
+    "goal": "give the first scientific explanation and build a simple mental image.",
+    "directions": [
+      {
+        "id": "s03-d1",
+        "text": "A simple stickman brain appears on screen.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s03-d2",
+        "text": "Highlight the hippocampus in yellow.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s03-b2"
+          },
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s03-d3",
+        "text": "Transform the brain into a library.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          },
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s03-d4",
+        "text": "Books enter the library as memories.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          },
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s03-d5",
+        "text": "Shelves and the cataloguing system are still being built.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          }
+        ]
+      },
+      {
+        "id": "s03-d6",
+        "text": "One book leaves a shelf and returns.",
+        "subitems": [],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s03-b3"
+          },
+          {
+            "type": "presentation",
+            "id": "s03-pres-2"
+          }
+        ]
+      },
+      {
+        "id": "s03-d7",
+        "text": "At the end, return to the brain and show two concepts:",
+        "subitems": [
+          "Memory Formation — توانایی ایجاد خاطره",
+          "Memory Retrieval — توانایی بازیابی خاطره",
+          "Two related, but different, processes."
+        ],
+        "targets": [
+          {
+            "type": "beat",
+            "id": "s03-b4"
+          },
+          {
+            "type": "presentation",
+            "id": "s03-pres-1"
+          },
+          {
+            "type": "presentation",
+            "id": "s03-pres-3"
+          }
+        ]
+      }
+    ],
+    "pacingNotes": [
+      "slow the explanatory rhythm during the hippocampus section; use a subtle magical transition for the brain-to-library transformation.",
+      "---"
+    ],
+    "patternInterrupt": null,
+    "pacingMap": [
+      {
+        "note": "slow the explanatory rhythm during the hippocampus section; use a subtle magical transition for the brain-to-library transformation.",
+        "implementation": "hold"
+      },
+      {
+        "note": "---",
+        "implementation": "energy"
+      }
+    ],
+    "strictCoverage": true,
+    "added": false,
+    "coverage": {
+      "total": 7,
+      "covered": 7,
+      "unmapped": 0,
+      "strict": true,
+      "ok": true,
+      "map": [
+        {
+          "id": "s03-d1",
+          "text": "A simple stickman brain appears on screen.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s03-d2",
+          "text": "Highlight the hippocampus in yellow.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s03-b2"
+            },
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s03-d3",
+          "text": "Transform the brain into a library.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            },
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s03-d4",
+          "text": "Books enter the library as memories.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            },
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s03-d5",
+          "text": "Shelves and the cataloguing system are still being built.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s03-d6",
+          "text": "One book leaves a shelf and returns.",
+          "subitems": [],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s03-b3"
+            },
+            {
+              "type": "presentation",
+              "id": "s03-pres-2"
+            }
+          ],
+          "covered": true
+        },
+        {
+          "id": "s03-d7",
+          "text": "At the end, return to the brain and show two concepts:",
+          "subitems": [
+            "Memory Formation — توانایی ایجاد خاطره",
+            "Memory Retrieval — توانایی بازیابی خاطره",
+            "Two related, but different, processes."
+          ],
+          "targets": [
+            {
+              "type": "beat",
+              "id": "s03-b4"
+            },
+            {
+              "type": "presentation",
+              "id": "s03-pres-1"
+            },
+            {
+              "type": "presentation",
+              "id": "s03-pres-3"
+            }
+          ],
+          "covered": true
+        }
+      ]
+    }
+  }
+}

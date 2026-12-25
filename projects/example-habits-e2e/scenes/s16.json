@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "id": "s16",
+  "chapterId": "ch04",
+  "chapterNumber": 4,
+  "chapterTitle": "The Environment Trap",
+  "title": "The Environment Trap - What Stays With You",
+  "duration": 25,
+  "summary": "So the better question is simpler than willpower. What would make the right action easier to repeat?",
+  "setting": "timeline",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 1494993917,
+  "locked": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 25,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      },
+      {
+        "at": 25,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 380,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop1",
+      "kind": "clock",
+      "x": 650,
+      "y": 650,
+      "scale": 0.9,
+      "z": 4,
+      "at": 1.2
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.25,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 520,
+        "y": 760
+      },
+      "description": "Alex enters the stage and arrives at the mark.",
+      "id": "s16-b1"
+    },
+    {
+      "at": 5.3,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Alex reflects on the takeaway.",
+      "id": "s16-b2"
+    },
+    {
+      "at": 8.3,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "Alex restates the useful rule.",
+      "id": "s16-b3"
+    },
+    {
+      "at": 19.6,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {
+        "times": 1
+      },
+      "description": "Alex confirms the final point.",
+      "id": "s16-b4"
+    },
+    {
+      "id": "s16-bprop",
+      "at": 13.75,
+      "dur": 0.8,
+      "kind": "prop",
+      "target": "prop1",
+      "action": "pulse",
+      "params": {
+        "amount": 0.12
+      },
+      "description": "The anchoring prop pulses as the idea lands."
+    },
+    {
+      "at": 2.7,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Alex gestures while the idea develops.",
+      "id": "s16-b5"
+    },
+    {
+      "at": 10.05,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {},
+      "description": "Alex nods while the idea develops.",
+      "id": "s16-b6"
+    },
+    {
+      "at": 12.5,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "curious"
+      },
+      "description": "Alex reacts while the idea develops.",
+      "id": "s16-b7"
+    },
+    {
+      "at": 14.95,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex thinks while the idea develops.",
+      "id": "s16-b8"
+    },
+    {
+      "at": 17.4,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "shrug",
+      "params": {},
+      "description": "Alex shrugs while the idea develops.",
+      "id": "s16-b9"
+    },
+    {
+      "at": 22.3,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Alex reflects while the idea develops.",
+      "id": "s16-b10"
+    },
+    {
+      "id": "s16-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "So the better question is simpler than willpower."
+      },
+      "description": "Caption reveal: So the better question is simpler…"
+    },
+    {
+      "id": "s16-txt-2",
+      "at": 3.29,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "What would make the right action easier to repeat?"
+      },
+      "description": "Caption reveal: What would make the right action…"
+    },
+    {
+      "id": "s16-txt-3",
+      "at": 6.345,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Change the room, the time, or the default, and the same person makes a different choice."
+      },
+      "description": "Caption reveal: Change the room, the time, or the…"
+    },
+    {
+      "id": "s16-txt-4",
+      "at": 11.605,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Keep the loop visible, and keep the next step small."
+      },
+      "description": "Caption reveal: Keep the loop visible, and keep…"
+    },
+    {
+      "id": "s16-txt-5",
+      "at": 14.975,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "One deliberate link at a time changes how Why habits defeat"
+      },
+      "description": "Caption reveal: One deliberate link at a time…"
+    },
+    {
+      "id": "s16-txt-6",
+      "at": 18.66,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "us and how to runs your day."
+      },
+      "description": "Caption reveal: us and how to runs your day."
+    },
+    {
+      "id": "s16-txt-7",
+      "at": 21.085,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "That is how an abstract idea becomes something you can use."
+      },
+      "description": "Caption reveal: That is how an abstract idea…"
+    }
+  ],
+  "text": [
+    {
+      "id": "t1",
+      "lang": "en",
+      "text": "So the better question is simpler than willpower.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.07,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t2",
+      "lang": "en",
+      "text": "What would make the right action easier to repeat?",
+      "role": "explanation",
+      "start": 3.29,
+      "end": 6.125,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t3",
+      "lang": "en",
+      "text": "Change the room, the time, or the default, and the same person makes a different choice.",
+      "role": "explanation",
+      "start": 6.345,
+      "end": 11.385,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t4",
+      "lang": "en",
+      "text": "Keep the loop visible, and keep the next step small.",
+      "role": "explanation",
+      "start": 11.605,
+      "end": 14.755,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t5",
+      "lang": "en",
+      "text": "One deliberate link at a time changes how Why habits defeat",
+      "role": "explanation",
+      "start": 14.975,
+      "end": 18.44,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t6",
+      "lang": "en",
+      "text": "us and how to runs your day.",
+      "role": "explanation",
+      "start": 18.66,
+      "end": 20.865,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t7",
+      "lang": "en",
+      "text": "That is how an abstract idea becomes something you can use.",
+      "role": "explanation",
+      "start": 21.085,
+      "end": 24.55,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "id": "s16-p-quote",
+      "type": "quote",
+      "at": 0.9,
+      "x": 1040,
+      "y": 130,
+      "w": 750,
+      "h": 370,
+      "text": "Change the room, the time, or the default, and the same person makes a different choice.",
+      "attribution": "The Environment Trap"
+    },
+    {
+      "id": "s16-p-takeaway",
+      "type": "takeawayStrip",
+      "at": 19.4,
+      "x": 1040,
+      "y": 570,
+      "w": 750,
+      "h": 132,
+      "text": "Make the loop easier to repeat."
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": "habit",
+  "directionChoice": {
+    "id": "balanced-left",
+    "label": "Lead on left third, presentation right",
+    "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
+    "score": 0.5,
+    "frameHash": "767906bf",
+    "candidates": [
+      {
+        "id": "balanced-left",
+        "label": "Lead on left third, presentation right",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      },
+      {
+        "id": "balanced-right",
+        "label": "Lead on right third, presentation left",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      },
+      {
+        "id": "centered-wide",
+        "label": "Centered wide composition",
+        "score": 0.5,
+        "duplicate": true,
+        "minMemoryDistance": 0,
+        "samples": 0
+      }
+    ],
+    "locked": false
+  }
+}

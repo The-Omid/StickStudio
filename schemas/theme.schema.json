@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Theme",
+  "type": "object",
+  "required": ["id", "name", "palette", "character", "typography", "layout", "motion"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string" },
+    "palette": {
+      "type": "object",
+      "required": ["bg", "surface", "ink", "body", "accent1", "accent2", "accent3"],
+      "patternProperties": { "^[a-zA-Z0-9]+$": { "type": "string", "format": "hex" } },
+      "additionalProperties": false
+    },
+    "character": {
+      "type": "object",
+      "required": ["body", "head", "outline", "eye", "accent"],
+      "patternProperties": { "^[a-zA-Z0-9]+$": { "type": "string", "format": "hex" } },
+      "additionalProperties": false
+    },
+    "line": { "type": "object" },
+    "effects": { "type": "object" },
+    "typography": { "type": "object", "required": ["fonts", "sizes"] },
+    "layout": { "type": "object", "required": ["width", "height", "safeX"] },
+    "caption": { "type": "object" },
+    "motion": { "type": "object", "required": ["feel", "ease", "pacing"] },
+    "variants": { "type": "array", "items": { "type": "string" } }
+  }
+}

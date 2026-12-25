@@ -1,0 +1,264 @@
+'use strict';
+
+const util = require('../util');
+const actions = require('../registry/actions');
+const sanitize = require('../review/sanitize-text');
+
+const BEAT_KINDS = new Set(['action', 'prop', 'camera', 'text', 'stage', 'effect', 'pause', 'contact']);
+const TEXT_ROLES = new Set(['title', 'keyword', 'explanation', 'quote', 'chapter', 'takeaway', 'body']);
+const TEXT_LAYOUTS = new Set(['auto', 'title', 'keyword', 'quote', 'takeaway', 'chapter', 'caption-center', 'caption']);
+const PRESENTATION_TYPES = new Set([
+  'chapterCard', 'card', 'callout', 'quote', 'counter', 'bar', 'timeline', 'connector', 'progress', 'icon',
+  'diagram', 'memoryBar', 'puzzle', 'photoStrip', 'brain', 'hippocampus', 'library', 'mirror', 'split',
+  'stairs', 'domino', 'bridge', 'orbit', 'iceberg', 'takeawayStrip', 'spotlight', 'banner', 'recap', 'stat'
+]);
+const FORBIDDEN_KEYS = new Set(['music', 'sfx', 'voice', 'voiceover', 'voice_over', 'narration', 'tts', 'soundtrack', 'song', 'speech', 'lipSync', 'lip_sync', 'audioTrack', 'ambience', 'musicPrompt', 'voicePrompt', 'narrationScript']);
+const CODE_KEYS = new Set(['code', 'script', 'eval', 'js', 'javascript', 'python', 'shell', 'command', 'exec', 'imagePrompt', 'videoPrompt', 'generatedImage', 'videoClip', 'svgRaw', 'rawSvg']);
+
+function scanForbidden(value, path, errors, seen) {
+  if (!value || typeof value !== 'object') return;
+  if (seen.has(value)) return;
+  seen.add(value);
+  if (Array.isArray(value)) {
+    value.forEach((v, i) => scanForbidden(v, path + '[' + i + ']', errors, seen));
+    return;
+  }
+  for (const key of Object.keys(value)) {
+    const lower = key.toLowerCase();
+    if (FORBIDDEN_KEYS.has(key) || FORBIDDEN_KEYS.has(lower)) {
+      if (value[key] !== false && value[key] !== null && value[key] !== undefined) {
+        errors.push({ code: 'forbidden_audio_field', path: path + '.' + key, message: 'audio/narration field is not allowed in a silent film: ' + key });
+      }
+    }
+    if (CODE_KEYS.has(key) || CODE_KEYS.has(lower)) {
+      if (value[key] !== null && value[key] !== undefined && value[key] !== '') {
+        errors.push({ code: 'forbidden_code_field', path: path + '.' + key, message: 'executable/generated-media field is not allowed: ' + key });
+      }
+    }
+    if (key === 'audio' && value[key] !== false) {
+      errors.push({ code: 'audio_not_allowed', path: path + '.audio', message: 'audio must be false' });
+    }
+    scanForbidden(value[key], path + '.' + key, errors, seen);
+  }
+}
+
+function scanAudioFields(scene) {
+  const errors = [];
+  scanForbidden(scene, 'scene', errors, new Set());
+  return errors;
+}
+
+function normalizeBeat(beat, index) {
+  const b = Object.assign({}, beat);
+  b.id = b.id || 'b' + (index + 1);
+  b.kind = b.kind || 'action';
+  b.dur = b.dur === undefined ? 1.0 : b.dur;
+  b.at = b.at === undefined ? 0 : b.at;
+  b.params = b.params || {};
+  if (!b.action && b.kind === 'pause') b.action = 'pause';
+  return b;
+}
+
+function validateScene(scene, options) {
+  const opts = options || {};
+  const errors = [];
+  const warnings = [];
+  const push = (code, message, extra) => errors.push(Object.assign({ code, message }, extra || {}));
+  if (!scene || typeof scene !== 'object') {
+    push('scene_missing', 'scene must be an object');
+    return { ok: false, errors, warnings };
+  }
+  if (scene.schemaVersion !== 1) push('schema_version', 'scene.schemaVersion must be 1', { sceneId: scene.id });
+  const idOk = typeof scene.id === 'string' && /^[a-zA-Z0-9_-]{2,48}$/.test(scene.id);
+  if (!idOk) push('scene_id', 'invalid scene id', { sceneId: scene.id });
+  if (typeof scene.duration !== 'number' || !(scene.duration >= 1 && scene.duration <= 600)) push('scene_duration', 'scene duration must be 1..600 seconds', { sceneId: scene.id });
+  if (typeof scene.title !== 'string' || !scene.title.trim()) push('scene_title', 'scene title required', { sceneId: scene.id });
+  if (!Array.isArray(scene.beats)) push('beats_missing', 'beats array required', { sceneId: scene.id });
+  if (!Array.isArray(scene.actors)) push('actors_missing', 'actors array required', { sceneId: scene.id });
+  if (!Array.isArray(scene.props)) push('props_missing', 'props array required', { sceneId: scene.id });
+  if (!Array.isArray(scene.text)) push('text_missing', 'text array required', { sceneId: scene.id });
+  if (!Array.isArray(scene.presentation)) push('presentation_missing', 'presentation array required', { sceneId: scene.id });
+  errors.push(...scanAudioFields(scene));
+  if (!scene.actors || !scene.props || !scene.text || !scene.beats || !scene.presentation) return { ok: errors.length === 0, errors, warnings };
+
+  const actorIds = new Set();
+  for (const actor of scene.actors) {
+    if (!actor.id || actorIds.has(actor.id)) push('actor_id', 'duplicate or missing actor id', { sceneId: scene.id, actorId: actor.id });
+    actorIds.add(actor.id);
+    if (!actor.castId) push('actor_cast', 'actor castId required', { sceneId: scene.id, actorId: actor.id });
+    if (!actor.start || typeof actor.start.x !== 'number' || typeof actor.start.y !== 'number') push('actor_start', 'actor start x/y required', { sceneId: scene.id, actorId: actor.id });
+    if (actor.start && (actor.start.x < -400 || actor.start.x > 2400)) push('actor_bounds', 'actor start x out of stage', { sceneId: scene.id, actorId: actor.id });
+    if (actor.start && actor.height !== undefined && (actor.start.height < 120 || actor.start.height > 700)) push('actor_height', 'unreasonable actor height', { sceneId: scene.id, actorId: actor.id });
+    if (actor.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(actor.color))) push('actor_color', 'actor color must be #RRGGBB', { sceneId: scene.id, actorId: actor.id });
+  }
+  const propIds = new Set();
+  for (const prop of scene.props) {
+    if (!prop.id || propIds.has(prop.id)) push('prop_id', 'duplicate or missing prop id', { sceneId: scene.id, propId: prop.id });
+    propIds.add(prop.id);
+    if (!prop.kind) push('prop_kind', 'prop kind required', { sceneId: scene.id, propId: prop.id });
+    if (prop.x !== undefined && (typeof prop.x !== 'number' || !isFinite(prop.x))) push('prop_x', 'prop x must be finite', { sceneId: scene.id, propId: prop.id });
+    if (prop.y !== undefined && (typeof prop.y !== 'number' || !isFinite(prop.y))) push('prop_y', 'prop y must be finite', { sceneId: scene.id, propId: prop.id });
+    if (prop.vector) {
+      const vec = require('../draw/vector');
+      const check = vec.validateVector(prop.vector);
+      if (!check.ok) push('vector_invalid', check.errors[0].message, { sceneId: scene.id, propId: prop.id });
+    }
+  }
+
+  const beatIds = new Set();
+  const duration = typeof scene.duration === 'number' ? scene.duration : 0;
+  let causalBeats = 0;
+  for (let i = 0; i < scene.beats.length; i++) {
+    const b = normalizeBeat(scene.beats[i], i);
+    const bp = 'beats/' + (b.id || i);
+    if (beatIds.has(b.id)) push('beat_id', 'duplicate beat id', { sceneId: scene.id, beatId: b.id });
+    beatIds.add(b.id);
+    if (!BEAT_KINDS.has(b.kind)) push('beat_kind', 'invalid beat kind ' + b.kind, { sceneId: scene.id, beatId: b.id });
+    if (typeof b.at !== 'number' || b.at < -0.001) push('beat_at', 'beat at must be >= 0', { sceneId: scene.id, beatId: b.id });
+    if (typeof b.dur !== 'number' || b.dur <= 0 || b.dur > 120) push('beat_dur', 'beat dur must be 0..120', { sceneId: scene.id, beatId: b.id });
+    if (b.at + b.dur > duration + 0.8) push('beat_out_of_range', 'beat ends after scene duration', { sceneId: scene.id, beatId: b.id, at: b.at, dur: b.dur });
+    if (typeof b.description !== 'string' || b.description.trim().length < 3) push('beat_description', 'every beat needs a causal description', { sceneId: scene.id, beatId: b.id });
+    if (b.kind !== 'pause' && b.kind !== 'contact') {
+      if (!b.action) push('beat_action', 'beat requires action', { sceneId: scene.id, beatId: b.id });
+      else {
+        const aerrs = actions.validateAction(b.action, b.params || {});
+        for (const e of aerrs) push(e.code, e.message, { sceneId: scene.id, beatId: b.id, action: b.action });
+      }
+    } else if (b.kind === 'contact') {
+      if (b.action && !actions.isProtected(b.action)) push('contact_action', 'contact beat action should be a protected physical action', { sceneId: scene.id, beatId: b.id });
+      if (b.action) {
+        const aerrs = actions.validateAction(b.action, b.params || {});
+        for (const e of aerrs) push(e.code, e.message, { sceneId: scene.id, beatId: b.id });
+      }
+    }
+    if (b.kind === 'action' || b.kind === 'contact') {
+      const aid = b.actor || b.actorId || (b.params && b.params.actor);
+      if (aid && !actorIds.has(aid)) push('beat_actor', 'beat references unknown actor ' + aid, { sceneId: scene.id, beatId: b.id });
+      if (!aid) push('beat_actor', 'action beat requires actor', { sceneId: scene.id, beatId: b.id });
+      if (b.action !== 'pause' && b.action !== 'nod' && b.action !== 'shakeHead') causalBeats++;
+    }
+    if (b.kind === 'action' && b.action === 'point' && b.params && b.params.target && !propIds.has(b.params.target) && !actorIds.has(b.params.target)) {
+      push('beat_target', 'point target not found: ' + b.params.target, { sceneId: scene.id, beatId: b.id });
+    }
+    if (b.kind === 'prop') {
+      const pid = b.target || b.propId || (b.params && b.params.target);
+      if (pid && !propIds.has(pid)) push('beat_prop', 'beat references unknown prop ' + pid, { sceneId: scene.id, beatId: b.id });
+    }
+  }
+  if (duration > 0 && causalBeats === 0) push('no_causal_action', 'scene must contain at least one visible causal action', { sceneId: scene.id });
+
+  const cueIds = new Set();
+  const sortedText = scene.text.slice().sort((a, b) => (a.start || 0) - (b.start || 0));
+  for (const cue of scene.text) {
+    if (!cue.id || cueIds.has(cue.id)) push('cue_id', 'duplicate or missing cue id', { sceneId: scene.id, cueId: cue.id });
+    cueIds.add(cue.id);
+    if (!['en', 'fa', 'both'].includes(cue.lang)) push('cue_lang', 'cue lang must be en|fa|both', { sceneId: scene.id, cueId: cue.id });
+    if (!TEXT_ROLES.has(cue.role)) push('cue_role', 'invalid cue role ' + cue.role, { sceneId: scene.id, cueId: cue.id });
+    if (cue.layout && !TEXT_LAYOUTS.has(cue.layout)) push('cue_layout', 'invalid cue layout', { sceneId: scene.id, cueId: cue.id });
+    if (typeof cue.start !== 'number' || typeof cue.end !== 'number' || cue.end <= cue.start) push('cue_time', 'cue start/end invalid', { sceneId: scene.id, cueId: cue.id });
+    if (cue.start < -0.01 || cue.end > duration + 0.25) push('cue_bounds', 'cue outside scene duration', { sceneId: scene.id, cueId: cue.id });
+    const clean = sanitize.sanitizeText(cue.text);
+    if (!clean.ok) push('cue_text_rejected', clean.reason || 'text rejected', { sceneId: scene.id, cueId: cue.id });
+    if (clean.removed.length) warnings.push({ code: 'cue_text_sanitized', sceneId: scene.id, cueId: cue.id, removed: clean.removed });
+    if (cue.emphasis && !Array.isArray(cue.emphasis)) push('cue_emphasis', 'emphasis must be array', { sceneId: scene.id, cueId: cue.id });
+  }
+  for (const lang of ['en', 'fa']) {
+    const cues = sortedText.filter((c) => c.lang === lang || c.lang === 'both');
+    for (let i = 1; i < cues.length; i++) {
+      if (cues[i].start < cues[i - 1].end - 0.05) push('cue_overlap', 'overlapping cues for ' + lang, { sceneId: scene.id, a: cues[i - 1].id, b: cues[i].id });
+    }
+  }
+
+  const presIds = new Set();
+  for (const item of scene.presentation) {
+    if (!item.id || presIds.has(item.id)) push('presentation_id', 'duplicate or missing presentation id', { sceneId: scene.id, itemId: item.id });
+    presIds.add(item.id);
+    if (!PRESENTATION_TYPES.has(item.type)) push('presentation_type', 'unknown presentation type ' + item.type, { sceneId: scene.id, itemId: item.id });
+    if (typeof item.at !== 'number' || item.at < -0.001 || item.at > duration + 0.5) push('presentation_at', 'presentation at out of range', { sceneId: scene.id, itemId: item.id });
+    if (item.dur !== undefined && item.dur <= 0) push('presentation_dur', 'presentation dur must be positive', { sceneId: scene.id, itemId: item.id });
+  }
+
+  // Anti-repetition: identical non-protected lead actions more than twice in a row.
+  const actionBeats = scene.beats.slice().sort((a, b) => a.at - b.at).filter((b) => b.kind === 'action');
+  let runAction = null;
+  let runLength = 0;
+  for (const b of actionBeats) {
+    if (b.protected || b.intentional_repeat || b.continuous_action || actions.isProtected(b.action)) {
+      runAction = null;
+      runLength = 0;
+      continue;
+    }
+    if (b.action === runAction) runLength++;
+    else {
+      runAction = b.action;
+      runLength = 1;
+    }
+    if (runLength > 2) {
+      errors.push({ code: 'repeated_gesture', message: 'lead action repeated more than twice without flag: ' + b.action, sceneId: scene.id, beatId: b.id, action: b.action });
+    }
+  }
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+function repairRepetition(scene) {
+  const clone = util.clone(scene);
+  const actionBeats = clone.beats.slice().sort((a, b) => a.at - b.at).filter((b) => b.kind === 'action');
+  let runAction = null;
+  let runLength = 0;
+  let repairs = 0;
+  for (const b of actionBeats) {
+    if (b.protected || b.intentional_repeat || b.continuous_action || actions.isProtected(b.action)) {
+      runAction = null;
+      runLength = 0;
+      continue;
+    }
+    if (b.action === runAction) runLength++;
+    else {
+      runAction = b.action;
+      runLength = 1;
+    }
+    if (runLength > 2) {
+      const alts = actions.alternatives(b.action);
+      if (alts.length) {
+        const alt = alts[(runLength + b.id.length) % alts.length];
+        b.repairedFrom = b.action;
+        b.action = alt;
+        b.repaired = true;
+        runAction = alt;
+        runLength = 1;
+        repairs++;
+      }
+    }
+  }
+  return { scene: clone, repairs };
+}
+
+function normalizeScene(scene) {
+  const s = util.clone(scene);
+  s.schemaVersion = 1;
+  s.title = s.title || 'Untitled scene';
+  s.summary = s.summary || s.title;
+  s.setting = s.setting || 'stage';
+  s.mood = s.mood || 'calm';
+  s.seed = s.seed === undefined ? util.hashString(String(s.id || s.title)) : s.seed;
+  s.camera = s.camera || {};
+  s.actors = s.actors || [];
+  s.props = s.props || [];
+  s.beats = (s.beats || []).map(normalizeBeat);
+  s.text = s.text || [];
+  s.presentation = s.presentation || [];
+  s.effects = s.effects || [];
+  s.transitionIn = s.transitionIn || { type: 'fade', dur: 0.4 };
+  s.transitionOut = s.transitionOut || { type: 'fade', dur: 0.3 };
+  s.continuity = s.continuity || {};
+  return s;
+}
+
+function isForbiddenAction(action) {
+  return actions.isRejected(action);
+}
+
+module.exports = {
+  BEAT_KINDS, TEXT_ROLES, TEXT_LAYOUTS, PRESENTATION_TYPES, FORBIDDEN_KEYS, CODE_KEYS,
+  scanAudioFields, validateScene, normalizeScene, repairRepetition, isForbiddenAction, normalizeBeat
+};

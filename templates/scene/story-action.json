@@ -1,0 +1,1 @@
+{ "template": "story-action", "archetype": "character-stage", "duration": 20, "captionRole": "explanation", "presentation": [], "requiresAction": true, "causalBeats": ["trigger", "action", "consequence", "reaction", "settle"] }

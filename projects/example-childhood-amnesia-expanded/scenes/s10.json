@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 1,
+  "id": "s10",
+  "chapterId": "ch-exp-2",
+  "chapterNumber": 10,
+  "chapterTitle": "Deep Dive 2",
+  "title": "Deep Dive 2 - What Stays With You",
+  "duration": 23,
+  "summary": "Step back and look at the whole pattern again. This part opens the same idea from a different angle.",
+  "setting": "timeline",
+  "mood": "calm",
+  "archetype": "character-stage",
+  "seed": 1878632615,
+  "locked": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 23,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.03,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "alex",
+      "role": "lead",
+      "start": {
+        "x": 520,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 360,
+        "scale": 1,
+        "z": 5,
+        "visible": false
+      },
+      "accessories": {
+        "scarf": true,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "prop1",
+      "kind": "lightbulb",
+      "x": 790,
+      "y": 650,
+      "scale": 0.9,
+      "z": 4,
+      "at": 1.2
+    }
+  ],
+  "beats": [
+    {
+      "at": 0.25,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "enter",
+      "params": {
+        "from": "left",
+        "x": 520,
+        "y": 760
+      },
+      "description": "Alex enters the stage and arrives at the mark.",
+      "id": "s10-b1"
+    },
+    {
+      "at": 4.94,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Alex reflects on the takeaway.",
+      "id": "s10-b2"
+    },
+    {
+      "at": 7.94,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "Alex restates the useful rule.",
+      "id": "s10-b3"
+    },
+    {
+      "at": 17.6,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {
+        "times": 1
+      },
+      "description": "Alex confirms the final point.",
+      "id": "s10-b4"
+    },
+    {
+      "id": "s10-bprop",
+      "at": 12.65,
+      "dur": 0.8,
+      "kind": "prop",
+      "target": "prop1",
+      "action": "pulse",
+      "params": {
+        "amount": 0.12
+      },
+      "description": "The anchoring prop pulses as the idea lands."
+    },
+    {
+      "at": 2.7,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "Alex gestures while the idea develops.",
+      "id": "s10-b5"
+    },
+    {
+      "at": 10.05,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {},
+      "description": "Alex nods while the idea develops.",
+      "id": "s10-b6"
+    },
+    {
+      "at": 12.5,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "curious"
+      },
+      "description": "Alex reacts while the idea develops.",
+      "id": "s10-b7"
+    },
+    {
+      "at": 14.95,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex thinks while the idea develops.",
+      "id": "s10-b8"
+    },
+    {
+      "at": 19.85,
+      "dur": 1.4,
+      "kind": "action",
+      "actor": "alex",
+      "action": "wave",
+      "params": {},
+      "description": "Alex waves while the idea develops.",
+      "id": "s10-b9"
+    },
+    {
+      "id": "s10-txt-1",
+      "at": 0.55,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Step back and look at the whole pattern again."
+      },
+      "description": "Caption reveal: Step back and look at the whole…"
+    },
+    {
+      "id": "s10-txt-2",
+      "at": 3.355,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "This part opens the same idea from a different angle."
+      },
+      "description": "Caption reveal: This part opens the same idea from…"
+    },
+    {
+      "id": "s10-txt-3",
+      "at": 6.447,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "The motif of family photographs returns to complete the picture."
+      },
+      "description": "Caption reveal: The motif of family photographs…"
+    },
+    {
+      "id": "s10-txt-4",
+      "at": 9.539,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "Preserve that contrast in the visuals, pacing, and voice of every scene."
+      },
+      "description": "Caption reveal: Preserve that contrast in the…"
+    },
+    {
+      "id": "s10-txt-5",
+      "at": 13.206,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "The contrast between missing memories and real experiences still holds."
+      },
+      "description": "Caption reveal: The contrast between missing…"
+    },
+    {
+      "id": "s10-txt-6",
+      "at": 16.298,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "That distinction changes how the early years make sense."
+      },
+      "description": "Caption reveal: That distinction changes how the…"
+    },
+    {
+      "id": "s10-txt-7",
+      "at": 19.103,
+      "dur": 0.6,
+      "kind": "text",
+      "action": "showText",
+      "params": {
+        "text": "A simple image can carry the idea long after the film ends."
+      },
+      "description": "Caption reveal: A simple image can carry the idea…"
+    }
+  ],
+  "text": [
+    {
+      "id": "t1",
+      "lang": "en",
+      "text": "Step back and look at the whole pattern again.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.135,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t2",
+      "lang": "en",
+      "text": "This part opens the same idea from a different angle.",
+      "role": "explanation",
+      "start": 3.355,
+      "end": 6.227,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t3",
+      "lang": "en",
+      "text": "The motif of family photographs returns to complete the picture.",
+      "role": "explanation",
+      "start": 6.447,
+      "end": 9.319,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t4",
+      "lang": "en",
+      "text": "Preserve that contrast in the visuals, pacing, and voice of every scene.",
+      "role": "explanation",
+      "start": 9.539,
+      "end": 12.986,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t5",
+      "lang": "en",
+      "text": "The contrast between missing memories and real experiences still holds.",
+      "role": "explanation",
+      "start": 13.206,
+      "end": 16.078,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t6",
+      "lang": "en",
+      "text": "That distinction changes how the early years make sense.",
+      "role": "explanation",
+      "start": 16.298,
+      "end": 18.883,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t7",
+      "lang": "en",
+      "text": "A simple image can carry the idea long after the film ends.",
+      "role": "explanation",
+      "start": 19.103,
+      "end": 22.55,
+      "emphasis": [
+        "loop",
+        "cue",
+        "routine",
+        "reward",
+        "system",
+        "choice",
+        "design",
+        "rule"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "presentation": [
+    {
+      "id": "s10-p-quote",
+      "type": "quote",
+      "at": 0.9,
+      "x": 1040,
+      "y": 130,
+      "w": 750,
+      "h": 370,
+      "text": "Preserve that contrast in the visuals, pacing, and voice of every scene.",
+      "attribution": "Deep Dive 2"
+    },
+    {
+      "id": "s10-p-takeaway",
+      "type": "takeawayStrip",
+      "at": 17.4,
+      "x": 1040,
+      "y": 570,
+      "w": 750,
+      "h": 132,
+      "text": "Make the loop easier to repeat."
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "continuity": {},
+  "motif": null,
+  "context": {
+    "guideSceneId": null,
+    "goal": "Deep Dive 2",
+    "directions": [],
+    "pacingNotes": [],
+    "added": true,
+    "strictCoverage": false,
+    "coverage": {
+      "total": 0,
+      "covered": 0,
+      "unmapped": 0,
+      "ok": true,
+      "map": []
+    }
+  }
+}
