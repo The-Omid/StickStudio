@@ -19,6 +19,7 @@ Core rules:
 - Text/pop-ups only when requested: use `text` cues for captions/subtitles, `popTexts` for large pop-styled text, `presentation` for cards/diagrams/etc. Every text must come from the brief or supplied content.
 - Images only when requested/available; reference local assets by id in `assets`/`images` with processing fields (frame, fit, shape, kenBurns, filter, duotone, reveal).
 - Movement actions (enter/exit/walkTo/runTo/sneakTo/stepBack) follow the central speed contract; keep actions non-overlapping per actor and let compile normalize durations. Optional custom font names from `assets/fonts/custom/` can be set via scene/element `font`.
+- Camera shots: use `camera.shots` for deliberate cinematography — `wide` (establishing/full stage), `medium` (full figure), `mediumCloseUp` (waist-up), `closeUp` (head+shoulders), `face` (tight face reaction with headroom), `extremeCloseUp`, `twoShot` (two actors), `group` (all cast), `overShoulder`, `custom {x,y,zoom}`. Fields: `{shot, target: actorId | [ids] | "all" | {x,y}, at, move, follow, zoom?, ease?}`. `at` is when the move starts; `move` is transition seconds (default 1.35) and must be long enough to stay smooth (wide↔face needs ≥1.3s). Speech boxes, captions and pop-ups are screen-space and auto-avoid the camera-framed actors; keep dialogue lines timed with the speaker in frame.
 - Duration: sum of scene durations should match the brief's target when a duration is specified (or stay close if unspecified). Integer/one-decimal scene durations preferred.
 
 Output schema (strict JSON object, no markdown):
@@ -49,7 +50,7 @@ Output schema (strict JSON object, no markdown):
       "presentation": [{"type":"card","title":"...","body":"...","at":1.0,"dur":3.0}],
       "assets": [{"id":"photo-1","file":"assets/photo.png","alt":"..."}],
       "images": [{"asset":"photo-1","at":1.0,"dur":3.0,"fit":"cover","frame":"photo","kenBurns":{"zoomTo":1.1}}],
-      "camera": {"zoom":1.0,"push":1.035}
+      "camera": {"shots":[{"shot":"wide","at":0,"move":0.6},{"shot":"twoShot","at":1.5,"move":1.0},{"shot":"closeUp","target":"alex","at":4.0,"move":1.2},{"shot":"face","target":"alex","at":7.5,"move":1.4}]}
     }
   ]
 }

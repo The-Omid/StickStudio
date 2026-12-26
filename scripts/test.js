@@ -35,6 +35,8 @@ const contacts = video.rig.contacts;
 const constraints = video.rig.constraints;
 const poseLib = video.rig.pose;
 const actorLib = video.rig.actor;
+const camPlan = require(path.join(root, 'src/video/camera-plan'));
+const camLib = require(path.join(root, 'src/video/draw/camera'));
 const frameMetrics = video.review.frameMetrics;
 const direction = video.review.direction;
 const sanitize = video.review.sanitizeText;
@@ -219,6 +221,38 @@ async function main() {
     assert.strictEqual(actorLib.evaluateActor(actor, 6.4).expression, 'surprised');
     const solved = actorLib.evaluateActor(actor, 4.5).solved;
     for (const k of Object.keys(solved.joints)) assert.ok(isFinite(solved.joints[k].x) && isFinite(solved.joints[k].y), 'joint ' + k);
+  });
+
+  await test('camera: shot presets frame faces, project actors and enforce speed/framing', () => {
+    const script = { title: 'Camera', locale: 'en', mode: 'dialogue', features: { bubbles: true, captions: false, popups: false }, scenes: [{
+      id: 's01', setting: 'park', duration: 6,
+      actors: [{ id: 'alex', name: 'Alex', x: 560, y: 760, facing: 1, visible: true, expression: 'focused' }],
+      actions: [
+        { actor: 'alex', action: 'gesture', at: 0.2, dur: 1.0, params: { style: 'open' } },
+        { actor: 'alex', action: 'reflect', at: 1.4, dur: 1.2 },
+        { actor: 'alex', action: 'smile', at: 2.8, dur: 1.0 },
+        { actor: 'alex', action: 'nod', at: 4.0, dur: 0.8 }
+      ],
+      dialogue: [{ actor: 'alex', text: 'This close-up check keeps the head clear.', at: 0.6, dur: 3.4, style: 'box' }],
+      camera: { shots: [{ shot: 'wide', at: 0, move: 0.5 }, { shot: 'closeUp', target: 'alex', at: 1.0, move: 1.2 }, { shot: 'face', target: 'alex', at: 3.2, move: 1.2 }] }
+    }] };
+    const brief = { title: 'Camera', locale: 'en', durationSec: 6, fps: 30, resolution: { width: 1920, height: 1080 }, theme: 'midnight-glass', mode: 'dialogue', features: { bubbles: true }, approved: true, autoMode: true };
+    const res = planner.planDirectorProject(brief, script, {});
+    assert.strictEqual(res.validation.ok, true, JSON.stringify(res.validation.errors.slice(0, 4)));
+    assert.strictEqual(res.validation.checks.camera.ok, true);
+    assert.strictEqual(res.scenes[0].camera.shots.length, 3);
+    const compiled = res.compiled[0];
+    const states = compiled.actors.map((a) => actorLib.evaluateActor(a, 2.3));
+    const cam = camLib.evaluateCamera(compiled.camera, 2.3, { width: 1920, height: 1080, duration: 6, actorStates: states });
+    assert.ok(cam.zoom > 2.2 && cam.zoom < 3.2, 'close-up zoom ' + cam.zoom);
+    const head = camPlan.projectPoint(cam, states[0].solved.head, 1920, 1080);
+    assert.ok(head.x > 500 && head.x < 1400 && head.y > 250 && head.y < 700, 'projected head ' + JSON.stringify(head));
+    // Too-fast camera move is rejected by the camera gate.
+    const fast = util.clone(script);
+    fast.scenes[0].camera.shots[2].move = 0.2;
+    const fastRes = planner.planDirectorProject(brief, fast, {});
+    assert.strictEqual(fastRes.validation.ok, false);
+    assert.ok(fastRes.validation.errors.some((e) => e.code === 'camera_too_fast'));
   });
 
   await test('dsl: rejects audio/code/unknown actions; detects and repairs repeated gestures', () => {

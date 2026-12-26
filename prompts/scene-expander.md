@@ -13,6 +13,7 @@ SceneSpec fields:
 - presentation: [{id,type,at,dur?,...type-specific fields}]
 - dialogue: [{id,actor,text,at,end,lang:'en|fa|both',style:'cloud|round|speech|thought'}]
 - assets: [{id,file:'assets/...',alt}]
+- camera: {start,keyframes} or {shots:[{shot:"wide|medium|mediumCloseUp|closeUp|face|extremeCloseUp|twoShot|group|overShoulder|custom", target, at, move, follow, zoom?, x?, y?}]}
 - transitionIn/Out: {type:"cut|fade|wipe|matchCut|pushMatch|carry",dur}
 
 Hard rules:

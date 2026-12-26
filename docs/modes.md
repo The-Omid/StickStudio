@@ -37,6 +37,7 @@ Flags override per project/scene: `--mode`, `--captions/--no-captions`, `--popup
 - Movement uses a central speed contract (`movement.js`) with constant-velocity travel and compile/validate caps; overlapping same-actor actions are normalized so nothing snaps.
 - Titles use contrast-safe ink (pure white on dark themes, including the Persian top label); captions are centered in their box for both EN and FA.
 - Custom fonts in `assets/fonts/custom/` can be referenced by name at scene or element level (`font`); see `docs/usage-guide.md`.
+- Camera shots (`scene.camera.shots`): wide/medium/close-up/face/two-shot/group with targets, smooth transitions and validation; captions/titles/pop-ups/speech boxes stay crisp screen-space and collision-checked while world/backdrop move. Studio + CLI/API editing supported.
 - `validate.js` samples the timeline and reports `layout_overlap` errors (presentation–presentation, presentation–caption, presentation–bubble, bubble–bubble, bubble–caption, bubble–other actor, presentation–actor with significant overlap; prop–prop warnings). Compile resolves layout before validation; manual edits set `lockedLayout` to preserve intentional placement.
 - Studio and `scene-edit` let humans nudge/delete elements while keeping validation active.
 

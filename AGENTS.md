@@ -4,9 +4,10 @@ Project-level guide for AI agents and contributors.
 
 ## Read first
 1. `README.md` — product overview, previews, quick commands.
-2. `skills/stickstudio-maintainer/SKILL.md` — **required context** for any change/update to this repo (architecture, invariants, recipes, pitfalls, verification).
-3. `skills/stickstudio/SKILL.md` — self-contained production skill (modes, intake, clarification, narration-first, scene tools, assets, studio, sample prompt).
-4. `docs/architecture.md`, `docs/design.md`, `docs/quality.md`, `docs/api.md`, `docs/modes.md`, `docs/agent-tools.md`, `docs/studio.md`.
+2. `ROADMAP.md` — research, system review, roadmap, rejected directions and design decisions.
+3. `skills/stickstudio-maintainer/SKILL.md` — **required context** for any change/update to this repo (architecture, invariants, recipes, pitfalls, verification).
+4. `skills/stickstudio/SKILL.md` — self-contained production skill (modes, intake, clarification, narration-first, scene tools, assets, studio, sample prompt).
+5. `docs/architecture.md`, `docs/design.md`, `docs/quality.md`, `docs/api.md`, `docs/modes.md`, `docs/agent-tools.md`, `docs/studio.md`.
 
 ## Non-negotiable invariants
 - **Silent film only**: no audio/music/SFX/voice/TTS; final MP4 is `-an` and ffprobe-verified to have 0 audio streams. Metadata `"audio": false`, `"voice_over": false`.
@@ -15,6 +16,7 @@ Project-level guide for AI agents and contributors.
 - **Movement contract**: walk/run/sneak speeds live in `src/video/movement.js`; travel is constant velocity, compile caps too-fast durations and normalizes overlapping actor actions, validation fails `movement_too_fast`. Never re-introduce easing on root travel or overlapping same-actor actions.
 - **Theme vs setting**: daytime outdoor settings use a daylight palette independent of theme; `timeOfDay:'night'` restores night. Titles use contrast-safe ink (white on dark, including Persian chrome); captions are centered inside their box with bidi order preserved.
 - **Custom fonts**: `assets/fonts/custom/` is scanned/registered in Node; studio reads `/api/fonts`; `scene.font` propagates to elements; `text.fontString` sanitizes the name. Keep `custom-fonts.js` Node-only (skipped in browser bundle).
+- **Camera**: `src/video/camera-plan.js` owns shot presets/framing (screen-pixel goals), projection and speed caps; `draw/camera.js` evaluates legacy keyframes or `camera.shots`. World/backdrop transform under camera; captions/titles/pop-ups/speech boxes stay screen-space. Layout/validation must project actors via the camera; bubbles use projected heads and stay above/beside them with tails outside the head halo. Gates: `camera_invalid`, `camera_too_fast` (zoom ≤4/s, pan ≤2400 px/s), `camera_subject_offscreen`; save auto-stretches too-fast moves. Studio camera shot cards + `scene-edit --op shot-add/update/delete`.
 - **No image/video generation models, no paid APIs**: visuals are procedural Canvas2D; only an optional text-only LLM returns JSON data.
 - **LLM produces data, never code**: no eval/dynamic code/shell. Audio/code/SVG-script fields are rejected in `scene/dsl.js` and `sanitize-text.js`.
 - **Deterministic**: same `SceneSpec` + theme + locale + time = same frame. No `Math.random` in rendering; use `util.rng(seed)`.

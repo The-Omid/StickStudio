@@ -24,6 +24,10 @@
       "ok": true,
       "scenes": 2
     },
+    "camera": {
+      "ok": true,
+      "scenes": 2
+    },
     "text": {
       "ok": true,
       "scenes": 2
@@ -124,6 +128,12 @@
           "ok": true,
           "errors": 0
         },
+        "camera": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "shots": 3
+        },
         "text": {
           "ok": true,
           "errors": 0
@@ -210,6 +220,12 @@
         "movement": {
           "ok": true,
           "errors": 0
+        },
+        "camera": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -500,6 +516,6 @@
     "targetSec": 16,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-25T22:19:50.462Z"
+    "generatedAt": "2026-12-26T00:21:16.300Z"
   }
 }

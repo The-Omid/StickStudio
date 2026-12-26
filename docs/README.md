@@ -2,6 +2,7 @@
 
 Short, canonical docs. One purpose per file; link instead of duplicating.
 
+- [Roadmap & research](../ROADMAP.md) — sources studied, system review, implemented roadmap, rejected directions.
 - [`usage-guide.md`](usage-guide.md) — ordered guide from the studio UI to CLI, narration, DirectorScript/agent skill, assets, custom fonts and release.
 - [`quickstart.md`](quickstart.md) — install → doctor → create → preview → full render.
 - [`concepts.md`](concepts.md) — brief, chapter, scene, beat, action, locale, theme, reading clock.

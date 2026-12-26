@@ -10,7 +10,7 @@ Ask only for missing information, in this order. Never re-ask what the user or s
 6. **Cast and setting** — Who appears (one/two/more characters, roles), where (park, office/computer, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, kitchen, hospital, transit), and which 1–3 simple props define it. Default: one lead character, `stage`/`room`, no extra props beyond location defaults.
 7. **Dialogue lines** — Only in dialogue mode (or if the user wants characters to speak). Ask for exact lines and order, or "auto" to alternate speakers using provided content. Never invent quotes in narration-first mode.
 8. **On-screen text** — Captions? Pop-ups/cards? Bubbles? Large pop-styled text? Default: none except mode defaults (dialogue bubbles only; presentation pop-ups/captions). Text content must come from the user or the approved script.
-9. **Look and assets** — Theme (`midnight-glass`, `ink-paper`, `signal-pop`), optional image/assets (only if the user wants them), optional custom font name from `assets/fonts/custom/`. Never require internet.
+9. **Look, camera and assets** — Theme (`midnight-glass`, `ink-paper`, `signal-pop`), desired camera shots (wide/medium/close-up/face/two-shot), optional image/assets (only if the user wants them), optional custom font name from `assets/fonts/custom/`. Never require internet.
 10. **Confirmation** — Print one compact block: title, input type, mode, language, duration, cast, setting, requested on-screen text, theme, assets. Ask to confirm; then produce.
 
 ## Auto assumptions (record them, don't hide them)

@@ -1,8 +1,8 @@
 # StickStudio
 
-**Silent, story-first animation from a prompt, a narration, or a scene script.** Procedural Canvas2D characters and props, minimal modern design, 1920×1080 at 30 fps, English + Persian RTL, zero audio, zero image/video generation models, zero paid APIs.
+**Silent, story-first animation from a prompt, a narration, or a scene script.** Procedural Canvas2D characters, props and cinematography; minimal modern design; 1920×1080 at 30 fps; English + Persian RTL; custom fonts; zero audio, zero image/video generation models, zero paid APIs.
 
-[Repo](https://github.com/The-Omid/StickStudio) · [Usage Guide](docs/usage-guide.md) · [Modes](docs/modes.md) · [Agent Tools](docs/agent-tools.md) · [Studio](docs/studio.md) · [Production Skill](skills/stickstudio/SKILL.md) · [Docs](docs/README.md) · [MIT](LICENSE)
+[Repo](https://github.com/The-Omid/StickStudio) · [Usage Guide](docs/usage-guide.md) · [Roadmap & Research](ROADMAP.md) · [Modes](docs/modes.md) · [Agent Tools](docs/agent-tools.md) · [Studio](docs/studio.md) · [Production Skill](skills/stickstudio/SKILL.md) · [Docs](docs/README.md) · [MIT](LICENSE)
 
 ---
 
@@ -11,12 +11,12 @@
 | **Pure animation** — no text, day park + office | **Dialogue** — minimal speech boxes, emotions, image processing | **Explainer** — situational story, props carry meaning |
 |:---:|:---:|:---:|
 | [![Pure animation preview](docs/previews/example-animation-en.jpg)](projects/example-animation-en/output/preview.mp4) | [![Dialogue preview](docs/previews/example-agent-en.jpg)](projects/example-agent-en/output/preview.mp4) | [![Explainer preview](docs/previews/example-explainer-en.jpg)](projects/example-explainer-en/output/preview.mp4) |
-| **Animation** · 16 s · [▶ Watch](projects/example-animation-en/output/preview.mp4) · [Review](projects/example-animation-en/review/preview-review.html) | **Dialogue** · 20 s · [▶ Watch](projects/example-agent-en/output/preview.mp4) · [Review](projects/example-agent-en/review/preview-review.html) | **Explainer** · 18 s · [▶ Watch](projects/example-explainer-en/output/preview.mp4) · [Review](projects/example-explainer-en/review/preview-review.html) |
+| **Animation + camera** · 16 s · [▶ Watch](projects/example-animation-en/output/preview.mp4) · [Review](projects/example-animation-en/review/preview-review.html) | **Dialogue + camera** · 20 s · [▶ Watch](projects/example-agent-en/output/preview.mp4) · [Review](projects/example-agent-en/review/preview-review.html) | **Explainer + camera** · 18 s · [▶ Watch](projects/example-explainer-en/output/preview.mp4) · [Review](projects/example-explainer-en/review/preview-review.html) |
 
 | **Narration-first (فارسی)** — verbatim RTL captions + source headings | **Presentation (EN)** — pop-ups + captions | **Presentation (فارسی)** — RTL white top title |
 |:---:|:---:|:---:|
 | [![Narration-first Persian preview](docs/previews/example-agent-fa.jpg)](projects/example-agent-fa/output/preview.mp4) | [![Presentation EN preview](docs/previews/example-preview-en.jpg)](projects/example-preview-en/output/preview.mp4) | [![Presentation FA preview](docs/previews/example-preview-fa.jpg)](projects/example-preview-fa/output/preview.mp4) |
-| **Narration-first FA** · 24 s · [▶ Watch](projects/example-agent-fa/output/preview.mp4) · [Review](projects/example-agent-fa/review/preview-review.html) | **Presentation EN** · 20 s · [▶ Watch](projects/example-preview-en/output/preview.mp4) · [Review](projects/example-preview-en/review/preview-review.html) | **Presentation FA** · 20 s · [▶ Watch](projects/example-preview-fa/output/preview.mp4) · [Review](projects/example-preview-fa/review/preview-review.html) |
+| **Narration-first FA** · 24 s · camera grammar · [▶ Watch](projects/example-agent-fa/output/preview.mp4) · [Review](projects/example-agent-fa/review/preview-review.html) | **Presentation EN** · 20 s · [▶ Watch](projects/example-preview-en/output/preview.mp4) · [Review](projects/example-preview-en/review/preview-review.html) | **Presentation FA** · 20 s · [▶ Watch](projects/example-preview-fa/output/preview.mp4) · [Review](projects/example-preview-fa/review/preview-review.html) |
 
 | **Context guide (EN)** — 418 s bilingual guide | **Context guide (فارسی)** — same guide, RTL | **Themes** — 3 complete StylePacks |
 |:---:|:---:|:---:|
@@ -30,10 +30,11 @@ Posters are generated from the actual compiled preview scenes with `npm run post
 ## What is new and different
 
 - **Nothing appears unless you ask.** Four user-controlled modes: **animation** (pure visuals), **dialogue** (minimal speech boxes above speakers), **explainer** (situational story), **presentation** (captions + pop-ups explicitly requested). No invented facts, quotes, captions or titles. If animation-mode text is requested it is large, outlined, pop-styled and collision-free.
+- **Cinematography — camera as a first-class animation tool.** Add `camera.shots` to direct `wide`, `medium`, `mediumCloseUp`, `closeUp`, `face`, `extremeCloseUp`, `twoShot`, `group`, `overShoulder` or `custom` shots with actor targets, following, smooth speed-validated transitions and face-preserving framing. The world and backdrop move under the camera while captions, titles, pop-ups and speech boxes stay crisp in screen space and collision-checked against the projected actors. Edit shots in the studio, CLI/API or DirectorScript; narration adds a light medium → close-up shot grammar.
 - **Smooth, managed movement.** One movement contract (`src/video/movement.js`) controls walk/run/sneak speeds; compile caps too-fast travel, removes overlapping actor actions and validation rejects teleporting or uneven speed. No more rushing in and stalling.
 - **Plain, readable characters.** Simple capsule stickmen with expressive faces, speaking mouths and clean silhouettes — no scarf/cape or extra collar accessories. Grief, joy, fear, hope, determination and more are expressed through pose and face.
 - **Minimal speech boxes.** Cloud bubbles were replaced by crisp cut-corner boxes with a slim tail that always stops above the speaker's head — never covering the face.
-- **Collision-free in motion.** A deterministic layout engine samples characters along their moving paths and places pop-ups, captions, speech boxes, props and images together. Validation samples densely and fails overlaps across every pair.
+- **Collision-free in motion.** A deterministic layout engine samples characters along their moving paths and camera-projected positions and places pop-ups, captions, speech boxes, props and images together. Validation samples densely and fails overlaps across every pair, including speech-box tails crossing the speaker's head.
 - **Themes never override the scene.** Outdoor daytime locations (park, beach, forest, mountain, street) use a bright daylight look even under dark themes; `timeOfDay: "night"` restores night. Titles are contrast-safe in every theme — pure white on dark backgrounds, including Persian top labels.
 - **Centered, intelligent subtitles.** Persian and English captions are centered inside their minimal reading box, keep correct RTL/LTR bidi order (punctuation at sentence end), and shrink/fit intelligently.
 - **One shape language.** Cards, captions, speech boxes, badges and image frames share a modern cut-corner panel geometry (`panelPath`) instead of generic rounded rectangles.
@@ -85,6 +86,22 @@ Requirements: Node ≥18, `ffmpeg` + `ffprobe`. The new step-by-step guide is [`
 
 Override per project: `--captions/--no-captions`, `--popups/--no-popups`, `--bubbles/--no-bubbles`, `--text/--no-text`. Details: [`docs/modes.md`](docs/modes.md).
 
+## Camera in 30 seconds
+
+```json
+"camera": { "shots": [
+  { "shot": "wide", "at": 0, "move": 0.6 },
+  { "shot": "twoShot", "at": 1.5, "move": 1.0 },
+  { "shot": "closeUp", "target": "alex", "at": 4.0, "move": 1.2 },
+  { "shot": "face", "target": "alex", "at": 7.5, "move": 1.4 }
+] }
+```
+
+- Presets frame in screen pixels so faces stay clear in close shots; headroom keeps speech boxes readable.
+- `target` can be an actor id, two actors, `"all"`, or `{x, y}`; `follow` tracks movement; `move` controls smooth transitions.
+- Captions, titles, pop-ups and speech boxes never zoom; they are projected, centered and collision-checked in screen space. Speech boxes sit above or beside the projected head, never covering it.
+- Drive it from the studio (Elements → Camera shots), CLI (`scene-edit --op '{"op":"shot-add",...}'`), DirectorScript, or `SceneBuilder.shot()`. Full reference: [`skills/stickstudio/references/camera.md`](skills/stickstudio/references/camera.md).
+
 ## Custom fonts in 30 seconds
 
 ```bash
@@ -96,14 +113,19 @@ Or set `"font": "MyFont"` in a DirectorScript scene, or pick it in the studio's 
 
 ## Studio for human edits
 
-`npm run start` → `/studio`: open any project, preview live with the shared renderer, edit text/bubbles/pop-ups/images/props/actors, nudge/delete/add elements, choose custom fonts, change project settings, and render preview or full film. Saves auto-repair timing, layout and textless state; preview/render auto-save dirty edits first. Details: [`docs/studio.md`](docs/studio.md).
+`npm run start` → `/studio`: open any project, preview live with the shared renderer, edit text/bubbles/pop-ups/images/props/actors, direct camera shots (shot type, target, timing, move, follow, View), choose custom fonts, change project settings, and render preview or full film. Saves auto-repair timing, layout and textless state; preview/render auto-save dirty edits first. Details: [`docs/studio.md`](docs/studio.md).
 
 ## Skill for agents
 
 Point an agent at [`skills/stickstudio/SKILL.md`](skills/stickstudio/SKILL.md). It includes an ordered intake flow, automatic clarification gate, narration-first rules, agent scene tools, design and RTL rules, optional assets, custom fonts, studio usage, and an attached sample scenario/prompt at [`skills/stickstudio/assets/sample-prompt.md`](skills/stickstudio/assets/sample-prompt.md), plus runnable JSON/Markdown/image examples.
 
+## Research & roadmap
+
+[`ROADMAP.md`](ROADMAP.md) records the research sources (Awesome-Code2Video, Code2Video, Manimator, ManimAgent, FilmAgent, FilmFlow, CinemaTraj, Motion Canvas, Animated Drawings, Rive, UAX #9/HarfBuzz), the full system review, the implemented vs future roadmap, and rejected directions (heavy runtimes, executable-code pipelines, VLM critics, audio/TTS, automatic web fetching). No third-party code was copied and no runtime dependencies were added.
+
 ## Docs
 
+- [Roadmap & Research](ROADMAP.md) — sources, review, roadmap, rejected ideas
 - [Usage Guide](docs/usage-guide.md) — simplest to most advanced, all capabilities
 - [Quickstart](docs/quickstart.md) · [Concepts](docs/concepts.md) · [Modes](docs/modes.md) · [Agent Tools](docs/agent-tools.md) · [Studio](docs/studio.md)
 - [API](docs/api.md) · [Context Guide](docs/context-guide.md) · [Design](docs/design.md) · [Architecture](docs/architecture.md) · [Quality](docs/quality.md)

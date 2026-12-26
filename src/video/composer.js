@@ -9,6 +9,7 @@ const propsReg = require('./registry/props');
 const locations = require('./locations');
 const sanitize = require('./review/sanitize-text');
 const movement = require('./movement');
+const cameraPlan = require('./camera-plan');
 const dsl = require('./scene/dsl');
 
 const W = 1920;
@@ -428,6 +429,31 @@ class SceneBuilder {
     return this;
   }
 
+  shot(shotType, target, options) {
+    const o = options || {};
+    if (!this.cameraSpec || typeof this.cameraSpec !== 'object') this.cameraSpec = {};
+    if (!Array.isArray(this.cameraSpec.shots)) this.cameraSpec.shots = [];
+    const shot = Object.assign({
+      id: 'shot-' + (this.cameraSpec.shots.length + 1),
+      shot: shotType || 'medium',
+      target: target === undefined ? null : target,
+      at: asNumber(o.at, 0),
+      move: o.move === undefined ? undefined : asNumber(o.move, 1.35)
+    }, o);
+    shot.shot = shotType || shot.shot || 'medium';
+    shot.id = o.id || ('shot-' + (this.cameraSpec.shots.length + 1));
+    if (shot.move === undefined) delete shot.move;
+    this.cameraSpec.shots.push(shot);
+    return this;
+  }
+
+  shots(list) {
+    if (!Array.isArray(list)) return this;
+    if (!this.cameraSpec || typeof this.cameraSpec !== 'object') this.cameraSpec = {};
+    this.cameraSpec.shots = list.map((s, i) => (typeof s === 'string' ? { id: 'shot-' + (i + 1), shot: s } : Object.assign({ id: 'shot-' + (i + 1) }, s)));
+    return this;
+  }
+
   focus(target, options) {
     const o = options || {};
     this.beats.push({
@@ -540,6 +566,12 @@ class SceneBuilder {
 
   _buildCamera(duration) {
     const spec = this.cameraSpec || {};
+    if (Array.isArray(spec.shots) && spec.shots.length) {
+      const out = { start: Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, spec.start || {}), shots: cameraPlan.normalizeShots(spec.shots, duration) };
+      if (spec.shake) out.shake = { amount: asNumber(spec.shake, 4) || 4, seed: this.seed };
+      if (spec.auto === false) out.auto = false;
+      return out;
+    }
     if (spec.start || spec.keyframes || spec.keys) {
       return { start: Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, spec.start || {}), keyframes: spec.keyframes || spec.keys || [] };
     }
@@ -772,6 +804,7 @@ function buildSceneFromSpec(spec, options) {
   for (const img of s.images || []) builder.addImage(img);
 
   if (s.camera) builder.camera(s.camera);
+  if (s.shots && !(s.camera && s.camera.shots)) builder.shots(s.shots);
   if (s.focus) {
     if (Array.isArray(s.focus)) for (const f of s.focus) builder.focus(f.target, f);
     else builder.focus(s.focus.target || s.focus, s.focus);
@@ -898,7 +931,7 @@ const TOOLS = {
   image: 'SceneBuilder.addImage({asset,at,dur,x,y,w,h,fit:"cover|contain",filter:{grayscale,sepia,brightness,contrast,saturate,blur,hue},duotone,tint,frame:"polaroid|photo|none",shape:"rounded|circle|arch|rect",kenBurns:{zoomFrom,zoomTo,panX,panY},caption,topText,bottomText,label,reveal}) — image/asset with cinematic processing.',
   asset: 'SceneBuilder.addAsset({id,file,alt,source,license,creator}) — register a local downloaded image under project assets/ (no remote URL at render time).',
   effect: 'SceneBuilder.effect("confetti|flash|sparkles|particles|speedLines|impact|glow", {at,dur,...}) — visual accent.',
-  camera: 'SceneBuilder.camera({zoom,push,panX,panY,shake}) / .focus(target,{at,zoom}) — camera movement.',
+  camera: 'SceneBuilder.camera({zoom,push,panX,panY,shake,shots}) / .shot(type,target,{at,move,zoom,follow,offsetX,offsetY}) / .shots([...]) / .focus(target,{at,zoom}). Shot presets: wide (full stage), medium, mediumCloseUp (waist-up), closeUp (head+shoulders, readable face), face (tight face close-up with headroom), extremeCloseUp, twoShot (two actors), group (all actors), overShoulder, custom {x,y,zoom}. target: actor id, array of ids, "all", or {x,y}. at = when the move starts; move = transition seconds (default 1.35, speed-validated); follow=true tracks the actor. Captions/titles/speech boxes stay crisp in screen space; the world/backdrop move under camera.',
   dialogue: 'dialogue:[{actor,text,at,dup? ,end,style}] or dialogue:[{actor,text}] — alternating conversation; bubbles are scheduled sequentially when at is omitted.',
   text: 'text:[{text,role,start,end,layout,emphasis,x,y}] — subtitles/captions.',
   assets: 'assets:[{id,file:"assets/photo.png",alt,source,license}] + images:[{asset,at,dur,frame,filter,kenBurns}] — downloaded/local imagery.',

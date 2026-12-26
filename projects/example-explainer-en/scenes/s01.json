@@ -32,20 +32,16 @@
       "y": 540,
       "zoom": 1
     },
-    "keyframes": [
+    "shots": [
       {
-        "at": 0,
-        "x": 960,
-        "y": 540,
-        "zoom": 1,
-        "ease": "linear"
-      },
-      {
-        "at": 6,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.035,
-        "ease": "easeInOutSine"
+        "id": "shot-1",
+        "shot": "medium",
+        "at": 0.1,
+        "move": 0.7,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       }
     ]
   },

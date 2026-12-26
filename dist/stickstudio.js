@@ -1681,6 +1681,7 @@
       const frame = require('./render/frame');
       const bidi = require('./bidi');
       const layout = require('./layout');
+      const cameraPlan = require('./camera-plan');
       const modes = require('./modes');
       const locations = require('./locations');
       const composer = require('./composer');
@@ -1690,10 +1691,341 @@
       module.exports = {
         version: '2.0.0',
         util, i18n, text, theme, schema, timing, continuity, validate, planner, story, context, registry, rig, draw, scene, review, wizard,
-        bidi, layout, modes, locations, composer, narration,
+        bidi, layout, cameraPlan, modes, locations, composer, narration,
         render: { frame, evaluateCamera: draw.camera.evaluateCamera, renderSceneFrame: frame.renderSceneFrame, drawStaticBackdrop: frame.drawStaticBackdrop },
         compileScene: scene.compile.compileScene,
         compileScenes: scene.compile.compileScenes
+      };
+    },
+
+    "src/video/camera-plan": function (module, exports, require) {
+      'use strict';
+
+      const util = require('./util');
+
+      // Cinematography presets. Framing is expressed in screen pixels where possible
+      // so faces stay readable and expressions clear at every zoom level; the camera
+      // only transforms the world layer (characters/props/backdrop) while captions,
+      // titles, speech boxes and pop-ups stay in crisp screen space.
+      const SHOT_ALIASES = {
+        wide: 'wide', establishing: 'wide', extremeWide: 'wide', stage: 'wide',
+        medium: 'medium', ms: 'medium',
+        mediumCloseUp: 'mediumCloseUp', mediumCloseup: 'mediumCloseUp', mcu: 'mediumCloseUp',
+        closeUp: 'closeUp', closeup: 'closeUp', close: 'closeUp', cu: 'closeUp',
+        face: 'face', faceCloseUp: 'face', closeFace: 'face',
+        extremeCloseUp: 'extremeCloseUp', extremeCloseup: 'extremeCloseUp', ecu: 'extremeCloseUp',
+        twoShot: 'twoShot', twoshot: 'twoShot', pair: 'twoShot',
+        group: 'group', all: 'group', ensemble: 'group',
+        overShoulder: 'overShoulder', ots: 'overShoulder',
+        custom: 'custom'
+      };
+
+      const SHOT_PRESETS = {
+        wide: { description: 'Full stage; characters small, environment visible.' },
+        medium: { description: 'Head to feet with headroom for speech boxes.' },
+        mediumCloseUp: { description: 'Waist-up; clear face, shoulders and hands.' },
+        closeUp: { description: 'Head and shoulders; expressions remain readable.' },
+        face: { description: 'Tight face close-up with safe headroom above.' },
+        extremeCloseUp: { description: 'Very tight face detail for emotional beats.' },
+        twoShot: { description: 'Frames two characters together, balanced on stage.' },
+        group: { description: 'Frames all visible characters together.' },
+        overShoulder: { description: 'Close framing offset toward a subject.' },
+        custom: { description: 'Explicit x/y/zoom.' }
+      };
+
+      const CAMERA = {
+        minZoom: 0.85,
+        maxZoom: 5.5,
+        defaultMove: 1.35,
+        maxZoomRate: 4.0, // zoom units per second
+        maxPanSpeed: 2400, // world pixels per second
+        safeTop: 96,
+        safeBottom: 96
+      };
+
+      function normalizeShotType(raw) {
+        const key = String(raw || 'medium').trim();
+        if (SHOT_ALIASES[key]) return SHOT_ALIASES[key];
+        const lower = key.toLowerCase();
+        for (const k of Object.keys(SHOT_ALIASES)) {
+          if (k.toLowerCase() === lower) return SHOT_ALIASES[k];
+        }
+        return 'medium';
+      }
+
+      function asNum(v, fallback) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function normalizeShot(raw, index, duration) {
+        const s = typeof raw === 'string' ? { shot: raw } : Object.assign({}, raw || {});
+        const shot = normalizeShotType(s.shot || s.type || s.preset || s.name || 'medium');
+        let target = s.target !== undefined ? s.target : (s.actor !== undefined ? s.actor : (s.subject !== undefined ? s.subject : null));
+        if (typeof target === 'string' && /^stage$|^wide$|^scene$/i.test(target)) target = null;
+        if (target && typeof target === 'string' && target.includes(',')) target = target.split(',').map((x) => x.trim()).filter(Boolean);
+        const at = Math.max(0, asNum(s.at, 0));
+        const move = Math.max(0.28, asNum(s.move !== undefined ? s.move : s.transition, CAMERA.defaultMove));
+        const out = {
+          id: s.id || ('shot-' + (index + 1)),
+          shot, at: Math.round(at * 1000) / 1000,
+          move: Math.round(move * 1000) / 1000,
+          target,
+          follow: s.follow === undefined ? true : Boolean(s.follow),
+          ease: s.ease || 'easeInOutSine',
+          normalized: true
+        };
+        if (s.zoom !== undefined && Number.isFinite(Number(s.zoom))) out.zoom = util.clamp(Number(s.zoom), CAMERA.minZoom, CAMERA.maxZoom);
+        if (s.x !== undefined && Number.isFinite(Number(s.x))) out.x = Number(s.x);
+        if (s.y !== undefined && Number.isFinite(Number(s.y))) out.y = Number(s.y);
+        if (s.push !== undefined && Number.isFinite(Number(s.push))) out.push = util.clamp(Number(s.push), 0.8, 1.12);
+        if (s.offsetX !== undefined && Number.isFinite(Number(s.offsetX))) out.offsetX = Number(s.offsetX);
+        if (s.offsetY !== undefined && Number.isFinite(Number(s.offsetY))) out.offsetY = Number(s.offsetY);
+        if (s.hold !== undefined) out.hold = asNum(s.hold, move);
+        return out;
+      }
+
+      function normalizeShots(shots, duration) {
+        if (!Array.isArray(shots) || !shots.length) return [];
+        const out = shots.map((s, i) => (s && s.normalized ? s : normalizeShot(s, i, duration)));
+        out.sort((a, b) => a.at - b.at || String(a.id).localeCompare(String(b.id)));
+        // Clamp transition duration so it doesn't run past the next shot start.
+        for (let i = 0; i < out.length; i++) {
+          if (i + 1 < out.length) {
+            const gap = out[i + 1].at - out[i].at;
+            if (gap > 0.05 && out[i + 1].move > gap) out[i + 1].move = Math.max(0.28, Math.round((gap - 0.02) * 1000) / 1000);
+          }
+        }
+        return out;
+      }
+
+      function actorInfo(st) {
+        const h = st.height || 360;
+        const solvedHead = st.solved && st.solved.head;
+        const headR = solvedHead && solvedHead.r ? solvedHead.r : h * 0.105;
+        const head = solvedHead && solvedHead.x !== undefined
+          ? { x: solvedHead.x, y: solvedHead.y }
+          : { x: st.x || 0, y: (st.y || 0) - h * 0.91 };
+        return { x: st.x || 0, y: st.y || 0, h, head, headR, top: head.y - headR, facing: st.facing || 1 };
+      }
+
+      function findActors(target, actorStates) {
+        const list = actorStates || [];
+        if (Array.isArray(target)) {
+          return target.map((id) => list.find((a) => a.id === id)).filter(Boolean);
+        }
+        if (target && typeof target === 'object' && target.x !== undefined) return [];
+        if (typeof target === 'string') {
+          const hit = list.find((a) => a.id === target);
+          return hit ? [hit] : [];
+        }
+        return [];
+      }
+
+      function framingForShot(shot, ctx) {
+        const W = ctx.width || 1920;
+        const H = ctx.height || 1080;
+        const states = ctx.actorStates || [];
+        const visible = states.filter((s) => s.visible !== false);
+        const pool = visible.length ? visible : states;
+        const targetActors = findActors(shot.target, pool);
+        const targetPoint = shot.target && typeof shot.target === 'object' && shot.target.x !== undefined ? shot.target : null;
+
+        const pick = (arr) => arr.length ? arr : pool.slice(0, 2);
+        let fr = { x: W / 2, y: H / 2, zoom: 1 };
+
+        const single = (st, mode) => {
+          const info = actorInfo(st);
+          if (mode === 'medium') {
+            const zoom = util.clamp(600 / (1.015 * info.h), 1.18, 1.9);
+            return { x: info.x, y: info.y - info.h * 0.34, zoom };
+          }
+          if (mode === 'mediumCloseUp') {
+            const zoom = util.clamp(700 / (1.015 * info.h), 1.6, 2.9);
+            return { x: info.x, y: info.head.y + info.h * 0.1, zoom };
+          }
+          if (mode === 'closeUp') {
+            const zoom = util.clamp(200 / (0.21 * info.h), 2.0, 3.4);
+            const targetScreenY = 430;
+            return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
+          }
+          if (mode === 'face') {
+            const zoom = util.clamp(300 / (0.21 * info.h), 3.0, 4.6);
+            const targetScreenY = 500;
+            return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
+          }
+          if (mode === 'extremeCloseUp') {
+            const zoom = util.clamp(380 / (0.21 * info.h), 3.6, 5.2);
+            const targetScreenY = 510;
+            return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
+          }
+          if (mode === 'overShoulder') {
+            const zoom = util.clamp(2.0 * (360 / info.h), 1.7, 2.8);
+            return { x: info.x + info.facing * info.h * 0.12, y: info.head.y + info.h * 0.16, zoom };
+          }
+          return { x: W / 2, y: H / 2, zoom: 1 };
+        };
+
+        if (shot.shot === 'wide') {
+          fr = { x: W / 2, y: H / 2, zoom: 1 };
+        } else if (shot.shot === 'twoShot') {
+          let arr = targetActors.length >= 2 ? targetActors.slice(0, 2) : pick(pool);
+          if (arr.length === 1) fr = single(arr[0], 'medium');
+          else if (arr.length >= 2) {
+            const i1 = actorInfo(arr[0]); const i2 = actorInfo(arr[1]);
+            const avgH = (i1.h + i2.h) / 2;
+            const span = Math.abs(i1.x - i2.x) + avgH * 0.96;
+            const zoom = util.clamp((W * 0.72) / Math.max(1, span), 1.0, 1.85);
+            fr = { x: (i1.x + i2.x) / 2, y: (i1.y + i2.y) / 2 - avgH * 0.40, zoom };
+          }
+        } else if (shot.shot === 'group') {
+          const arr = targetActors.length >= 2 ? targetActors : (pool.length ? pool : targetActors);
+          if (arr.length === 1) fr = single(arr[0], 'medium');
+          else if (arr.length >= 2) {
+            const infos = arr.map(actorInfo);
+            const xs = infos.map((i) => i.x);
+            const ys = infos.map((i) => i.y);
+            const avgH = infos.reduce((n, i) => n + i.h, 0) / infos.length;
+            const span = Math.max(...xs) - Math.min(...xs) + avgH * 1.0;
+            const zoom = util.clamp((W * 0.74) / Math.max(1, span), 1.0, 1.55);
+            fr = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - avgH * 0.40, zoom };
+          }
+        } else if (targetPoint) {
+          const zoom = shot.zoom !== undefined ? shot.zoom : 1.6;
+          fr = { x: targetPoint.x, y: targetPoint.y, zoom };
+        } else if (shot.shot === 'custom') {
+          fr = { x: shot.x !== undefined ? shot.x : W / 2, y: shot.y !== undefined ? shot.y : H / 2, zoom: shot.zoom !== undefined ? shot.zoom : 1 };
+        } else {
+          const st = targetActors[0] || pool[0];
+          if (st) fr = single(st, shot.shot);
+          else fr = { x: W / 2, y: H / 2, zoom: shot.shot === 'wide' ? 1 : 1.35 };
+        }
+
+        if (shot.x !== undefined) fr.x = shot.x;
+        if (shot.y !== undefined) fr.y = shot.y;
+        if (shot.zoom !== undefined) fr.zoom = shot.zoom;
+        if (shot.offsetX !== undefined) fr.x += shot.offsetX;
+        if (shot.offsetY !== undefined) fr.y += shot.offsetY;
+        fr.zoom = util.clamp(fr.zoom, CAMERA.minZoom, CAMERA.maxZoom);
+        return fr;
+      }
+
+      function clampCameraState(state, width, height) {
+        const W = width || 1920;
+        const H = height || 1080;
+        const zoom = util.clamp(state.zoom === undefined ? 1 : state.zoom, CAMERA.minZoom, CAMERA.maxZoom);
+        const halfW = W / (2 * zoom);
+        const halfH = H / (2 * zoom);
+        const x = halfW >= W / 2 ? W / 2 : util.clamp(state.x === undefined ? W / 2 : state.x, halfW, W - halfW);
+        const y = halfH >= H / 2 ? H / 2 : util.clamp(state.y === undefined ? H / 2 : state.y, halfH, H - halfH);
+        return { x, y, zoom };
+      }
+
+      function actorsAtFromOptions(options, fallback) {
+        const o = options || {};
+        if (typeof o.actorsAt === 'function') return o.actorsAt;
+        if (o.actorStates) return () => o.actorStates;
+        return () => fallback || [];
+      }
+
+      function shotFramingAt(shot, t, options) {
+        const o = options || {};
+        const width = o.width || 1920;
+        const height = o.height || 1080;
+        let states = o.actorStates || [];
+        if (shot.follow === false && shot.target) {
+          try { states = actorsAtFromOptions(o)(Math.max(0, shot.at)); } catch (e) { states = o.actorStates || []; }
+        }
+        return framingForShot(shot, { width, height, actorStates: states });
+      }
+
+      function evaluateShots(shotsInput, t, options) {
+        const o = options || {};
+        const W = o.width || 1920;
+        const H = o.height || 1080;
+        const duration = o.duration || 0;
+        const shots = normalizeShots(shotsInput, duration);
+        if (!shots.length) return null;
+        let idx = 0;
+        for (let i = 0; i < shots.length; i++) if (shots[i].at <= t) idx = i;
+        const curShot = shots[idx];
+        const cur = shotFramingAt(curShot, t, o);
+        if (idx === 0) {
+          if (curShot.at > 0.001 && t < curShot.at + curShot.move) {
+            const initial = o.camera && o.camera.start ? { x: o.camera.start.x, y: o.camera.start.y, zoom: o.camera.start.zoom || 1 } : { x: W / 2, y: H / 2, zoom: 1 };
+            const k = util.ease(curShot.ease || 'easeInOutSine', util.clamp01((t - curShot.at) / Math.max(0.001, curShot.move)));
+            return clampCameraState({ x: util.lerp(initial.x, cur.x, k), y: util.lerp(initial.y, cur.y, k), zoom: util.lerp(initial.zoom, cur.zoom, k) }, W, H);
+          }
+          return clampCameraState(cur, W, H);
+        }
+        const prevShot = shots[idx - 1];
+        const moveStart = curShot.at;
+        const moveEnd = curShot.at + Math.max(0.05, curShot.move);
+        if (t < moveEnd) {
+          const prev = shotFramingAt(prevShot, t, o);
+          const k = util.ease(curShot.ease || 'easeInOutSine', util.clamp01((t - moveStart) / Math.max(0.001, curShot.move)));
+          return clampCameraState({ x: util.lerp(prev.x, cur.x, k), y: util.lerp(prev.y, cur.y, k), zoom: util.lerp(prev.zoom, cur.zoom, k) }, W, H);
+        }
+        return clampCameraState(cur, W, H);
+      }
+
+      function projectPoint(cam, point, width, height) {
+        const W = width || 1920;
+        const H = height || 1080;
+        const z = cam && cam.zoom ? cam.zoom : 1;
+        return {
+          x: ((point.x || 0) - (cam ? cam.x : W / 2)) * z + W / 2,
+          y: ((point.y || 0) - (cam ? cam.y : H / 2)) * z + H / 2
+        };
+      }
+
+      function projectActorState(st, cam, width, height) {
+        const W = width || 1920;
+        const H = height || 1080;
+        const z = cam && cam.zoom ? cam.zoom : 1;
+        const out = Object.assign({}, st);
+        out.x = ((st.x || 0) - (cam ? cam.x : W / 2)) * z + W / 2;
+        out.y = ((st.y || 0) - (cam ? cam.y : H / 2)) * z + H / 2;
+        out.height = (st.height || 360) * z;
+        if (st.solved) {
+          const sh = st.solved.head;
+          if (sh) {
+            out.solved = Object.assign({}, st.solved, {
+              head: {
+                x: (sh.x - (cam ? cam.x : W / 2)) * z + W / 2,
+                y: (sh.y - (cam ? cam.y : H / 2)) * z + H / 2,
+                r: (sh.r || 0) * z
+              }
+            });
+          }
+        }
+        return out;
+      }
+
+      function shotSubjectBoxes(shot, options) {
+        const o = options || {};
+        const W = o.width || 1920;
+        const H = o.height || 1080;
+        if (shot.shot === 'wide' || shot.shot === 'custom' || !shot.target) return [];
+        const states = o.actorStates || [];
+        const targets = findActors(shot.target, states);
+        return targets.map((st) => {
+          const info = actorInfo(st);
+          return { id: st.id, x: info.x, y: info.y, height: info.h, head: info.head, headR: info.headR, facing: info.facing };
+        });
+      }
+
+      function cameraSpeedInfo(prev, cur, dt) {
+        if (!prev || !cur || dt <= 0) return { zoomRate: 0, panSpeed: 0 };
+        const zoomRate = Math.abs(cur.zoom - prev.zoom) / dt;
+        const panSpeed = Math.hypot(cur.x - prev.x, cur.y - prev.y) / dt;
+        return { zoomRate, panSpeed };
+      }
+
+      module.exports = {
+        SHOT_PRESETS, SHOT_ALIASES, CAMERA, normalizeShotType, normalizeShot, normalizeShots,
+        actorInfo, findActors, framingForShot, clampCameraState, evaluateShots, projectPoint,
+        projectActorState, shotSubjectBoxes, cameraSpeedInfo
       };
     },
 
@@ -1709,6 +2041,7 @@
       const locations = require('./locations');
       const sanitize = require('./review/sanitize-text');
       const movement = require('./movement');
+      const cameraPlan = require('./camera-plan');
       const dsl = require('./scene/dsl');
 
       const W = 1920;
@@ -2128,6 +2461,31 @@
           return this;
         }
 
+        shot(shotType, target, options) {
+          const o = options || {};
+          if (!this.cameraSpec || typeof this.cameraSpec !== 'object') this.cameraSpec = {};
+          if (!Array.isArray(this.cameraSpec.shots)) this.cameraSpec.shots = [];
+          const shot = Object.assign({
+            id: 'shot-' + (this.cameraSpec.shots.length + 1),
+            shot: shotType || 'medium',
+            target: target === undefined ? null : target,
+            at: asNumber(o.at, 0),
+            move: o.move === undefined ? undefined : asNumber(o.move, 1.35)
+          }, o);
+          shot.shot = shotType || shot.shot || 'medium';
+          shot.id = o.id || ('shot-' + (this.cameraSpec.shots.length + 1));
+          if (shot.move === undefined) delete shot.move;
+          this.cameraSpec.shots.push(shot);
+          return this;
+        }
+
+        shots(list) {
+          if (!Array.isArray(list)) return this;
+          if (!this.cameraSpec || typeof this.cameraSpec !== 'object') this.cameraSpec = {};
+          this.cameraSpec.shots = list.map((s, i) => (typeof s === 'string' ? { id: 'shot-' + (i + 1), shot: s } : Object.assign({ id: 'shot-' + (i + 1) }, s)));
+          return this;
+        }
+
         focus(target, options) {
           const o = options || {};
           this.beats.push({
@@ -2240,6 +2598,12 @@
 
         _buildCamera(duration) {
           const spec = this.cameraSpec || {};
+          if (Array.isArray(spec.shots) && spec.shots.length) {
+            const out = { start: Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, spec.start || {}), shots: cameraPlan.normalizeShots(spec.shots, duration) };
+            if (spec.shake) out.shake = { amount: asNumber(spec.shake, 4) || 4, seed: this.seed };
+            if (spec.auto === false) out.auto = false;
+            return out;
+          }
           if (spec.start || spec.keyframes || spec.keys) {
             return { start: Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, spec.start || {}), keyframes: spec.keyframes || spec.keys || [] };
           }
@@ -2472,6 +2836,7 @@
         for (const img of s.images || []) builder.addImage(img);
 
         if (s.camera) builder.camera(s.camera);
+        if (s.shots && !(s.camera && s.camera.shots)) builder.shots(s.shots);
         if (s.focus) {
           if (Array.isArray(s.focus)) for (const f of s.focus) builder.focus(f.target, f);
           else builder.focus(s.focus.target || s.focus, s.focus);
@@ -2598,7 +2963,7 @@
         image: 'SceneBuilder.addImage({asset,at,dur,x,y,w,h,fit:"cover|contain",filter:{grayscale,sepia,brightness,contrast,saturate,blur,hue},duotone,tint,frame:"polaroid|photo|none",shape:"rounded|circle|arch|rect",kenBurns:{zoomFrom,zoomTo,panX,panY},caption,topText,bottomText,label,reveal}) — image/asset with cinematic processing.',
         asset: 'SceneBuilder.addAsset({id,file,alt,source,license,creator}) — register a local downloaded image under project assets/ (no remote URL at render time).',
         effect: 'SceneBuilder.effect("confetti|flash|sparkles|particles|speedLines|impact|glow", {at,dur,...}) — visual accent.',
-        camera: 'SceneBuilder.camera({zoom,push,panX,panY,shake}) / .focus(target,{at,zoom}) — camera movement.',
+        camera: 'SceneBuilder.camera({zoom,push,panX,panY,shake,shots}) / .shot(type,target,{at,move,zoom,follow,offsetX,offsetY}) / .shots([...]) / .focus(target,{at,zoom}). Shot presets: wide (full stage), medium, mediumCloseUp (waist-up), closeUp (head+shoulders, readable face), face (tight face close-up with headroom), extremeCloseUp, twoShot (two actors), group (all actors), overShoulder, custom {x,y,zoom}. target: actor id, array of ids, "all", or {x,y}. at = when the move starts; move = transition seconds (default 1.35, speed-validated); follow=true tracks the actor. Captions/titles/speech boxes stay crisp in screen space; the world/backdrop move under camera.',
         dialogue: 'dialogue:[{actor,text,at,dup? ,end,style}] or dialogue:[{actor,text}] — alternating conversation; bubbles are scheduled sequentially when at is omitted.',
         text: 'text:[{text,role,start,end,layout,emphasis,x,y}] — subtitles/captions.',
         assets: 'assets:[{id,file:"assets/photo.png",alt,source,license}] + images:[{asset,at,dur,frame,filter,kenBurns}] — downloaded/local imagery.',
@@ -3468,12 +3833,13 @@
       const presentation = require('./presentation');
       const captions = require('./captions');
       const primitives = require('./primitives');
+      const cameraPlan = require('../camera-plan');
 
       function idOf(item) { return item.id || ''; }
 
       function bubbleStyle(bubble) {
-        // Minimal speech boxes are the only shipped style; old cloud/speech style
-        // names are accepted for data compatibility and mapped to the same box.
+        // Minimal cut-corner boxes are the only shipped speech-box style; legacy
+        // cloud/round/speech names are accepted for data compatibility.
         return 'box';
       }
 
@@ -3486,18 +3852,13 @@
         }).sort((a, b) => (a.at || 0) - (b.at || 0) || String(idOf(a)).localeCompare(String(idOf(b))));
       }
 
-      function bubbleFont(theme, bubble, locale) {
-        return textLib.fontString(theme, 'body', 32, locale, bubble.font || null);
-      }
-
       function fitBubbleText(ctx, text, bubble, theme, locale) {
         const size = typeof bubble.size === 'number' ? bubble.size : 32;
         const maxWidth = typeof bubble.maxWidth === 'number' ? bubble.maxWidth : Math.min(520, (theme.layout && theme.layout.width || 1920) * 0.28);
-        const fitted = textLib.fitText(ctx, text, {
+        return textLib.fitText(ctx, text, {
           theme, locale, role: 'explanation', fontSize: size, maxWidth, maxLines: bubble.maxLines || 4,
           minSize: Math.round(size * 0.68), lineHeight: 1.3, font: bubble.font || null
         });
-        return fitted;
       }
 
       function rectsOverlap(a, b, pad) {
@@ -3533,12 +3894,50 @@
         const head = sol && sol.head;
         const r = head && head.r ? head.r : speaker.height * 0.105;
         const hx = head && head.x !== undefined ? head.x : speaker.x;
-        const hy = head && head.y !== undefined ? head.y : speaker.y - speaker.height * 0.86;
-        const top = hy - r;
-        return { x: hx, y: hy, r, top };
+        const hy = head && head.y !== undefined ? head.y : speaker.y - speaker.height * 0.91;
+        return { x: hx, y: hy, r, top: hy - r };
       }
 
-      function layoutBubbles(ctx, compiled, t, theme, locale, dims, cache, actorStates) {
+      function tailForBox(box, head, placement) {
+        if (placement === 'above') {
+          const tip = { x: util.clamp(head.x + (box.cxHint || 0), box.x + 28, box.x + box.w - 28), y: head.top - 16 };
+          const cx = util.clamp(tip.x, box.x + 26, box.x + box.w - 26);
+          return {
+            kind: 'above', tip: { x: cx, y: head.top - 16 },
+            base: [{ x: cx - 13, y: box.y + box.h - 2 }, { x: cx + 13, y: box.y + box.h - 2 }]
+          };
+        }
+        if (placement === 'right') {
+          const anchorY = util.clamp(box.y + box.h * 0.42, head.y - head.r * 0.55, head.y + head.r * 0.35);
+          const tip = { x: head.x + head.r + 18, y: anchorY };
+          const cy = util.clamp(anchorY, box.y + 16, box.y + box.h - 16);
+          return {
+            kind: 'right', tip,
+            base: [{ x: box.x + 2, y: cy - 11 }, { x: box.x + 2, y: cy + 11 }]
+          };
+        }
+        if (placement === 'left') {
+          const anchorY = util.clamp(box.y + box.h * 0.42, head.y - head.r * 0.55, head.y + head.r * 0.35);
+          const tip = { x: head.x - head.r - 18, y: anchorY };
+          const cy = util.clamp(anchorY, box.y + 16, box.y + box.h - 16);
+          return {
+            kind: 'left', tip,
+            base: [{ x: box.x + box.w - 2, y: cy - 11 }, { x: box.x + box.w - 2, y: cy + 11 }]
+          };
+        }
+        return null;
+      }
+
+      function placementForBox(box, head, preferred) {
+        if (preferred === 'above' || preferred === 'left' || preferred === 'right') return preferred;
+        if (box.y + box.h <= head.top - 6) return 'above';
+        if (box.x >= head.x + head.r * 0.8) return 'right';
+        if (box.x + box.w <= head.x - head.r * 0.8) return 'left';
+        if (box.y >= head.y + head.r) return 'above';
+        return 'above';
+      }
+
+      function layoutBubbles(ctx, compiled, t, theme, locale, dims, cache, actorStates, camera) {
         const active = activeDialogue(compiled, t, locale);
         if (!active.length) return [];
         const W = dims.width || 1920;
@@ -3547,7 +3946,8 @@
         const safeX = L.safeX || 60;
         const safeTop = Math.max(96, (L.safeTop || 72) + 24);
         const captionTop = L.captionTop || 780;
-        const states = actorStates || (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+        const rawStates = actorStates || (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+        const states = camera ? rawStates.map((st) => cameraPlan.projectActorState(st, camera, W, H)) : rawStates;
         const byId = {};
         for (const st of states) byId[st.id] = st;
         const obstacles = activeObstacles(compiled, t, theme, locale, dims, cache);
@@ -3565,46 +3965,86 @@
           const h = Math.max(84, fitted.height + padY * 2 + 4);
           const face = speaker.facing === -1 ? -1 : 1;
           const head = headInfo(speaker);
-          // Tail tip stays strictly above the head silhouette with breathing room.
-          const anchor = { x: head.x + face * head.r * 0.18, y: head.top - 16 };
-          const maxBottom = anchor.y - TAIL_GAP;
-          const maxY = Math.max(safeTop, maxBottom - h);
+          const anchorAbove = { x: head.x + face * head.r * 0.16, y: head.top - 16 };
+          const maxBottom = anchorAbove.y - TAIL_GAP;
+          const maxY = maxBottom - h;
           const baseX = speaker.x - w / 2;
-          const xShifts = [0, -w * 0.46, w * 0.46, -w * 0.82, w * 0.82, -w * 1.1, w * 1.1];
-          const yLifts = [0, h * 0.42, h * 0.84];
           const candidates = [];
+
+          // Custom manual position always first (clamped into safe area and away from head).
           if (bubble.x !== undefined && bubble.y !== undefined) {
-            candidates.push({ x: Number(bubble.x), y: Math.min(Number(bubble.y), maxY) });
+            const cy = util.clamp(Number(bubble.y), safeTop, Math.max(safeTop, Math.min(maxY, captionTop - h - 12, H - 80 - h)));
+            candidates.push({ x: Number(bubble.x), y: cy, placement: bubble.tailSide || 'auto', custom: true });
           }
-          for (let yi = 0; yi < yLifts.length; yi++) {
-            for (let xi = 0; xi < xShifts.length; xi++) {
-              candidates.push({ x: baseX + xShifts[xi], y: maxY - yLifts[yi] });
+          // Preferred: directly above the head when there is enough headroom.
+          if (maxY >= safeTop) {
+            const xShifts = [0, -w * 0.46, w * 0.46, -w * 0.82, w * 0.82];
+            const lifts = [0, Math.min(h * 0.42, maxY - safeTop)];
+            for (const lift of lifts) {
+              for (const dx of xShifts) candidates.push({ x: baseX + dx, y: maxY - lift, placement: 'above' });
             }
           }
-          const speakerBox = { x: head.x - head.r * 1.3, y: head.top - 8, w: head.r * 2.6, h: speaker.height * 0.98 };
+          // Side fallback (also preferred when above cannot fit in close shots): box
+          // sits cleanly beside the head; the tail tip stops outside the head halo.
+          const sideGap = head.r * 1.55 + 16;
+          const sideYOptions = [head.y - head.r * 0.35 - h * 0.45, head.y - h * 0.5, head.y + head.r * 0.1 - h * 0.5];
+          for (const side of [1, -1]) {
+            for (const sy of sideYOptions) {
+              candidates.push({
+                x: side > 0 ? head.x + sideGap : head.x - sideGap - w,
+                y: sy,
+                placement: side > 0 ? 'right' : 'left'
+              });
+            }
+          }
+          // Last-resort higher above positions.
+          if (maxY >= safeTop) {
+            for (const dx of [-w * 0.7, w * 0.7]) candidates.push({ x: baseX + dx, y: Math.max(safeTop, maxY - h * 0.7), placement: 'above' });
+          }
+
+          const headBox = { x: head.x - head.r, y: head.top, w: head.r * 2, h: head.r * 2 };
+          const speakerBox = { x: head.x - head.r * 1.45, y: head.top - 8, w: head.r * 2.9, h: speaker.height * 0.98 };
           let best = null;
           for (let ci = 0; ci < candidates.length; ci++) {
             const c = candidates[ci];
-            const box = { x: util.clamp(c.x, safeX, W - safeX - w), y: util.clamp(c.y, safeTop, Math.min(maxY, Math.min(captionTop - h - 12, H - 80 - h))), w, h };
-            // Hard invariant: the bubble may never sit lower than the tail gap above the head.
-            if (box.y + box.h > maxBottom + 0.5 && c !== candidates[0]) box.y = Math.max(safeTop, maxBottom - h);
+            const isAboveCand = c.placement === 'above';
+            const yLimit = isAboveCand
+              ? Math.min(maxY, captionTop - h - 12, H - 80 - h)
+              : Math.min(captionTop - h - 12, H - 80 - h);
+            const box = {
+              x: util.clamp(c.x, safeX, W - safeX - w),
+              y: util.clamp(c.y, safeTop, Math.max(safeTop, yLimit)),
+              w, h
+            };
+            const placement = placementForBox(box, head, c.placement);
+            const tail = tailForBox(box, head, placement);
             let score = 0;
             for (const ob of obstacles) if (rectsOverlap(box, ob, 10)) score += overlapArea(box, ob) + 300;
             for (const other of placed) if (rectsOverlap(box, other.box, 12)) score += overlapArea(box, other.box) + 500;
             for (const st of states) {
               if (st.id === speaker.id || st.visible === false) continue;
-              const ab = { x: st.x - st.height * 0.22, y: st.y - st.height, w: st.height * 0.44, h: st.height };
+              const ab = { x: st.x - st.height * 0.24, y: st.y - st.height * 1.02, w: st.height * 0.48, h: st.height * 1.02 };
               if (rectsOverlap(box, ab, 8)) score += overlapArea(box, ab) + 200;
             }
-            if (rectsOverlap(box, speakerBox, 4)) score += 4000;
+            if (rectsOverlap(box, speakerBox, 4)) score += 6000;
+            if (rectsOverlap(box, headBox, 2)) score += 9000;
+            if (tail) {
+              // Tip must stay outside the head circle (with a small halo margin).
+              const tipDist = Math.hypot(tail.tip.x - head.x, tail.tip.y - head.y);
+              if (tipDist < head.r + 8) score += 9000;
+            }
+            if (placement !== 'above') score += 120;
+            if (bubble.x !== undefined && bubble.y !== undefined && c.custom) score -= 10000 - ci;
             const dist = Math.hypot((box.x + w / 2) - speaker.x, (box.y + h) - head.top);
-            score += (bubble.lockedLayout ? 0 : dist * 0.18 + ci * 2.5);
-            if (!best || score < best.score) best = { box, score, index: ci };
+            score += (bubble.lockedLayout ? 0 : dist * 0.15 + ci * 2.0);
+            if (!best || score < best.score) best = { box, score, placement, tail, index: ci };
           }
           placed.push({ box: best.box, bubble });
           results.push({
-            bubble, id: bubble.id, actor: bubble.actor, box: best.box, anchor, headTop: head.top,
-            speaker: { x: speaker.x, y: speaker.y, height: speaker.height, facing: face },
+            bubble, id: bubble.id, actor: bubble.actor, box: best.box, anchor: best.tail ? best.tail.tip : anchorAbove,
+            tail: best.tail || tailForBox(best.box, head, 'above'), placement: best.placement,
+            head: { x: head.x, y: head.y, r: head.r, top: head.top },
+            headTop: head.top, speaker: { x: speaker.x, y: speaker.y, height: speaker.height, facing: face },
             fitted, style: bubbleStyle(bubble), alphaIn: 1
           });
         }
@@ -3612,34 +4052,26 @@
       }
 
       function cloudBodyPath(ctx, box) {
-        // Legacy export: draws the minimal cut-corner bubble frame.
+        // Legacy export: draws the minimal cut-corner speech box frame.
         primitives.panelPath(ctx, box.x, box.y, box.w, box.h, { cut: 16, radius: 7 });
       }
 
       function drawTail(ctx, item, theme) {
-        const box = item.box;
-        const anchor = item.anchor;
+        const tail = item.tail;
+        if (!tail) return;
         const stroke = util.rgba((theme.bubble && theme.bubble.border) || (theme.caption && theme.caption.border) || theme.palette.ink, 0.62);
         const fill = util.rgba((theme.bubble && theme.bubble.background) || theme.palette.surface, 0.97);
-        const cx = util.clamp(anchor.x, box.x + Math.min(26, box.w * 0.2), box.x + box.w - Math.min(26, box.w * 0.2));
-        const left = { x: cx - 13, y: box.y + box.h - 2 };
-        const right = { x: cx + 13, y: box.y + box.h - 2 };
-        // Tail fill first covers the body border at the base, then two crisp edges.
+        const a = tail.base[0], b = tail.base[1], tip = tail.tip;
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(left.x, left.y);
-        ctx.lineTo(anchor.x, anchor.y);
-        ctx.lineTo(right.x, right.y);
-        ctx.closePath();
+        ctx.moveTo(a.x, a.y); ctx.lineTo(tip.x, tip.y); ctx.lineTo(b.x, b.y); ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
         ctx.strokeStyle = stroke;
         ctx.lineWidth = 2.4;
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(left.x, left.y);
-        ctx.lineTo(anchor.x, anchor.y);
-        ctx.lineTo(right.x, right.y);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(tip.x, tip.y); ctx.lineTo(b.x, b.y);
         ctx.stroke();
         ctx.restore();
       }
@@ -3658,8 +4090,8 @@
         ctx.restore();
       }
 
-      function drawBubbles(ctx, compiled, theme, locale, t, dims, cache, actorStates) {
-        const items = layoutBubbles(ctx, compiled, t, theme, locale, dims, cache, actorStates);
+      function drawBubbles(ctx, compiled, theme, locale, t, dims, cache, actorStates, camera) {
+        const items = layoutBubbles(ctx, compiled, t, theme, locale, dims, cache, actorStates, camera);
         const ink = (theme.bubble && theme.bubble.ink) || theme.palette.ink;
         const accent = (theme.bubble && theme.bubble.accent) || theme.palette.accent1;
         for (const item of items) {
@@ -3710,8 +4142,9 @@
       'use strict';
 
       const util = require('../util');
+      const camPlan = require('../camera-plan');
 
-      function evaluateCamera(camera, t, options) {
+      function evaluateLegacy(camera, t, options) {
         const opts = options || {};
         const width = opts.width || 1920;
         const height = opts.height || 1080;
@@ -3731,10 +4164,7 @@
             let next = null;
             for (let i = 0; i < keys.length; i++) {
               if (t >= keys[i].at) prev = keys[i];
-              if (t < keys[i].at) {
-                next = keys[i];
-                break;
-              }
+              if (t < keys[i].at) { next = keys[i]; break; }
             }
             if (!next) {
               const last = keys[keys.length - 1];
@@ -3755,7 +4185,6 @@
             }
           }
         }
-
         if (cam.follow && opts.target) {
           state.x = util.lerp(state.x, opts.target.x, 0.5);
           state.y = util.lerp(state.y, opts.target.y, 0.5);
@@ -3764,12 +4193,30 @@
           state.shakeX = Math.sin(t * 43.0 + (cam.shake.seed || 0)) * cam.shake.amount;
           state.shakeY = Math.cos(t * 37.0 + (cam.shake.seed || 0)) * cam.shake.amount;
         }
-        const zoom = util.clamp(state.zoom, 0.25, 2.2);
-        const halfW = width / (2 * zoom);
-        const halfH = height / (2 * zoom);
-        const clampedX = util.clamp(state.x, Math.min(width / 2, halfW), Math.max(width / 2, width - halfW));
-        const clampedY = util.clamp(state.y, Math.min(height / 2, halfH), Math.max(height / 2, height - halfH));
-        return { x: clampedX, y: clampedY, zoom, shakeX: state.shakeX || 0, shakeY: state.shakeY || 0 };
+        const clamped = camPlan.clampCameraState(state, width, height);
+        return { x: clamped.x, y: clamped.y, zoom: clamped.zoom, shakeX: state.shakeX || 0, shakeY: state.shakeY || 0 };
+      }
+
+      function evaluateCamera(camera, t, options) {
+        const opts = options || {};
+        const width = opts.width || 1920;
+        const height = opts.height || 1080;
+        const cam = camera || {};
+        let state;
+        if (Array.isArray(cam.shots) && cam.shots.length) {
+          state = camPlan.evaluateShots(cam.shots, t, {
+            width, height, actorStates: opts.actorStates, actorsAt: opts.actorsAt,
+            duration: opts.duration || cam.duration || 0, camera: cam
+          });
+          if (!state) state = evaluateLegacy({ start: cam.start }, t, opts);
+          const shake = cam.shake && cam.shake.amount ? cam.shake : (opts.shake || null);
+          if (shake && shake.amount) {
+            state.shakeX = Math.sin(t * 43.0 + (shake.seed || 0)) * shake.amount;
+            state.shakeY = Math.cos(t * 37.0 + (shake.seed || 0)) * shake.amount;
+          }
+          return Object.assign({ shakeX: 0, shakeY: 0 }, state);
+        }
+        return evaluateLegacy(cam, t, opts);
       }
 
       function applyCamera(ctx, camState, options) {
@@ -3800,10 +4247,7 @@
       }
 
       function worldToScreen(camState, point, width, height) {
-        return {
-          x: (point.x - camState.x) * camState.zoom + width / 2,
-          y: (point.y - camState.y) * camState.zoom + height / 2
-        };
+        return camPlan.projectPoint(camState, point, width, height);
       }
 
       function parallaxOffset(camState, depth, width, height) {
@@ -3814,7 +4258,7 @@
         };
       }
 
-      module.exports = { evaluateCamera, applyCamera, resetCamera, cameraBounds, screenToWorld, worldToScreen, parallaxOffset };
+      module.exports = { evaluateCamera, applyCamera, resetCamera, cameraBounds, screenToWorld, worldToScreen, parallaxOffset, normalizeShots: camPlan.normalizeShots };
     },
 
     "src/video/draw/canvas": function (module, exports, require) {
@@ -7109,6 +7553,63 @@
         return score;
       }
 
+
+      function pseudoActorStatesAt(scene, t) {
+        const boxes = actorBoxesAt(scene, t);
+        return boxes.map((b) => {
+          const h = b.h / 0.98;
+          return { id: b.id, x: b.x + b.w / 2, y: b.y + b.h, height: h, visible: true };
+        });
+      }
+
+      function sceneCameraAt(scene, t, dims) {
+        try {
+          const camLib = require('./draw/camera');
+          const states = pseudoActorStatesAt(scene, t);
+          const cache = new Map();
+          const actorsAt = (time) => {
+            const key = Math.round(time * 1000);
+            if (!cache.has(key)) cache.set(key, pseudoActorStatesAt(scene, time));
+            return cache.get(key);
+          };
+          return camLib.evaluateCamera(scene.camera, t, { width: dims.width, height: dims.height, duration: scene.duration || 20, actorStates: states, actorsAt });
+        } catch (e) { return { x: dims.width / 2, y: dims.height / 2, zoom: 1 }; }
+      }
+
+      function projectWorldRect(rect, cam, dims) {
+        if (!cam) return rect;
+        const z = cam.zoom || 1;
+        return {
+          x: (rect.x - cam.x) * z + dims.width / 2,
+          y: (rect.y - cam.y) * z + dims.height / 2,
+          w: rect.w * z,
+          h: rect.h * z
+        };
+      }
+
+      function sceneActorScreenBoxes(scene, from, to, step, dims) {
+        const camPlan = require('./camera-plan');
+        const out = [];
+        const a = Math.max(0, from);
+        const b = Math.max(a, to);
+        const stp = Math.max(0.22, step || 0.35);
+        const seen = new Set();
+        for (let t = a; t <= b + 0.001; t += stp) {
+          const tt = Math.min(t, b);
+          const cam = sceneCameraAt(scene, tt, dims);
+          const boxes = actorBoxesAt(scene, tt);
+          for (const box of boxes) {
+            const z = cam.zoom || 1;
+            const rect = { x: (box.x - cam.x) * z + dims.width / 2, y: (box.y - cam.y) * z + dims.height / 2, w: box.w * z, h: box.h * z };
+            const key = box.id + '|' + Math.round(rect.x / 14) + '|' + Math.round(rect.y / 14) + '|' + Math.round(rect.w / 14);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push({ id: box.id, x: rect.x, y: rect.y, w: rect.w, h: rect.h });
+          }
+        }
+        return out;
+      }
+
       function resolveSceneLayout(inputScene, options) {
         const opts = options || {};
         const theme = require('./theme').get(opts.theme || 'midnight-glass');
@@ -7126,7 +7627,7 @@
           const cur = items[i];
           if (!cur.item || cur.item.layout === false || cur.item.type === 'connector' || cur.item.type === 'spotlight' || cur.item.type === 'progress') { placed.push(cur); continue; }
           const activePlaced = placed.filter((p) => p.item && p.at < cur.end && p.end > cur.at && p.item.type !== 'connector' && p.item.type !== 'spotlight' && p.item.type !== 'progress');
-          const actorBoxes = actorBoxesInRange(scene, cur.at, cur.end, 0.35);
+          const actorBoxes = sceneActorScreenBoxes(scene, cur.at, cur.end, 0.35, dims);
           const baseObstacles = activePlaced.map((p) => ({ rect: p.rect, item: p.item }));
           let current = { x: cur.rect.x, y: cur.rect.y, w: cur.rect.w, h: cur.rect.h };
           let baseScore = scoreRect(current, baseObstacles, cur.item.type === 'takeawayStrip' ? null : captionTop, theme, dims, actorBoxes);
@@ -7156,7 +7657,7 @@
           if (cue.x === undefined || cue.y === undefined || (cue.lockedLayout === true && !opts.resolveLocked)) continue;
           const rect = { x: cue.x, y: cue.y, w: cue.w || 900, h: cue.h || 150 };
           const obstacles = placed.filter((p) => p.item && p.at < (cue.end || duration) && p.end > (cue.start || 0)).map((p) => ({ rect: p.rect, item: p.item })).concat(fixedTexts.map((r) => ({ rect: r, item: null })));
-          const cueActors = actorBoxesInRange(scene, cue.start || 0, cue.end || duration, 0.5);
+          const cueActors = sceneActorScreenBoxes(scene, cue.start || 0, cue.end || duration, 0.5, dims);
           if (scoreRect(rect, obstacles, null, theme, dims, cueActors) > 0) {
             // nudge vertically within safe area
             for (let step = 0; step < 8; step++) {
@@ -7235,6 +7736,7 @@
         for (const cue of compiled.text || []) durations.push(cue.start, cue.end);
         for (const d of compiled.dialogue || []) durations.push(d.at || 0, d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end);
         for (const a of compiled.actors || []) for (const act of a.actions || []) durations.push(act.at, act.at + act.dur, act.at + act.dur * 0.5);
+        for (const shot of ((compiled.camera && compiled.camera.shots) || [])) durations.push(shot.at || 0, (shot.at || 0) + (shot.move || 0));
         const step = Math.max(0.3, Math.min(2.5, compiled.duration / 48));
         for (let t = 0; t <= compiled.duration + 0.001; t += step) durations.push(Math.round(t * 100) / 100);
         const times = Array.from(new Set(durations.map((t) => Math.round(util.clamp(t, 0, compiled.duration) * 100) / 100))).sort((a, b) => a - b);
@@ -7246,16 +7748,36 @@
           seen.add(key);
           issues.push(Object.assign({ code, severity: severity || 'error' }, detail));
         };
+        const camPlan = require('./camera-plan');
+        const camLib = require('./draw/camera');
         for (const t of times) {
           const actorStates = (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
-          const actors = actorStates.filter((s) => s.visible).map((s) => ({ id: s.id, rect: actorStateBox(s) }));
+          const cacheAct = new Map(); cacheAct.set(Math.round(t * 1000), actorStates);
+          const actorsAt = (time) => {
+            const key = Math.round(time * 1000);
+            if (!cacheAct.has(key)) cacheAct.set(key, (compiled.actors || []).map((a) => actorLib.evaluateActor(a, time)));
+            return cacheAct.get(key);
+          };
+          const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates, actorsAt });
+          const projectedStates = actorStates.map((st) => camPlan.projectActorState(st, cam, dims.width, dims.height));
+          const actors = projectedStates.filter((s) => s.visible).map((s) => ({ id: s.id, rect: actorStateBox(s) }));
           const pres = activePresentationAt(compiled, theme, t);
           const cues = (compiled.text || []).filter((c) => (c.lang === locale || c.lang === 'both') && t >= c.start && t <= c.end).map((c) => {
             const lay = captions.layoutCue(null, c, theme, locale, dims, null);
             return { id: c.id, rect: lay.box };
           });
-          const bubbleLayouts = bubbles.layoutBubbles(null, compiled, t, theme, locale, dims, null, actorStates);
-          const bubbleItems = bubbleLayouts.map((b) => ({ id: b.id, actor: b.actor, rect: b.box }));
+          const bubbleLayouts = bubbles.layoutBubbles(null, compiled, t, theme, locale, dims, null, actorStates, cam);
+          const bubbleItems = bubbleLayouts.map((b) => ({ id: b.id, actor: b.actor, rect: b.box, head: b.head, tail: b.tail }));
+          // Speech boxes/tails must never cover the speaker's own head (camera-projected).
+          for (const b of bubbleItems) {
+            if (!b.head) continue;
+            const headRect = { x: b.head.x - b.head.r, y: b.head.top, w: b.head.r * 2, h: b.head.r * 2 };
+            if (overlap(b.rect, headRect, 2)) addIssue('layout_overlap', 'error', { t, kind: 'bubble-head', a: b.id, b: b.actor });
+            if (b.tail && b.tail.tip) {
+              const d = Math.hypot(b.tail.tip.x - b.head.x, b.tail.tip.y - b.head.y);
+              if (d < b.head.r + 2) addIssue('layout_overlap', 'error', { t, kind: 'bubble-tail-head', a: b.id, b: b.actor });
+            }
+          }
           // presentation vs presentation
           for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length; j++) {
             if (overlap(pres[i].rect, pres[j].rect, 8)) {
@@ -7302,7 +7824,8 @@
             let st;
             try { st = frame.evaluateProp(p, t); } catch (e) { st = { x: p.x, y: p.y, scale: p.scale || 1, visible: true }; }
             if (!st.visible) return null;
-            return { id: p.id, contact: contactPropIds.has(p.id) || p.lockedLayout === true, rect: propBox({ id: p.id, kind: p.kind, x: st.x, y: st.y, scale: st.scale, w: p.w, h: p.h }) };
+            const worldBox = propBox({ id: p.id, kind: p.kind, x: st.x, y: st.y, scale: st.scale, w: p.w, h: p.h });
+            return { id: p.id, contact: contactPropIds.has(p.id) || p.lockedLayout === true, rect: projectWorldRect(worldBox, cam, dims) };
           }).filter(Boolean);
           // prop vs actor (skip environment/contact/locked props)
           for (const p of realProps) {
@@ -8060,8 +8583,17 @@
           if (features.popups && plan.heading) {
             builder.popText(plan.heading, { at: 0.35, dur: Math.min(2.6, Math.max(1.5, duration * 0.25)), align: locale === 'fa' ? 'right' : 'left', role: undefined });
           }
-          // small calm camera push; no invented effects
-          builder.camera({ zoom: 1.0, push: 1.03 });
+          // Light cinematic shot grammar: open wide/medium, then move closer to the
+          // lead's face/expression for the heart of the section. All overlays stay
+          // in screen space and the layout/validation gates check every move.
+          const shotAt = Math.min(Math.max(2.2, duration - 2.4), Math.max(2.0, duration * 0.45));
+          if (duration >= 6.5) {
+            const opening = support ? { shot: 'twoShot', at: 0.08, move: 0.8 } : { shot: 'medium', target: lead.id, at: 0.08, move: 0.8 };
+            const closer = { shot: support ? 'medium' : 'mediumCloseUp', target: lead.id, at: Math.round(shotAt * 100) / 100, move: 1.15 };
+            builder.camera({ shots: [opening, closer] });
+          } else {
+            builder.camera({ zoom: 1.0, push: 1.03 });
+          }
           const scene = builder.build();
           scene.duration = duration;
           if (scene.camera && scene.camera.keyframes && scene.camera.keyframes.length) {
@@ -11595,13 +12127,45 @@
         return { x, y, scale, visible, opacity, lit, crossed, highlight, rotate };
       }
 
-      function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
+      function collectActorStates(compiled, t, locale) {
+        const speakingSet = new Set((compiled.dialogue || []).filter((d) => {
+          if (d.lang && d.lang !== 'both' && d.lang !== locale) return false;
+          const start = d.at === undefined ? 0 : d.at;
+          const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+          return t >= start && t <= end;
+        }).map((d) => d.actor));
+        return (compiled.actors || []).map((actor) => {
+          const st = actorLib.evaluateActor(actor, t);
+          st.speaking = speakingSet.has(actor.id);
+          return st;
+        });
+      }
+
+      function evaluateCameraFor(compiled, t, dims, locale, precomputedStates) {
+        const W = dims.width;
+        const H = dims.height;
+        const cache = new Map();
+        cache.set(Math.round(t * 1000), precomputedStates || collectActorStates(compiled, t, locale));
+        const actorsAt = (time) => {
+          const key = Math.round(time * 1000);
+          if (cache.has(key)) return cache.get(key);
+          const states = collectActorStates(compiled, time, locale);
+          cache.set(key, states);
+          return states;
+        };
+        return camLib.evaluateCamera(compiled.camera, t, {
+          width: W, height: H, duration: compiled.duration,
+          actorStates: precomputedStates || actorsAt(t), actorsAt
+        });
+      }
+
+      function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
+        const o = options || {};
         const W = compiled.width;
         const H = compiled.height;
-        const camera = camLib.evaluateCamera(compiled.camera, t, { width: W, height: H });
-        camLib.applyCamera(ctx, camera, { width: W, height: H });
+        const actorStates = o.actorStates || collectActorStates(compiled, t, locale);
+        const camera = o.camera || evaluateCameraFor(compiled, t, { width: W, height: H }, locale, actorStates);
 
-        // Fix: camera transforms all world space including background? We draw background before camera in caller.
         const worldItems = [];
         const propStates = {};
         for (const prop of compiled.props || []) {
@@ -11612,20 +12176,11 @@
             kind: 'prop', z: prop.z === undefined ? 3 : prop.z, prop, state: st
           });
         }
-        const actorStates = [];
-        const speakingSet = new Set((compiled.dialogue || []).filter((d) => {
-          if (d.lang && d.lang !== 'both' && d.lang !== locale) return false;
-          const start = d.at === undefined ? 0 : d.at;
-          const end = d.end === undefined ? start + (d.dur || 3) : d.end;
-          return t >= start && t <= end;
-        }).map((d) => d.actor));
-        for (const actor of compiled.actors || []) {
-          const st = actorLib.evaluateActor(actor, t);
-          st.speaking = speakingSet.has(actor.id);
-          actorStates.push(st);
+        for (const st of actorStates) {
           if (st.visible) worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
         }
 
+        camLib.applyCamera(ctx, camera, { width: W, height: H });
         // Effects behind entities
         for (const fx of compiled.effects || []) {
           if (fx.type === 'spotlight') effects.drawSoftSpotlight(ctx, { x: fx.x || W / 2, y: fx.y || H / 2, radius: fx.radius || 480, alpha: fx.alpha, width: W, height: H });
@@ -11748,17 +12303,29 @@
         canvasLib.resetTransform(ctx, dims.width, dims.height);
         const setting = locations.normalizeLocation(compiled.setting || 'stage');
         const timeOfDay = compiled.timeOfDay || null;
-        if (cache.bgImageData && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+        const actorStates = collectActorStates(compiled, localT, locale);
+        const camera = evaluateCameraFor(compiled, localT, dims, locale, actorStates);
+        const identityCamera = Math.abs(camera.zoom - 1) < 1e-4 && Math.abs(camera.x - dims.width / 2) < 0.01 && Math.abs(camera.y - dims.height / 2) < 0.01 && !camera.shakeX && !camera.shakeY;
+        // The backdrop lives in world space so camera moves feel cinematic; cached
+        // bitmaps are used for gentle pushes, vector redraw for crisp close-ups.
+        ctx.fillStyle = theme.palette.bg;
+        ctx.fillRect(0, 0, dims.width, dims.height);
+        camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
+        const cacheOk = cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay;
+        if (identityCamera && cache.bgImageData && cacheOk && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+          camLib.resetCamera(ctx);
           ctx.putImageData(cache.bgImageData, 0, 0);
-        } else if (cache.bgCanvas && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay) {
+          camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
+        } else if (cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
           ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
         } else {
           drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
         }
         drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
-        const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale);
+        camLib.resetCamera(ctx);
+        const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
         presentation.drawPresentation(ctx, compiled, theme, locale, localT, compiled.duration, cache, dims);
-        bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates);
+        bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates, camera);
         const cues = (compiled.text || []).slice().sort((a, b) => a.start - b.start);
         for (const cue of cues) {
           if (cue.lang !== locale && cue.lang !== 'both') continue;
@@ -14895,6 +15462,7 @@
       const timing = require('../timing');
       const layoutLib = require('../layout');
       const movement = require('../movement');
+      const cameraPlan = require('../camera-plan');
 
       class SceneCompileError extends Error {
         constructor(sceneId, errors) {
@@ -15169,11 +15737,17 @@
           }
         }
         keys.sort((a, b) => a.at - b.at);
-        if (!keys.length && cam.auto !== false) {
+        const shots = cam.shots ? cameraPlan.normalizeShots(cam.shots, scene.duration) : [];
+        if (!keys.length && !shots.length && cam.auto !== false) {
           keys.push({ at: 0, x: start.x, y: start.y, zoom: start.zoom, ease: 'linear' });
           keys.push({ at: scene.duration, x: start.x, y: start.y, zoom: start.zoom * 1.035, ease: 'easeInOutSine' });
         }
-        return { start, keyframes: keys };
+        const out = { start, keyframes: keys };
+        if (shots.length) out.shots = shots;
+        if (cam.follow) out.follow = true;
+        if (cam.shake) out.shake = cam.shake;
+        if (cam.duration !== undefined) out.duration = cam.duration;
+        return out;
       }
 
       function buildEffects(scene) {
@@ -15494,6 +16068,22 @@
         for (const cue of scene.text || []) checkFont(cue && cue.font, 'text.font', cue && cue.id);
         for (const d of scene.dialogue || []) checkFont(d && d.font, 'dialogue.font', d && d.id);
         for (const item of scene.presentation || []) checkFont(item && item.font, 'presentation.font', item && item.id);
+        if (scene.camera && scene.camera.shots !== undefined) {
+          if (!Array.isArray(scene.camera.shots)) push('camera_shots_array', 'camera.shots must be an array', { sceneId: scene.id });
+          else {
+            const knownTargets = new Set([...(scene.actors || []).map((a) => a && a.id), ...(scene.props || []).map((p) => p && p.id)].filter(Boolean));
+            for (const shot of scene.camera.shots) {
+              if (!shot || typeof shot !== 'object') { push('camera_shot_invalid', 'camera shot must be an object', { sceneId: scene.id }); continue; }
+              if (shot.at !== undefined && (typeof shot.at !== 'number' || !Number.isFinite(shot.at) || shot.at < -0.001)) push('camera_shot_at', 'camera shot at must be a non-negative number', { sceneId: scene.id, shotId: shot.id });
+              if (shot.move !== undefined && (typeof shot.move !== 'number' || !Number.isFinite(shot.move) || shot.move < 0.1)) push('camera_shot_move', 'camera shot move must be >= 0.1s', { sceneId: scene.id, shotId: shot.id });
+              const targets = Array.isArray(shot.target) ? shot.target : (typeof shot.target === 'string' ? [shot.target] : []);
+              for (const t of targets) {
+                if (['stage', 'wide', 'scene', 'all', 'cast'].includes(String(t).toLowerCase())) continue;
+                if (!knownTargets.has(t)) push('camera_target_missing', 'camera target not found: ' + t, { sceneId: scene.id, shotId: shot.id });
+              }
+            }
+          }
+        }
         const assetIds = new Set();
         for (const asset of scene.assets || []) {
           if (!asset || !asset.id || assetIds.has(asset.id)) push('asset_id', 'duplicate or missing asset id', { sceneId: scene.id });
@@ -17242,12 +17832,21 @@
         let compiledSingle;
         let local;
         try {
-          for (let attempt = 0; attempt < 2; attempt++) {
+          for (let attempt = 0; attempt < 4; attempt++) {
             compiledSingle = compile.compileScene(nextScene, { fps: project.render.fps, width: project.render.width, height: project.render.height, theme, locale, assetsBase: bundle.paths.root });
             local = validate.validateCompiledScene(compiledSingle, { theme, locales: [brief.locale, brief.secondaryLocale].filter(Boolean), strictCoverage: false });
             if (local.ok) break;
             // If a pop-up/image collides with a speech box and has no free spatial slot,
             // move it into a dialogue-free time window instead of failing the save.
+            const camFast = (local.errors || []).some((e) => e.code === 'camera_too_fast' || e.code === 'camera_invalid');
+            if (camFast && nextScene.camera && Array.isArray(nextScene.camera.shots)) {
+              let camChanged = false;
+              for (const sh of nextScene.camera.shots) {
+                const curMove = Number(sh.move) || 1.35;
+                if (curMove < 2.8) { sh.move = Math.round(Math.max(1.35, curMove * 1.45) * 100) / 100; camChanged = true; }
+              }
+              if (camChanged) continue;
+            }
             const conflictIds = new Set((local.errors || []).filter((e) => e.code === 'layout_overlap' && e.kind === 'presentation-bubble').map((e) => e.a));
             if (!conflictIds.size) break;
             const dlg = (nextScene.dialogue || []).slice().map((d) => ({ a: Number(d.at) || 0, b: Number(d.end) || ((Number(d.at) || 0) + (Number(d.dur) || 3)) })).sort((x, y) => x.a - y.a);
@@ -17471,6 +18070,51 @@
         for (const operation of operations) {
           if (!operation || typeof operation !== 'object') continue;
           const kindOp = operation.op || operation.action || 'edit';
+          // Camera shot operations (agent/CLI/studio convenience, before element lookup)
+          if (['shot-add', 'addShot', 'add-shot', 'camera-add-shot', 'shot-update', 'updateShot', 'update-shot', 'shot-delete', 'deleteShot', 'delete-shot', 'camera-set', 'setCamera'].includes(kindOp)) {
+            if (!scene.camera || typeof scene.camera !== 'object') scene.camera = {};
+            const cam = scene.camera;
+            if (!Array.isArray(cam.shots)) cam.shots = [];
+            if (kindOp === 'camera-set' || kindOp === 'setCamera') {
+              const camFields = operation.camera || operation.value || operation.fields || {};
+              for (const k of Object.keys(camFields)) cam[k] = camFields[k];
+              applied.push({ op: kindOp });
+              continue;
+            }
+            if (kindOp === 'shot-add' || kindOp === 'addShot' || kindOp === 'add-shot' || kindOp === 'camera-add-shot') {
+              const sh = Object.assign({ shot: 'medium', at: Number.isFinite(Number(operation.at)) ? Number(operation.at) : 0, move: 1.35, follow: true }, operation.shot || operation.value || operation.fields || operation);
+              delete sh.op; delete sh.action;
+              if (!sh.id) {
+                let n = cam.shots.length + 1;
+                while (cam.shots.some((x) => x && x.id === 'shot-' + n)) n++;
+                sh.id = 'shot-' + n;
+              }
+              if (Array.isArray(cam.shots) === false) cam.shots = [];
+              cam.shots.push(sh);
+              cam.shots.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+              applied.push({ op: kindOp, id: sh.id });
+              continue;
+            }
+            const shotId = operation.id || operation.shotId || (operation.target && operation.target.id);
+            const idxShot = cam.shots.findIndex((x) => x && x.id === shotId);
+            if (idxShot === -1) {
+              applied.push({ op: kindOp, skipped: 'shot not found: ' + shotId });
+              continue;
+            }
+            if (kindOp === 'shot-delete' || kindOp === 'deleteShot' || kindOp === 'delete-shot') {
+              cam.shots.splice(idxShot, 1);
+              applied.push({ op: kindOp, id: shotId });
+              continue;
+            }
+            const fields = operation.fields || operation.shot || operation.value || {};
+            const next = Object.assign({}, cam.shots[idxShot], fields);
+            delete next.op; delete next.action;
+            next.id = cam.shots[idxShot].id;
+            cam.shots[idxShot] = next;
+            cam.shots.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+            applied.push({ op: kindOp, id: shotId });
+            continue;
+          }
           const target = operation.target || { kind: operation.kind, id: operation.id };
           const found = findSceneElement(scene, target);
           if (!found) {
@@ -18356,6 +19000,8 @@
       const dsl = require('./scene/dsl');
       const layoutLib = require('./layout');
       const movement = require('./movement');
+      const camPlan = require('./camera-plan');
+      const camLib = require('./draw/camera');
 
       function activeLocales(compiled, locales) {
         if (locales && locales.length) return locales;
@@ -18546,6 +19192,64 @@
           }
         }
         checks.movement = { ok: movementErrors === 0, errors: movementErrors };
+        // Camera gate: finite state, bounded zoom, controlled pan/zoom speed and
+        // targeted subjects framed after each shot transition settles.
+        let cameraErrors = 0;
+        let cameraWarnings = 0;
+        const camStep = Math.max(0.14, Math.min(0.7, (compiled.duration || 1) / 70));
+        const camTimes = new Set();
+        for (let tt = 0; tt <= compiled.duration + 0.001; tt += camStep) camTimes.add(Math.round(Math.min(compiled.duration, tt) * 100) / 100);
+        camTimes.add(0); camTimes.add(compiled.duration);
+        const shotsForCheck = ((compiled.camera && compiled.camera.shots) || []);
+        for (const sh of shotsForCheck) { camTimes.add(Math.round((sh.at || 0) * 100) / 100); camTimes.add(Math.round(((sh.at || 0) + (sh.move || 0)) * 100) / 100); }
+        for (const d of compiled.dialogue || []) { camTimes.add(Math.round((d.at || 0) * 100) / 100); camTimes.add(Math.round((d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end) * 100) / 100); }
+        const camSorted = Array.from(camTimes).sort((a, b) => a - b);
+        const camStateCache = new Map();
+        const camActorsAt = (time) => {
+          const key = Math.round(time * 1000);
+          if (!camStateCache.has(key)) camStateCache.set(key, (compiled.actors || []).map((a) => actorLib.evaluateActor(a, time)));
+          return camStateCache.get(key);
+        };
+        let prevCam = null;
+        for (const tt of camSorted) {
+          const states = camActorsAt(tt);
+          const cam = camLib.evaluateCamera(compiled.camera, tt, { width: compiled.width, height: compiled.height, duration: compiled.duration, actorStates: states, actorsAt: camActorsAt });
+          if (![cam.x, cam.y, cam.zoom].every(Number.isFinite) || cam.zoom < camPlan.CAMERA.minZoom - 0.01 || cam.zoom > camPlan.CAMERA.maxZoom + 0.01) {
+            pushErr('camera_invalid', 'camera state is not finite or out of bounds', { t: tt });
+            cameraErrors++;
+          }
+          if (prevCam) {
+            const dt = tt - prevCam.t;
+            if (dt > 0.001) {
+              const info = camPlan.cameraSpeedInfo(prevCam.cam, cam, dt);
+              if (info.zoomRate > camPlan.CAMERA.maxZoomRate * 1.08 || info.panSpeed > camPlan.CAMERA.maxPanSpeed * 1.08) {
+                pushErr('camera_too_fast', 'camera moves faster than the controlled-speed contract', { t: Math.round(tt * 100) / 100, zoomRate: Math.round(info.zoomRate * 100) / 100, panSpeed: Math.round(info.panSpeed) });
+                cameraErrors++;
+              }
+            }
+          }
+          prevCam = { t: tt, cam };
+          if (shotsForCheck.length) {
+            let active = null;
+            for (const sh of shotsForCheck) if ((sh.at || 0) <= tt + 1e-6) active = sh;
+            if (active && active.target && tt >= (active.at || 0) + (active.move || 0) - 0.06) {
+              const boxes = camPlan.shotSubjectBoxes(active, { width: compiled.width, height: compiled.height, actorStates: states });
+              for (const b of boxes) {
+                const st = states.find((s) => s.id === b.id);
+                if (!st || st.visible === false) continue;
+                const p = camPlan.projectPoint(cam, b.head, compiled.width, compiled.height);
+                const r = b.headR * cam.zoom;
+                const inside = p.x > 12 && p.x < compiled.width - 12 && p.y - r * 0.75 > 8 && p.y + r * 0.75 < compiled.height - 8;
+                if (!inside) {
+                  pushErr('camera_subject_offscreen', 'camera target is not framed after the shot transition', { t: Math.round(tt * 100) / 100, shotId: active.id, actorId: b.id });
+                  cameraErrors++;
+                  break;
+                }
+              }
+            }
+          }
+        }
+        checks.camera = { ok: cameraErrors === 0, errors: cameraErrors, warnings: cameraWarnings, shots: shotsForCheck.length };
 
         // Text checks per locale
         const locales = activeLocales(compiled, opts.locales);
@@ -18743,7 +19447,7 @@
         }
         const checks = {};
         const merge = (name) => { checks[name] = { ok: sceneReports.every((r) => !r.checks[name] || r.checks[name].ok), scenes: sceneReports.length }; };
-        ['schema', 'ik', 'contact', 'gait', 'movement', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
+        ['schema', 'ik', 'contact', 'gait', 'movement', 'camera', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
         checks.continuity = { ok: cont.ok, errors: cont.errors.length, warnings: cont.warnings.length };
         checks.contextCoverage = { ok: sceneReports.every((r) => !r.checks.contextCoverage || r.checks.contextCoverage.ok), scenes: sceneReports.length };
         checks.duration = { ok: durationOk, actual: Math.round(totalDuration * 100) / 100, target };

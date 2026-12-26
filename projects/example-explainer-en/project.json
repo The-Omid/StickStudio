@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "example-explainer-en",
-  "createdAt": "2026-12-25T21:48:23.367Z",
-  "updatedAt": "2026-12-25T22:21:24.621Z",
+  "createdAt": "2026-12-25T23:52:11.392Z",
+  "updatedAt": "2026-12-26T00:25:20.998Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-explainer-en",
-    "createdAt": "2026-12-25T21:48:23.366Z",
+    "createdAt": "2026-12-25T23:52:11.391Z",
     "rawPrompt": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
     "locale": "en",
     "secondaryLocale": null,
@@ -54,7 +54,7 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T21:48:23.366Z",
+    "approvedAt": "2026-12-25T23:52:11.391Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
@@ -122,9 +122,9 @@
       "frames": 540,
       "verified": true,
       "packetCount": 540,
-      "renderedAt": "2026-12-25T22:21:24.618Z",
+      "renderedAt": "2026-12-26T00:25:20.996Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T22:21:24.618Z",
+      "acceptedAt": "2026-12-26T00:25:20.996Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-contact-sheet.png",
@@ -136,9 +136,9 @@
   },
   "hashes": {
     "story": "de1ce6f4b44435c22eeff5605545a53d19a1fbd3ba0af55632a43fdd2291eef9",
-    "scenes": "18389a1ac15f181b4fa0730267978b2084c51f45b8328a956c3218d5cc42d7aa",
-    "validation": "00689802da073aef77dbd685a0046c52e4a8e0bd5eea61e250a68359bdb27129",
-    "preview": "a2b2419637f60a58fdaccc93bdac0bbc019868bdf449ef9990e1d017aac47a54"
+    "scenes": "144a6c29d2280eeb83bc65280f2e4fb35e5f24d74511a8c39b5ab133992d824a",
+    "validation": "7ebec9beb8014fca338c383f0282081353e0c09ae9d8e9f35b1cd1cbc6b9af39",
+    "preview": "791878cc0d7affe52a73db206c0631f2f321c416d325c2227511e4128d4db6f5"
   },
   "directions": [],
   "validation": {
@@ -151,7 +151,7 @@
       "targetSec": 18,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-25T22:20:53.997Z"
+      "generatedAt": "2026-12-26T00:24:04.078Z"
     },
     "checks": {
       "schema": {
@@ -171,6 +171,10 @@
         "scenes": 3
       },
       "movement": {
+        "ok": true,
+        "scenes": 3
+      },
+      "camera": {
         "ok": true,
         "scenes": 3
       },
@@ -284,8 +288,14 @@
         "setting": "office",
         "duration": 6,
         "camera": {
-          "zoom": 1,
-          "push": 1.035
+          "shots": [
+            {
+              "shot": "medium",
+              "target": "alex",
+              "at": 0.1,
+              "move": 0.7
+            }
+          ]
         },
         "actors": [
           {
@@ -346,8 +356,19 @@
         "setting": "park",
         "duration": 6,
         "camera": {
-          "zoom": 1,
-          "push": 1.03
+          "shots": [
+            {
+              "shot": "wide",
+              "at": 0.1,
+              "move": 0.7
+            },
+            {
+              "shot": "medium",
+              "target": "alex",
+              "at": 2.8,
+              "move": 1
+            }
+          ]
         },
         "actors": [
           {
@@ -411,8 +432,20 @@
         "setting": "office",
         "duration": 6,
         "camera": {
-          "zoom": 1,
-          "push": 1.035
+          "shots": [
+            {
+              "shot": "medium",
+              "target": "alex",
+              "at": 0.1,
+              "move": 0.7
+            },
+            {
+              "shot": "mediumCloseUp",
+              "target": "alex",
+              "at": 3.4,
+              "move": 1.1
+            }
+          ]
         },
         "actors": [
           {

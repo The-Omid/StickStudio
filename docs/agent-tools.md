@@ -27,11 +27,12 @@ Top level: `title, logline, locale, mode, theme, features, assets[], scenes[]`. 
 - **movement**: travel actions use the central speed contract (`movement.js`); explicit durations shorter than the speed cap are lengthened, later actions shift after arrival, and overlapping same-actor actions are trimmed so evaluateActor never snaps. `enter/exit/walkTo/runTo/sneakTo/stepBack` move at constant velocity.
 - **presentation**: types `card, callout, quote, counter, bar, timeline, diagram, icon, split, image, popText, takeawayStrip, chapterCard, …`. Only include when requested.
 - **images**: `{asset, at, dur, x,y,w,h, fit, frame, shape, reveal, kenBurns, filter, duotone, tint, gradient, blend, rotate, caption/topText/bottomText, label}` using assets from `assets[]`. Image drawing uses Canvas filters/transforms and deterministic animation.
-- **camera/effects/transitions**: `camera:{zoom,push,panX,panY,shake}` or keyframes; `focus:[{target,at,zoom}]`; `effects:[{type,at,dur,...}]`; `transitions:{in,out}`.
+- **camera**: `camera.shots:[{shot,target,at,move,follow?,zoom?,x?,y?,ease?}]` with presets `wide, medium, mediumCloseUp, closeUp, face, extremeCloseUp, twoShot, group, overShoulder, custom`; target = actor id / array / `all` / `{x,y}`. Smooth `easeInOutSine` transitions, follow tracking, speed/framing validation (`camera_invalid`, `camera_too_fast`, `camera_subject_offscreen`). Legacy `{zoom,push,panX,panY,shake}` / `{start,keyframes}` and `focus` beats still work when no shots are present. SceneBuilder: `.shot(type,target,{at,move,...})`, `.shots([...])`, `.camera({shots:[...]})`. World/backdrop move under camera; captions/titles/pop-ups/speech boxes stay screen-space, projected and collision-checked. See `skills/stickstudio/references/camera.md`.
+- **effects/transitions**: `effects:[{type,at,dur,...}]`; `transitions:{in,out}`.
 - **locations**: environment props auto-added unless `environment:false`. See `src/video/locations.js`.
 - **validation**: compile resolves layout then `validate.js` gates schema/actions/IK/contact/gait/text/reading time/dialogue readability/motion/layout/continuity/duration. Fix errors minimally; do not bypass.
 
-Full reference with examples and the action/prop/location vocabulary is bundled in the production skill: `skills/stickstudio/references/scene-tools.md`. Controls: `compose <script.json>`, `create --director`, `tools --json`, per-scene `font`, `timeOfDay`, `weather`, `setting`, custom image items.
+Full reference with examples and the action/prop/location vocabulary is bundled in the production skill: `skills/stickstudio/references/scene-tools.md` and `references/camera.md`. Controls: `compose <script.json>`, `create --director`, `tools --json`, per-scene `font`, `timeOfDay`, `weather`, `setting`, custom image items, camera shots. Camera editing via `scene-edit --op '{"op":"shot-add"...}'` or studio.
 
 ## Narration-first & LLM
 

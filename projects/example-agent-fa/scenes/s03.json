@@ -32,20 +32,26 @@
       "y": 540,
       "zoom": 1
     },
-    "keyframes": [
+    "shots": [
       {
-        "at": 0,
-        "x": 960,
-        "y": 540,
-        "zoom": 1,
-        "ease": "linear"
+        "id": "shot-1",
+        "shot": "medium",
+        "at": 0.08,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       },
       {
-        "at": 20.8,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.03,
-        "ease": "easeInOutSine"
+        "id": "shot-2",
+        "shot": "mediumCloseUp",
+        "at": 9.12,
+        "move": 1.15,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       }
     ]
   },

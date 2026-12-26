@@ -18,7 +18,7 @@ This is a worked pattern for writing a great scenario and a production prompt fo
 3. Alex: “You are right. Let us walk to the bench and start.” (smile, stands, walks)
 They walk to the bench; Alex's posture opens. Cut to the office nook: Alex types with focus, then cheers as an idea lands. A requested pop-styled overlay reads “ONE STEP AT A TIME” (large, outlined, centered high, never touching head or captions). A framed photo of the park appears on the right with a slow ken-burns push and a soft caption-free label. The scene ends on a calm smile.  
 **On-screen text requested:** only the three dialogue bubbles + one large pop-styled line + small image label “Morning”. No subtitles, no cards.  
-**Visual language:** flat cinematic gradients, cyan/amber accents, readable silhouettes, motion every ~2 s (enter, grieve, reach, point, nod, walk, type, cheer).
+**Visual language & camera:** flat cinematic gradients, cyan/amber accents, readable silhouettes, motion every ~2 s (enter, grieve, reach, point, nod, walk, type, cheer). Camera: open wide on the park, move to a two-shot for the exchange, close-up on Sam's encouraging line, close-up on Alex's answer; then wide for the request pop line, and medium/close-up on Alex at the desk with a face reaction on the cheer.
 
 ## Part B — Production prompt (copy into the agent)
 
@@ -36,7 +36,7 @@ Inputs and controls
      - Alex at 8.1: “You are right. Let us walk to the bench and start.” (2.6s)
      Add subtle movement between lines so the picture changes at least every 2s; keep bubbles clear of actors and each other.
   2) setting “office” (desk, monitor, keyboard, chair, cup, window, plant), 11s. Alex at x=700 faces right. Actions: enter left, `type` at 1.4–3.4, `think` at 3.8, `cheer` at 5.6–7.0, then settle `smile`. Add one requested popText “ONE STEP AT A TIME” at 0.6 for 2.2s, large centered top area, and one image item using the local asset `assets/sample-morning.png` (import it into the project) at 6.2 for 3.2s on the right side above the caption band, `frame: "polaroid"`, `shape: "rounded"`, `kenBurns: {zoomTo: 1.12, panX: 0.05}`, `filter: {saturate: 0.85}`, `label: "Morning"`. Keep all overlap-free.
-- Camera: gentle push 1.03–1.04, no heavy effects. Transitions: fade.
+- Camera shots: wide at 0; two-shot at 1.5; close-up on Sam at 4.1; close-up on Alex at 7.4 (move ~1.1–1.3 s each, smooth speed-validated); office scene wide at 0 then medium on Alex at 2.7. No heavy effects. Transitions: fade.
 - Use only valid StickStudio actions/expressions/props. Validate with the normal gates; if anything fails, fix minimally without adding text or removing requested content.
 - Deliver: project `one-small-step`, a 20s preview rendered with `compose`/`preview` (preset ultrafast), storyboard, review packet, and report validation status honestly. Do not claim visual approval; ask me to watch the preview.
 ```

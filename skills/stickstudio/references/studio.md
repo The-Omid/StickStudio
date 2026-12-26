@@ -16,7 +16,7 @@
   - add an image by URL (optional network; uses the same asset importer)
   - Save changes (validates and recompiles; errors shown inline) or Revert.
 - **Project settings** — title, logline, language, theme, optional duration override.
-- **Elements tools** — scene font selector and scene duration, add text cue / speech box / pop text / prop, add image by URL; per-element font selector (built-in + custom fonts).
+- **Elements tools** — scene font selector and scene duration, add text cue / speech box / pop text / prop, add image by URL; per-element font selector (built-in + custom fonts); **Camera shots** panel (shot type, target actor, start, move, optional zoom, follow, View, Add/Delete) with live preview through the shared camera renderer.
 - **Outputs** — Render preview (20 s default, ultrafast), Render full film; dirty edits are auto-saved first so preview works after changes; progress status, embedded previews, review/storyboard links.
 - **Saving** — auto-repairs longer text timing, scene/brief duration, textless state, causal actions, manual layout collisions; shows exact validation errors inline if something still cannot fit.
 - **RTL/Persian** — text fields use `dir="auto"`, the Vazirmatn font is loaded, and the live preview uses the shared bidi renderer; Persian punctuation and mixed Persian/English/numbers display correctly everywhere in the studio and rendered output.

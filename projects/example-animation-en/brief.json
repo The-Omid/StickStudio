@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "example-animation-en",
-  "createdAt": "2026-12-25T21:48:22.445Z",
+  "createdAt": "2026-12-25T23:52:10.309Z",
   "rawPrompt": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
   "locale": "en",
   "secondaryLocale": null,
@@ -49,7 +49,7 @@
     }
   ],
   "approved": true,
-  "approvedAt": "2026-12-25T21:48:22.445Z",
+  "approvedAt": "2026-12-25T23:52:10.309Z",
   "revision": 0,
   "contextGuidePath": null,
   "sourceFacts": [],

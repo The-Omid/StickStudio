@@ -959,12 +959,21 @@ async function saveSceneRevision(id, sceneId, nextSceneInput, options) {
   let compiledSingle;
   let local;
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 4; attempt++) {
       compiledSingle = compile.compileScene(nextScene, { fps: project.render.fps, width: project.render.width, height: project.render.height, theme, locale, assetsBase: bundle.paths.root });
       local = validate.validateCompiledScene(compiledSingle, { theme, locales: [brief.locale, brief.secondaryLocale].filter(Boolean), strictCoverage: false });
       if (local.ok) break;
       // If a pop-up/image collides with a speech box and has no free spatial slot,
       // move it into a dialogue-free time window instead of failing the save.
+      const camFast = (local.errors || []).some((e) => e.code === 'camera_too_fast' || e.code === 'camera_invalid');
+      if (camFast && nextScene.camera && Array.isArray(nextScene.camera.shots)) {
+        let camChanged = false;
+        for (const sh of nextScene.camera.shots) {
+          const curMove = Number(sh.move) || 1.35;
+          if (curMove < 2.8) { sh.move = Math.round(Math.max(1.35, curMove * 1.45) * 100) / 100; camChanged = true; }
+        }
+        if (camChanged) continue;
+      }
       const conflictIds = new Set((local.errors || []).filter((e) => e.code === 'layout_overlap' && e.kind === 'presentation-bubble').map((e) => e.a));
       if (!conflictIds.size) break;
       const dlg = (nextScene.dialogue || []).slice().map((d) => ({ a: Number(d.at) || 0, b: Number(d.end) || ((Number(d.at) || 0) + (Number(d.dur) || 3)) })).sort((x, y) => x.a - y.a);
@@ -1188,6 +1197,51 @@ async function applySceneEdit(id, sceneId, op, options) {
   for (const operation of operations) {
     if (!operation || typeof operation !== 'object') continue;
     const kindOp = operation.op || operation.action || 'edit';
+    // Camera shot operations (agent/CLI/studio convenience, before element lookup)
+    if (['shot-add', 'addShot', 'add-shot', 'camera-add-shot', 'shot-update', 'updateShot', 'update-shot', 'shot-delete', 'deleteShot', 'delete-shot', 'camera-set', 'setCamera'].includes(kindOp)) {
+      if (!scene.camera || typeof scene.camera !== 'object') scene.camera = {};
+      const cam = scene.camera;
+      if (!Array.isArray(cam.shots)) cam.shots = [];
+      if (kindOp === 'camera-set' || kindOp === 'setCamera') {
+        const camFields = operation.camera || operation.value || operation.fields || {};
+        for (const k of Object.keys(camFields)) cam[k] = camFields[k];
+        applied.push({ op: kindOp });
+        continue;
+      }
+      if (kindOp === 'shot-add' || kindOp === 'addShot' || kindOp === 'add-shot' || kindOp === 'camera-add-shot') {
+        const sh = Object.assign({ shot: 'medium', at: Number.isFinite(Number(operation.at)) ? Number(operation.at) : 0, move: 1.35, follow: true }, operation.shot || operation.value || operation.fields || operation);
+        delete sh.op; delete sh.action;
+        if (!sh.id) {
+          let n = cam.shots.length + 1;
+          while (cam.shots.some((x) => x && x.id === 'shot-' + n)) n++;
+          sh.id = 'shot-' + n;
+        }
+        if (Array.isArray(cam.shots) === false) cam.shots = [];
+        cam.shots.push(sh);
+        cam.shots.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+        applied.push({ op: kindOp, id: sh.id });
+        continue;
+      }
+      const shotId = operation.id || operation.shotId || (operation.target && operation.target.id);
+      const idxShot = cam.shots.findIndex((x) => x && x.id === shotId);
+      if (idxShot === -1) {
+        applied.push({ op: kindOp, skipped: 'shot not found: ' + shotId });
+        continue;
+      }
+      if (kindOp === 'shot-delete' || kindOp === 'deleteShot' || kindOp === 'delete-shot') {
+        cam.shots.splice(idxShot, 1);
+        applied.push({ op: kindOp, id: shotId });
+        continue;
+      }
+      const fields = operation.fields || operation.shot || operation.value || {};
+      const next = Object.assign({}, cam.shots[idxShot], fields);
+      delete next.op; delete next.action;
+      next.id = cam.shots[idxShot].id;
+      cam.shots[idxShot] = next;
+      cam.shots.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+      applied.push({ op: kindOp, id: shotId });
+      continue;
+    }
     const target = operation.target || { kind: operation.kind, id: operation.id };
     const found = findSceneElement(scene, target);
     if (!found) {

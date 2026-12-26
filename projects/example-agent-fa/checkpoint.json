@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "stages": {
     "brief": {
-      "completedAt": "2026-12-25T21:48:24.252Z",
+      "completedAt": "2026-12-25T23:36:22.645Z",
       "questions": 0,
       "approved": true,
       "auto": true
     },
     "plan": {
-      "completedAt": "2026-12-25T21:48:24.840Z",
+      "completedAt": "2026-12-25T23:36:23.255Z",
       "scenes": 3,
       "durationSec": 67,
       "validationOk": true,
@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-25T22:22:15.588Z",
+      "completedAt": "2026-12-26T00:27:00.982Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/output/preview.mp4",
       "locale": "fa",
       "frames": 720,
@@ -37,5 +37,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-25T22:22:15.588Z"
+  "updatedAt": "2026-12-26T00:27:00.983Z"
 }

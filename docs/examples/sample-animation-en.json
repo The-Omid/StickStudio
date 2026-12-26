@@ -5,7 +5,13 @@
   "locale": "en",
   "mode": "animation",
   "theme": "midnight-glass",
-  "features": { "captions": false, "popups": false, "bubbles": false, "text": false, "chrome": false },
+  "features": {
+    "captions": false,
+    "popups": false,
+    "bubbles": false,
+    "text": false,
+    "chrome": false
+  },
   "scenes": [
     {
       "id": "s01",
@@ -15,28 +21,154 @@
       "summary": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
       "setting": "park",
       "duration": 8,
-      "camera": { "zoom": 1.0, "push": 1.035 },
+      "camera": {
+        "shots": [
+          {
+            "shot": "wide",
+            "at": 0.1,
+            "move": 0.6
+          },
+          {
+            "shot": "twoShot",
+            "at": 2.0,
+            "move": 1.1
+          },
+          {
+            "shot": "medium",
+            "target": "alex",
+            "at": 5.4,
+            "move": 1.1
+          }
+        ]
+      },
       "actors": [
-        { "id": "alex", "name": "Alex", "x": 560, "y": 760, "facing": 1, "height": 360, "visible": true, "expression": "happy" },
-        { "id": "sam", "name": "Sam", "x": 1340, "y": 760, "facing": -1, "height": 345, "visible": true, "expression": "excited" }
+        {
+          "id": "alex",
+          "name": "Alex",
+          "x": 560,
+          "y": 760,
+          "facing": 1,
+          "height": 360,
+          "visible": true,
+          "expression": "happy"
+        },
+        {
+          "id": "sam",
+          "name": "Sam",
+          "x": 1340,
+          "y": 760,
+          "facing": -1,
+          "height": 345,
+          "visible": true,
+          "expression": "excited"
+        }
       ],
       "actions": [
-        { "actor": "alex", "action": "gesture", "at": 0.15, "dur": 0.9, "params": { "style": "open" } },
-        { "actor": "alex", "action": "walkTo", "at": 1.2, "dur": 1.05, "params": { "x": 800 } },
-        { "actor": "alex", "action": "kick", "at": 2.45, "dur": 0.8 },
-        { "actor": "alex", "action": "lookAt", "at": 3.45, "dur": 0.85, "params": { "target": "sam" } },
-        { "actor": "alex", "action": "cheer", "at": 4.45, "dur": 1.3 },
-        { "actor": "alex", "action": "dance", "at": 5.9, "dur": 1.8 },
-        { "actor": "sam", "action": "wave", "at": 0.3, "dur": 1.0 },
-        { "actor": "sam", "action": "walkTo", "at": 1.45, "dur": 1.05, "params": { "x": 1100 } },
-        { "actor": "sam", "action": "clap", "at": 2.7, "dur": 1.05, "params": { "times": 2 } },
-        { "actor": "sam", "action": "lookAt", "at": 3.95, "dur": 0.85, "params": { "target": "alex" } },
-        { "actor": "sam", "action": "cheer", "at": 4.9, "dur": 1.2 },
-        { "actor": "sam", "action": "nod", "at": 6.25, "dur": 0.8 },
-        { "actor": "sam", "action": "shrug", "at": 7.1, "dur": 0.7 }
+        {
+          "actor": "alex",
+          "action": "gesture",
+          "at": 0.15,
+          "dur": 0.9,
+          "params": {
+            "style": "open"
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "walkTo",
+          "at": 1.2,
+          "dur": 1.05,
+          "params": {
+            "x": 800
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "kick",
+          "at": 2.45,
+          "dur": 0.8
+        },
+        {
+          "actor": "alex",
+          "action": "lookAt",
+          "at": 3.45,
+          "dur": 0.85,
+          "params": {
+            "target": "sam"
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "cheer",
+          "at": 4.45,
+          "dur": 1.3
+        },
+        {
+          "actor": "alex",
+          "action": "dance",
+          "at": 5.9,
+          "dur": 1.8
+        },
+        {
+          "actor": "sam",
+          "action": "wave",
+          "at": 0.3,
+          "dur": 1.0
+        },
+        {
+          "actor": "sam",
+          "action": "walkTo",
+          "at": 1.45,
+          "dur": 1.05,
+          "params": {
+            "x": 1100
+          }
+        },
+        {
+          "actor": "sam",
+          "action": "clap",
+          "at": 2.7,
+          "dur": 1.05,
+          "params": {
+            "times": 2
+          }
+        },
+        {
+          "actor": "sam",
+          "action": "lookAt",
+          "at": 3.95,
+          "dur": 0.85,
+          "params": {
+            "target": "alex"
+          }
+        },
+        {
+          "actor": "sam",
+          "action": "cheer",
+          "at": 4.9,
+          "dur": 1.2
+        },
+        {
+          "actor": "sam",
+          "action": "nod",
+          "at": 6.25,
+          "dur": 0.8
+        },
+        {
+          "actor": "sam",
+          "action": "shrug",
+          "at": 7.1,
+          "dur": 0.7
+        }
       ],
       "props": [
-        { "kind": "ball", "x": 960, "y": 690, "scale": 0.85, "z": 4 }
+        {
+          "kind": "ball",
+          "x": 960,
+          "y": 690,
+          "scale": 0.85,
+          "z": 4
+        }
       ]
     },
     {
@@ -47,17 +179,74 @@
       "summary": "Back at the computer, Alex types, thinks, stretches, and celebrates finishing a small task.",
       "setting": "office",
       "duration": 8,
-      "camera": { "zoom": 1.0, "push": 1.04 },
+      "camera": {
+        "shots": [
+          {
+            "shot": "medium",
+            "target": "alex",
+            "at": 0.1,
+            "move": 0.7
+          },
+          {
+            "shot": "mediumCloseUp",
+            "target": "alex",
+            "at": 3.5,
+            "move": 1.1
+          }
+        ]
+      },
       "actors": [
-        { "id": "alex", "name": "Alex", "x": 720, "y": 760, "facing": 1, "height": 360, "visible": true, "expression": "focused" }
+        {
+          "id": "alex",
+          "name": "Alex",
+          "x": 720,
+          "y": 760,
+          "facing": 1,
+          "height": 360,
+          "visible": true,
+          "expression": "focused"
+        }
       ],
       "actions": [
-        { "actor": "alex", "action": "type", "at": 0.3, "dur": 1.7 },
-        { "actor": "alex", "action": "think", "at": 2.1, "dur": 0.9 },
-        { "actor": "alex", "action": "stretch", "at": 3.1, "dur": 1.1 },
-        { "actor": "alex", "action": "cheer", "at": 4.35, "dur": 1.3 },
-        { "actor": "alex", "action": "clap", "at": 5.85, "dur": 1.0, "params": { "times": 2 } },
-        { "actor": "alex", "action": "smile", "at": 7.0, "dur": 0.85 }
+        {
+          "actor": "alex",
+          "action": "type",
+          "at": 0.3,
+          "dur": 1.7
+        },
+        {
+          "actor": "alex",
+          "action": "think",
+          "at": 2.1,
+          "dur": 0.9
+        },
+        {
+          "actor": "alex",
+          "action": "stretch",
+          "at": 3.1,
+          "dur": 1.1
+        },
+        {
+          "actor": "alex",
+          "action": "cheer",
+          "at": 4.35,
+          "dur": 1.3
+        },
+        {
+          "actor": "alex",
+          "action": "clap",
+          "at": 5.85,
+          "dur": 1.0,
+          "params": {
+            "times": 2
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "smile",
+          "at": 7.0,
+          "dur": 0.85
+        }
       ]
     }
   ]

@@ -146,10 +146,28 @@ Node rendering and browser preview both register every file in the folder automa
 - **Readability**: titles use contrast-safe ink (pure white on dark themes, including Persian top labels); subtitles are centered inside the reading box with correct RTL/LTR direction and intelligent sizing.
 - **One shape language**: cards, captions, speech boxes, badges and image frames share the cut-corner panel geometry (`draw/primitives.js:panelPath`).
 
+## 8b. Camera and cinematography
+
+Direct the film with `scene.camera.shots` (DirectorScript, CLI, API or studio):
+
+```json
+"camera": { "shots": [
+  { "shot": "wide", "at": 0, "move": 0.6 },
+  { "shot": "twoShot", "at": 1.5, "move": 1.0 },
+  { "shot": "closeUp", "target": "alex", "at": 4.0, "move": 1.2 },
+  { "shot": "face", "target": "alex", "at": 7.5, "move": 1.4 }
+] }
+```
+
+Presets: `wide`, `medium`, `mediumCloseUp`, `closeUp`, `face`, `extremeCloseUp`, `twoShot`, `group`, `overShoulder`, `custom`. `target` = actor id, array of ids, `"all"`, or `{x,y}`; `at` = move start; `move` = smooth transition seconds (default 1.35); `follow` (default true) tracks the actor; optional `zoom/x/y`. Faces keep clear screen-pixel framing with headroom; the world/backdrop transform under camera while captions, titles, pop-ups and speech boxes remain crisp screen-space and collision-checked. Speech boxes project with the speaker's head and sit above or beside it (never covering the head).
+
+Rules: space shots ~2 s apart (wide↔face needs ≥1.3 s), keep actors in frame after the transition, don't use camera motion instead of acting. Validation: `camera_invalid`, `camera_too_fast`, `camera_subject_offscreen`. Studio edits shots in **Elements → Camera shots**; CLI: `scene-edit <id> <sceneId> --op '{"op":"shot-add","shot":{"shot":"closeUp","target":"alex","at":4,"move":1.2}}'` (also `shot-update`, `shot-delete`, `camera-set`). The narration planner adds a light medium → medium-close-up shot grammar automatically. Full reference: [`../skills/stickstudio/references/camera.md`](../skills/stickstudio/references/camera.md).
+
 ## 9. Human edits via CLI
 
 ```bash
 npm run studio -- scene-edit my-film s01 --edit text:s01-t1:text="New line" --edit dialogue:s01-d1:font=MyFont
+npm run studio -- scene-edit my-film s01 --op '{"op":"shot-add","shot":{"shot":"closeUp","target":"alex","at":4,"move":1.2}}'
 npm run studio -- scene-edit my-film s01 --nudge presentation:s01-p1:40:-20
 npm run studio -- scene-edit my-film s01 --delete prop:s01-tree-1
 npm run studio -- scene-edit my-film s01 --scene-json scene.json

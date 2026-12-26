@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "example-explainer-en",
-  "createdAt": "2026-12-25T21:48:23.366Z",
+  "createdAt": "2026-12-25T23:52:11.391Z",
   "rawPrompt": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
   "locale": "en",
   "secondaryLocale": null,
@@ -49,7 +49,7 @@
     }
   ],
   "approved": true,
-  "approvedAt": "2026-12-25T21:48:23.366Z",
+  "approvedAt": "2026-12-25T23:52:11.391Z",
   "revision": 0,
   "contextGuidePath": null,
   "sourceFacts": [],

@@ -661,6 +661,65 @@
     const propRow = el('div', 'row'); propRow.style.gridColumn = '1 / -1'; propRow.appendChild(propSel); propRow.appendChild(propBtn); addTools.appendChild(propRow);
     list.appendChild(addTools);
 
+    // Camera shots (wide / medium / close-up / face / two-shot / group)
+    scene.camera = scene.camera || {};
+    if (!Array.isArray(scene.camera.shots)) scene.camera.shots = [];
+    const camHead = el('div', 'element-head');
+    camHead.appendChild(el('div', 'subhead', 'Camera shots (' + scene.camera.shots.length + ')'));
+    const addShotBtn = el('button', 'small', '+ Add shot'); addShotBtn.type = 'button';
+    addShotBtn.onclick = () => {
+      const firstActor = (scene.actors && scene.actors[0] && scene.actors[0].id) || null;
+      let n = scene.camera.shots.length + 1;
+      while (scene.camera.shots.some((x) => x && x.id === 'shot-' + n)) n++;
+      scene.camera.shots.push({ id: 'shot-' + n, shot: 'closeUp', target: firstActor, at: Math.round(state.time * 100) / 100, move: 1.35, follow: true });
+      scene.camera.shots.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+      compileSelected(); renderInspector(); draw(); markDirty();
+    };
+    camHead.appendChild(addShotBtn);
+    list.appendChild(camHead);
+    if (!scene.camera.shots.length) list.appendChild(el('div', 'hint', 'No shots: gentle default push. Add shots for wide, medium, close-up, face or two-shot framing.'));
+    const SHOT_TYPES = [['wide', 'Wide (full stage)'], ['medium', 'Medium'], ['mediumCloseUp', 'Medium close-up'], ['closeUp', 'Close-up'], ['face', 'Face'], ['extremeCloseUp', 'Extreme close-up'], ['twoShot', 'Two-shot'], ['group', 'Group'], ['overShoulder', 'Over shoulder'], ['custom', 'Custom x/y/zoom']];
+    scene.camera.shots.forEach((shot, idx) => {
+      const card = el('div', 'element');
+      const head = el('div', 'element-head');
+      head.appendChild(el('code', null, (shot.id || ('shot-' + (idx + 1))) + ' · ' + (shot.shot || 'medium')));
+      const actions = el('span', 'nudge');
+      const viewBtn = el('button', 'small', 'View'); viewBtn.type = 'button'; viewBtn.title = 'Jump to settled shot';
+      viewBtn.onclick = () => { state.time = Math.min(scene.duration - 0.05, (Number(shot.at) || 0) + (Number(shot.move) || 1.35) + 0.15); fitTimeSlider(); draw(); };
+      actions.appendChild(viewBtn);
+      const del = el('button', 'small danger', 'Delete'); del.type = 'button';
+      del.onclick = () => { scene.camera.shots.splice(idx, 1); compileSelected(); renderInspector(); draw(); markDirty(); };
+      actions.appendChild(del); head.appendChild(actions); card.appendChild(head);
+      const row1 = el('div', 'row');
+      const tw = el('div'); tw.appendChild(el('label', null, 'Shot'));
+      const tsel = document.createElement('select');
+      SHOT_TYPES.forEach(([v, label]) => tsel.appendChild(new Option(label, v)));
+      if (!SHOT_TYPES.some(([v]) => v === (shot.shot || 'medium'))) tsel.appendChild(new Option(String(shot.shot), shot.shot));
+      tsel.value = shot.shot || 'medium';
+      tsel.onchange = () => { shot.shot = tsel.value; previewDebounced(); };
+      tw.appendChild(tsel); row1.appendChild(tw);
+      const aw = el('div'); aw.appendChild(el('label', null, 'Target'));
+      const asel = document.createElement('select');
+      asel.appendChild(new Option('Auto / stage', ''));
+      asel.appendChild(new Option('All cast', 'all'));
+      (scene.actors || []).forEach((a) => asel.appendChild(new Option(a.name || a.id, a.id)));
+      const curTarget = Array.isArray(shot.target) ? shot.target[0] : (typeof shot.target === 'string' ? shot.target : '');
+      if (curTarget && !Array.from(asel.options).some((o) => o.value === curTarget)) asel.appendChild(new Option(curTarget, curTarget));
+      asel.value = curTarget || '';
+      asel.onchange = () => { if (asel.value) shot.target = asel.value; else delete shot.target; previewDebounced(); };
+      aw.appendChild(asel); row1.appendChild(aw);
+      card.appendChild(row1);
+      const row2 = el('div', 'row');
+      const atw = el('div'); atw.appendChild(el('label', null, 'Start at (s)')); atw.appendChild(makeInput(shot.at === undefined ? 0 : shot.at, (v) => { shot.at = Math.max(0, Number(v) || 0); scene.camera.shots.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0)); softPreview(); }, { type: 'number', step: 0.1, min: 0 })); row2.appendChild(atw);
+      const mvw = el('div'); mvw.appendChild(el('label', null, 'Move (s)')); mvw.appendChild(makeInput(shot.move === undefined ? 1.35 : shot.move, (v) => { shot.move = Math.max(0.2, Number(v) || 1.35); softPreview(); }, { type: 'number', step: 0.1, min: 0.2 })); row2.appendChild(mvw);
+      const zw = el('div'); zw.appendChild(el('label', null, 'Zoom (optional)')); zw.appendChild(makeInput(shot.zoom === undefined ? '' : shot.zoom, (v) => { if (v === '') delete shot.zoom; else shot.zoom = Number(v); softPreview(); }, { type: 'number', step: 0.1, min: 0.5, max: 6, placeholder: 'auto' })); row2.appendChild(zw);
+      card.appendChild(row2);
+      const row3 = el('div', 'row');
+      const fw = el('label', null, ''); const fc = document.createElement('input'); fc.type = 'checkbox'; fc.checked = shot.follow !== false; fc.onchange = () => { shot.follow = fc.checked; softPreview(); }; fw.appendChild(fc); fw.appendChild(document.createTextNode(' Follow actor')); fw.style.margin = '0'; row3.appendChild(fw);
+      card.appendChild(row3);
+      list.appendChild(card);
+    });
+
     // Text cues
     section('Text cues (' + (scene.text || []).length + ')');
     if (!(scene.text || []).length) list.appendChild(el('div', 'hint', 'None. Add pop-ups/captions via project settings or re-create with captions enabled.'));

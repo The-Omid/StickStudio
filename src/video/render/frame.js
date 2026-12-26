@@ -582,13 +582,45 @@ function evaluateProp(prop, t) {
   return { x, y, scale, visible, opacity, lit, crossed, highlight, rotate };
 }
 
-function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
+function collectActorStates(compiled, t, locale) {
+  const speakingSet = new Set((compiled.dialogue || []).filter((d) => {
+    if (d.lang && d.lang !== 'both' && d.lang !== locale) return false;
+    const start = d.at === undefined ? 0 : d.at;
+    const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+    return t >= start && t <= end;
+  }).map((d) => d.actor));
+  return (compiled.actors || []).map((actor) => {
+    const st = actorLib.evaluateActor(actor, t);
+    st.speaking = speakingSet.has(actor.id);
+    return st;
+  });
+}
+
+function evaluateCameraFor(compiled, t, dims, locale, precomputedStates) {
+  const W = dims.width;
+  const H = dims.height;
+  const cache = new Map();
+  cache.set(Math.round(t * 1000), precomputedStates || collectActorStates(compiled, t, locale));
+  const actorsAt = (time) => {
+    const key = Math.round(time * 1000);
+    if (cache.has(key)) return cache.get(key);
+    const states = collectActorStates(compiled, time, locale);
+    cache.set(key, states);
+    return states;
+  };
+  return camLib.evaluateCamera(compiled.camera, t, {
+    width: W, height: H, duration: compiled.duration,
+    actorStates: precomputedStates || actorsAt(t), actorsAt
+  });
+}
+
+function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
+  const o = options || {};
   const W = compiled.width;
   const H = compiled.height;
-  const camera = camLib.evaluateCamera(compiled.camera, t, { width: W, height: H });
-  camLib.applyCamera(ctx, camera, { width: W, height: H });
+  const actorStates = o.actorStates || collectActorStates(compiled, t, locale);
+  const camera = o.camera || evaluateCameraFor(compiled, t, { width: W, height: H }, locale, actorStates);
 
-  // Fix: camera transforms all world space including background? We draw background before camera in caller.
   const worldItems = [];
   const propStates = {};
   for (const prop of compiled.props || []) {
@@ -599,20 +631,11 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale) {
       kind: 'prop', z: prop.z === undefined ? 3 : prop.z, prop, state: st
     });
   }
-  const actorStates = [];
-  const speakingSet = new Set((compiled.dialogue || []).filter((d) => {
-    if (d.lang && d.lang !== 'both' && d.lang !== locale) return false;
-    const start = d.at === undefined ? 0 : d.at;
-    const end = d.end === undefined ? start + (d.dur || 3) : d.end;
-    return t >= start && t <= end;
-  }).map((d) => d.actor));
-  for (const actor of compiled.actors || []) {
-    const st = actorLib.evaluateActor(actor, t);
-    st.speaking = speakingSet.has(actor.id);
-    actorStates.push(st);
+  for (const st of actorStates) {
     if (st.visible) worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
   }
 
+  camLib.applyCamera(ctx, camera, { width: W, height: H });
   // Effects behind entities
   for (const fx of compiled.effects || []) {
     if (fx.type === 'spotlight') effects.drawSoftSpotlight(ctx, { x: fx.x || W / 2, y: fx.y || H / 2, radius: fx.radius || 480, alpha: fx.alpha, width: W, height: H });
@@ -735,17 +758,29 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   canvasLib.resetTransform(ctx, dims.width, dims.height);
   const setting = locations.normalizeLocation(compiled.setting || 'stage');
   const timeOfDay = compiled.timeOfDay || null;
-  if (cache.bgImageData && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+  const actorStates = collectActorStates(compiled, localT, locale);
+  const camera = evaluateCameraFor(compiled, localT, dims, locale, actorStates);
+  const identityCamera = Math.abs(camera.zoom - 1) < 1e-4 && Math.abs(camera.x - dims.width / 2) < 0.01 && Math.abs(camera.y - dims.height / 2) < 0.01 && !camera.shakeX && !camera.shakeY;
+  // The backdrop lives in world space so camera moves feel cinematic; cached
+  // bitmaps are used for gentle pushes, vector redraw for crisp close-ups.
+  ctx.fillStyle = theme.palette.bg;
+  ctx.fillRect(0, 0, dims.width, dims.height);
+  camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
+  const cacheOk = cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay;
+  if (identityCamera && cache.bgImageData && cacheOk && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+    camLib.resetCamera(ctx);
     ctx.putImageData(cache.bgImageData, 0, 0);
-  } else if (cache.bgCanvas && cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay) {
+    camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
+  } else if (cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
     ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
   } else {
     drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
   }
   drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
-  const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale);
+  camLib.resetCamera(ctx);
+  const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
   presentation.drawPresentation(ctx, compiled, theme, locale, localT, compiled.duration, cache, dims);
-  bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates);
+  bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates, camera);
   const cues = (compiled.text || []).slice().sort((a, b) => a.start - b.start);
   for (const cue of cues) {
     if (cue.lang !== locale && cue.lang !== 'both') continue;

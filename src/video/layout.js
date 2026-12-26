@@ -191,6 +191,63 @@ function scoreRect(rect, obstacles, captionTop, theme, dims, actorBoxes) {
   return score;
 }
 
+
+function pseudoActorStatesAt(scene, t) {
+  const boxes = actorBoxesAt(scene, t);
+  return boxes.map((b) => {
+    const h = b.h / 0.98;
+    return { id: b.id, x: b.x + b.w / 2, y: b.y + b.h, height: h, visible: true };
+  });
+}
+
+function sceneCameraAt(scene, t, dims) {
+  try {
+    const camLib = require('./draw/camera');
+    const states = pseudoActorStatesAt(scene, t);
+    const cache = new Map();
+    const actorsAt = (time) => {
+      const key = Math.round(time * 1000);
+      if (!cache.has(key)) cache.set(key, pseudoActorStatesAt(scene, time));
+      return cache.get(key);
+    };
+    return camLib.evaluateCamera(scene.camera, t, { width: dims.width, height: dims.height, duration: scene.duration || 20, actorStates: states, actorsAt });
+  } catch (e) { return { x: dims.width / 2, y: dims.height / 2, zoom: 1 }; }
+}
+
+function projectWorldRect(rect, cam, dims) {
+  if (!cam) return rect;
+  const z = cam.zoom || 1;
+  return {
+    x: (rect.x - cam.x) * z + dims.width / 2,
+    y: (rect.y - cam.y) * z + dims.height / 2,
+    w: rect.w * z,
+    h: rect.h * z
+  };
+}
+
+function sceneActorScreenBoxes(scene, from, to, step, dims) {
+  const camPlan = require('./camera-plan');
+  const out = [];
+  const a = Math.max(0, from);
+  const b = Math.max(a, to);
+  const stp = Math.max(0.22, step || 0.35);
+  const seen = new Set();
+  for (let t = a; t <= b + 0.001; t += stp) {
+    const tt = Math.min(t, b);
+    const cam = sceneCameraAt(scene, tt, dims);
+    const boxes = actorBoxesAt(scene, tt);
+    for (const box of boxes) {
+      const z = cam.zoom || 1;
+      const rect = { x: (box.x - cam.x) * z + dims.width / 2, y: (box.y - cam.y) * z + dims.height / 2, w: box.w * z, h: box.h * z };
+      const key = box.id + '|' + Math.round(rect.x / 14) + '|' + Math.round(rect.y / 14) + '|' + Math.round(rect.w / 14);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ id: box.id, x: rect.x, y: rect.y, w: rect.w, h: rect.h });
+    }
+  }
+  return out;
+}
+
 function resolveSceneLayout(inputScene, options) {
   const opts = options || {};
   const theme = require('./theme').get(opts.theme || 'midnight-glass');
@@ -208,7 +265,7 @@ function resolveSceneLayout(inputScene, options) {
     const cur = items[i];
     if (!cur.item || cur.item.layout === false || cur.item.type === 'connector' || cur.item.type === 'spotlight' || cur.item.type === 'progress') { placed.push(cur); continue; }
     const activePlaced = placed.filter((p) => p.item && p.at < cur.end && p.end > cur.at && p.item.type !== 'connector' && p.item.type !== 'spotlight' && p.item.type !== 'progress');
-    const actorBoxes = actorBoxesInRange(scene, cur.at, cur.end, 0.35);
+    const actorBoxes = sceneActorScreenBoxes(scene, cur.at, cur.end, 0.35, dims);
     const baseObstacles = activePlaced.map((p) => ({ rect: p.rect, item: p.item }));
     let current = { x: cur.rect.x, y: cur.rect.y, w: cur.rect.w, h: cur.rect.h };
     let baseScore = scoreRect(current, baseObstacles, cur.item.type === 'takeawayStrip' ? null : captionTop, theme, dims, actorBoxes);
@@ -238,7 +295,7 @@ function resolveSceneLayout(inputScene, options) {
     if (cue.x === undefined || cue.y === undefined || (cue.lockedLayout === true && !opts.resolveLocked)) continue;
     const rect = { x: cue.x, y: cue.y, w: cue.w || 900, h: cue.h || 150 };
     const obstacles = placed.filter((p) => p.item && p.at < (cue.end || duration) && p.end > (cue.start || 0)).map((p) => ({ rect: p.rect, item: p.item })).concat(fixedTexts.map((r) => ({ rect: r, item: null })));
-    const cueActors = actorBoxesInRange(scene, cue.start || 0, cue.end || duration, 0.5);
+    const cueActors = sceneActorScreenBoxes(scene, cue.start || 0, cue.end || duration, 0.5, dims);
     if (scoreRect(rect, obstacles, null, theme, dims, cueActors) > 0) {
       // nudge vertically within safe area
       for (let step = 0; step < 8; step++) {
@@ -317,6 +374,7 @@ function locateIssues(compiled, options) {
   for (const cue of compiled.text || []) durations.push(cue.start, cue.end);
   for (const d of compiled.dialogue || []) durations.push(d.at || 0, d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end);
   for (const a of compiled.actors || []) for (const act of a.actions || []) durations.push(act.at, act.at + act.dur, act.at + act.dur * 0.5);
+  for (const shot of ((compiled.camera && compiled.camera.shots) || [])) durations.push(shot.at || 0, (shot.at || 0) + (shot.move || 0));
   const step = Math.max(0.3, Math.min(2.5, compiled.duration / 48));
   for (let t = 0; t <= compiled.duration + 0.001; t += step) durations.push(Math.round(t * 100) / 100);
   const times = Array.from(new Set(durations.map((t) => Math.round(util.clamp(t, 0, compiled.duration) * 100) / 100))).sort((a, b) => a - b);
@@ -328,16 +386,36 @@ function locateIssues(compiled, options) {
     seen.add(key);
     issues.push(Object.assign({ code, severity: severity || 'error' }, detail));
   };
+  const camPlan = require('./camera-plan');
+  const camLib = require('./draw/camera');
   for (const t of times) {
     const actorStates = (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
-    const actors = actorStates.filter((s) => s.visible).map((s) => ({ id: s.id, rect: actorStateBox(s) }));
+    const cacheAct = new Map(); cacheAct.set(Math.round(t * 1000), actorStates);
+    const actorsAt = (time) => {
+      const key = Math.round(time * 1000);
+      if (!cacheAct.has(key)) cacheAct.set(key, (compiled.actors || []).map((a) => actorLib.evaluateActor(a, time)));
+      return cacheAct.get(key);
+    };
+    const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates, actorsAt });
+    const projectedStates = actorStates.map((st) => camPlan.projectActorState(st, cam, dims.width, dims.height));
+    const actors = projectedStates.filter((s) => s.visible).map((s) => ({ id: s.id, rect: actorStateBox(s) }));
     const pres = activePresentationAt(compiled, theme, t);
     const cues = (compiled.text || []).filter((c) => (c.lang === locale || c.lang === 'both') && t >= c.start && t <= c.end).map((c) => {
       const lay = captions.layoutCue(null, c, theme, locale, dims, null);
       return { id: c.id, rect: lay.box };
     });
-    const bubbleLayouts = bubbles.layoutBubbles(null, compiled, t, theme, locale, dims, null, actorStates);
-    const bubbleItems = bubbleLayouts.map((b) => ({ id: b.id, actor: b.actor, rect: b.box }));
+    const bubbleLayouts = bubbles.layoutBubbles(null, compiled, t, theme, locale, dims, null, actorStates, cam);
+    const bubbleItems = bubbleLayouts.map((b) => ({ id: b.id, actor: b.actor, rect: b.box, head: b.head, tail: b.tail }));
+    // Speech boxes/tails must never cover the speaker's own head (camera-projected).
+    for (const b of bubbleItems) {
+      if (!b.head) continue;
+      const headRect = { x: b.head.x - b.head.r, y: b.head.top, w: b.head.r * 2, h: b.head.r * 2 };
+      if (overlap(b.rect, headRect, 2)) addIssue('layout_overlap', 'error', { t, kind: 'bubble-head', a: b.id, b: b.actor });
+      if (b.tail && b.tail.tip) {
+        const d = Math.hypot(b.tail.tip.x - b.head.x, b.tail.tip.y - b.head.y);
+        if (d < b.head.r + 2) addIssue('layout_overlap', 'error', { t, kind: 'bubble-tail-head', a: b.id, b: b.actor });
+      }
+    }
     // presentation vs presentation
     for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length; j++) {
       if (overlap(pres[i].rect, pres[j].rect, 8)) {
@@ -384,7 +462,8 @@ function locateIssues(compiled, options) {
       let st;
       try { st = frame.evaluateProp(p, t); } catch (e) { st = { x: p.x, y: p.y, scale: p.scale || 1, visible: true }; }
       if (!st.visible) return null;
-      return { id: p.id, contact: contactPropIds.has(p.id) || p.lockedLayout === true, rect: propBox({ id: p.id, kind: p.kind, x: st.x, y: st.y, scale: st.scale, w: p.w, h: p.h }) };
+      const worldBox = propBox({ id: p.id, kind: p.kind, x: st.x, y: st.y, scale: st.scale, w: p.w, h: p.h });
+      return { id: p.id, contact: contactPropIds.has(p.id) || p.lockedLayout === true, rect: projectWorldRect(worldBox, cam, dims) };
     }).filter(Boolean);
     // prop vs actor (skip environment/contact/locked props)
     for (const p of realProps) {

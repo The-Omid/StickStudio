@@ -32,20 +32,26 @@
       "y": 540,
       "zoom": 1
     },
-    "keyframes": [
+    "shots": [
       {
+        "id": "shot-1",
+        "shot": "wide",
         "at": 0,
-        "x": 960,
-        "y": 540,
-        "zoom": 1,
-        "ease": "linear"
+        "move": 0.6,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       },
       {
-        "at": 9,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.04,
-        "ease": "easeInOutSine"
+        "id": "shot-2",
+        "shot": "medium",
+        "at": 2.7,
+        "move": 1.1,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       }
     ]
   },

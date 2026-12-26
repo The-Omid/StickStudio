@@ -27,6 +27,7 @@ Before planning, check the user's request against `references/clarification.md`.
 | Detailed scenario, dialogue, or exact staging | Agent-composed DirectorScript (`compose`) | `references/scene-tools.md` |
 | Extra image/vector/meme from the web (optional) | Asset tools (works offline without them) | `references/assets.md` |
 | Custom fonts (English/Persian) | `assets/fonts/custom/` + `font` field | `references/fonts.md` |
+| Camera shots / cinematography | `camera.shots` (wide/medium/closeUp/face/twoShot…) | `references/camera.md` |
 | Small edits to an existing project | Lightweight studio or `scene-edit` | `references/studio.md` |
 
 ## Modes (user control; never silently escalate)
@@ -50,7 +51,7 @@ Explicit flags override defaults: `--captions/--no-captions`, `--popups/--no-pop
 6. **Cast and setting** — who is on screen, where, and what simple readable props define it? (e.g. park = bench + lamp post; computer scene = desk + monitor.)
 7. **Dialogue** — only for dialogue mode: exact lines and speaker order; alternate if unspecified.
 8. **On-screen text** — captions, pop-ups, speech boxes, large pop text? Only include what is requested.
-9. **Look** — theme (`midnight-glass`, `ink-paper`, `signal-pop`) and optional images/assets.
+9. **Look & camera** — theme (`midnight-glass`, `ink-paper`, `signal-pop`), desired shots (wide/medium/close-up/face/two-shot), optional images/assets.
 10. **Confirm** — repeat title, mode, language, duration, cast, setting, and requested text in one compact block; then produce.
 
 Rules: ask at most 4 questions in the first turn and 2 later; every question has a default and an "auto" option; never re-ask known fields; record assumptions explicitly instead of fabricating. Full procedure and edge cases: `references/intake.md` and `references/clarification.md`.
@@ -87,7 +88,7 @@ npm run studio -- scene-edit my-film s01 --delete prop:s01-tree-1
 npm run start     # http://127.0.0.1:4173/studio
 ```
 
-Full CLI reference and flags: `references/cli.md`. Custom fonts: `references/fonts.md`.
+Full CLI reference and flags: `references/cli.md`. Custom fonts: `references/fonts.md`. Camera: `references/camera.md`.
 
 ## Agent-composed scenes (DirectorScript)
 
@@ -103,6 +104,10 @@ When the user supplies a complete narration or teaching material, recognize it a
 - uses source headings verbatim as pop-ups only if pop-ups were requested.
 
 Details, edge cases, and rules: `references/narration-first.md`.
+
+## Camera & cinematography (summary)
+
+Add `camera.shots` to direct the film: `wide`, `medium`, `mediumCloseUp`, `closeUp`, `face`, `extremeCloseUp`, `twoShot`, `group`, `overShoulder`, `custom`. Each shot: `{shot, target, at, move, follow, zoom?}`. Camera transforms the world/backdrop while captions, titles, pop-ups and speech boxes stay screen-space and collision-checked; speech boxes sit above or beside the projected head and never cover it. Use `{at, move}` spacing of ~2 s so moves are smooth; validation fails `camera_too_fast` and `camera_subject_offscreen`. Studio edits camera shots in the Camera shots section; CLI uses `scene-edit --op '{"op":"shot-add",...}'`. Full details: `references/camera.md`.
 
 ## Visual and quality guidelines
 

@@ -118,6 +118,22 @@ function validateScene(scene, options) {
   for (const cue of scene.text || []) checkFont(cue && cue.font, 'text.font', cue && cue.id);
   for (const d of scene.dialogue || []) checkFont(d && d.font, 'dialogue.font', d && d.id);
   for (const item of scene.presentation || []) checkFont(item && item.font, 'presentation.font', item && item.id);
+  if (scene.camera && scene.camera.shots !== undefined) {
+    if (!Array.isArray(scene.camera.shots)) push('camera_shots_array', 'camera.shots must be an array', { sceneId: scene.id });
+    else {
+      const knownTargets = new Set([...(scene.actors || []).map((a) => a && a.id), ...(scene.props || []).map((p) => p && p.id)].filter(Boolean));
+      for (const shot of scene.camera.shots) {
+        if (!shot || typeof shot !== 'object') { push('camera_shot_invalid', 'camera shot must be an object', { sceneId: scene.id }); continue; }
+        if (shot.at !== undefined && (typeof shot.at !== 'number' || !Number.isFinite(shot.at) || shot.at < -0.001)) push('camera_shot_at', 'camera shot at must be a non-negative number', { sceneId: scene.id, shotId: shot.id });
+        if (shot.move !== undefined && (typeof shot.move !== 'number' || !Number.isFinite(shot.move) || shot.move < 0.1)) push('camera_shot_move', 'camera shot move must be >= 0.1s', { sceneId: scene.id, shotId: shot.id });
+        const targets = Array.isArray(shot.target) ? shot.target : (typeof shot.target === 'string' ? [shot.target] : []);
+        for (const t of targets) {
+          if (['stage', 'wide', 'scene', 'all', 'cast'].includes(String(t).toLowerCase())) continue;
+          if (!knownTargets.has(t)) push('camera_target_missing', 'camera target not found: ' + t, { sceneId: scene.id, shotId: shot.id });
+        }
+      }
+    }
+  }
   const assetIds = new Set();
   for (const asset of scene.assets || []) {
     if (!asset || !asset.id || assetIds.has(asset.id)) push('asset_id', 'duplicate or missing asset id', { sceneId: scene.id });

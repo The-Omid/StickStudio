@@ -17,6 +17,8 @@ const themeLib = require('./theme');
 const dsl = require('./scene/dsl');
 const layoutLib = require('./layout');
 const movement = require('./movement');
+const camPlan = require('./camera-plan');
+const camLib = require('./draw/camera');
 
 function activeLocales(compiled, locales) {
   if (locales && locales.length) return locales;
@@ -207,6 +209,64 @@ function validateCompiledScene(compiled, options) {
     }
   }
   checks.movement = { ok: movementErrors === 0, errors: movementErrors };
+  // Camera gate: finite state, bounded zoom, controlled pan/zoom speed and
+  // targeted subjects framed after each shot transition settles.
+  let cameraErrors = 0;
+  let cameraWarnings = 0;
+  const camStep = Math.max(0.14, Math.min(0.7, (compiled.duration || 1) / 70));
+  const camTimes = new Set();
+  for (let tt = 0; tt <= compiled.duration + 0.001; tt += camStep) camTimes.add(Math.round(Math.min(compiled.duration, tt) * 100) / 100);
+  camTimes.add(0); camTimes.add(compiled.duration);
+  const shotsForCheck = ((compiled.camera && compiled.camera.shots) || []);
+  for (const sh of shotsForCheck) { camTimes.add(Math.round((sh.at || 0) * 100) / 100); camTimes.add(Math.round(((sh.at || 0) + (sh.move || 0)) * 100) / 100); }
+  for (const d of compiled.dialogue || []) { camTimes.add(Math.round((d.at || 0) * 100) / 100); camTimes.add(Math.round((d.end === undefined ? (d.at || 0) + (d.dur || 3) : d.end) * 100) / 100); }
+  const camSorted = Array.from(camTimes).sort((a, b) => a - b);
+  const camStateCache = new Map();
+  const camActorsAt = (time) => {
+    const key = Math.round(time * 1000);
+    if (!camStateCache.has(key)) camStateCache.set(key, (compiled.actors || []).map((a) => actorLib.evaluateActor(a, time)));
+    return camStateCache.get(key);
+  };
+  let prevCam = null;
+  for (const tt of camSorted) {
+    const states = camActorsAt(tt);
+    const cam = camLib.evaluateCamera(compiled.camera, tt, { width: compiled.width, height: compiled.height, duration: compiled.duration, actorStates: states, actorsAt: camActorsAt });
+    if (![cam.x, cam.y, cam.zoom].every(Number.isFinite) || cam.zoom < camPlan.CAMERA.minZoom - 0.01 || cam.zoom > camPlan.CAMERA.maxZoom + 0.01) {
+      pushErr('camera_invalid', 'camera state is not finite or out of bounds', { t: tt });
+      cameraErrors++;
+    }
+    if (prevCam) {
+      const dt = tt - prevCam.t;
+      if (dt > 0.001) {
+        const info = camPlan.cameraSpeedInfo(prevCam.cam, cam, dt);
+        if (info.zoomRate > camPlan.CAMERA.maxZoomRate * 1.08 || info.panSpeed > camPlan.CAMERA.maxPanSpeed * 1.08) {
+          pushErr('camera_too_fast', 'camera moves faster than the controlled-speed contract', { t: Math.round(tt * 100) / 100, zoomRate: Math.round(info.zoomRate * 100) / 100, panSpeed: Math.round(info.panSpeed) });
+          cameraErrors++;
+        }
+      }
+    }
+    prevCam = { t: tt, cam };
+    if (shotsForCheck.length) {
+      let active = null;
+      for (const sh of shotsForCheck) if ((sh.at || 0) <= tt + 1e-6) active = sh;
+      if (active && active.target && tt >= (active.at || 0) + (active.move || 0) - 0.06) {
+        const boxes = camPlan.shotSubjectBoxes(active, { width: compiled.width, height: compiled.height, actorStates: states });
+        for (const b of boxes) {
+          const st = states.find((s) => s.id === b.id);
+          if (!st || st.visible === false) continue;
+          const p = camPlan.projectPoint(cam, b.head, compiled.width, compiled.height);
+          const r = b.headR * cam.zoom;
+          const inside = p.x > 12 && p.x < compiled.width - 12 && p.y - r * 0.75 > 8 && p.y + r * 0.75 < compiled.height - 8;
+          if (!inside) {
+            pushErr('camera_subject_offscreen', 'camera target is not framed after the shot transition', { t: Math.round(tt * 100) / 100, shotId: active.id, actorId: b.id });
+            cameraErrors++;
+            break;
+          }
+        }
+      }
+    }
+  }
+  checks.camera = { ok: cameraErrors === 0, errors: cameraErrors, warnings: cameraWarnings, shots: shotsForCheck.length };
 
   // Text checks per locale
   const locales = activeLocales(compiled, opts.locales);
@@ -404,7 +464,7 @@ function validateProject(project, compiledScenes, options) {
   }
   const checks = {};
   const merge = (name) => { checks[name] = { ok: sceneReports.every((r) => !r.checks[name] || r.checks[name].ok), scenes: sceneReports.length }; };
-  ['schema', 'ik', 'contact', 'gait', 'movement', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
+  ['schema', 'ik', 'contact', 'gait', 'movement', 'camera', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
   checks.continuity = { ok: cont.ok, errors: cont.errors.length, warnings: cont.warnings.length };
   checks.contextCoverage = { ok: sceneReports.every((r) => !r.checks.contextCoverage || r.checks.contextCoverage.ok), scenes: sceneReports.length };
   checks.duration = { ok: durationOk, actual: Math.round(totalDuration * 100) / 100, target };

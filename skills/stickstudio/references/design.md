@@ -32,6 +32,9 @@
 - Use images when the user wants them or supplies content assets; otherwise keep procedural. Process images for a cinematic feel: `kenBurns` slow push/pan, `frame: "photo"`/`"polaroid"`, `shape` circles/arches, `reveal: wipe/iris/slide`, restrained `filter`/`duotone`/`tint`, captions only when requested. Never stretch or distort: `fit:"cover"` crops, `"contain"` letterboxes cleanly.
 - Keep effects purposeful: confetti for small wins, sparkles for wonder, speed lines for chases, impact for realizations, rain/snow for mood. No heavy per-frame blur/gradients/shadows (performance and flat-design consistency).
 
+## Cinematography
+- Use wide/two-shot to establish space, medium/close-up for dialogue and action, face/extreme close-up for emotional beats. Keep faces clear: presets frame heads in screen pixels with headroom for speech boxes. Keep moves smooth (default 1.35 s easeInOutSine) and avoid camera-only motion. Captions/titles/speech boxes stay screen-space, centered/readable, and collision-checked against camera-projected actors. See `camera.md`.
+
 ## Layout and collision
 - Use the automatic layout resolver and validation gate. Presentation items should occupy side/top zones; chapter cards are top banners (keep them clear of heads and captions). Bubbles are placed dynamically above speakers with collision avoidance. Downloaded assets are treated like presentation items.
 - When nudging manually, keep locked positions inside safe areas and re-run validation. Fix overlap errors by moving or shrinking rather than removing content or disabling checks.

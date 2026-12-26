@@ -25,7 +25,8 @@ All commands accept `--json` for machine-readable output. `--mock` forces the of
 
 ## CommonJS API
 
-`studio.compose(script, opts)`, `studio.applySceneEdit(id, sceneId, ops)`, `studio.addAsset(id, opts)`, `studio.saveSceneRevision(...)`; `video.composer.compileDirector`, `video.narration.buildNarrationScenes`, `video.layout.resolveSceneLayout`, `video.locations.environmentProps`, `video.modes.resolveFeatures`, `video.bidi.layoutLine`.
+`studio.compose(script, opts)`, `studio.applySceneEdit(id, sceneId, ops)` (supports `shot-add`, `shot-update`, `shot-delete`, `camera-set` plus element edits)
+`video.camera-plan` (presets/framing/projection/validation helpers), `video.draw.camera` (legacy keyframes + shot evaluation), `studio.addAsset(id, opts)`, `studio.saveSceneRevision(...)`; `video.composer.compileDirector`, `video.narration.buildNarrationScenes`, `video.layout.resolveSceneLayout`, `video.locations.environmentProps`, `video.modes.resolveFeatures`, `video.bidi.layoutLine`.
 
 ```js
 const StickStudio = require('stickstudio'); // or require('./index.js')

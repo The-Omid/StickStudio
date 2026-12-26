@@ -1,8 +1,9 @@
 'use strict';
 
 const util = require('../util');
+const camPlan = require('../camera-plan');
 
-function evaluateCamera(camera, t, options) {
+function evaluateLegacy(camera, t, options) {
   const opts = options || {};
   const width = opts.width || 1920;
   const height = opts.height || 1080;
@@ -22,10 +23,7 @@ function evaluateCamera(camera, t, options) {
       let next = null;
       for (let i = 0; i < keys.length; i++) {
         if (t >= keys[i].at) prev = keys[i];
-        if (t < keys[i].at) {
-          next = keys[i];
-          break;
-        }
+        if (t < keys[i].at) { next = keys[i]; break; }
       }
       if (!next) {
         const last = keys[keys.length - 1];
@@ -46,7 +44,6 @@ function evaluateCamera(camera, t, options) {
       }
     }
   }
-
   if (cam.follow && opts.target) {
     state.x = util.lerp(state.x, opts.target.x, 0.5);
     state.y = util.lerp(state.y, opts.target.y, 0.5);
@@ -55,12 +52,30 @@ function evaluateCamera(camera, t, options) {
     state.shakeX = Math.sin(t * 43.0 + (cam.shake.seed || 0)) * cam.shake.amount;
     state.shakeY = Math.cos(t * 37.0 + (cam.shake.seed || 0)) * cam.shake.amount;
   }
-  const zoom = util.clamp(state.zoom, 0.25, 2.2);
-  const halfW = width / (2 * zoom);
-  const halfH = height / (2 * zoom);
-  const clampedX = util.clamp(state.x, Math.min(width / 2, halfW), Math.max(width / 2, width - halfW));
-  const clampedY = util.clamp(state.y, Math.min(height / 2, halfH), Math.max(height / 2, height - halfH));
-  return { x: clampedX, y: clampedY, zoom, shakeX: state.shakeX || 0, shakeY: state.shakeY || 0 };
+  const clamped = camPlan.clampCameraState(state, width, height);
+  return { x: clamped.x, y: clamped.y, zoom: clamped.zoom, shakeX: state.shakeX || 0, shakeY: state.shakeY || 0 };
+}
+
+function evaluateCamera(camera, t, options) {
+  const opts = options || {};
+  const width = opts.width || 1920;
+  const height = opts.height || 1080;
+  const cam = camera || {};
+  let state;
+  if (Array.isArray(cam.shots) && cam.shots.length) {
+    state = camPlan.evaluateShots(cam.shots, t, {
+      width, height, actorStates: opts.actorStates, actorsAt: opts.actorsAt,
+      duration: opts.duration || cam.duration || 0, camera: cam
+    });
+    if (!state) state = evaluateLegacy({ start: cam.start }, t, opts);
+    const shake = cam.shake && cam.shake.amount ? cam.shake : (opts.shake || null);
+    if (shake && shake.amount) {
+      state.shakeX = Math.sin(t * 43.0 + (shake.seed || 0)) * shake.amount;
+      state.shakeY = Math.cos(t * 37.0 + (shake.seed || 0)) * shake.amount;
+    }
+    return Object.assign({ shakeX: 0, shakeY: 0 }, state);
+  }
+  return evaluateLegacy(cam, t, opts);
 }
 
 function applyCamera(ctx, camState, options) {
@@ -91,10 +106,7 @@ function screenToWorld(camState, point, width, height) {
 }
 
 function worldToScreen(camState, point, width, height) {
-  return {
-    x: (point.x - camState.x) * camState.zoom + width / 2,
-    y: (point.y - camState.y) * camState.zoom + height / 2
-  };
+  return camPlan.projectPoint(camState, point, width, height);
 }
 
 function parallaxOffset(camState, depth, width, height) {
@@ -105,4 +117,4 @@ function parallaxOffset(camState, depth, width, height) {
   };
 }
 
-module.exports = { evaluateCamera, applyCamera, resetCamera, cameraBounds, screenToWorld, worldToScreen, parallaxOffset };
+module.exports = { evaluateCamera, applyCamera, resetCamera, cameraBounds, screenToWorld, worldToScreen, parallaxOffset, normalizeShots: camPlan.normalizeShots };

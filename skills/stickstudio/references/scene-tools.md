@@ -99,9 +99,14 @@ Types: `card, callout, quote, counter, bar, timeline, connector, progress, icon,
 `images: [{ asset, at, dur, x?, y?, w?, h?, fit:"cover|contain", frame:"none|photo|polaroid", shape:"rounded|circle|arch|rect", radius?, reveal:"fade|wipe|wipe-up|iris|slide", kenBurns:{zoomFrom,zoomTo,panX,panY,ease}, filter:{grayscale,sepia,brightness,contrast,saturate,blur,hue,invert}, duotone:["#hex","#hex"], tint:"#hex", tintMode:"multiply|screen|overlay|…", gradient, blend, rotate, caption, topText, bottomText, captionPosition, captionSize, label }]`. `image` is also a presentation type; add it via `images` or `presentation:[{type:"image",asset,…}]`.
 
 ### Camera, effects, transitions
-- `camera`: `{ zoom, push, panX, panY, shake }` or raw `{ start:{x,y,zoom}, keyframes:[{at,x,y,zoom,ease}] }`; `focus(target,{at,zoom})` adds `focusOn` camera beats.
+- `camera`: `{ shots:[{shot,target,at,move,follow,zoom?,x?,y?}], start?, keyframes?, shake? }` — shot-based cinematography with `wide`, `medium`, `mediumCloseUp`, `closeUp`, `face`, `extremeCloseUp`, `twoShot`, `group`, `overShoulder`, `custom`. `target` = actor id / array / `all` / `{x,y}`; `move` default 1.35 s; smooth speed-validated transitions; overlays stay screen-space. Legacy `{ zoom, push, panX, panY, shake }` or `{ start, keyframes }` and `focus(target,{at,zoom})` still work when `shots` is absent. See `camera.md`.
 - `effects`: `confetti, flash, sparkles, particles, speedLines, impact, glow, spotlight, letterbox, transition` with `{at,dur,...}` (colors from theme or `#hex`).
 - `transitions`: `{ in: "cut|fade|wipe|pushMatch", out }`.
+
+### Camera rules
+- Prefer shot changes every ~2 s with enough `move` time (wide↔face needs ≥1.3 s) so `camera_too_fast` never triggers; targeted actors must be visible after the transition (`camera_subject_offscreen`).
+- Camera moves only the world; captions/titles/pop-ups/speech boxes remain screen-space. Speech boxes use projected head positions and fall back beside the head in tight close-ups; layout validation checks projected actors/tails/bubbles at sampled times.
+- The studio Camera shots section and CLI `scene-edit --op` edit the same `camera.shots` data.
 
 ### Collision and layout rules
 - Compile runs `layout.resolveSceneLayout` then `validate` samples the timeline: overlaps between presentation items, captions, bubbles, other actors, and props are errors (warnings for minor prop overlaps). Keep `x/y` inside safe margins (96 px sides/top; captions start y≈780). Automatic resolve moves pop-ups/presentation items; manual nudges set `lockedLayout` so they stay where the human put them.

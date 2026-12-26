@@ -33,12 +33,13 @@ for (const rel of docs) {
 const readme = path.join(root, 'docs/README.md');
 if (fs.existsSync(readme)) {
   const index = fs.readFileSync(readme, 'utf8');
+  if (!fs.existsSync(path.join(root, 'ROADMAP.md'))) errors.push('missing ROADMAP.md');
   for (const rel of docs.slice(1)) {
     const base = path.basename(rel);
     if (rel.startsWith('skills/')) { if (!index.includes('modes.md') && !index.includes(base)) warnings.push('docs/README.md does not mention ' + base); continue; }
     if (!index.includes(base)) warnings.push('docs/README.md does not list ' + base);
   }
-  const skillRefs = ['references/cli.md','references/intake.md','references/clarification.md','references/narration-first.md','references/scene-tools.md','references/design.md','references/assets.md','references/studio.md','references/fonts.md','assets/sample-prompt.md','assets/sample-director-script.json','assets/sample-morning.png','assets/sample-narration.md'];
+  const skillRefs = ['references/cli.md','references/intake.md','references/clarification.md','references/narration-first.md','references/scene-tools.md','references/design.md','references/assets.md','references/studio.md','references/fonts.md','references/camera.md','assets/sample-prompt.md','assets/sample-director-script.json','assets/sample-morning.png','assets/sample-narration.md'];
   for (const rel of skillRefs) if (!fs.existsSync(path.join(root, 'skills/stickstudio', rel))) errors.push('missing skill resource: ' + rel);
 }
 console.log('check-docs: ' + (errors.length ? 'FAIL' : 'OK') + ' (' + docs.length + ' docs, ' + warnings.length + ' warnings)');

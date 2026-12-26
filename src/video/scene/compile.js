@@ -7,6 +7,7 @@ const propsReg = require('../registry/props');
 const timing = require('../timing');
 const layoutLib = require('../layout');
 const movement = require('../movement');
+const cameraPlan = require('../camera-plan');
 
 class SceneCompileError extends Error {
   constructor(sceneId, errors) {
@@ -281,11 +282,17 @@ function buildCamera(scene, cameraBeats, anchors, props) {
     }
   }
   keys.sort((a, b) => a.at - b.at);
-  if (!keys.length && cam.auto !== false) {
+  const shots = cam.shots ? cameraPlan.normalizeShots(cam.shots, scene.duration) : [];
+  if (!keys.length && !shots.length && cam.auto !== false) {
     keys.push({ at: 0, x: start.x, y: start.y, zoom: start.zoom, ease: 'linear' });
     keys.push({ at: scene.duration, x: start.x, y: start.y, zoom: start.zoom * 1.035, ease: 'easeInOutSine' });
   }
-  return { start, keyframes: keys };
+  const out = { start, keyframes: keys };
+  if (shots.length) out.shots = shots;
+  if (cam.follow) out.follow = true;
+  if (cam.shake) out.shake = cam.shake;
+  if (cam.duration !== undefined) out.duration = cam.duration;
+  return out;
 }
 
 function buildEffects(scene) {

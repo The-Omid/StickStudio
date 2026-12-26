@@ -377,8 +377,17 @@ function buildNarrationScenes(brief, sourceText, options) {
     if (features.popups && plan.heading) {
       builder.popText(plan.heading, { at: 0.35, dur: Math.min(2.6, Math.max(1.5, duration * 0.25)), align: locale === 'fa' ? 'right' : 'left', role: undefined });
     }
-    // small calm camera push; no invented effects
-    builder.camera({ zoom: 1.0, push: 1.03 });
+    // Light cinematic shot grammar: open wide/medium, then move closer to the
+    // lead's face/expression for the heart of the section. All overlays stay
+    // in screen space and the layout/validation gates check every move.
+    const shotAt = Math.min(Math.max(2.2, duration - 2.4), Math.max(2.0, duration * 0.45));
+    if (duration >= 6.5) {
+      const opening = support ? { shot: 'twoShot', at: 0.08, move: 0.8 } : { shot: 'medium', target: lead.id, at: 0.08, move: 0.8 };
+      const closer = { shot: support ? 'medium' : 'mediumCloseUp', target: lead.id, at: Math.round(shotAt * 100) / 100, move: 1.15 };
+      builder.camera({ shots: [opening, closer] });
+    } else {
+      builder.camera({ zoom: 1.0, push: 1.03 });
+    }
     const scene = builder.build();
     scene.duration = duration;
     if (scene.camera && scene.camera.keyframes && scene.camera.keyframes.length) {

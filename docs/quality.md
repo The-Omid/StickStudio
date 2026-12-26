@@ -9,8 +9,9 @@ A passing technical check is **not** visual approval. StickStudio produces deter
 | schema | SceneSpec/fields/shape, required fields; scenes may be textless (pure animation) or dialogue-only; empty scene error allows dialogue/presentation text |
 | audio/code rejection | No audio, music, SFX, voice, narration, TTS fields; no code/script/eval/URL/imagePrompt fields |
 | story / causality | Every scene has ≥1 visible causal action; each chapter has hook/payoff and existing scenes |
-| layout | Dense time-sampled collision gate across presentation items, captions, speech boxes, moving actor paths and props (including prop–actor and prop–prop); compile resolves collisions (including locked manual nudges on save); bubbles stay above the speaker's head |
+| layout | Dense time-sampled collision gate across presentation items, captions, speech boxes, camera-projected moving actors and props (including prop–actor and prop–prop); compile resolves collisions (including locked manual nudges on save); bubbles stay above or beside the head with tails outside the head halo (`bubble-head`, `bubble-tail-head` errors) |
 | movement | Sampled actor displacement while walking/running/sneaking must respect the central speed contract (`movement_too_fast` error); compile caps travel durations and normalizes overlapping actions |
+| camera | Shot validation: finite/in-range camera state (`camera_invalid`), controlled zoom/pan speed (`camera_too_fast`), targeted actor head inside the frame after transition (`camera_subject_offscreen`); layout checks use camera-projected actors; save auto-stretches too-fast moves |
 | dialogue | Speech-bubble sanitization, bounds and readability (min hold, dense warning); bubbles must not overlap each other, captions, pop-ups or other actors |
 | IK | Sampled actor states: finite joints, unchanged bone lengths, no complete exit from stage |
 | contact | Contact targets reachable; hand locked to target for grab/place/press; actor separation (non-contact overlap) |

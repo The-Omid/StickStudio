@@ -32,20 +32,46 @@
       "y": 540,
       "zoom": 1
     },
-    "keyframes": [
+    "shots": [
       {
+        "id": "shot-1",
+        "shot": "wide",
         "at": 0,
-        "x": 960,
-        "y": 540,
-        "zoom": 1,
-        "ease": "linear"
+        "move": 0.5,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       },
       {
-        "at": 11,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.035,
-        "ease": "easeInOutSine"
+        "id": "shot-2",
+        "shot": "twoShot",
+        "at": 1.4,
+        "move": 1,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-3",
+        "shot": "closeUp",
+        "at": 4.1,
+        "move": 1.2,
+        "target": "sam",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-4",
+        "shot": "closeUp",
+        "at": 7.4,
+        "move": 1.2,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
       }
     ]
   },

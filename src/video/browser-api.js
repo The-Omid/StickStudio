@@ -29,6 +29,7 @@ const review = { metrics: require('./review/metrics'), frameMetrics: require('./
 const frame = require('./render/frame');
 const bidi = require('./bidi');
 const layout = require('./layout');
+const cameraPlan = require('./camera-plan');
 const modes = require('./modes');
 const locations = require('./locations');
 const composer = require('./composer');
@@ -38,7 +39,7 @@ const wizard = { questions: require('./wizard/questions') };
 module.exports = {
   version: '2.0.0',
   util, i18n, text, theme, schema, timing, continuity, validate, planner, story, context, registry, rig, draw, scene, review, wizard,
-  bidi, layout, modes, locations, composer, narration,
+  bidi, layout, cameraPlan, modes, locations, composer, narration,
   render: { frame, evaluateCamera: draw.camera.evaluateCamera, renderSceneFrame: frame.renderSceneFrame, drawStaticBackdrop: frame.drawStaticBackdrop },
   compileScene: scene.compile.compileScene,
   compileScenes: scene.compile.compileScenes

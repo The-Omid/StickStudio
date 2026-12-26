@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "example-agent-fa",
-  "createdAt": "2026-12-25T21:48:24.243Z",
-  "updatedAt": "2026-12-25T22:22:15.580Z",
+  "createdAt": "2026-12-25T23:36:22.635Z",
+  "updatedAt": "2026-12-26T00:27:00.964Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-agent-fa",
-    "createdAt": "2026-12-25T21:48:24.243Z",
+    "createdAt": "2026-12-25T23:36:22.634Z",
     "rawPrompt": "# یک قدم کوچک — روایت فارسی\n\n## صبح در پارک\n\nامروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم. هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد. چند دقیقه راه رفتم و به یک جمله ساده فکر کردم: «فقط یک قدم کوچک کافی است.»\n\n## تمرکز در دفتر کار\n\nبعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم. مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم تمرکز کنم. با خودم گفتم: «همی",
     "locale": "fa",
     "secondaryLocale": null,
@@ -60,7 +60,7 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T21:48:24.243Z",
+    "approvedAt": "2026-12-25T23:36:22.635Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
@@ -154,9 +154,9 @@
       "frames": 720,
       "verified": true,
       "packetCount": 720,
-      "renderedAt": "2026-12-25T22:22:15.570Z",
+      "renderedAt": "2026-12-26T00:27:00.959Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T22:22:15.570Z",
+      "acceptedAt": "2026-12-26T00:27:00.959Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/review/preview-contact-sheet.png",
@@ -168,9 +168,9 @@
   },
   "hashes": {
     "story": "66bf594cfbdfaaedde6893eeea902b991f9bba1f3135daa084a634a058ddfa23",
-    "scenes": "ed6b81fd7d8623e939f0a353337356c9769de607b2bacb68948bfdbe951fbe78",
-    "validation": "2fc8cf9415baf7dc706862b924514bf39a460d518384c27729ad4eac4f684184",
-    "preview": "3d87056d2ba9983b4dd34622ab0152859e93da23cbc49eabf59309dea2c63d6f"
+    "scenes": "3deaa8dabceb0f300af7f82c099cbcb2b3036d6fbc63a3f4859a9bc28ae96518",
+    "validation": "7f47fd3e673f445ae6d6ded6c5f916299942523e5ce9313ce0341a2e851d86e3",
+    "preview": "35daa21037df386f107ba9acda8b871dcdcf672b88468a840ea2c70bba9bcde6"
   },
   "directions": [],
   "validation": {
@@ -183,7 +183,7 @@
       "targetSec": 67,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-25T22:21:26.585Z"
+      "generatedAt": "2026-12-26T00:25:23.106Z"
     },
     "checks": {
       "schema": {
@@ -203,6 +203,10 @@
         "scenes": 3
       },
       "movement": {
+        "ok": true,
+        "scenes": 3
+      },
+      "camera": {
         "ok": true,
         "scenes": 3
       },

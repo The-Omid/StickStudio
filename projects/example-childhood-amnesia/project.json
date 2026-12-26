@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-childhood-amnesia",
   "createdAt": "2026-12-25T13:57:58.135Z",
-  "updatedAt": "2026-12-25T22:25:57.554Z",
+  "updatedAt": "2026-12-26T00:38:44.569Z",
   "brief": {
     "id": "example-childhood-amnesia",
     "rawPrompt": "Context guide: Childhood Amnesia — Context Guide Sample",
@@ -238,9 +238,9 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-25T22:25:57.544Z",
+      "renderedAt": "2026-12-26T00:38:44.565Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T22:25:57.544Z",
+      "acceptedAt": "2026-12-26T00:38:44.565Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-contact-sheet.png",
@@ -254,7 +254,7 @@
     "story": "13aa9ff4d14bedd815299737d59946919ed39ed5838a63c9e38ebaae591ae4b0",
     "scenes": "f1c38d36972dc8462008a9557ccd1ed7a06f90e36f58898b101a5cd035ff3687",
     "validation": "c9c7532648751fe0cb1a2cde34844e6d45bea9d5ce291caedd606aa2fe629c0e",
-    "preview": "8b05ca8ac575c6a15689eac3e22a1e0a0544396f75dc96d476ecda3dfdd9d98e"
+    "preview": "3de214735d916c7f0508a6faa24425bb97951faa4bde7cdb7477e55a03965be3"
   },
   "directions": [
     {
@@ -308,7 +308,7 @@
       "targetSec": 418,
       "errors": 0,
       "warnings": 1,
-      "generatedAt": "2026-12-25T22:25:06.290Z"
+      "generatedAt": "2026-12-26T00:36:44.636Z"
     },
     "checks": {
       "schema": {
@@ -328,6 +328,10 @@
         "scenes": 8
       },
       "movement": {
+        "ok": true,
+        "scenes": 8
+      },
+      "camera": {
         "ok": true,
         "scenes": 8
       },

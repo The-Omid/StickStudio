@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "stages": {
     "brief": {
-      "completedAt": "2026-12-25T21:48:22.454Z",
+      "completedAt": "2026-12-25T23:52:10.321Z",
       "questions": 0,
       "approved": true,
       "auto": true
     },
     "plan": {
-      "completedAt": "2026-12-25T21:48:22.708Z",
+      "completedAt": "2026-12-25T23:52:10.619Z",
       "scenes": 2,
       "durationSec": 16,
       "validationOk": true,
@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-25T22:20:18.760Z",
+      "completedAt": "2026-12-26T00:22:27.130Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/output/preview.mp4",
       "locale": "en",
       "frames": 480,
@@ -37,5 +37,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-25T22:20:18.760Z"
+  "updatedAt": "2026-12-26T00:22:27.130Z"
 }

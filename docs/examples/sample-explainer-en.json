@@ -5,7 +5,13 @@
   "locale": "en",
   "mode": "explainer",
   "theme": "ink-paper",
-  "features": { "captions": false, "popups": false, "bubbles": false, "text": false, "chrome": false },
+  "features": {
+    "captions": false,
+    "popups": false,
+    "bubbles": false,
+    "text": false,
+    "chrome": false
+  },
   "scenes": [
     {
       "id": "s01",
@@ -15,16 +21,63 @@
       "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
       "setting": "office",
       "duration": 6,
-      "camera": { "zoom": 1.0, "push": 1.035 },
+      "camera": {
+        "shots": [
+          {
+            "shot": "medium",
+            "target": "alex",
+            "at": 0.1,
+            "move": 0.7
+          }
+        ]
+      },
       "actors": [
-        { "id": "alex", "name": "Alex", "x": 700, "y": 760, "facing": 1, "height": 360, "visible": true, "expression": "worried" }
+        {
+          "id": "alex",
+          "name": "Alex",
+          "x": 700,
+          "y": 760,
+          "facing": 1,
+          "height": 360,
+          "visible": true,
+          "expression": "worried"
+        }
       ],
       "actions": [
-        { "actor": "alex", "action": "sigh", "at": 0.3, "dur": 1.15 },
-        { "actor": "alex", "action": "reflect", "at": 1.55, "dur": 1.0 },
-        { "actor": "alex", "action": "type", "at": 2.7, "dur": 1.0 },
-        { "actor": "alex", "action": "grieve", "at": 3.9, "dur": 1.35 },
-        { "actor": "alex", "action": "lookAt", "at": 5.35, "dur": 0.5, "params": { "x": 900, "y": 620 } }
+        {
+          "actor": "alex",
+          "action": "sigh",
+          "at": 0.3,
+          "dur": 1.15
+        },
+        {
+          "actor": "alex",
+          "action": "reflect",
+          "at": 1.55,
+          "dur": 1.0
+        },
+        {
+          "actor": "alex",
+          "action": "type",
+          "at": 2.7,
+          "dur": 1.0
+        },
+        {
+          "actor": "alex",
+          "action": "grieve",
+          "at": 3.9,
+          "dur": 1.35
+        },
+        {
+          "actor": "alex",
+          "action": "lookAt",
+          "at": 5.35,
+          "dur": 0.5,
+          "params": {
+            "x": 900,
+            "y": 620
+          }
+        }
       ]
     },
     {
@@ -35,16 +88,71 @@
       "summary": "In the park, Alex walks, breathes, looks around, stretches, and smiles.",
       "setting": "park",
       "duration": 6,
-      "camera": { "zoom": 1.0, "push": 1.03 },
+      "camera": {
+        "shots": [
+          {
+            "shot": "wide",
+            "at": 0.1,
+            "move": 0.7
+          },
+          {
+            "shot": "medium",
+            "target": "alex",
+            "at": 2.8,
+            "move": 1.0
+          }
+        ]
+      },
       "actors": [
-        { "id": "alex", "name": "Alex", "x": 900, "y": 760, "facing": 1, "height": 360, "visible": true, "expression": "sad" }
+        {
+          "id": "alex",
+          "name": "Alex",
+          "x": 900,
+          "y": 760,
+          "facing": 1,
+          "height": 360,
+          "visible": true,
+          "expression": "sad"
+        }
       ],
       "actions": [
-        { "actor": "alex", "action": "walkTo", "at": 0.2, "dur": 1.5, "params": { "x": 1120 } },
-        { "actor": "alex", "action": "reflect", "at": 1.85, "dur": 1.05 },
-        { "actor": "alex", "action": "lookAt", "at": 3.0, "dur": 0.85, "params": { "x": 1380, "y": 410 } },
-        { "actor": "alex", "action": "stretch", "at": 3.95, "dur": 1.05 },
-        { "actor": "alex", "action": "smile", "at": 5.15, "dur": 0.7 }
+        {
+          "actor": "alex",
+          "action": "walkTo",
+          "at": 0.2,
+          "dur": 1.5,
+          "params": {
+            "x": 1120
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "reflect",
+          "at": 1.85,
+          "dur": 1.05
+        },
+        {
+          "actor": "alex",
+          "action": "lookAt",
+          "at": 3.0,
+          "dur": 0.85,
+          "params": {
+            "x": 1380,
+            "y": 410
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "stretch",
+          "at": 3.95,
+          "dur": 1.05
+        },
+        {
+          "actor": "alex",
+          "action": "smile",
+          "at": 5.15,
+          "dur": 0.7
+        }
       ]
     },
     {
@@ -55,16 +163,68 @@
       "summary": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
       "setting": "office",
       "duration": 6,
-      "camera": { "zoom": 1.0, "push": 1.035 },
+      "camera": {
+        "shots": [
+          {
+            "shot": "medium",
+            "target": "alex",
+            "at": 0.1,
+            "move": 0.7
+          },
+          {
+            "shot": "mediumCloseUp",
+            "target": "alex",
+            "at": 3.4,
+            "move": 1.1
+          }
+        ]
+      },
       "actors": [
-        { "id": "alex", "name": "Alex", "x": 720, "y": 760, "facing": 1, "height": 360, "visible": true, "expression": "focused" }
+        {
+          "id": "alex",
+          "name": "Alex",
+          "x": 720,
+          "y": 760,
+          "facing": 1,
+          "height": 360,
+          "visible": true,
+          "expression": "focused"
+        }
       ],
       "actions": [
-        { "actor": "alex", "action": "type", "at": 0.2, "dur": 1.5 },
-        { "actor": "alex", "action": "think", "at": 1.8, "dur": 0.8 },
-        { "actor": "alex", "action": "clap", "at": 2.7, "dur": 1.0, "params": { "times": 2 } },
-        { "actor": "alex", "action": "cheer", "at": 3.85, "dur": 1.3 },
-        { "actor": "alex", "action": "smile", "at": 5.25, "dur": 0.65 }
+        {
+          "actor": "alex",
+          "action": "type",
+          "at": 0.2,
+          "dur": 1.5
+        },
+        {
+          "actor": "alex",
+          "action": "think",
+          "at": 1.8,
+          "dur": 0.8
+        },
+        {
+          "actor": "alex",
+          "action": "clap",
+          "at": 2.7,
+          "dur": 1.0,
+          "params": {
+            "times": 2
+          }
+        },
+        {
+          "actor": "alex",
+          "action": "cheer",
+          "at": 3.85,
+          "dur": 1.3
+        },
+        {
+          "actor": "alex",
+          "action": "smile",
+          "at": 5.25,
+          "dur": 0.65
+        }
       ]
     }
   ]

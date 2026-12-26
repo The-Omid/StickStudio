@@ -274,7 +274,110 @@
             "type": "array"
           },
           "camera": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "object"
+              },
+              "shots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "shot": {
+                      "enum": [
+                        "wide",
+                        "establishing",
+                        "medium",
+                        "mediumCloseUp",
+                        "mcu",
+                        "closeUp",
+                        "close",
+                        "face",
+                        "extremeCloseUp",
+                        "twoShot",
+                        "group",
+                        "all",
+                        "overShoulder",
+                        "ots",
+                        "custom"
+                      ]
+                    },
+                    "target": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "at": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "move": {
+                      "type": "number",
+                      "minimum": 0.1
+                    },
+                    "follow": {
+                      "type": "boolean"
+                    },
+                    "zoom": {
+                      "type": "number",
+                      "minimum": 0.5,
+                      "maximum": 6
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "ease": {
+                      "type": "string"
+                    },
+                    "offsetX": {
+                      "type": "number"
+                    },
+                    "offsetY": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "zoom": {
+                "type": "number"
+              },
+              "push": {
+                "type": "number"
+              },
+              "panX": {
+                "type": "number"
+              },
+              "panY": {
+                "type": "number"
+              },
+              "shake": {
+                "type": "object"
+              },
+              "follow": {
+                "type": "boolean"
+              },
+              "auto": {
+                "type": "boolean"
+              }
+            }
           },
           "transitions": {
             "type": "object"
@@ -289,6 +392,112 @@
     "font": {
       "type": "string",
       "pattern": "^[a-zA-Z0-9 _.-]{1,64}$"
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "object"
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "shot": {
+                "enum": [
+                  "wide",
+                  "establishing",
+                  "medium",
+                  "mediumCloseUp",
+                  "mcu",
+                  "closeUp",
+                  "close",
+                  "face",
+                  "extremeCloseUp",
+                  "twoShot",
+                  "group",
+                  "all",
+                  "overShoulder",
+                  "ots",
+                  "custom"
+                ]
+              },
+              "target": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "move": {
+                "type": "number",
+                "minimum": 0.1
+              },
+              "follow": {
+                "type": "boolean"
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 6
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "ease": {
+                "type": "string"
+              },
+              "offsetX": {
+                "type": "number"
+              },
+              "offsetY": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "zoom": {
+          "type": "number"
+        },
+        "push": {
+          "type": "number"
+        },
+        "panX": {
+          "type": "number"
+        },
+        "panY": {
+          "type": "number"
+        },
+        "shake": {
+          "type": "object"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "auto": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

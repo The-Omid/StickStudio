@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "example-animation-en",
-  "createdAt": "2026-12-25T21:48:22.446Z",
-  "updatedAt": "2026-12-25T22:20:18.755Z",
+  "createdAt": "2026-12-25T23:52:10.309Z",
+  "updatedAt": "2026-12-26T00:22:27.113Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-animation-en",
-    "createdAt": "2026-12-25T21:48:22.445Z",
+    "createdAt": "2026-12-25T23:52:10.309Z",
     "rawPrompt": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
     "locale": "en",
     "secondaryLocale": null,
@@ -54,7 +54,7 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T21:48:22.445Z",
+    "approvedAt": "2026-12-25T23:52:10.309Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
@@ -131,9 +131,9 @@
       "frames": 480,
       "verified": true,
       "packetCount": 480,
-      "renderedAt": "2026-12-25T22:20:18.753Z",
+      "renderedAt": "2026-12-26T00:22:27.109Z",
       "accepted": true,
-      "acceptedAt": "2026-12-25T22:20:18.753Z",
+      "acceptedAt": "2026-12-26T00:22:27.109Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-contact-sheet.png",
@@ -145,9 +145,9 @@
   },
   "hashes": {
     "story": "dd50f9f4f599241d27c67c5f8771122eca1b8b55b67434c1bb56a3e3cdd9c49a",
-    "scenes": "04742869e88385024a93ecaae5706149c244b434902cd18eb8f81cf6bc7849b9",
-    "validation": "40dabb989dd19a7e80aa5f88dcc6edc42717b4ff1eeea66c7eb189ea38dcec72",
-    "preview": "f3c6d2a36f58889571d49225331688044b136b882d528342c0f56c82009caf6b"
+    "scenes": "9c44865006d79784b52449c5c08ac882a4073c5c10cc7b6145e4a105955af97e",
+    "validation": "48e80ad8926d49c9a282b56a613b6277d87c89f2622d4015498c08433bd2fc0e",
+    "preview": "b95d6ceb51b4b506ce7582d18a7cfe14a2377673eac2fe938988bddfe26fb39e"
   },
   "directions": [],
   "validation": {
@@ -160,7 +160,7 @@
       "targetSec": 16,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-25T22:19:50.462Z"
+      "generatedAt": "2026-12-26T00:21:16.300Z"
     },
     "checks": {
       "schema": {
@@ -180,6 +180,10 @@
         "scenes": 2
       },
       "movement": {
+        "ok": true,
+        "scenes": 2
+      },
+      "camera": {
         "ok": true,
         "scenes": 2
       },
@@ -293,8 +297,24 @@
         "setting": "park",
         "duration": 8,
         "camera": {
-          "zoom": 1,
-          "push": 1.035
+          "shots": [
+            {
+              "shot": "wide",
+              "at": 0.1,
+              "move": 0.6
+            },
+            {
+              "shot": "twoShot",
+              "at": 2,
+              "move": 1.1
+            },
+            {
+              "shot": "medium",
+              "target": "alex",
+              "at": 5.4,
+              "move": 1.1
+            }
+          ]
         },
         "actors": [
           {
@@ -436,8 +456,20 @@
         "setting": "office",
         "duration": 8,
         "camera": {
-          "zoom": 1,
-          "push": 1.04
+          "shots": [
+            {
+              "shot": "medium",
+              "target": "alex",
+              "at": 0.1,
+              "move": 0.7
+            },
+            {
+              "shot": "mediumCloseUp",
+              "target": "alex",
+              "at": 3.5,
+              "move": 1.1
+            }
+          ]
         },
         "actors": [
           {
