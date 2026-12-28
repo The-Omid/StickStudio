@@ -94,11 +94,22 @@ function applyIdleMotion(pose, t, opts) {
   const p = clonePose(pose);
   const name = o.poseName || '';
   const seed = o.seed || 0;
-  const phase = (t * 1.4 + seed * 0.137) * Math.PI * 2;
-  const breath = Math.sin(t * 1.35 + seed) * 0.0025;
+  const ph = (seed % 97) * 0.173;
+  const breath = Math.sin(t * 1.35 + ph) * 0.0025;
   p.armF.y += breath;
   p.armB.y += breath;
-  p.headTilt += Math.sin(t * 0.8 + seed * 0.3) * 0.008;
+  // Seeded, incommensurate idle layers: weight shift, soft side sway, slow
+  // glances and micro arm drift so long holds never look frozen or identical.
+  const standing = !name || ['stand', 'idle', 'neutral', ''].includes(name);
+  const sway = Math.sin(t * 0.43 + ph) * (standing ? 0.0075 : 0.004);
+  p.lean += sway;
+  p.hipsShift += Math.sin(t * 0.37 + ph * 1.7) * (standing ? 0.014 : 0.006);
+  p.headTilt += Math.sin(t * 0.8 + ph * 0.6) * 0.009 + Math.sin(t * 0.29 + ph * 2.1) * (standing ? 0.03 : 0.008);
+  if (standing) {
+    p.armF.x += Math.sin(t * 0.52 + ph * 0.8) * 0.007;
+    p.armB.x += Math.sin(t * 0.47 + ph * 1.3) * 0.006;
+    p.pelvisDrop += Math.max(0, Math.sin(t * 1.35 + ph)) * 0.002;
+  }
   if (name === 'wave' || o.wave) {
     p.armF.x += Math.sin(t * 8.2) * 0.035;
     p.armF.y += Math.cos(t * 8.2) * 0.02;

@@ -12,7 +12,7 @@ Full example: [`examples/childhood-amnesia.md`](examples/childhood-amnesia.md).
 ## Global
 - Title / عنوان:
 - Total duration: 06:58
-- Format: 16:9, 1920×1080, 30 fps, silent
+- Format: 16:9 (1920×1080) or 9:16 (1080×1920), 30 fps, sound on by default (no human voice)
 - Languages: English + Persian
 - Visual throughline: ...
 - Lead character: ...
@@ -45,7 +45,7 @@ Full example: [`examples/childhood-amnesia.md`](examples/childhood-amnesia.md).
 2. Each `##` scene becomes one `ChapterSpec` candidate with its time range. The parser converts `mm:ss–mm:ss` to seconds and validates continuity/coverage.
 3. `### English` / `### Persian` blocks are parallel language variants of the same semantic beat. They are **not** meant to be shown at the same time; the active project locale selects one. Mixed-language keyword labels remain allowed when the author includes them in the direction.
 4. `### Animation direction` is the visual contract. It is parsed into scene intent, props, characters, camera, text hierarchy, and action beats; the LLM expands it into the strict `SceneSpec` JSON schema.
-5. `**Pacing/emotion notes:**` and sound/music directions are **optional timing hints**. In silent mode they map to holds, pauses, energy changes, transitions, and emphasis — never to audio rendering.
+5. `**Pacing/emotion notes:**` and sound/music directions are **optional timing hints**. They map to holds, pauses, energy changes, transitions and emphasis; scene/audio cues can also render matching synthesized ambience, effects and instrumental music without any human voice.
 6. Missing English or Persian is allowed; the project is single-language. If both exist, the other locale can be produced later via localization without re-planning the story.
 7. Unsupported or unverifiable factual claims stay as written by the author; the system must not invent numbers, quotes, or citations. If the guide is a raw topic without a guide, the wizard asks the minimum questions and the planner fills structure with explicit assumptions.
 
@@ -59,9 +59,9 @@ Full example: [`examples/childhood-amnesia.md`](examples/childhood-amnesia.md).
 - End with a resolved image/feeling; CTA is optional and never required.
 - Timing must sum to the declared total (tolerance ±1s), with no gaps/overlaps.
 
-## Silent adaptation
+## Guide adaptation
 
-| Guide cue | StickStudio silent rendering |
+| Guide cue | StickStudio rendering |
 |---|---|
 | “short pause” / “music stops” | Hold frame/motion for 0.3–0.8s; no new text or moving accent |
 | “music shifts” | Change palette layer / camera energy / transition style at the beat |

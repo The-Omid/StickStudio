@@ -9,6 +9,7 @@ const ffmpeg = require('./ffmpeg');
 const verify = require('./verify');
 const cacheLib = require('./cache');
 const fonts = require('./fonts');
+const format = require('../format');
 
 function createRenderer(options) {
   const opts = options || {};
@@ -73,7 +74,8 @@ async function preloadSceneImages(compiledScenes) {
 
 function prepareSceneCache(compiled, themeInput, width, height, images) {
   fonts.ensureFonts();
-  const theme = themeLib.get(themeInput);
+  const baseTheme = format.themeFor(themeLib.get(themeInput), { width, height });
+  const theme = frame.resolveRenderTheme(baseTheme, compiled, { width, height });
   const bgCanvas = getCanvas(width, height);
   const bgCtx = bgCanvas.getContext('2d');
   frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, compiled.timeOfDay || null);
@@ -258,29 +260,55 @@ async function renderProject(args) {
   const totalFrames = tasks.reduce((s, t) => s + t.frameCount, 0);
   const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, reuseCache: a.reuseCache !== false, onProgress: a.onProgress });
   const segmentPaths = results.map((r, i) => r.outPath || tasks[i].cachePath);
-  const tmpPath = outPath + '.tmp-' + process.pid + '-' + Date.now() + '.mp4';
+  const tmpVideo = outPath + '.video-' + process.pid + '-' + Date.now() + '.mp4';
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  await ffmpeg.concatWithFallback(segmentPaths, tmpPath, { fps, crf: a.crf, preset: a.preset });
-  const expected = { width, height, fps, frameCount: totalFrames };
+  await ffmpeg.concatWithFallback(segmentPaths, tmpVideo, { fps, crf: a.crf, preset: a.preset });
+  const durationSec = Math.round((totalFrames / fps) * 1000) / 1000;
+  let tmpPath = tmpVideo;
+  let audioResult = null;
+  const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75 }, a.sound || {});
+  const wantedAudio = a.audio !== false && (a.audio === true || (a.audioPlan && a.audioPlan.enabled !== false && (a.audioPlan.cues || []).length > 0));
+  if (wantedAudio) {
+    const audioPlanLib = require('../audio/plan');
+    const mix = require('../audio/mix');
+    let plan = a.audioPlan;
+    if (!plan) plan = audioPlanLib.buildAudioPlan(a.compiledScenes, { sound, previewSeconds: a.previewSeconds, enabled: sound.enabled !== false, globalAudio: a.globalAudio });
+    if (plan.enabled !== false && (plan.cues || []).length > 0) {
+      const workDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'stickstudio-audio-'));
+      try {
+        const built = await mix.buildAudioTrack(plan, { workDir, targetLufs: a.targetLufs, truePeak: a.truePeak });
+        const muxed = await mix.muxAudio(tmpVideo, built.wavPath, outPath + '.mux-' + process.pid + '-' + Date.now() + '.mp4');
+        tmpPath = muxed;
+        audioResult = { enabled: true, lufs: built.integratedLufs, truePeakDb: built.truePeakDbfs, wavBytes: built.bytes, planSummary: plan.summary || null };
+      } finally {
+        try { fs.rmSync(workDir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+      }
+    }
+  }
+  const expected = { width, height, fps, frameCount: totalFrames, audio: Boolean(audioResult), sampleRate: 48000, channels: 2 };
+  if (audioResult) expected.loudness = { targetLufs: a.targetLufs === undefined ? -14 : a.targetLufs, truePeak: a.truePeak === undefined ? -1 : a.truePeak, lufsTolerance: a.lufsTolerance === undefined ? 1.6 : a.lufsTolerance };
   const verification = await verify.verifyAndReplace(tmpPath, outPath, expected);
   if (!verification.ok) {
-    try { fs.unlinkSync(tmpPath); } catch (e) { /* ignore */ }
+    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (e) { /* ignore */ }
+    try { if (fs.existsSync(tmpVideo) && tmpVideo !== tmpPath) fs.unlinkSync(tmpVideo); } catch (e) { /* ignore */ }
     const err = new Error('final verification failed: ' + verification.errors.map((e) => e.code + ':' + e.message).join('; '));
     err.verification = verification;
     throw err;
   }
+  if (tmpVideo !== tmpPath && tmpVideo !== outPath) { try { if (fs.existsSync(tmpVideo)) fs.unlinkSync(tmpVideo); } catch (e) { /* ignore */ } }
   return {
     ok: true,
     output: outPath,
     expected,
     verification,
+    audio: audioResult,
     tasks: tasks.map((t, i) => ({ sceneId: t.sceneId, frameCount: t.frameCount, hash: t.hash, cached: Boolean(results[i] && results[i].cached), cachePath: t.cachePath })),
     segments: segmentPaths,
     renderer: 'node-canvas',
     theme: themeId,
     locale,
     previewSeconds: a.previewSeconds || null,
-    durationSec: Math.round((totalFrames / fps) * 1000) / 1000
+    durationSec
   };
 }
 

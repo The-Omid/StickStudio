@@ -1,6 +1,6 @@
 # Design
 
-StickStudio is a **silent 2026 animated editorial** system: warm or cinematic backgrounds, clean ink-line figures with soft fills, generous negative space, readable typography, and purposeful motion. Visual logic is deterministic: the same `SceneSpec` + theme + locale + time always draws the same frame.
+StickStudio is a **2026 animated editorial** system (sound on by default, no human voice): warm or cinematic backgrounds, clean ink-line figures with soft fills, generous negative space, readable typography, and purposeful motion. Visual logic is deterministic: the same `SceneSpec` + theme + locale + time always draws the same frame.
 
 ## Character rig (`src/video/rig/`)
 
@@ -23,7 +23,7 @@ Anticipation → action → overshoot/settle (`snap`, `easeOutBack`); overlappin
 
 Each scene has an archetype (`registry/archetypes.js`): `character-stage`, `interaction-contact`, `split-screen`, `scale-contrast`, `crowd-reaction`, `big-typo-banner`, `editorial-spread`, `kinetic-concept-card`, `diagram-build`, `timeline-build`, `counter-chart`, `quote-card`, `chapter-card`, `recap`, `stairs-progress`, `domino-chain`, `spotlight-reveal`, `mirror-compare`, `bridge-cross`, `orbit-network`, `iceberg-layers`. These are data/templates (rects, reveal timing, components), not free-form code.
 
-Layout: 1920×1080; safe margins 96 px sides / 72 px top-bottom; ground at y=760; captions sit centered in the minimal reading card at y≈780; presentation lives in the upper side region (right in LTR, mirrored left in RTL); characters play on the stage with props. A deterministic layout resolver samples moving actor paths, moves colliding presentation/props/cues and keeps them out of the caption band; speech boxes auto-avoid pop-ups/captions/other actors and stay strictly above the speaker's head. Validation samples densely across the timeline for every pair (presentation, caption, speech box, actor, prop, image).
+Layout: landscape 1920×1080 (safe 96/72, ground 760, captions y≈780) or portrait 1080×1920 (safe margins ~72 sides, 160 top, 250 bottom; ground 1236, captions y≈1454, larger phone-readable type); presentation lives in the upper side region (right in LTR, mirrored left in RTL); characters play on the stage with props. A deterministic layout resolver samples moving actor paths, moves colliding presentation/props/cues and keeps them out of the caption band; speech boxes auto-avoid pop-ups/captions/other actors and stay strictly above the speaker's head. Validation samples densely across the timeline for every pair (presentation, caption, speech box, actor, prop, image).
 
 **Shape language** (`primitives.panelPath`): all cards, caption boxes, speech boxes, badges and image frames use one modern cut-corner panel (top-right and bottom-left chamfered, tiny radius elsewhere) with consistent stroke weights and flat faux shadows. Speech boxes are minimal frames (cloud shapes removed) with a crisp triangular tail that stops 16 px above the head silhouette. Captions are centered in their box with vertical centering and RTL/LTR bidi order preserved.
 

@@ -46,3 +46,5 @@ desktop.ini
 coverage/
 *.mp4.tmp
 *.mp4.part
+
+temp

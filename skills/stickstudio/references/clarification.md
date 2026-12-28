@@ -10,7 +10,7 @@ Run this gate if any is true:
 - Presentation mode is requested but no slide/card content is supplied.
 - Narration/source text is partial, cut off, or mixed with instructions that contradict "keep it verbatim".
 - A requested duration conflicts with the narration length (target shorter → reading gate fails; target much longer → would require padding).
-- Unknown setting, prop, action, or unsupported medium (audio, video generation, 9:16, interactive app, live footage) is requested.
+- Unknown setting, prop, action, or unsupported medium (human voice/TTS, video generation, interactive app, live footage) is requested.
 - Language is unclear or mixed in a way that affects output (e.g. Persian text but English captions requested).
 - The user asks for "surprise me", invented statistics, quotes, or data (must refuse to fabricate; ask for source or keep it visual/abstract).
 - An asset URL is private/unreachable or the task requires internet when offline.
@@ -23,6 +23,6 @@ Run this gate if any is true:
    - "Which output type do you want: pure animation (no text), dialogue with speech bubbles, visual explainer, or presentation with pop-ups?"
    - "Should the dialogue use lines from your text, or will you provide exact lines?"
    - "Your narration estimates ~41s. Should I render ~41s (no padding), or do you want to cut content?"
-5. **Resolve the conflict explicitly:** for narration duration conflicts, explain the estimate and let the user decide; never silently pad or rewrite. For unsupported requests, offer the closest valid option (silent 16:9, procedural visuals, text-only LLM data).
+5. **Resolve the conflict explicitly:** for narration duration conflicts, explain the estimate and let the user decide; never silently pad or rewrite. For unsupported requests, offer the closest valid option (9:16 or 16:9, procedural visuals, synthesized non-voice sound, text-only LLM data).
 6. **Confirm and proceed.** Once resolved, update the brief/script assumptions and continue with the normal workflow.
 7. **Runtime errors:** if planning/validation fails (unknown action, missing asset, layout collision, reading-time failure, missing locale text), report the exact error code, fix with the smallest change that preserves intent (drop unsupported field, adjust timing to content, adjust placement), and re-validate. Do not bypass gates silently; `--force` only when the user explicitly accepts the consequence.

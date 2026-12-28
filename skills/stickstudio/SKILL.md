@@ -1,6 +1,6 @@
 ---
 name: stickstudio
-description: Self-contained production skill for StickStudio — create silent 1920x1080 animated films, pure animations, dialogue scenes with speech bubbles, explainers, presentations, narration-first videos, agent-composed scene scripts, optional internet assets, Persian RTL typography, and lightweight human editing. Use when asked to turn a prompt, narration, teaching material, or scenario into an animated video with StickStudio.
+description: Self-contained production skill for StickStudio — create 9:16 vertical or 16:9 animated films with sound on by default (synthesized SFX/ambience/instrumental music, never human voice), pure animations, dialogue scenes with minimal speech boxes, explainers, presentations, narration-first videos, agent-composed scene scripts, held/supported props, open-source icons, optional internet assets, Persian RTL typography, and lightweight human editing. Use when asked to turn a prompt, narration, teaching material, or scenario into an animated video with StickStudio.
 license: MIT
 metadata:
   repo: https://github.com/The-Omid/StickStudio
@@ -12,7 +12,7 @@ metadata:
 
 Everything you need to produce a StickStudio video is bundled in this directory. Read this file first; open only the reference you need.
 
-**Core rule — nothing appears unless the user wants it.** Do not add invented pop-ups, titles, subtitles, facts, statistics, quotes, or decorative text. On-screen text, speech bubbles, captions and pop-ups appear only when the user asks for them or supplies the content. Visuals are procedural Canvas2D; audio, voice-over, image generation and paid APIs do not exist. Characters are plain and simple (no scarf/cape); speech boxes and panels use one minimal cut-corner shape language; daytime outdoor scenes stay daylit regardless of theme; movement follows a central constant-speed contract.
+**Core rule — nothing appears unless the user wants it.** Do not add invented pop-ups, titles, subtitles, facts, statistics, quotes, or decorative text. On-screen text, speech bubbles, captions and pop-ups appear only when the user asks for them or supplies the content. Visuals are procedural Canvas2D; sound is synthesized offline by default (SFX, ambience, instrumental music — no speech/TTS/vocals/voice-like audio), and image/video generation models and paid APIs do not exist. Characters are plain and simple (no scarf/cape); speech boxes and panels use one minimal cut-corner shape language; daytime outdoor scenes stay daylit regardless of theme; movement follows a central constant-speed contract.
 
 ## Automatic clarification gate (run before producing)
 
@@ -60,7 +60,7 @@ Rules: ask at most 4 questions in the first turn and 2 later; every question has
 
 ```bash
 # 1. Prompt / topic (visual-only explainer/animation by default)
-npm run studio -- create "<prompt>" --mode explainer --lang en --theme midnight-glass --auto --id my-film
+npm run studio -- create "<prompt>" --mode explainer --lang en --theme midnight-glass --format 9:16 --auto --id my-film
 
 # 2. Dialogue (speech bubbles; quoted lines or "Name: line" lines)
 npm run studio -- create "Alex: ...\nSam: ..." --mode dialogue --lang en --auto --id my-dialogue
@@ -111,10 +111,13 @@ Add `camera.shots` to direct the film: `wide`, `medium`, `mediumCloseUp`, `close
 
 ## Visual and quality guidelines
 
-- 16:9 only, 1920×1080, 30 fps (60 optional). Silent MP4 (`-an`), verified with 0 audio streams.
+- 9:16 vertical (1080×1920) is first-class alongside 16:9 (1920×1080), 30 fps default (60 optional); 1:1/4:5 supported. Sound is on by default (AAC 48 kHz stereo, about -14 LUFS, true peak ≤ -1 dBTP); `--no-audio` produces a silent `-an` file. Never add human voice.
 - Simple readable settings: park = bench + lamp post + tree; office/computer = desk + monitor + keyboard + chair; cafe = table + cup + chairs. Environment props are added from the chosen location automatically; add more only when meaningful.
 - Emotions are explicit: `smile`, `frown`, `grieve`, `cheer`, `tremble`, `sigh`, `clap`, `pace`, `kneel`, `bow`, `dance`, etc., or `react` with an expression (`grief`, `angry`, `scared`, `proud`, `hopeful`, `determined`, `awed`, …).
-- Layout is resolved deterministically and validated for collisions across characters, props, speech bubbles, pop-ups, captions and downloaded assets. Fix collisions by adjusting `x/y/w/h` or keeping presentation items off the caption band (bottom ≈ y 780+) and clear of actors; never disable validation silently.
+- Layout is resolved deterministically and validated for collisions across characters, props, speech bubbles, pop-ups, captions and downloaded assets. Fix collisions by adjusting `x/y/w/h` or keeping presentation items off the caption band (landscape bottom ≈ y 780+; portrait captions start ≈ y 1454, safe bottom 250) and clear of actors; never disable validation silently.
+- Every prop rests on a support: `support:'ground'` (or grounded kinds auto-snap), `on:'shelfId', row, col` for shelf items, `mount:'wall'` for wall props, `ui:true` for screen overlays, or `heldBy:'actor', heldFrom, heldTo, grip, forward, holdUpright` for held objects (they follow the hand and aim by facing/forearm). Use open-source icons via `props:[{kind:'icon',icon:'fa:cart-shopping'}]` and keep attribution/license metadata; never invent filler icons or decorations.
+- Pacing: give viewers time to read (1–2 short sentences ≈ 3–4 s; longer text more), include natural pauses and establishing holds, avoid changing text every beat; one Short should stay within the platform limit (3 minutes) or be split.
+- Before rendering, inspect frames across the whole timeline (hand moves, jumps, pickups, scene changes) and check audio loudness/clipping with ffprobe/ebur128. Do not claim visual approval from automated metrics alone.
 - Persian/RTL: all text uses the shared bidi renderer (punctuation stays at the sentence end, mixed Persian/English/numbers reorder correctly) in captions, bubbles, pop-ups and studio inputs. Use `SS-Fa` fonts; do not hardcode Latin fonts for Persian. Verify with `npm run doctor` and inspect rendered frames.
 - Images: prefer flat, readable composition; use `fit`, `frame`, `shape`, `reveal`, `kenBurns`, `filter`, `duotone`, `tint`, `caption` for visual flexibility. Assets must be local files in the project `assets/` folder at render time; network fetch happens only through the optional asset tool.
 - Retention: open with a clear action, change the main picture at least every ~2.5 s, vary actions, keep captions brief (2 lines max), and end on a settle/reaction. Never invent facts for retention.

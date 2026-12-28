@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+  "thesis": "الکس بیدار می‌شود و می‌بیند تمام انسان‌های روی زمین ناپدید شده‌اند. اولش بهترین روز عمرش است — تا وقتی برق قطع می‌شود و کسی در خانه‌اش را می‌زند.",
+  "hook": "Alex wakes with a start and jumps out of bed into an empty room.",
+  "throughline": "الکس بیدار می‌شود و می‌بیند تمام انسان‌های روی زمین ناپدید شده‌اند. اولش بهترین روز عمرش است — تا وقتی برق قطع می‌شود و کسی در خانه‌اش را می‌زند.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 560,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "stranger",
+      "castId": "Stranger",
+      "name": "Stranger",
+      "role": "support",
+      "height": 570,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "پرده اول",
+      "goal": "الکس بیدار می‌شود و می‌بیند تمام انسان‌های روی زمین ناپدید شده‌اند. اولش بهترین روز عمرش است — تا وقتی برق قطع می‌شود و کسی در خانه‌اش را می‌زند.",
+      "durationSec": 83.5,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Alex wakes with a start and jumps out of bed into an empty room.",
+          "summary": "Alex wakes with a start and jumps out of bed into an empty room.",
+          "beats": [
+            "بیدار شدن"
+          ],
+          "payoff": "Alex wakes with a start and jumps out of bed into an empty room.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01a"
+          ],
+          "durationSec": 4.5,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "An empty street with abandoned cars and a blinking traffic light.",
+          "summary": "An empty street with abandoned cars and a blinking traffic light.",
+          "beats": [
+            "خیابان خالی"
+          ],
+          "payoff": "An empty street with abandoned cars and a blinking traffic light.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01b"
+          ],
+          "durationSec": 5,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch03",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Alex walks the silent street and calls someone, but the phone reads NO SERVICE.",
+          "summary": "Alex walks the silent street and calls someone, but the phone reads NO SERVICE.",
+          "beats": [
+            "بدون آنتن"
+          ],
+          "payoff": "Alex walks the silent street and calls someone, but the phone reads NO SERVICE.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s02a"
+          ],
+          "durationSec": 7,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch04",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Alex steps into a big store and finds shelves packed with food.",
+          "summary": "Alex steps into a big store and finds shelves packed with food.",
+          "beats": [
+            "فروشگاه"
+          ],
+          "payoff": "Alex steps into a big store and finds shelves packed with food.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s02b"
+          ],
+          "durationSec": 5.5,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch05",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Alex smiles, picks up a shopping basket, and collects snacks from the shelves.",
+          "summary": "Alex smiles, picks up a shopping basket, and collects snacks from the shelves.",
+          "beats": [
+            "روز بهترین"
+          ],
+          "payoff": "Alex smiles, picks up a shopping basket, and collects snacks from the shelves.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s03a"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch06",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Alex bursts out with groceries, jumps onto a luxury car, and celebrates — then the music cuts dead.",
+          "summary": "Alex bursts out with groceries, jumps onto a luxury car, and celebrates — then the music cuts dead.",
+          "beats": [
+            "بهترین روز"
+          ],
+          "payoff": "Alex bursts out with groceries, jumps onto a luxury car, and celebrates — then the music cuts dead.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s03b"
+          ],
+          "durationSec": 7,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch07",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "On the couch, Alex presses the remote as lights flicker, the TV loses signal, and the house goes dark.",
+          "summary": "On the couch, Alex presses the remote as lights flicker, the TV loses signal, and the house goes dark.",
+          "beats": [
+            "قطع برق"
+          ],
+          "payoff": "On the couch, Alex presses the remote as lights flicker, the TV loses signal, and the house goes dark.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s04a"
+          ],
+          "durationSec": 10.5,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch08",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Outside, city buildings lose their lights one by one while a strange beam glows in the night sky.",
+          "summary": "Outside, city buildings lose their lights one by one while a strange beam glows in the night sky.",
+          "beats": [
+            "نور عجیب"
+          ],
+          "payoff": "Outside, city buildings lose their lights one by one while a strange beam glows in the night sky.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s04b"
+          ],
+          "durationSec": 5.5,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch09",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Alex walks to the window and watches the strange light in the sky.",
+          "summary": "Alex walks to the window and watches the strange light in the sky.",
+          "beats": [
+            "پنجره"
+          ],
+          "payoff": "Alex walks to the window and watches the strange light in the sky.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s04c"
+          ],
+          "durationSec": 5.5,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch10",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "Three knocks hit the door at midnight. Alex creeps over, trembling, and slowly opens it to a silhouette.",
+          "summary": "Three knocks hit the door at midnight. Alex creeps over, trembling, and slowly opens it to a silhouette.",
+          "beats": [
+            "ضربه به در"
+          ],
+          "payoff": "Three knocks hit the door at midnight. Alex creeps over, trembling, and slowly opens it to a silhouette.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s05"
+          ],
+          "durationSec": 14,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch11",
+          "title": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+          "hook": "The figure steps into the light: another stickman, smiling. He whispers, Alex steps back, and a knock hits from behind.",
+          "summary": "The figure steps into the light: another stickman, smiling. He whispers, Alex steps back, and a knock hits from behind.",
+          "beats": [
+            "پیچش"
+          ],
+          "payoff": "The figure steps into the light: another stickman, smiling. He whispers, Alex steps back, and a knock hits from behind.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s06"
+          ],
+          "durationSec": 11,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "Alex",
+      "height": 560,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "Stranger",
+      "height": 570,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    "bed",
+    "car",
+    "trafficLight",
+    "phone",
+    "phoneMessage",
+    "shelf",
+    "shoppingBasket",
+    "can",
+    "shoppingBag",
+    "sofa",
+    "tv",
+    "remote",
+    "roomDoor",
+    "shadowFigure"
+  ],
+  "locations": [
+    "bedroom",
+    "street",
+    "supermarket",
+    "home"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  }
+}

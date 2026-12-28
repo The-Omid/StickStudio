@@ -77,7 +77,19 @@ function drawJoint(ctx, p, r, fill, outline, outlineWidth) {
 }
 
 function drawFace(ctx, solved, expressionName, theme, state, time) {
-  const tc = colors(theme);
+  let tc = colors(theme);
+  const isZombie = state.variant === 'zombie';
+  if (isZombie) {
+    tc = Object.assign({}, tc, {
+      body: '#c8d8cc', bodyShade: '#93aa9c', limbShade: '#7f998b', head: '#d4e2d1', headShade: '#a9c0b2',
+      outline: '#17231f', eye: '#d64242', brow: '#17231f', mouth: '#17231f', hair: '#4b5c50', rim: '#e6f5e8'
+    });
+  }
+  if (state && state.variant === 'shadow') {
+    tc = Object.assign({}, tc, { eye: '#9b2626', brow: '#050810', mouth: '#050810' });
+  }
+  const customColor = state && state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
+  if (customColor && !isZombie && !(state && state.variant === 'shadow')) tc.body = customColor;
   const H = solved.H;
   const head = solved.head;
   const expr = expressions.getExpression(expressionName);
@@ -194,7 +206,31 @@ function drawFace(ctx, solved, expressionName, theme, state, time) {
 function drawCharacter(ctx, state, theme, options) {
   const opts = options || {};
   const solved = opts.solved || skeleton.solveSkeleton(state);
-  const tc = colors(theme);
+  let tc = colors(theme);
+  const isZombie = state.variant === 'zombie';
+  if (isZombie) {
+    tc = Object.assign({}, tc, {
+      body: '#c8d8cc', bodyShade: '#93aa9c', limbShade: '#7f998b', head: '#d4e2d1', headShade: '#a9c0b2',
+      outline: '#17231f', eye: '#d64242', brow: '#17231f', mouth: '#17231f', hair: '#4b5c50', rim: '#e6f5e8'
+    });
+  }
+  const isShadow = state.variant === 'shadow';
+  if (isShadow) {
+    tc = Object.assign({}, tc, {
+      body: '#050810', bodyShade: '#03050a', limbShade: '#03050a', head: '#050810', headShade: '#03050a',
+      outline: '#0d1626', eye: '#9b2626', brow: '#050810', mouth: '#050810', hair: '#050810', rim: '#1b2942', shadow: '#000000'
+    });
+  }
+  const customColor = state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
+  if (customColor) {
+    if (!isZombie) {
+      tc.body = customColor;
+      tc.bodyShade = util.mixHex(customColor, '#000000', 0.28);
+      tc.limbShade = util.mixHex(customColor, '#000000', 0.18);
+    } else {
+      tc.body = customColor;
+    }
+  }
   const H = solved.H;
   const line = theme.line || {};
   const wScale = (line.width || 10) / 10;
@@ -228,12 +264,15 @@ function drawCharacter(ctx, state, theme, options) {
     drawJoint(ctx, ankle, limbW * 0.39, color, tc.outline, outlineW);
   };
 
+  const darkCustom = customColor && (function (hex) { const v = parseInt(hex.slice(1), 16); const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.3; })(customColor);
   // Back arm
   strokeChain(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.limbShade, tc.outline, outlineW, wobble, seed + 1);
+  if (darkCustom) drawHighlight(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.rim, 0.22);
   drawHand(j.handB, tc.limbShade);
 
   // Back leg
   strokeChain(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.limbShade, tc.outline, outlineW, wobble, seed + 2);
+  if (darkCustom) drawHighlight(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.rim, 0.22);
   footChain(j.ankleB, j.toeB, tc.limbShade);
 
   // Torso
@@ -250,6 +289,29 @@ function drawCharacter(ctx, state, theme, options) {
   ctx.strokeStyle = grad;
   ctx.stroke();
   drawHighlight(ctx, [j.pelvis, j.chest], torsoW, tc.rim, 0.28);
+  if (isZombie) {
+    // torn clothing marks on the plain body (no cape/scarf/tail)
+    ctx.save();
+    ctx.strokeStyle = util.rgba(tc.outline, 0.75);
+    ctx.lineWidth = Math.max(1.5, torsoW * 0.12);
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      const u = 0.3 + k * 0.2;
+      const cx = util.lerp(j.pelvis.x, j.chest.x, u);
+      const cy = util.lerp(j.pelvis.y, j.chest.y, u);
+      const off = facing * torsoW * (k % 2 ? 0.16 : -0.12);
+      ctx.beginPath();
+      ctx.moveTo(cx + off, cy - torsoW * 0.2);
+      ctx.lineTo(cx + off + facing * torsoW * 0.12, cy);
+      ctx.lineTo(cx + off - facing * torsoW * 0.06, cy + torsoW * 0.18);
+      ctx.stroke();
+    }
+    // torn notch on front arm
+    const ua = 0.45;
+    const ax = util.lerp(j.shoulderF.x, j.elbowF.x, ua), ay = util.lerp(j.shoulderF.y, j.elbowF.y, ua);
+    ctx.beginPath(); ctx.moveTo(ax - limbW * 0.4, ay - limbW * 0.2); ctx.lineTo(ax + limbW * 0.25, ay + limbW * 0.25); ctx.stroke();
+    ctx.restore();
+  }
 
   // Front leg
   strokeChain(ctx, [j.hipF, j.kneeF, j.ankleF], limbW, tc.body, tc.outline, outlineW, wobble, seed + 4);
@@ -327,6 +389,17 @@ function drawCharacter(ctx, state, theme, options) {
 
   // Face
   drawFace(ctx, solved, state.expression || 'neutral', theme, state, time);
+  if (isZombie) {
+    // menacing red eye glow over the pale face
+    ctx.save();
+    ctx.translate(head.x, head.y);
+    ctx.scale(facing, 1);
+    ctx.fillStyle = 'rgba(235,70,70,0.32)';
+    for (const cx of [r * 0.26, r * 0.68]) {
+      ctx.beginPath(); ctx.arc(cx, -r * 0.12, r * 0.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
 
   ctx.restore();
   return solved;

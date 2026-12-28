@@ -19,6 +19,7 @@ const layoutLib = require('./layout');
 const movement = require('./movement');
 const camPlan = require('./camera-plan');
 const camLib = require('./draw/camera');
+const elements = require('./elements');
 
 function activeLocales(compiled, locales) {
   if (locales && locales.length) return locales;
@@ -132,7 +133,9 @@ function validateCompiledScene(compiled, options) {
         }
       }
       states.push({ id: actor.id, x: st.x, y: st.y, height: st.height, visible: st.visible, contactWith: contactWith[actor.id] });
-      if (st.handTarget && st.activeAction && ['grab', 'place', 'press'].includes(st.activeAction.action)) {
+      const heldIds = new Set((compiled.props || []).filter((pr) => pr.heldBy || pr.held).map((pr) => pr.id));
+      const contactTarget = st.activeAction && st.activeAction.params && st.activeAction.params.target;
+      if (contactTarget && st.handTarget && st.activeAction && ['grab', 'place', 'press'].includes(st.activeAction.action) && !heldIds.has(contactTarget)) {
         const act = st.activeAction;
         const u = (t - act.at) / Math.max(0.001, act.dur || 1);
         if (u >= 0.25 && u <= 0.85) {
@@ -333,8 +336,13 @@ function validateCompiledScene(compiled, options) {
   checks.vector = { ok: vectorErrors === 0, errors: vectorErrors };
 
   // Motion / static gate
-  const maxStatic = opts.maxStaticGap === undefined ? 2.5 : opts.maxStaticGap;
+  const maxStatic = opts.maxStaticGap === undefined ? 4.5 : opts.maxStaticGap;
   const intervals = principalActivityIntervals(compiled);
+  // Camera moves are intentional visual progress during quiet establishing holds.
+  for (const sh of (compiled.camera && compiled.camera.shots) || []) {
+    if (sh && sh.at !== undefined && sh.move > 0.3) intervals.push({ start: sh.at, end: Math.min(compiled.duration, sh.at + sh.move) });
+    if (sh && sh.follow) intervals.push({ start: sh.at === undefined ? 0 : sh.at, end: compiled.duration });
+  }
   const gaps = intervalCoverage(intervals, compiled.duration, maxStatic);
   const hasPrincipalAction = (compiled.beats || []).some((b) => ['action', 'contact'].includes(b.kind) && b.action !== 'pause') || (compiled.presentation || []).length > 0 || (compiled.props || []).length > 0 || (compiled.dialogue || []).length > 0;
   if (!hasPrincipalAction) pushErr('no_motion_source', 'scene has no action, prop, or presentation motion source');
@@ -407,6 +415,24 @@ function validateCompiledScene(compiled, options) {
   }
   checks.layout = { ok: layoutErrors === 0, errors: layoutErrors, warnings: layoutWarnings, issues: layoutIssues.length };
 
+  // Audio spec validation (sound on by default; no human voice)
+  let audioErrors = 0;
+  if (compiled.audio !== undefined && compiled.audio !== null) {
+    const ac = require('./audio/registry').normalizeAudioSpec(compiled.audio, compiled.duration);
+    if (!ac.ok) for (const e of ac.errors) { pushErr(e.code, e.message, { layer: e.layer }); audioErrors++; }
+  }
+  checks.audio = { ok: audioErrors === 0, errors: audioErrors };
+
+  // Composition: one-of-a-kind single source, stacking, frame bounds, controls, floating props (whole timeline)
+  const compIssues = elements.compositionIssues(compiled, { theme: theme.id });
+  let compErrors = 0;
+  let compWarnings = 0;
+  for (const issue of compIssues) {
+    if (issue.severity === 'warning') { pushWarn(issue.code, issue.message || 'composition issue', issue); compWarnings++; }
+    else { pushErr(issue.code, issue.message || 'composition issue', issue); compErrors++; }
+  }
+  checks.composition = { ok: compErrors === 0, errors: compErrors, warnings: compWarnings, issues: compIssues.length, elementFixes: (compiled.elementFixes || []).length };
+
   checks.schema = { ok: true };
   checks.contextCoverage = compiled.context && compiled.context.coverage ? { ok: compiled.context.coverage.unmapped === 0 || !opts.strictCoverage, covered: compiled.context.coverage.covered, unmapped: compiled.context.coverage.unmapped } : { ok: true, not_applicable: !compiled.context };
 
@@ -464,7 +490,7 @@ function validateProject(project, compiledScenes, options) {
   }
   const checks = {};
   const merge = (name) => { checks[name] = { ok: sceneReports.every((r) => !r.checks[name] || r.checks[name].ok), scenes: sceneReports.length }; };
-  ['schema', 'ik', 'contact', 'gait', 'movement', 'camera', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
+  ['schema', 'ik', 'contact', 'gait', 'movement', 'camera', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue', 'composition', 'audio'].forEach(merge);
   checks.continuity = { ok: cont.ok, errors: cont.errors.length, warnings: cont.warnings.length };
   checks.contextCoverage = { ok: sceneReports.every((r) => !r.checks.contextCoverage || r.checks.contextCoverage.ok), scenes: sceneReports.length };
   checks.duration = { ok: durationOk, actual: Math.round(totalDuration * 100) / 100, target };

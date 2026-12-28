@@ -423,6 +423,12 @@
     "font": {
       "type": "string",
       "pattern": "^[a-zA-Z0-9 _.-]{1,64}$"
+    },
+    "audio": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "object" }
+      ]
     }
   }
 }

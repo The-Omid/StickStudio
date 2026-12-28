@@ -1,13 +1,13 @@
 ---
 name: stickstudio-maintainer
-description: Context-complete maintainer skill for the StickStudio repository (CommonJS + HTML silent stickman animation studio). Use when adding features, fixing rendering/typography/Persian RTL/planner/context-guide/LLM/review issues, regenerating samples, or preparing a clean release of https://github.com/The-Omid/StickStudio.
+description: Context-complete maintainer skill for the StickStudio repository (CommonJS + HTML procedural stickman animation studio with offline sound synthesis and 9:16/16:9 formats). Use when adding features, fixing rendering/typography/Persian RTL/planner/context-guide/LLM/review issues, regenerating samples, or preparing a clean release of https://github.com/The-Omid/StickStudio.
 license: MIT
 metadata:
   author: StickStudio
   version: "1.0.0"
   repo: https://github.com/The-Omid/StickStudio
   category: Animation Studio / Maintainer
-  tags: stickstudio, canvas2d, ffmpeg, silent-film, persian, rtl, deterministic, commonjs, animation
+  tags: stickstudio, canvas2d, ffmpeg, offline-audio, vertical, persian, rtl, deterministic, commonjs, animation
 ---
 
 # StickStudio Maintainer Skill
@@ -23,13 +23,15 @@ Use this skill whenever work touches **StickStudio** (`/home/opium/Desktop/works
 
 ## 2. Product contract (do not break)
 
-- **Silent film only**: no audio/music/SFX/voice/TTS anywhere. Final MP4 encoded with `-an`; `verifyVideo` requires 0 audio streams. Metadata `audio:false`, `voice_over:false`. Schema/DSL/sanitizer reject audio fields.
-- **No image/video generation, no paid APIs**: all visuals are procedural Canvas2D. Only optional dependency is a **text-only** OpenAI-compatible LLM returning JSON data.
+- **Sound on by default, never human voice**: offline synthesized SFX/ambience/instrumental music in `src/video/audio/{registry,plan,synth,mix}.js`; final MP4 is H.264 + AAC 48 kHz stereo with loudness ≈ -14 LUFS and true peak ≤ -1 dBTP, verified by `verifyVideo` (AAC stream count/codec/sample rate/channels/audio duration/eBur128). `audio:false`/`--no-audio` keeps `-an` with 0 audio streams. `voice_over:false` always; schema/DSL/audio registry reject voice/TTS/speech/vocal fields and voice-like cue names. Scene audio lives under `scene.audio` (music/ambience/sfx); project-level sound toggles in `brief.sound`/`project.render.sound`.
+- **No image/video generation, no paid APIs**: all visuals are procedural Canvas2D. Audio is synthesized offline with zero samples/deps. Only optional dependency is a **text-only** OpenAI-compatible LLM returning JSON data.
+- **Prop supports and held attachments**: `src/video/attachments.js:resolveSupports` resolves `support:'ground'`, `on:'shelfId',row,col`, `mount:'wall'`, `ui`, `background`, `heldBy/heldFrom/heldTo`, `dropAt/dropX/dropY/rollToX`; `heldPropTransform` uses prop `grip`/`forward`/`aim`/`holdUpright` metadata and solved hand joints. Frame draws held props above actors; composition validation (`elements.js`) rejects duplicates, overlaps, out-of-frame, under-controls and unsupported/floating props across sampled timeline. Automation fixes grounded/shelf positions safely.
 - **LLM produces data, never code**: no eval/dynamic code/shell. DSL rejects code/script/eval/URL/imagePrompt fields and audio/image actions.
 - **Deterministic**: same SceneSpec + theme + locale + time ⇒ same frame. No `Math.random` in rendering; use `util.rng(seed)`/hash seeds.
-- **One shared renderer**: browser preview (`studio.html`) and Node export (`render/node.js`) both call `src/video/render/frame.js:renderSceneFrame`. Never fork visual logic.
+- **One shared renderer**: browser preview (`studio.html`) and Node export (`render/node.js`) both call `src/video/render/frame.js:renderSceneFrame`. Never fork visual logic. Day scenes use a full light `dayEnvironmentTheme` (world + UI); world darkening effects stay under captions.
+- **Open-source icons**: `src/video/icons.js` resolves bundled Font Awesome Free SVGs (`assets/icons/fontawesome`, CC BY 4.0) into bounded vector props with license/attribution metadata; CLI `icons [query]`. Never invent filler icons on props.
 - **Legacy viewer**: `index.html` + `src/{math,miobject,style,renderer,studio}.js` smoke test must keep passing.
-- **16:9 native**: 1920×1080, 30 fps default, 60 optional. Do not claim 9:16 support.
+- **9:16 and 16:9 first-class**: 1080×1920 portrait and 1920×1080 landscape, 30 fps default, 60 optional; 1:1/4:5 supported. `src/video/format.js` owns formats, portrait layout/safe areas/typography scaling, stage defaults and `reframeScene`; compile/frame/camera/composer/planner carry dims.
 - **No fabricated approval**: automated checks are evidence only; review packets say the agent/human must watch the video.
 - **Docs discipline**: short docs, one canonical fact, working commands, links not duplication; `scripts/check-docs.js` is part of tests.
 - **Nothing appears unless requested**: modes/features gate all pop-ups/captions/titles/bubbles (`modes.js`); never fabricate content; narration-first keeps source verbatim.

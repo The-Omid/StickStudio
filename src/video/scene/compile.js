@@ -8,6 +8,7 @@ const timing = require('../timing');
 const layoutLib = require('../layout');
 const movement = require('../movement');
 const cameraPlan = require('../camera-plan');
+const format = require('../format');
 
 class SceneCompileError extends Error {
   constructor(sceneId, errors) {
@@ -34,7 +35,7 @@ function targetPoint(scene, params, actor, anchors) {
       return { x: s.x + 40, y: (s.y || 760) - (other.height || 360) * 0.7 };
     }
   }
-  if (typeof p.x === 'number') return { x: p.x, y: actor ? (actor.start.y - (actor.height || 360) * 0.6) : 540 };
+  if (typeof p.x === 'number') return { x: p.x, y: actor ? (actor.start.y - (actor.height || 360) * 0.6) : ((scene.stage && scene.stage.width / 2) || 540) };
   return null;
 }
 
@@ -61,6 +62,7 @@ function resolveActions(scene, options) {
     }
   }
 
+  const stageW = options && options.width ? options.width : ((scene.stage && scene.stage.width) || 1920);
   const sortedBeats = scene.beats.slice().sort((a, b) => a.at - b.at);
   for (const beat of sortedBeats) {
     if (beat.kind === 'action' || beat.kind === 'contact') {
@@ -95,7 +97,7 @@ function resolveActions(scene, options) {
         if (p.x === undefined) p.x = sx;
         if (p.y === undefined) p.y = sy;
         if (p.from === undefined) p.from = facing === 1 ? 'left' : 'right';
-        facing = p.x >= (p.from === 'left' ? -220 : 2140) ? 1 : -1;
+        facing = p.x >= movement.offscreenX('enter', p.from, { width: stageW, actorHeight: height }) ? 1 : -1;
         sx = p.x;
       } else if (a.action === 'walkTo' || a.action === 'runTo' || a.action === 'sneakTo') {
         if (p.x === undefined) {
@@ -112,7 +114,7 @@ function resolveActions(scene, options) {
         sx = sx + p.dx;
       } else if (a.action === 'exit') {
         if (p.to === undefined) p.to = facing === 1 ? 'right' : 'left';
-        sx = p.to === 'left' ? -240 : 2160;
+        sx = movement.offscreenX('exit', p.to, { width: stageW, actorHeight: height });
       } else if (a.action === 'turn') {
         p.fromFacing = facing;
         facing = -facing;
@@ -128,7 +130,7 @@ function resolveActions(scene, options) {
       } else if (a.action === 'stand') {
         pose = 'stand';
       } else {
-        const tgtActions = ['point', 'reach', 'lookAt', 'grab', 'place', 'press', 'open', 'close', 'push', 'pull', 'throw', 'write', 'draw', 'gesture'];
+        const tgtActions = ['point', 'reach', 'lookAt', 'grab', 'place', 'press', 'open', 'close', 'push', 'pull', 'throw', 'write', 'draw', 'gesture', 'bang', 'swing', 'kick', 'hug'];
         const tgt = targetPoint(scene, p, actor, anchors);
         if (tgt) { p.x = tgt.x; p.y = tgt.y; }
         if (a.action === 'gesture' && p.style === 'offer' && tgt) { p.x = tgt.x; p.y = tgt.y; }
@@ -155,7 +157,9 @@ function resolveActions(scene, options) {
             const shoulder = { x: sx + facing * height * 0.07, y: sy - height * (0.72 + (pose === 'sit' ? -0.23 : 0)) };
             const maxReach = (0.16 + 0.15) * height * 0.98;
             const dist = Math.hypot(anchor.x - shoulder.x, anchor.y - shoulder.y);
-            if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && dist > maxReach + 8) {
+            const tgtProp = (scene.props || []).find((pr) => pr.id === propId);
+            const heldTarget = tgtProp && (tgtProp.heldBy || tgtProp.held);
+            if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && !heldTarget && dist > maxReach + 8) {
               reachIssues.push({
                 code: 'contact_unreachable', sceneId: scene.id, beatId: a.beatId, actorId: actor.id, propId,
                 action: a.action, distance: Math.round(dist), maxReach: Math.round(maxReach)
@@ -167,7 +171,7 @@ function resolveActions(scene, options) {
       }
       if (movement.isTravel(a.action)) {
         const mode = movement.modeOf(a.action);
-        const dist = movement.travelDistance(a.action, p, height, p.fromX);
+        const dist = movement.travelDistance(a.action, p, height, p.fromX, { width: stageW });
         const nominal = Math.max(0.3, dist / Math.max(1, movement.speedFor(mode, height, false)));
         const minDur = Math.max(0.22, dist / Math.max(1, movement.speedFor(mode, height, true)));
         const roundedNominal = Math.round(nominal * 1000) / 1000;
@@ -247,9 +251,9 @@ function resolvePropActions(scene, extraPropActions) {
   return result;
 }
 
-function buildCamera(scene, cameraBeats, anchors, props) {
-  const W = 1920;
-  const H = 1080;
+function buildCamera(scene, cameraBeats, anchors, props, width, height) {
+  const W = width || 1920;
+  const H = height || 1080;
   const cam = scene.camera || {};
   const start = Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, cam.start || {});
   const keys = [];
@@ -321,7 +325,7 @@ function buildContinuity(compiled, scene) {
         if (p.y !== undefined) y = p.y;
         if (!p.keepFacing && p.x !== undefined) facing = p.x >= (p.fromX === undefined ? x : p.fromX) ? 1 : -1;
       } else if (a.action === 'exit') {
-        x = p.to === 'left' ? -240 : 2160;
+        x = movement.offscreenX('exit', p.to || 'right', { width: compiled.width, actorHeight: actor.start.height || 360 });
       } else if (a.action === 'sit') pose = 'sit';
       else if (a.action === 'stand') pose = 'stand';
       else if (a.action === 'jump' && p.x !== undefined) x = p.x;
@@ -356,6 +360,8 @@ function compileScene(input, options) {
   const width = opts.width || 1920;
   const height = opts.height || 1080;
   let scene = dsl.normalizeScene(input);
+  const elementPass = require('../elements').resolveSceneElements(scene, {});
+  scene = elementPass.scene;
   let check = dsl.validateScene(scene);
   if (!check.ok) {
     const onlyRepetition = check.errors.every((e) => e.code === 'repeated_gesture');
@@ -369,6 +375,9 @@ function compileScene(input, options) {
     if (!check.ok) throw new SceneCompileError(scene.id, check.errors);
   }
 
+  scene.stage = { width, height, groundY: format.layoutFor(require('../theme').get(opts.theme || 'midnight-glass'), { width, height }).groundY };
+  const supportPass = require('../attachments').resolveSupports(scene, { groundY: scene.stage.groundY });
+  scene = supportPass.scene;
   let layoutMoves = [];
   try {
     const laid = layoutLib.resolveSceneLayout(scene, { theme: opts.theme, width, height });
@@ -381,7 +390,7 @@ function compileScene(input, options) {
   const resolved = resolveActions(scene, opts);
   const props = resolvePropActions(scene, resolved.extraPropActions);
   const cameraBeats = scene.beats.filter((b) => b.kind === 'camera' || (b.kind === 'stage' && ['cameraTo', 'focusOn'].includes(b.action)));
-  const camera = buildCamera(scene, cameraBeats, anchors, props);
+  const camera = buildCamera(scene, cameraBeats, anchors, props, width, height);
   const effects = buildEffects(scene);
   const actors = scene.actors.map((actor) => {
     const start = Object.assign({ facing: 1, pose: 'stand', expression: 'neutral', height: 360, scale: 1, z: 5, visible: true }, actor.start || {});
@@ -392,6 +401,8 @@ function compileScene(input, options) {
       accessories: actor.accessories || start.accessories || { scarf: false, hair: true, bag: false },
       z: start.z,
       color: actor.color || null,
+      variant: actor.variant || actor.start.variant || null,
+      stage: { width, height },
       seed: actor.seed === undefined ? (util.hashString(actor.id) % 1000) : actor.seed
     };
   });
@@ -455,6 +466,8 @@ function compileScene(input, options) {
     features: scene.features || null,
     environment: scene.environment === undefined ? true : scene.environment,
     layoutMoves,
+    elementFixes: (elementPass.fixes || []).concat((require('../attachments').resolveSupports(scene, { groundY: scene.stage.groundY }).fixes) || []),
+    audio: scene.audio || null,
     reachIssues: resolved.reachIssues,
     targets: resolved.compiledTargets,
     warnings: check.warnings,

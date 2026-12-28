@@ -74,7 +74,7 @@ This document records the research, review, decisions and roadmap for StickStudi
 - ✅ Optional internet/local images with safety checks and image processing (frames, shapes, ken-burns, filters, duotone, captions).
 - ✅ Custom fonts for English/Persian.
 - ✅ Narration-first verbatim captions + estimated duration.
-- ⏳ Future: reusable shot/character presets library; multi-scene camera consistency planner; storyboard preview with camera framing thumbnails; subtitles timing editor; multilingual per-scene fonts; auto-selected music is explicitly out of scope (silent film boundary).
+- ⏳ Future: reusable shot/character presets library; multi-scene camera consistency planner; storyboard preview with camera framing thumbnails; subtitles timing editor; multilingual per-scene fonts; evolving synthesized non-voice music and foley/ambience scoring are implemented offline; human voice/TTS and paid audio remain out of scope.
 
 ## 3. Roadmap
 
@@ -101,7 +101,7 @@ This document records the research, review, decisions and roadmap for StickStudi
 | Rive runtime/editor integration | Proprietary toolchain/format and runtime weight; our fixed-bone rig + pose library already delivers deterministic expressive animation. |
 | ML pose estimation / drawing animation (Animated Drawings) | Torch/models violate lightweight offline boundary; plain procedural rig plus custom fonts/props covers the product scope. |
 | Full ICU or HarfBuzz WASM for bidi/shaping | Bundle/performance cost; Skia already shapes complex scripts and `bidi.js` handles UAX#9 ordering needed for Canvas2D text runs, verified with Persian/mixed tests. |
-| Audio, TTS, lip-sync, music | Silent-film product boundary; narration transcript remains first-class text input. |
+| Human voice, TTS, lip-sync, vocals | Never voice: on-screen text carries narration/dialogue; music is synthesized instrumentally and has no vocals. |
 | Automatic web image fetching during render | Non-deterministic/offline-unsafe/SSRF risk; assets are explicit (`asset search/add`) and stored locally. |
 | Generic rounded-rectangle UI kit / heavy design system | Requirement for one minimal modern shape language; use shared cut-corner `panelPath` geometry instead of adding a UI framework. |
 

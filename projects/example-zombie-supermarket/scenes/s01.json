@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "I Survived 3 Days in a Zombie Supermarket... Then THIS Happened",
+  "title": "Three Rules",
+  "duration": 7,
+  "summary": "Alex runs inside as the automatic glass doors slam shut on a zombie.",
+  "setting": "supermarket",
+  "mood": "tense horror",
+  "archetype": "character-stage",
+  "seed": 3404191410,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "medium",
+        "at": 0.5,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-2",
+        "shot": "custom",
+        "at": 2.9,
+        "move": 0.9,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.6,
+        "x": 760,
+        "y": 930
+      },
+      {
+        "id": "shot-3",
+        "shot": "closeUp",
+        "at": 4.5,
+        "move": 0.9,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-4",
+        "shot": "face",
+        "at": 5.6,
+        "move": 1,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      }
+    ],
+    "shake": {
+      "amount": 4,
+      "seed": 3404191410
+    }
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 230,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    },
+    {
+      "id": "zombie",
+      "castId": "Zombie",
+      "name": "Zombie",
+      "role": "support",
+      "start": {
+        "x": -140,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 590,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "variant": "zombie"
+    }
+  ],
+  "props": [
+    {
+      "id": "slidingDoor",
+      "kind": "slidingDoor",
+      "x": 700,
+      "y": 1036,
+      "scale": 1,
+      "z": 4,
+      "lit": true,
+      "actions": [
+        {
+          "action": "close",
+          "at": 1.65,
+          "dur": 0.45
+        }
+      ],
+      "open": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.05,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "runTo",
+      "params": {
+        "x": 850
+      },
+      "description": "Alex sprints through the automatic doors."
+    },
+    {
+      "id": "s01-b2",
+      "at": 0.85,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "zombie",
+      "action": "runTo",
+      "params": {
+        "x": 500
+      },
+      "description": "A zombie lunges from behind Alex toward the doors."
+    },
+    {
+      "id": "s01-b3",
+      "at": 1.75,
+      "dur": 0.45,
+      "kind": "action",
+      "actor": "alex",
+      "action": "turn",
+      "params": {},
+      "description": "Alex spins around to face the doors."
+    },
+    {
+      "id": "s01-b5",
+      "at": 2.2,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "scared"
+      },
+      "description": "Alex recoils in terror."
+    },
+    {
+      "id": "s01-b4",
+      "at": 2.65,
+      "dur": 2.4,
+      "kind": "action",
+      "actor": "zombie",
+      "action": "bang",
+      "params": {
+        "target": "slidingDoor",
+        "times": 3
+      },
+      "description": "The zombie pounds on the glass doors."
+    },
+    {
+      "id": "s01-b6",
+      "at": 3.7,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "slidingDoor"
+      },
+      "description": "Alex stares at the zombie slamming the glass."
+    },
+    {
+      "id": "s01-b7",
+      "at": 4.9,
+      "dur": 1.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "tremble",
+      "params": {
+        "intensity": 0.8
+      },
+      "description": "Alex trembles, frozen in fear."
+    }
+  ],
+  "text": [
+    {
+      "id": "s01-t1",
+      "lang": "en",
+      "text": "You can survive a zombie apocalypse",
+      "role": "explanation",
+      "start": 0.15,
+      "end": 1.85,
+      "emphasis": [
+        "zombie",
+        "apocalypse"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s01-t2",
+      "lang": "en",
+      "text": "inside a supermarket...",
+      "role": "explanation",
+      "start": 2.05,
+      "end": 3.55,
+      "emphasis": [
+        "supermarket"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s01-t3",
+      "lang": "en",
+      "text": "but only if you follow",
+      "role": "explanation",
+      "start": 3.75,
+      "end": 5.15,
+      "emphasis": [
+        "follow"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s01-t4",
+      "lang": "en",
+      "text": "three rules.",
+      "role": "explanation",
+      "start": 5.25,
+      "end": 6.7,
+      "emphasis": [
+        "three",
+        "rules"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s01-pop1",
+      "type": "popText",
+      "at": 0.35,
+      "dur": 3.2,
+      "text": "3 RULES TO SURVIVE",
+      "size": 96,
+      "x": 72,
+      "y": 230,
+      "w": 936,
+      "h": 230,
+      "align": "center"
+    }
+  ],
+  "effects": [
+    {
+      "type": "flash",
+      "at": 0.03,
+      "dur": 0.2,
+      "alpha": 0.25
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "tension",
+        "at": 0,
+        "dur": 7,
+        "gain": 0.42,
+        "fadeIn": 0.15,
+        "fadeOut": 0.3,
+        "params": {
+          "intensity": 0.95
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "supermarket",
+        "at": 0,
+        "dur": 7,
+        "gain": 0.55
+      }
+    ],
+    "sfx": [
+      {
+        "name": "impact",
+        "at": 0.02,
+        "gain": 0.8
+      },
+      {
+        "name": "whoosh",
+        "at": 0.4,
+        "dur": 0.5,
+        "gain": 0.5
+      },
+      {
+        "name": "footstep",
+        "at": 0.2,
+        "gain": 0.42,
+        "pan": -0.2
+      },
+      {
+        "name": "footstep",
+        "at": 0.62,
+        "gain": 0.4,
+        "pan": -0.15
+      },
+      {
+        "name": "footstep",
+        "at": 1.05,
+        "gain": 0.42,
+        "pan": -0.1
+      },
+      {
+        "name": "footstep",
+        "at": 1.42,
+        "gain": 0.4
+      },
+      {
+        "name": "monsterRumble",
+        "at": 0.95,
+        "dur": 1.2,
+        "gain": 0.5,
+        "pan": -0.35
+      },
+      {
+        "name": "doorSlam",
+        "at": 1.65,
+        "gain": 0.9
+      },
+      {
+        "name": "glassKnock",
+        "at": 2.8,
+        "gain": 0.85,
+        "pan": -0.2
+      },
+      {
+        "name": "glassKnock",
+        "at": 3.62,
+        "gain": 0.8,
+        "pan": -0.2
+      },
+      {
+        "name": "glassKnock",
+        "at": 4.45,
+        "gain": 0.85,
+        "pan": -0.2
+      },
+      {
+        "name": "glassKnock",
+        "at": 5.25,
+        "gain": 0.75,
+        "pan": -0.2
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 4.9,
+        "dur": 1.35,
+        "gain": 0.5
+      },
+      {
+        "name": "rise",
+        "at": 5.3,
+        "dur": 1.5,
+        "gain": 0.26
+      }
+    ]
+  }
+}

@@ -21,7 +21,11 @@ const DEFAULT_SAMPLES = [
   { id: 'example-agent-fa', scene: 's01', time: 2.2, locale: 'fa' },
   { id: 'example-preview-en', scene: 's01', time: 2.4, locale: 'en' },
   { id: 'example-preview-fa', scene: 's01', time: 2.4, locale: 'fa' },
-  { id: 'example-childhood-amnesia', scene: 's01', time: 2.4, locale: 'en' }
+  { id: 'example-childhood-amnesia', scene: 's01', time: 2.4, locale: 'en' },
+  { id: 'example-zombie-supermarket', scene: 's01', time: 2.8, locale: 'en' },
+  { id: 'example-zombie-supermarket-fa', scene: 's01', time: 2.8, locale: 'fa' },
+  { id: 'example-last-human', scene: 's01b', time: 2.2, locale: 'en' },
+  { id: 'example-last-human-fa', scene: 's01b', time: 2.2, locale: 'fa' }
 ];
 
 function parseArgs(argv) {
@@ -51,11 +55,15 @@ async function renderPoster(sample, opts) {
   const fctx = frameCanvas.getContext('2d');
   const t = Math.min(Number(sample.time) || 0, scene.duration - 0.05);
   nodeRenderer.renderFrameToCanvas(fctx, scene, t, theme, locale, cache, { width: project.render.width, height: project.render.height });
-  const poster = createCanvas(opts.width, opts.height);
+  // Keep portrait (9:16) posters portrait instead of squashing them into 16:9.
+  const portrait = project.render.height > project.render.width * 1.05;
+  const outW = portrait ? Math.round(opts.height * project.render.width / project.render.height) : opts.width;
+  const outH = opts.height;
+  const poster = createCanvas(outW, outH);
   const pctx = poster.getContext('2d');
   pctx.imageSmoothingEnabled = true;
   pctx.imageSmoothingQuality = 'high';
-  pctx.drawImage(frameCanvas, 0, 0, opts.width, opts.height);
+  pctx.drawImage(frameCanvas, 0, 0, outW, outH);
   const outPath = path.join(opts.dir, sample.id + '.jpg');
   fs.mkdirSync(opts.dir, { recursive: true });
   fs.writeFileSync(outPath, poster.toBuffer('image/jpeg', 86));

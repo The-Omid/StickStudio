@@ -27,8 +27,17 @@ async function verifyVideo(file, expected, options) {
   const streams = info.streams || [];
   const videoStreams = streams.filter((s) => s.codec_type === 'video');
   const audioStreams = streams.filter((s) => s.codec_type === 'audio');
+  const wantAudio = exp.audio === true;
   if (videoStreams.length !== 1) errors.push({ code: 'video_stream_count', message: 'expected exactly 1 video stream, got ' + videoStreams.length, actual: videoStreams.length });
-  if (audioStreams.length !== 0) errors.push({ code: 'audio_stream_present', message: 'silent film must have no audio stream', actual: audioStreams.length });
+  if (wantAudio) {
+    if (audioStreams.length !== 1) errors.push({ code: 'audio_stream_count', message: 'expected exactly 1 audio stream, got ' + audioStreams.length, actual: audioStreams.length });
+  } else if (audioStreams.length !== 0) {
+    errors.push({ code: 'audio_stream_present', message: 'project is set to silent; expected no audio stream', actual: audioStreams.length });
+  }
+  const a = audioStreams[0] || {};
+  if (wantAudio && a.codec_name && a.codec_name !== 'aac') errors.push({ code: 'audio_codec', message: 'expected AAC audio, got ' + a.codec_name, actual: a.codec_name });
+  if (wantAudio && a.sample_rate && Number(a.sample_rate) !== Number(exp.sampleRate || 48000)) errors.push({ code: 'audio_sample_rate', message: 'expected 48 kHz audio', actual: a.sample_rate });
+  if (wantAudio && a.channels && Number(a.channels) !== Number(exp.channels || 2)) errors.push({ code: 'audio_channels', message: 'expected stereo audio', actual: a.channels });
   const v = videoStreams[0] || {};
   if (v.codec_name && v.codec_name !== 'h264') errors.push({ code: 'codec', message: 'expected h264, got ' + v.codec_name, actual: v.codec_name });
   if (exp.width && Number(v.width) !== Number(exp.width)) errors.push({ code: 'width', message: 'width mismatch', expected: exp.width, actual: v.width });
@@ -39,7 +48,9 @@ async function verifyVideo(file, expected, options) {
     if (packets === null) errors.push({ code: 'packet_count_missing', message: 'ffprobe did not return packet count' });
     else if (packets !== Number(exp.frameCount)) errors.push({ code: 'packet_count', message: 'packet count mismatch', expected: exp.frameCount, actual: packets });
   }
-  const fps = parseRate(v.avg_frame_rate) || parseRate(v.r_frame_rate);
+  // Trust the nominal stream rate for CFR output; avg_frame_rate can drift
+  // slightly when an AAC track and container edit list are muxed.
+  const fps = parseRate(v.r_frame_rate) || parseRate(v.avg_frame_rate);
   if (exp.fps && Math.abs(fps - exp.fps) > 0.05) errors.push({ code: 'fps', message: 'frame rate mismatch', expected: exp.fps, actual: Math.round(fps * 1000) / 1000 });
   const duration = Number(info.format && info.format.duration) || Number(v.duration) || 0;
   if (exp.frameCount !== undefined && exp.fps) {
@@ -49,6 +60,31 @@ async function verifyVideo(file, expected, options) {
     }
   } else if (exp.duration !== undefined && Math.abs(duration - exp.duration) > 0.6) {
     errors.push({ code: 'duration', message: 'duration mismatch', expected: exp.duration, actual: Math.round(duration * 1000) / 1000 });
+  }
+  const audioDuration = Number(a.duration) || 0;
+  if (wantAudio && audioDuration > 0) {
+    const expectedAud = exp.frameCount !== undefined && exp.fps ? exp.frameCount / exp.fps : duration;
+    if (Math.abs(audioDuration - expectedAud) > Math.max(0.22, 2.5 / (exp.fps || 30))) {
+      errors.push({ code: 'audio_duration', message: 'audio duration is out of sync with video', expected: Math.round(expectedAud * 1000) / 1000, actual: Math.round(audioDuration * 1000) / 1000 });
+    }
+  }
+  let loudness = null;
+  if (exp.loudness) {
+    try {
+      const mix = require('../audio/mix');
+      loudness = await mix.measureLoudness(file);
+      const targetLufs = (exp.loudness && exp.loudness.targetLufs !== undefined) ? exp.loudness.targetLufs : -14;
+      const targetTp = (exp.loudness && exp.loudness.truePeak !== undefined) ? exp.loudness.truePeak : -1;
+      const tol = (exp.loudness && exp.loudness.lufsTolerance !== undefined) ? exp.loudness.lufsTolerance : 1.6;
+      if (loudness.integratedLufs === null || Math.abs(loudness.integratedLufs - targetLufs) > tol) {
+        errors.push({ code: 'loudness_out_of_range', message: 'integrated loudness outside target range', expected: targetLufs, actual: loudness.integratedLufs, tolerance: tol });
+      }
+      if (loudness.truePeakDbfs === null || loudness.truePeakDbfs > targetTp + 0.1) {
+        errors.push({ code: 'true_peak_exceeded', message: 'true peak exceeds limit', limit: targetTp, actual: loudness.truePeakDbfs });
+      }
+    } catch (error) {
+      errors.push({ code: 'loudness_measure_failed', message: String(error.message || error).slice(0, 200) });
+    }
   }
   const startTime = Number(info.format && info.format.start_time);
   if (isFinite(startTime) && Math.abs(startTime) > 0.25) errors.push({ code: 'start_time', message: 'unexpected start_time', actual: startTime });
@@ -62,6 +98,11 @@ async function verifyVideo(file, expected, options) {
       format: info.format || {},
       video: v,
       audioStreams: audioStreams.length,
+      audioCodec: a.codec_name || null,
+      audioSampleRate: a.sample_rate ? Number(a.sample_rate) : null,
+      audioChannels: a.channels ? Number(a.channels) : null,
+      audioDuration: audioDuration || null,
+      loudness,
       packetCount: packets,
       fps: Math.round(fps * 1000) / 1000,
       duration: Math.round(duration * 1000) / 1000,

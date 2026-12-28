@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "id": "s02b",
+  "chapterId": "ch03",
+  "chapterNumber": 3,
+  "chapterTitle": "سه روز در سوپرمارکت وسط آخرالزمان زامبی‌ها زنده ماندم... بعد این اتفاق افتاد",
+  "title": "قانون دوم",
+  "duration": 7.5,
+  "summary": "A can slips from Alex's hand and rolls across the floor; he freezes as distant sounds grow closer.",
+  "setting": "supermarket",
+  "mood": "tense suspense",
+  "archetype": "character-stage",
+  "seed": 1243206568,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "medium",
+        "at": 0.45,
+        "move": 0.9,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-2",
+        "shot": "closeUp",
+        "at": 2.35,
+        "move": 0.9,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-3",
+        "shot": "custom",
+        "at": 4.35,
+        "move": 1,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.28,
+        "x": 470,
+        "y": 1030
+      },
+      {
+        "id": "shot-4",
+        "shot": "custom",
+        "at": 5.75,
+        "move": 1.7,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.6,
+        "x": 860,
+        "y": 950
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 430,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    }
+  ],
+  "props": [
+    {
+      "id": "slidingDoor",
+      "kind": "slidingDoor",
+      "x": 610,
+      "y": 1036,
+      "scale": 1,
+      "z": 2,
+      "allowOverlap": true,
+      "open": false
+    },
+    {
+      "id": "cart",
+      "kind": "shoppingCart",
+      "x": 610,
+      "y": 1064,
+      "scale": 1.15,
+      "z": 5,
+      "allowOverlap": true,
+      "support": "ground"
+    },
+    {
+      "id": "freezerBg",
+      "kind": "freezer",
+      "x": 935,
+      "y": 1101,
+      "scale": 0.5,
+      "z": 1,
+      "background": true,
+      "support": "ground"
+    },
+    {
+      "id": "can",
+      "kind": "can",
+      "x": 520,
+      "y": 900,
+      "scale": 0.42,
+      "z": 8,
+      "heldBy": "alex",
+      "heldFrom": 0,
+      "heldTo": 2.1,
+      "grip": [
+        0.5,
+        0.5
+      ],
+      "holdUpright": true,
+      "holdTilt": 0,
+      "hideAfterHold": false,
+      "dropAt": 2.1,
+      "dropX": 540,
+      "dropY": 1205.55,
+      "rollToX": 290,
+      "dropDur": 0.4,
+      "rollDur": 2,
+      "rollSpin": 720
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02b-b1",
+      "at": 2.3,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "surprised"
+      },
+      "description": "The can slips and clatters across the floor."
+    },
+    {
+      "id": "s02b-b2",
+      "at": 3.45,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 320,
+        "y": 1180
+      },
+      "description": "Alex watches the can roll away."
+    },
+    {
+      "id": "s02b-b3",
+      "at": 4.45,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "tremble",
+      "params": {
+        "intensity": 0.8
+      },
+      "description": "Alex freezes, terrified of the noise."
+    },
+    {
+      "id": "s02b-b4",
+      "at": 5.75,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 930,
+        "y": 900
+      },
+      "description": "Alex peers toward the dark aisle by the freezer."
+    },
+    {
+      "id": "s02b-b5",
+      "at": 6.8,
+      "dur": 0.65,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "worried"
+      },
+      "description": "Sounds grow closer in the dark."
+    }
+  ],
+  "text": [
+    {
+      "id": "s02b-t1",
+      "lang": "fa",
+      "text": "قانون دوم:",
+      "role": "explanation",
+      "start": 0.45,
+      "end": 1.75,
+      "emphasis": [
+        "قانون",
+        "دوم"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s02b-t2",
+      "lang": "fa",
+      "text": "هیچ‌وقت سروصدا نکن.",
+      "role": "explanation",
+      "start": 2.15,
+      "end": 4.95,
+      "emphasis": [
+        "سروصدا"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s02b-t3",
+      "lang": "fa",
+      "text": "و قانون سوم...",
+      "role": "explanation",
+      "start": 5.3,
+      "end": 7.15,
+      "emphasis": [
+        "قانون",
+        "سوم"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s02b-pop1",
+      "type": "popText",
+      "at": 0.55,
+      "dur": 3.7,
+      "text": "قانون ۲: ساکت بمان",
+      "size": 82,
+      "x": 72,
+      "y": 230,
+      "w": 936,
+      "h": 230,
+      "align": "center",
+      "locale": "fa"
+    }
+  ],
+  "effects": [
+    {
+      "type": "darkness",
+      "at": 5.6,
+      "dur": 1.9,
+      "alpha": 0.24,
+      "fade": 1.2
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "tension",
+        "at": 0,
+        "dur": 7.5,
+        "gain": 0.34,
+        "fadeIn": 0.3,
+        "fadeOut": 0.4,
+        "params": {
+          "intensity": 0.88
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "supermarket",
+        "at": 0,
+        "dur": 7.5,
+        "gain": 0.5
+      }
+    ],
+    "sfx": [
+      {
+        "name": "clothRustle",
+        "at": 0.6,
+        "gain": 0.35,
+        "pan": 0.1
+      },
+      {
+        "name": "clothRustle",
+        "at": 2.15,
+        "dur": 0.35,
+        "gain": 0.5,
+        "pan": 0.15
+      },
+      {
+        "name": "canDrop",
+        "at": 2.5,
+        "dur": 0.3,
+        "gain": 0.82,
+        "pan": 0.1
+      },
+      {
+        "name": "canRoll",
+        "at": 2.55,
+        "dur": 2.1,
+        "gain": 0.72,
+        "pan": -0.15
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 3.9,
+        "dur": 1.35,
+        "gain": 0.45
+      },
+      {
+        "name": "monsterRumble",
+        "at": 4.4,
+        "dur": 1.8,
+        "gain": 0.26,
+        "pan": 0.55
+      },
+      {
+        "name": "monsterRumble",
+        "at": 6,
+        "dur": 1.5,
+        "gain": 0.4,
+        "pan": 0.55
+      },
+      {
+        "name": "rise",
+        "at": 6.35,
+        "dur": 1.15,
+        "gain": 0.2
+      }
+    ]
+  }
+}

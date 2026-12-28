@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "id": "s04a",
+  "chapterId": "ch07",
+  "chapterNumber": 7,
+  "chapterTitle": "What If You Were the Last Human on Earth?",
+  "title": "The Power Dies",
+  "duration": 10.5,
+  "summary": "On the couch, Alex presses the remote as lights flicker, the TV loses signal, and the house goes dark.",
+  "setting": "home",
+  "mood": "eerie suspense",
+  "archetype": "character-stage",
+  "seed": 3516962961,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 560,
+      "y": 960,
+      "zoom": 1.15
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "custom",
+        "at": 1,
+        "move": 1.4,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.28,
+        "x": 600,
+        "y": 920
+      },
+      {
+        "id": "shot-2",
+        "shot": "custom",
+        "at": 4.2,
+        "move": 1,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.5,
+        "x": 790,
+        "y": 930
+      },
+      {
+        "id": "shot-3",
+        "shot": "closeUp",
+        "at": 5.7,
+        "move": 1.1,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-4",
+        "shot": "medium",
+        "at": 7.5,
+        "move": 1.2,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 400,
+        "y": 1236,
+        "facing": 1,
+        "pose": "sit",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    }
+  ],
+  "props": [
+    {
+      "id": "sofa",
+      "kind": "sofa",
+      "x": 400,
+      "y": 1131,
+      "scale": 1.05,
+      "z": 4,
+      "allowOverlap": true,
+      "support": "ground"
+    },
+    {
+      "id": "tv",
+      "kind": "tv",
+      "x": 800,
+      "y": 960,
+      "scale": 0.95,
+      "z": 3,
+      "allowOverlap": true,
+      "lit": true,
+      "actions": [
+        {
+          "action": "close",
+          "at": 4.65,
+          "dur": 0.3
+        }
+      ],
+      "mount": "wall"
+    },
+    {
+      "id": "remote",
+      "kind": "remote",
+      "x": 520,
+      "y": 1010,
+      "scale": 0.5,
+      "z": 8,
+      "heldBy": "alex",
+      "heldFrom": 0,
+      "holdHand": "handF",
+      "grip": [
+        0.5,
+        0.62
+      ],
+      "holdUpright": true,
+      "holdTilt": -0.08
+    }
+  ],
+  "beats": [
+    {
+      "id": "s04a-b1",
+      "at": 0.3,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "tv"
+      },
+      "description": "Alex watches TV on the couch."
+    },
+    {
+      "id": "s04a-b2",
+      "at": 1.2,
+      "dur": 0.55,
+      "kind": "action",
+      "actor": "alex",
+      "action": "press",
+      "params": {},
+      "description": "The lights flicker and Alex presses the remote."
+    },
+    {
+      "id": "s04a-b3",
+      "at": 1.9,
+      "dur": 0.55,
+      "kind": "action",
+      "actor": "alex",
+      "action": "press",
+      "params": {},
+      "description": "Alex presses the remote again."
+    },
+    {
+      "id": "s04a-b4",
+      "at": 2.6,
+      "dur": 0.55,
+      "kind": "action",
+      "actor": "alex",
+      "action": "press",
+      "params": {},
+      "description": "The TV starts losing its picture."
+    },
+    {
+      "id": "s04a-b5",
+      "at": 3.3,
+      "dur": 0.55,
+      "kind": "action",
+      "actor": "alex",
+      "action": "press",
+      "params": {},
+      "description": "Alex keeps pressing."
+    },
+    {
+      "id": "s04a-b6",
+      "at": 4.1,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "confused"
+      },
+      "description": "Alex frowns at the static."
+    },
+    {
+      "id": "s04a-b7",
+      "at": 5,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "tv"
+      },
+      "description": "The TV goes dark."
+    },
+    {
+      "id": "s04a-b8",
+      "at": 5.9,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "worried"
+      },
+      "description": "The house plunges into darkness."
+    },
+    {
+      "id": "s04a-b9",
+      "at": 6.95,
+      "dur": 1.15,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 760,
+        "y": 470
+      },
+      "description": "Alex looks toward the dark window."
+    },
+    {
+      "id": "s04a-b10",
+      "at": 8.25,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "tremble",
+      "params": {
+        "intensity": 0.6
+      },
+      "description": "Alex shivers in the blackout."
+    },
+    {
+      "id": "s04a-b11",
+      "at": 9.45,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Silence settles over the dark room."
+    }
+  ],
+  "text": [
+    {
+      "id": "s04a-t1",
+      "lang": "en",
+      "text": "But three days later...",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.6,
+      "emphasis": [
+        "three",
+        "days"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s04a-t2",
+      "lang": "en",
+      "text": "the electricity started dying.",
+      "role": "explanation",
+      "start": 4.7,
+      "end": 8.3,
+      "emphasis": [
+        "electricity",
+        "dying"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s04a-pop1",
+      "type": "popText",
+      "at": 0.6,
+      "dur": 2.9,
+      "text": "DAY 3",
+      "size": 104,
+      "x": 72,
+      "y": 230,
+      "w": 936,
+      "h": 200,
+      "align": "center",
+      "color": "#ffd166"
+    }
+  ],
+  "effects": [
+    {
+      "type": "flicker",
+      "at": 0.5,
+      "dur": 3.5,
+      "strength": 0.5,
+      "probability": 0.35,
+      "rate": 8,
+      "seed": 17
+    },
+    {
+      "type": "darkness",
+      "at": 5.35,
+      "dur": 5.15,
+      "alpha": 0.8,
+      "fade": 0.8
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "suspense",
+        "at": 0,
+        "dur": 10.5,
+        "gain": 0.28,
+        "fadeIn": 0.4,
+        "fadeOut": 0.35,
+        "params": {
+          "intensity": 0.9
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "room",
+        "at": 0,
+        "dur": 10.5,
+        "gain": 0.5
+      }
+    ],
+    "sfx": [
+      {
+        "name": "click",
+        "at": 1.35,
+        "gain": 0.42
+      },
+      {
+        "name": "click",
+        "at": 2.05,
+        "gain": 0.42
+      },
+      {
+        "name": "click",
+        "at": 2.75,
+        "gain": 0.42
+      },
+      {
+        "name": "click",
+        "at": 3.45,
+        "gain": 0.42
+      },
+      {
+        "name": "electricFlicker",
+        "at": 0.6,
+        "dur": 0.9,
+        "gain": 0.5,
+        "pan": -0.2
+      },
+      {
+        "name": "electricFlicker",
+        "at": 2.15,
+        "dur": 0.8,
+        "gain": 0.42,
+        "pan": 0.2
+      },
+      {
+        "name": "electricFlicker",
+        "at": 3.55,
+        "dur": 0.75,
+        "gain": 0.45,
+        "pan": -0.1
+      },
+      {
+        "name": "tvStatic",
+        "at": 4.6,
+        "dur": 0.9,
+        "gain": 0.62,
+        "pan": 0.2
+      },
+      {
+        "name": "powerDown",
+        "at": 5.35,
+        "dur": 1.5,
+        "gain": 0.72
+      },
+      {
+        "name": "softTap",
+        "at": 5.45,
+        "gain": 0.4
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 6.8,
+        "dur": 1.35,
+        "gain": 0.32
+      }
+    ]
+  }
+}

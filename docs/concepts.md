@@ -1,6 +1,6 @@
 # Concepts
 
-**Silent film** — No narration, music, SFX, or ambience is ever generated. The final MP4 is encoded with `-an` and verified to contain zero audio streams. Metadata carries `"audio": false`, `"voice_over": false`.
+**Sound on, no human voice** — Sound is on by default: deterministic offline synthesis builds action-synced SFX, matching ambience and instrumental music, loudness-normalized to about -14 LUFS with true peak ≤ -1 dBTP and muxed as AAC (H.264 video). No speech, TTS, vocals or voice-like audio exists; `voice_over` is always `false`. Projects can disable sound (`--no-audio`), in which case the MP4 is `-an` with zero audio streams. Formats: 9:16 vertical (1080×1920) is first-class alongside 16:9.
 
 **Context guide** — Optional Markdown input ([`context-guide.md`](context-guide.md)) with global metadata, timed scenes, bilingual text blocks, `Animation direction` bullets, and pacing notes. Guides are anchors, not suggestions: every top-level direction bullet must map to a concrete target. Missing timings/text are completed by the planner; a partial guide still works.
 

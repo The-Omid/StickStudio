@@ -6,8 +6,10 @@ const textLib = require('../text');
 const bidi = require('../bidi');
 const primitives = require('./primitives');
 const sanitize = require('../review/sanitize-text');
+const format = require('../format');
 
-function boxForCue(cue, theme, locale, dims) {
+function boxForCue(cue, themeInput, locale, dims) {
+  const theme = format.themeFor(themeInput, dims);
   const W = dims.width;
   const H = dims.height;
   const L = theme.layout || {};
@@ -28,22 +30,22 @@ function boxForCue(cue, theme, locale, dims) {
   }
   if (layout === 'pop' || cue.style === 'pop' || role === 'pop') {
     const width = Math.min(cue.w || 1250, W - 2 * safeX);
-    return { x: (W - width) / 2, y: cue.y !== undefined ? cue.y : 150, w: width, h: 260, align: cue.align || 'center', card: false, accent: true, role, pop: true };
+    return { x: (W - width) / 2, y: cue.y !== undefined ? cue.y : (safeTop + Math.round(H * 0.025)), w: width, h: Math.round(Math.min(260, H * 0.16)), align: cue.align || 'center', card: false, accent: true, role, pop: true };
   }
   if (role === 'title' || layout === 'title') {
     return { x: safeX, y: safeTop + 28, w: W - 2 * safeX, h: 240, align: 'center', card: false, accent: true, role };
   }
   if (role === 'keyword' || layout === 'keyword') {
-    return { x: 160, y: 170, w: W - 320, h: 220, align: 'center', card: false, accent: true, role };
+    return { x: safeX + 40, y: safeTop + 40, w: W - 2 * (safeX + 40), h: Math.round(Math.min(220, H * 0.15)), align: 'center', card: false, accent: true, role };
   }
   if (role === 'quote' || layout === 'quote') {
-    return { x: (W - 1280) / 2, y: 196, w: 1280, h: 380, align: rtl ? 'right' : 'left', card: true, accent: true, role };
+    return { x: Math.max(safeX, (W - Math.min(1280, W - 2 * safeX)) / 2), y: safeTop + 60, w: Math.min(1280, W - 2 * safeX), h: Math.round(Math.min(380, H * 0.24)), align: rtl ? 'right' : 'left', card: true, accent: true, role };
   }
   if (role === 'takeaway' || layout === 'takeaway') {
     return { x: safeX, y: H - safeBottom - 168, w: W - 2 * safeX, h: 140, align: rtl ? 'right' : 'left', card: true, accent: true, role, takeaway: true };
   }
   if (role === 'chapter' || layout === 'chapter') {
-    return { x: safeX + 80, y: 300, w: W - 2 * safeX - 160, h: 300, align: rtl ? 'right' : 'left', card: false, accent: true, role };
+    return { x: safeX + Math.round((W - 2 * safeX) * 0.06), y: Math.round(H * 0.23), w: W - 2 * safeX - Math.round((W - 2 * safeX) * 0.12), h: Math.round(Math.min(300, H * 0.19)), align: rtl ? 'right' : 'left', card: false, accent: true, role };
   }
   if (layout === 'center') {
     const width = Math.min(L.captionWidth || 1420, W - 2 * safeX);
@@ -64,11 +66,12 @@ function boxForCue(cue, theme, locale, dims) {
   };
 }
 
-function layoutCue(ctx, cue, theme, locale, dims, cache) {
+function layoutCue(ctx, cue, themeInput, locale, dims, cache) {
   const W = dims.width;
   const H = dims.height;
   const role = cue.role || 'explanation';
   const layoutName = cue.layout || 'auto';
+  const theme = format.themeFor(themeInput, dims);
   const key = ['cue', locale, theme.id, role, layoutName, cue.style || '', cue.x || '', cue.y || '', cue.w || '', cue.h || '', cue.text, W, H].join('|');
   if (cache && cache.textLayouts && cache.textLayouts[key]) return cache.textLayouts[key];
   const base = boxForCue(cue, theme, locale, dims);

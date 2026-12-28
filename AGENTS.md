@@ -10,7 +10,7 @@ Project-level guide for AI agents and contributors.
 5. `docs/architecture.md`, `docs/design.md`, `docs/quality.md`, `docs/api.md`, `docs/modes.md`, `docs/agent-tools.md`, `docs/studio.md`.
 
 ## Non-negotiable invariants
-- **Silent film only**: no audio/music/SFX/voice/TTS; final MP4 is `-an` and ffprobe-verified to have 0 audio streams. Metadata `"audio": false`, `"voice_over": false`.
+- **Sound on by default, never human voice**: offline synthesized SFX/ambience/instrumental music; final MP4 is H.264 + AAC 48 kHz stereo, about -14 LUFS and true peak ≤ -1 dBTP when audio is enabled; silent projects stay `-an` with 0 audio streams. `voice_over` is always `false`; voice/TTS/speech/vocal fields are rejected. Mix/master cleanly (no clipping or distorted bass), and let projects turn audio off (`--no-audio`, studio toggle).
 - **Nothing appears unless requested**: pop-ups, captions, subtitles, titles, speech boxes and other text are gated by mode/features (`src/video/modes.js`); never invent facts/content. Narration-first preserves source text verbatim.
 - **Plain characters & one shape language**: no scarf/cape/collar accessories are drawn (`character.js`). Cards, captions, speech boxes, badges and image frames use `primitives.panelPath` cut-corner geometry; speech boxes are minimal frames, not clouds, with tails that stay above the head.
 - **Movement contract**: walk/run/sneak speeds live in `src/video/movement.js`; travel is constant velocity, compile caps too-fast durations and normalizes overlapping actor actions, validation fails `movement_too_fast`. Never re-introduce easing on root travel or overlapping same-actor actions.
@@ -26,7 +26,7 @@ Project-level guide for AI agents and contributors.
 - **Agent data only**: DirectorScript/composer/LLM produce data; DSL rejects audio/code/scripts/URLs. Optional assets are explicit (`asset search|add`) and local at render time; offline must always work.
 - **Legacy viewer preserved**: `index.html` + `src/{math,miobject,style,renderer,studio}.js` smoke test must pass (`npm test`).
 - **Truthful evidence**: never claim visual approval from automated metrics; review packets state their limits.
-- **16:9 only** is shipped/tested (1920×1080, 30 fps default; 60 optional).
+- **9:16 and 16:9 are first-class** (1080×1920 portrait and 1920×1080 landscape, 30 fps default; 60 optional; 1:1/4:5 supported). Portrait composes for phone-safe areas and taller framing; one project can be re-framed for another format.
 
 ## Commands
 ```bash
@@ -38,6 +38,7 @@ npm run studio -- <command> ...   # CLI (see docs/usage-guide.md, docs/api.md, d
 npm run start         # local server + lightweight studio UI at /studio
 ```
 
+- **Props have support and identity**: every prop resolves to ground/shelf/wall/hand/prop/air, one-of-a-kind elements have one source (e.g. one sun), and validation rejects duplicates, unsupported/floating items and stacked objects across the whole timeline. Held props use explicit grip + forward direction and follow the hand; open-source icons carry license/attribution metadata.
 ## Change discipline
 - Keep edits minimal and match existing CommonJS style; comments only when necessary.
 - After visual/text changes, update tests if expectations change, regenerate affected sample previews (see skill), and run `npm run verify:done`.

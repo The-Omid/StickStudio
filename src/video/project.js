@@ -100,14 +100,16 @@ function buildProject(args) {
       height: (brief.resolution && brief.resolution.height) || 1080,
       fps: brief.fps || 30,
       ratio: brief.ratio || '16:9',
-      audio: false,
+      audio: brief.audio !== false,
+      sound: brief.sound || { enabled: brief.audio !== false, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 },
       voice_over: false,
       codec: 'h264',
+      codec_audio: 'aac',
       pix_fmt: 'yuv420p',
       crf: 19,
       preset: 'medium',
       movflags: '+faststart',
-      ffmpeg_audio_flag: '-an'
+      ffmpeg_audio_flag: brief.audio === false ? '-an' : '-c:a aac'
     },
     pipeline: {
       stage: 'brief',

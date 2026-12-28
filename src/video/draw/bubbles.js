@@ -8,6 +8,7 @@ const presentation = require('./presentation');
 const captions = require('./captions');
 const primitives = require('./primitives');
 const cameraPlan = require('../camera-plan');
+const format = require('../format');
 
 function idOf(item) { return item.id || ''; }
 
@@ -27,8 +28,10 @@ function activeDialogue(compiled, t, locale) {
 }
 
 function fitBubbleText(ctx, text, bubble, theme, locale) {
-  const size = typeof bubble.size === 'number' ? bubble.size : 32;
-  const maxWidth = typeof bubble.maxWidth === 'number' ? bubble.maxWidth : Math.min(520, (theme.layout && theme.layout.width || 1920) * 0.28);
+  const L = theme.layout || {};
+  const portrait = (L.height || 1080) > (L.width || 1920);
+  const size = typeof bubble.size === 'number' ? bubble.size : (portrait ? 40 : 32);
+  const maxWidth = typeof bubble.maxWidth === 'number' ? bubble.maxWidth : Math.min(portrait ? 520 : 520, (L.width || 1920) * (portrait ? 0.54 : 0.28));
   return textLib.fitText(ctx, text, {
     theme, locale, role: 'explanation', fontSize: size, maxWidth, maxLines: bubble.maxLines || 4,
     minSize: Math.round(size * 0.68), lineHeight: 1.3, font: bubble.font || null
@@ -48,16 +51,17 @@ function overlapArea(a, b) {
 
 function activeObstacles(compiled, t, theme, locale, dims, cache) {
   const obstacles = [];
+  const dimsUse = dims || { width: compiled.width || 1920, height: compiled.height || 1080 };
   for (const item of compiled.presentation || []) {
     const timing = presentation.itemTiming(item, compiled.duration);
     if (t < timing.at || t > timing.end + 1e-6) continue;
-    const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration);
+    const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration, dimsUse);
     obstacles.push({ kind: 'presentation', id: item.id, x: rect.x, y: rect.y, w: rect.w, h: rect.h });
   }
   for (const cue of compiled.text || []) {
     if (cue.lang && cue.lang !== locale && cue.lang !== 'both') continue;
     if (t < cue.start || t > cue.end) continue;
-    const layout = captions.layoutCue(null, cue, theme, locale, dims, null);
+    const layout = captions.layoutCue(null, cue, theme, locale, dimsUse, null);
     obstacles.push({ kind: 'caption', id: cue.id, x: layout.box.x, y: layout.box.y, w: layout.box.w, h: layout.box.h });
   }
   return obstacles;
@@ -111,12 +115,14 @@ function placementForBox(box, head, preferred) {
   return 'above';
 }
 
-function layoutBubbles(ctx, compiled, t, theme, locale, dims, cache, actorStates, camera) {
+function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorStates, camera) {
   const active = activeDialogue(compiled, t, locale);
   if (!active.length) return [];
   const W = dims.width || 1920;
   const H = dims.height || 1080;
+  const theme = format.themeFor(themeInput, { width: W, height: H });
   const L = theme.layout || {};
+  const portrait = H > W;
   const safeX = L.safeX || 60;
   const safeTop = Math.max(96, (L.safeTop || 72) + 24);
   const captionTop = L.captionTop || 780;

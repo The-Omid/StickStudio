@@ -1,12 +1,20 @@
 # StickStudio
 
-**Silent, story-first animation from a prompt, a narration, or a scene script.** Procedural Canvas2D characters, props and cinematography; minimal modern design; 1920×1080 at 30 fps; English + Persian RTL; custom fonts; zero audio, zero image/video generation models, zero paid APIs.
+**Story-first procedural animation from a prompt, a narration, or a scene script.** Procedural Canvas2D characters, props and cinematography; minimal modern design; 16:9 and vertical 9:16 at 30 fps; English + Persian RTL; custom fonts; sound on by default (synthesized effects, ambience and instrumental music — **never human voice**); zero image/video generation models, zero paid APIs.
 
 [Repo](https://github.com/The-Omid/StickStudio) · [Usage Guide](docs/usage-guide.md) · [Roadmap & Research](ROADMAP.md) · [Modes](docs/modes.md) · [Agent Tools](docs/agent-tools.md) · [Studio](docs/studio.md) · [Production Skill](skills/stickstudio/SKILL.md) · [Docs](docs/README.md) · [MIT](LICENSE)
 
 ---
 
 ## See what it makes
+
+**Two upload-ready vertical Shorts (English + Persian, 1080×1920, H.264 + AAC, sound on):**
+
+| **Zombie Supermarket — EN** · 64.5 s | **Zombie Supermarket — فارسی** · 64.5 s | **Last Human — EN** · 83.5 s | **Last Human — فارسی** · 83.5 s |
+|:---:|:---:|:---:|:---:|
+| [![Zombie Supermarket EN](docs/previews/example-zombie-supermarket.jpg)](projects/example-zombie-supermarket/output/preview.mp4) | [![Zombie Supermarket FA](docs/previews/example-zombie-supermarket-fa.jpg)](projects/example-zombie-supermarket-fa/output/preview.mp4) | [![Last Human EN](docs/previews/example-last-human.jpg)](projects/example-last-human/output/preview.mp4) | [![Last Human FA](docs/previews/example-last-human-fa.jpg)](projects/example-last-human-fa/output/preview.mp4) |
+| [▶ 20 s preview](projects/example-zombie-supermarket/output/preview.mp4) · final `output/film.mp4` | [▶ 20 s preview](projects/example-zombie-supermarket-fa/output/preview.mp4) · final `output/film.mp4` | [▶ 20 s preview](projects/example-last-human/output/preview.mp4) · final `output/film.mp4` | [▶ 20 s preview](projects/example-last-human-fa/output/preview.mp4) · final `output/film.mp4` |
+
 
 | **Pure animation** — no text, day park + office | **Dialogue** — minimal speech boxes, emotions, image processing | **Explainer** — situational story, props carry meaning |
 |:---:|:---:|:---:|
@@ -29,6 +37,10 @@ Posters are generated from the actual compiled preview scenes with `npm run post
 
 ## What is new and different
 
+- **Vertical 9:16 is first-class.** Projects compose directly for 1080×1920 with phone-safe text zones, taller framing and portrait row/column layouts; `--format 9:16` (or `SceneBuilder`/studio) selects it. 16:9, 1:1 and 4:5 still work; one project can be re-framed for another format.
+- **Sound on by default (no human voice).** Deterministic offline synthesis builds three layers — action-synced SFX, environment ambience and evolving instrumental music — then mixes, loudness-normalizes to ≈ -14 LUFS with true peak ≤ -1 dBTP and muxes AAC 48 kHz stereo. Turn it off with `--no-audio` or the studio toggle; voice/TTS fields remain rejected.
+- **Props rest on supports and held objects follow the hand.** Every prop resolves to ground, shelf, wall, hand, another prop or air, and composition validation rejects floating/unsupported or one-of-a-kind duplicates across the whole timeline. Held assets carry an explicit grip point and forward direction and track hand position/rotation.
+- **Open-source icons + faithful pacing.** Font Awesome Free icons (CC BY 4.0, attributed) can be resolved into styled vector props with `icons`/`icon`, and default reading-time/pacing checks keep text on screen comfortably.
 - **Nothing appears unless you ask.** Four user-controlled modes: **animation** (pure visuals), **dialogue** (minimal speech boxes above speakers), **explainer** (situational story), **presentation** (captions + pop-ups explicitly requested). No invented facts, quotes, captions or titles. If animation-mode text is requested it is large, outlined, pop-styled and collision-free.
 - **Cinematography — camera as a first-class animation tool.** Add `camera.shots` to direct `wide`, `medium`, `mediumCloseUp`, `closeUp`, `face`, `extremeCloseUp`, `twoShot`, `group`, `overShoulder` or `custom` shots with actor targets, following, smooth speed-validated transitions and face-preserving framing. The world and backdrop move under the camera while captions, titles, pop-ups and speech boxes stay crisp in screen space and collision-checked against the projected actors. Edit shots in the studio, CLI/API or DirectorScript; narration adds a light medium → close-up shot grammar.
 - **Smooth, managed movement.** One movement contract (`src/video/movement.js`) controls walk/run/sneak speeds; compile caps too-fast travel, removes overlapping actor actions and validation rejects teleporting or uneven speed. No more rushing in and stalling.
@@ -65,7 +77,7 @@ npm run studio -- create --narration narration.md --lang fa --auto --id my-narra
 # 4. Agent-composed DirectorScript (exact staging)
 npm run studio -- compose docs/examples/sample-agent-en.json --id one-step --preview --seconds 20 --preset ultrafast
 
-# 5. Preview → full silent film
+# 5. Preview → full film (H.264 + AAC, no voice)
 npm run studio -- preview my-story --seconds 20 --accept --preset ultrafast
 npm run studio -- render my-story --auto --workers 4
 
@@ -121,7 +133,7 @@ Point an agent at [`skills/stickstudio/SKILL.md`](skills/stickstudio/SKILL.md). 
 
 ## Research & roadmap
 
-[`ROADMAP.md`](ROADMAP.md) records the research sources (Awesome-Code2Video, Code2Video, Manimator, ManimAgent, FilmAgent, FilmFlow, CinemaTraj, Motion Canvas, Animated Drawings, Rive, UAX #9/HarfBuzz), the full system review, the implemented vs future roadmap, and rejected directions (heavy runtimes, executable-code pipelines, VLM critics, audio/TTS, automatic web fetching). No third-party code was copied and no runtime dependencies were added.
+[`ROADMAP.md`](ROADMAP.md) records the research sources (Awesome-Code2Video, Code2Video, Manimator, ManimAgent, FilmAgent, FilmFlow, CinemaTraj, Motion Canvas, Animated Drawings, Rive, UAX #9/HarfBuzz), the full system review, the implemented vs future roadmap, and rejected directions (heavy runtimes, executable-code pipelines, VLM critics, human voice/TTS, paid audio, automatic web fetching). No third-party code was copied and no runtime dependencies were added.
 
 ## Docs
 
@@ -154,6 +166,10 @@ Maintainer context lives in [`AGENTS.md`](AGENTS.md) and [`skills/stickstudio-ma
 | [`example-preview-en`](projects/example-preview-en/) | Presentation EN | [preview.mp4](projects/example-preview-en/output/preview.mp4) |
 | [`example-preview-fa`](projects/example-preview-fa/) | Presentation فارسی | [preview.mp4](projects/example-preview-fa/output/preview.mp4) |
 | [`example-childhood-amnesia`](projects/example-childhood-amnesia/) | Golden bilingual context guide (418 s) | [EN preview](projects/example-childhood-amnesia/output/preview.mp4) · [FA preview](projects/example-childhood-amnesia/output/preview-fa.mp4) |
+| [`example-zombie-supermarket`](projects/example-zombie-supermarket/) | Vertical Short, EN, 64.5 s, H.264 + AAC, held props + sound | [film.mp4](projects/example-zombie-supermarket/output/preview.mp4) · [preview](projects/example-zombie-supermarket/output/preview.mp4) |
+| [`example-zombie-supermarket-fa`](projects/example-zombie-supermarket-fa/) | Vertical Short, فارسی, 64.5 s, RTL | [film.mp4](projects/example-zombie-supermarket-fa/output/preview.mp4) |
+| [`example-last-human`](projects/example-last-human/) | Vertical Short, EN, 83.5 s, H.264 + AAC | [film.mp4](projects/example-last-human/output/preview.mp4) · [preview](projects/example-last-human/output/preview.mp4) |
+| [`example-last-human-fa`](projects/example-last-human-fa/) | Vertical Short, فارسی, 83.5 s, RTL | [film.mp4](projects/example-last-human-fa/output/preview.mp4) |
 | [`theme-demos`](projects/theme-demos/) | Three theme stills + contrast audit | [PNGs](projects/theme-demos/) |
 
 MIT licensed. Third-party notices and OFL font licenses: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

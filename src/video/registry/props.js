@@ -3,12 +3,13 @@
 const util = require('../util');
 const vector = require('../draw/vector');
 const emblem = require('../draw/emblem');
+const sceneProps = require('../draw/scene-props');
 
 const DEFAULT_PROPS = {
   cake: { emblem: 'cake', w: 240, h: 240, anchors: { hand: [0.5, 0.35] } },
   photo: { emblem: 'photo', w: 220, h: 190, anchors: { hand: [0.5, 0.5] } },
   photos: { emblem: 'photos', w: 260, h: 220, anchors: { hand: [0.5, 0.5] } },
-  box: { emblem: 'box', w: 230, h: 210, anchors: { button: [0.5, 0.5], hand: [0.5, 0.35] } },
+  box: { emblem: 'box', w: 230, h: 210, anchors: { button: [0.5, 0.5], hand: [0.5, 0.3] } },
   button: { emblem: 'button', w: 120, h: 120, anchors: { press: [0.5, 0.5] } },
   brain: { emblem: 'brain', w: 300, h: 260, anchors: { center: [0.5, 0.5] } },
   hippocampus: { emblem: 'hippocampus', w: 300, h: 260, anchors: { center: [0.5, 0.5] } },
@@ -31,13 +32,13 @@ const DEFAULT_PROPS = {
   target: { emblem: 'target', w: 190, h: 190, anchors: { center: [0.5, 0.5] } },
   chart: { emblem: 'chart', w: 230, h: 200, anchors: { center: [0.5, 0.5] } },
   plant: { emblem: 'plant', w: 200, h: 250, anchors: { center: [0.5, 0.5] } },
-  phone: { emblem: 'phone', w: 130, h: 220, anchors: { center: [0.5, 0.5] } },
+  phone: { emblem: 'phone', w: 130, h: 220, anchors: { center: [0.5, 0.5], hand: [0.5, 0.82] }, grip: [0.5, 0.82], holdUpright: true, holdTilt: -0.08 },
   door: { emblem: 'door', w: 180, h: 280, anchors: { handle: [0.64, 0.52] } },
   window: { emblem: 'window', w: 260, h: 240, anchors: { center: [0.5, 0.5] } },
   lamp: { emblem: 'lamp', w: 180, h: 260, anchors: { center: [0.5, 0.5] } },
   desk: { emblem: 'desk', w: 320, h: 200, anchors: { center: [0.5, 0.4] } },
   paper: { emblem: 'paper', w: 150, h: 190, anchors: { center: [0.5, 0.5] } },
-  car: { emblem: 'car', w: 320, h: 180, anchors: { center: [0.5, 0.55] } },
+  car: { draw: sceneProps.DRAWERS.car, w: 520, h: 250, anchors: { center: [0.5, 0.55], roof: [0.5, 0.22], top: [0.5, 0.22], hand: [0.55, 0.5] } },
   house: { emblem: 'house', w: 260, h: 260, anchors: { center: [0.5, 0.5] } },
   cloud: { emblem: 'cloud', w: 260, h: 170, anchors: { center: [0.5, 0.5] } },
   arrow: { emblem: 'arrow', w: 150, h: 100, anchors: { center: [0.5, 0.5] } },
@@ -67,21 +68,48 @@ const DEFAULT_PROPS = {
   trophy: { emblem: 'trophy', w: 170, h: 220, anchors: { center: [0.5, 0.5] } },
   flag: { emblem: 'flag', w: 200, h: 240, anchors: { center: [0.5, 0.5] } },
   umbrella: { emblem: 'umbrella', w: 240, h: 240, anchors: { hand: [0.5, 0.7] } },
-  backpack: { emblem: 'backpack', w: 160, h: 200, anchors: { hand: [0.5, 0.4] } }
+  backpack: { emblem: 'backpack', w: 160, h: 200, anchors: { hand: [0.5, 0.4] } },
+  freezer: { draw: sceneProps.DRAWERS.freezer, w: 430, h: 540, anchors: { door: [0.5, 0.5], handle: [0.78, 0.48], hand: [0.6, 0.42], center: [0.5, 0.5] } },
+  freezerDoor: { draw: sceneProps.DRAWERS.freezer, w: 430, h: 540, anchors: { door: [0.5, 0.5], handle: [0.78, 0.48], hand: [0.6, 0.42], center: [0.5, 0.5] } },
+  slidingDoor: { draw: sceneProps.DRAWERS.slidingDoor, w: 380, h: 400, anchors: { hand: [0.5, 0.42], center: [0.5, 0.5] } },
+  shoppingCart: { draw: sceneProps.DRAWERS.shoppingCart, w: 340, h: 300, anchors: { handle: [0.92, 0.14], hand: [0.08, 0.28], center: [0.5, 0.5] } },
+  cart: { draw: sceneProps.DRAWERS.shoppingCart, w: 340, h: 300, anchors: { handle: [0.92, 0.14], hand: [0.08, 0.28], center: [0.5, 0.5] } },
+  can: { draw: sceneProps.DRAWERS.can, w: 110, h: 145, anchors: { center: [0.5, 0.5] }, grip: [0.5, 0.5], holdUpright: true, holdTilt: 0 },
+  shelf: { draw: sceneProps.DRAWERS.shelf, w: 360, h: 520, anchors: { center: [0.5, 0.5] }, surfaces: { rows: [0.24, 0.44, 0.64, 0.84], cols: 5, colStart: 0.15, colStep: 0.17 } },
+  checkoutCounter: { draw: sceneProps.DRAWERS.checkoutCounter, w: 480, h: 230, anchors: { hand: [0.5, 0.35], center: [0.5, 0.45] } },
+  phoneMessage: { draw: sceneProps.DRAWERS.phoneMessage, w: 320, h: 520, anchors: { center: [0.5, 0.5] } },
+  calendar: { draw: sceneProps.DRAWERS.calendar, w: 300, h: 380, anchors: { center: [0.5, 0.5] } },
+  baseballBat: { draw: sceneProps.DRAWERS.baseballBat, w: 140, h: 340, anchors: { hand: [0.5, 0.86], center: [0.5, 0.5] }, grip: [0.5, 0.86], forward: [0, -1], aim: 'forearm' },
+  trafficLight: { draw: sceneProps.DRAWERS.trafficLight, w: 200, h: 430, anchors: { center: [0.5, 0.5] } },
+  tv: { draw: sceneProps.DRAWERS.tv, w: 360, h: 250, anchors: { center: [0.5, 0.45] } },
+  glassPanel: { draw: sceneProps.DRAWERS.glassPanel, w: 400, h: 480, anchors: { center: [0.5, 0.5] } },
+  shadowFigure: { draw: sceneProps.DRAWERS.shadowFigure, w: 460, h: 560, anchors: { center: [0.5, 0.5] } },
+  roomDoor: { draw: sceneProps.DRAWERS.roomDoor, w: 200, h: 320, anchors: { hand: [0.78, 0.48], center: [0.5, 0.5] } },
+  shoppingBag: { draw: sceneProps.DRAWERS.shoppingBag, w: 170, h: 230, anchors: { center: [0.5, 0.5], hand: [0.5, 0.18] }, grip: [0.5, 0.18], holdUpright: true, holdTilt: 0 },
+  remote: { draw: sceneProps.DRAWERS.remote, w: 96, h: 210, anchors: { center: [0.5, 0.5], hand: [0.5, 0.62] }, grip: [0.5, 0.62], holdUpright: true, holdTilt: -0.08 },
+  flashlight: { draw: sceneProps.DRAWERS.flashlight, w: 230, h: 90, anchors: { center: [0.5, 0.5], hand: [0.28, 0.5] }, grip: [0.28, 0.5], forward: [1, 0], aim: 'forearm' },
+  shoppingBasket: { draw: sceneProps.DRAWERS.shoppingBasket, w: 170, h: 135, anchors: { center: [0.5, 0.5], hand: [0.5, 0.08] }, grip: [0.5, 0.08], holdUpright: true, holdTilt: 0 }
 };
 
 const ALIASES = {
   birthdayCake: 'cake', birthday: 'cake', photographs: 'photos', familyPhotos: 'photos', cake3: 'cake',
   memoryBox: 'box', toy: 'box', roomBox: 'box', hippocampusRegion: 'hippocampus', books: 'book',
-  shelf: 'library', shelves: 'library', park: 'tree', fatherHand: 'hand', puzzlePieces: 'puzzle',
+  shelves: 'library', bookshelf: 'library', park: 'tree', fatherHand: 'hand', puzzlePieces: 'puzzle',
   puzzlePiece: 'puzzle', memory: 'brain', harddrive: 'hardDrive', drive: 'hardDrive',
   light: 'lightbulb', idea: 'lightbulb', success: 'check', failure: 'cross', person: 'orb',
   houseHome: 'house', home: 'house', papers: 'paper', photoStack: 'photos',
   parkBench: 'bench', lamp: 'lampPost', lamp_post: 'lampPost', streetlamp: 'streetLamp',
   computer: 'monitor', screen: 'monitor', pc: 'monitor', desk: 'table', computerDesk: 'table',
   coffee: 'cup', mug: 'cup', tea: 'cup', sofaCouch: 'sofa', couch: 'sofa', board: 'whiteboard',
-  chalkboard: 'whiteboard', mic: 'microphone', bag: 'backpack', schoolBag: 'backpack', buildings: 'building',
-  city: 'building', streetSign: 'sign', guitarAcoustic: 'guitar', football: 'ball', soccer: 'ball'
+  chalkboard: 'whiteboard', mic: 'microphone', schoolBag: 'backpack', buildings: 'building',
+  streetSign: 'sign', guitarAcoustic: 'guitar', football: 'ball', soccer: 'ball',
+  storeShelf: 'shelf', shelfUnit: 'shelf', displayShelf: 'shelf', message: 'phoneMessage', phoneScreen: 'phoneMessage', phoneText: 'phoneMessage',
+  textPhone: 'phoneMessage', bat: 'baseballBat', metalBat: 'baseballBat', freezerUnit: 'freezer', iceFreezer: 'freezer',
+  automaticDoor: 'slidingDoor', glassDoor: 'slidingDoor', entranceDoor: 'slidingDoor', glass: 'glassPanel',
+  checkout: 'checkoutCounter', till: 'checkoutCounter', calendarWall: 'calendar', wallCalendar: 'calendar',
+  television: 'tv', telly: 'tv', signalLight: 'trafficLight', stoplight: 'trafficLight', groceryCart: 'cart', shoppingBasket: 'cart',
+  silhouette: 'shadowFigure', shadowman: 'shadowFigure', darkShadow: 'shadowFigure',
+  apartmentDoor: 'roomDoor', frontDoor: 'roomDoor', houseDoor: 'roomDoor', bag: 'shoppingBag', groceryBag: 'shoppingBag', tvRemote: 'remote', controller: 'remote', torch: 'flashlight', basket: 'shoppingBasket', handBasket: 'shoppingBasket'
 };
 
 const defs = {};
@@ -128,8 +156,8 @@ function anchor(prop, name) {
   const def = get(prop && prop.kind);
   const local = (def.anchors && def.anchors[name]) || (def.anchors && def.anchors.center) || [0.5, 0.5];
   const scale = (prop && prop.scale) || 1;
-  const w = (prop && prop.w) || def.w * scale;
-  const h = (prop && prop.h) || def.h * scale;
+  const w = ((prop && prop.w) || def.w) * scale;
+  const h = ((prop && prop.h) || def.h) * scale;
   return {
     x: (prop ? prop.x : 0) - w / 2 + local[0] * w,
     y: (prop ? prop.y : 0) - h / 2 + local[1] * h
@@ -186,7 +214,13 @@ function semanticEmblem(keywords) {
     ['building', ['building', 'city', 'street', 'office']], ['sign', ['sign', 'signpost', 'direction']],
     ['guitar', ['guitar', 'music']], ['microphone', ['microphone', 'sing', 'podcast']],
     ['trophy', ['trophy', 'win', 'award']], ['flag', ['flag', 'goal', 'finish']], ['umbrella', ['umbrella', 'rain']],
-    ['backpack', ['backpack', 'bag', 'school']], ['phone', ['phone', 'call', 'mobile']]
+    ['backpack', ['backpack', 'bag', 'school']], ['phone', ['phone', 'call', 'mobile']],
+    ['freezer', ['freezer', 'frozen', 'frost']], ['shoppingCart', ['shopping cart', 'cart', 'trolley']],
+    ['shelf', ['shelf', 'aisle', 'supermarket']], ['calendar', ['calendar', 'days', 'date']],
+    ['baseballBat', ['bat', 'baseball']], ['checkoutCounter', ['checkout', 'counter', 'register']],
+    ['slidingDoor', ['automatic door', 'sliding door', 'entrance']], ['trafficLight', ['traffic light', 'signal', 'crosswalk']],
+    ['tv', ['tv', 'television', 'screen']], ['can', ['can', 'tin', 'soup']], ['phoneMessage', ['message', 'text', 'phone screen']],
+    ['car', ['car', 'vehicle', 'sedan']], ['flashlight', ['flashlight', 'torch', 'beam']], ['remote', ['remote', 'controller']], ['shoppingBasket', ['basket', 'shopping basket']]
   ];
   for (const [kind, terms] of map) if (terms.some((t) => text.includes(t))) return kind;
   return 'orb';

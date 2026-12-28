@@ -88,18 +88,21 @@ const EMBLEMS = {
   },
   box(ctx, b, c, h, opts) {
     const lit = opts && opts.lit;
+    // Plain cardboard box: body, open top flaps and a tape strip (no chest/lock look)
     ctx.fillStyle = c.accent2;
-    h.rr(0.14, 0.38, 0.72, 0.46, 0.06); ctx.fill();
+    h.rr(0.12, 0.36, 0.76, 0.5, 0.035); ctx.fill();
     ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
-    ctx.fillStyle = util.mixHex(c.accent2, c.ink, 0.2);
-    h.rr(0.12, 0.28, 0.76, 0.16, 0.05); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = lit ? c.highlight : c.accent3;
-    if (lit) { ctx.shadowColor = c.highlight; ctx.shadowBlur = h.lw(0.12); }
-    h.circle(0.5, 0.5, 0.1, 0.1); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = lit ? c.highlight : c.accent;
-    h.circle(0.5, 0.5, 0.055, 0.055); ctx.fill();
-    ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.014); ctx.stroke();
+    ctx.fillStyle = util.mixHex(c.accent2, c.ink, 0.12);
+    h.rr(0.12, 0.28, 0.34, 0.16, 0.02); ctx.fill(); ctx.stroke();
+    h.rr(0.54, 0.28, 0.34, 0.16, 0.02); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = util.rgba(c.ink, 0.16);
+    h.rr(0.44, 0.36, 0.12, 0.2, 0.01); ctx.fill();
+    ctx.strokeStyle = util.rgba(c.ink, 0.22); ctx.lineWidth = h.lw(0.01);
+    h.line(0.12, 0.62, 0.88, 0.62);
+    if (lit) {
+      ctx.fillStyle = c.highlight;
+      h.circle(0.78, 0.78, 0.045, 0.045); ctx.fill();
+    }
   },
   button(ctx, b, c, h) {
     ctx.fillStyle = c.accent;

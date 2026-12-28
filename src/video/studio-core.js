@@ -26,6 +26,8 @@ const layoutLib = require('./layout');
 const dsl = require('./scene/dsl');
 const sanitizeLib = require('./review/sanitize-text');
 const actionsReg = require('./registry/actions');
+const formatLib = require('./format');
+const iconsLib = require('./icons');
 
 function nowIso() { return new Date().toISOString(); }
 
@@ -174,6 +176,11 @@ async function create(options) {
     directorRaw = util.clone(opts.script);
   }
   let directorScript = directorRaw && Array.isArray(directorRaw.scenes) ? directorRaw : null;
+  const scriptFmtInput = directorScript ? (directorScript.format || directorScript.ratio || directorScript.resolution || (directorScript.width && directorScript.height ? { width: directorScript.width, height: directorScript.height } : null)) : null;
+  const requestedFormat = formatLib.formatFrom(opts.format || opts.ratio || opts.orientation || (opts.width && opts.height ? { width: opts.width, height: opts.height } : null) || scriptFmtInput || null);
+  const audioRequested = !(opts.audio === false || opts.audio === 'false' || opts.noAudio === true || opts.noAudio === 'true' || opts.silent === true || opts.silent === 'true');
+  const soundConfig = Object.assign({ enabled: audioRequested, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, opts.sound || {});
+  soundConfig.enabled = audioRequested && soundConfig.enabled !== false;
   let narrationText = null;
   if (opts.narrationPath) narrationText = fs.readFileSync(opts.narrationPath, 'utf8');
   else if (opts.narration && typeof opts.narration === 'string') narrationText = opts.narration;
@@ -409,6 +416,11 @@ async function create(options) {
     if (!brief.durationSec) brief.durationSec = 720;
   }
 
+  brief.ratio = requestedFormat.ratio;
+  brief.resolution = { width: requestedFormat.width, height: requestedFormat.height };
+  brief.audio = audioRequested;
+  brief.voice_over = false;
+  brief.sound = soundConfig;
   if (!brief.id) {
     brief.id = opts.id || projectLib.newProjectId(brief.title || brief.topic || 'film');
   }
@@ -424,10 +436,26 @@ async function create(options) {
   if (!brief.durationSec) brief.durationSec = 720;
 
   const project = projectLib.buildProject({ id: brief.id, brief, autoMode: auto, contextGuide: guide });
+  project.render.width = requestedFormat.width;
+  project.render.height = requestedFormat.height;
+  project.render.ratio = requestedFormat.ratio;
+  project.render.audio = brief.audio !== false;
+  project.render.sound = soundConfig;
+  project.render.voice_over = false;
+  project.render.ffmpeg_audio_flag = project.render.audio ? '-c:a aac' : '-an';
+  project.format = requestedFormat;
   const projectDir = projectLib.projectPaths(project.id).root;
   if (directorScript) {
     const prepared = await prepareDirectorAssets(projectDir, directorScript, { allowNetwork: opts.allowNetwork, timeoutMs: opts.timeoutMs });
     directorScript = prepared.script;
+    const iconPass = iconsLib.expandScriptIcons(directorScript, { theme: require('./theme').get(project.theme || brief.theme) });
+    if (iconPass.errors && iconPass.errors.length) {
+      const first = iconPass.errors[0];
+      const hint = first.suggestions && first.suggestions.length ? ' — try: ' + first.suggestions.join(', ') : '';
+      throw new Error('Icon resolution failed for ' + (first.propId || 'prop') + ' on scene ' + (first.sceneId || '?') + ': ' + first.error + hint);
+    }
+    directorScript = iconPass.script;
+    project.attributions = iconPass.attributions || [];
     project.directorScript = directorScript;
     project.directorWarnings = prepared.warnings || [];
     project.assets = prepared.assets || [];
@@ -543,6 +571,28 @@ async function confirmBrief(id, edits, options) {
     brief.theme = brief.stylePack;
     if (!themeLib.has(brief.stylePack)) throw new Error('Unknown theme: ' + brief.stylePack);
   }
+  if (e.audio !== undefined || e.silent !== undefined || e.noAudio !== undefined) {
+    const on = e.silent === true || e.noAudio === true || e.audio === false || e.audio === 'false' ? false : true;
+    brief.audio = on;
+    brief.sound = Object.assign({ enabled: on }, brief.sound || {}, { enabled: on });
+    project.render.audio = on;
+    project.render.sound = brief.sound;
+    project.render.ffmpeg_audio_flag = on ? '-c:a aac' : '-an';
+  }
+  if (e.sound && typeof e.sound === 'object') {
+    brief.sound = Object.assign({}, brief.sound || {}, e.sound);
+    if (brief.sound.enabled === false) brief.audio = false;
+    project.render.audio = brief.audio !== false;
+    project.render.sound = brief.sound;
+    project.render.ffmpeg_audio_flag = project.render.audio ? '-c:a aac' : '-an';
+  }
+  if (e.format || e.ratio || e.orientation || e.resolution || (e.width && e.height)) {
+    const f = formatLib.formatFrom(e.format || e.ratio || e.orientation || e.resolution || { width: e.width, height: e.height });
+    brief.ratio = f.ratio;
+    brief.resolution = { width: f.width, height: f.height };
+    project.render.width = f.width; project.render.height = f.height; project.render.ratio = f.ratio;
+    project.format = f;
+  }
   if (e.keyTakeaways) brief.keyTakeaways = e.keyTakeaways;
   if (e.mustInclude) brief.mustInclude = e.mustInclude;
   if (e.mustAvoid) brief.mustAvoid = e.mustAvoid;
@@ -569,9 +619,12 @@ function briefSummary(brief) {
     style: brief.stylePack,
     theme: brief.theme,
     ratio: brief.ratio,
+    resolution: brief.resolution || null,
     fps: brief.fps,
-    audio: false,
-    silent: true,
+    audio: brief.audio !== false,
+    silent: brief.audio === false,
+    sound: brief.sound || null,
+    voice_over: false,
     assumptions: brief.assumptions || [],
     approved: brief.approved,
     fromContextGuide: Boolean(brief.fromContextGuide),
@@ -671,6 +724,35 @@ function checkLocaleReady(scenes, locale) {
   return allTextless;
 }
 
+function projectAudioSettings(project, brief, opts) {
+  const o = opts || {};
+  const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, brief.sound || {}, (project.render && project.render.sound) || {}, o.sound || {});
+  const enabled = o.audio !== false && o.noAudio !== true && o.silent !== true && brief.audio !== false && project.render.audio !== false && sound.enabled !== false;
+  sound.enabled = enabled;
+  return {
+    audio: enabled,
+    sound,
+    targetLufs: o.targetLufs !== undefined ? Number(o.targetLufs) : (sound.targetLufs === undefined ? -14 : Number(sound.targetLufs)),
+    truePeak: o.truePeak !== undefined ? Number(o.truePeak) : -1,
+    globalAudio: (project.directorScript && project.directorScript.audio) || null
+  };
+}
+
+function renderFormatFor(project, brief, opts) {
+  const o = opts || {};
+  const primary = formatLib.formatFrom({ width: project.render.width || 1920, height: project.render.height || 1080, ratio: project.render.ratio || project.render.ratio });
+  if (!o.format && !o.ratio && !o.orientation) return { format: primary, reframed: false };
+  const target = formatLib.formatFrom(o.format || o.ratio || o.orientation);
+  const reframed = target.width !== primary.width || target.height !== primary.height;
+  return { format: target, primary, reframed };
+}
+
+function scenesForFormat(scenes, project, formatInfo) {
+  if (!formatInfo.reframed) return scenes;
+  const from = { width: project.render.width || 1920, height: project.render.height || 1080 };
+  return scenes.map((sc) => formatLib.reframeScene(sc, from, formatInfo.format));
+}
+
 async function preview(id, options) {
   const opts = options || {};
   const bundle = projectLib.loadBundle(id);
@@ -690,9 +772,11 @@ async function preview(id, options) {
   }
   const theme = project.theme || brief.theme || 'midnight-glass';
   const fps = project.render.fps || 30;
-  const width = project.render.width || 1920;
-  const height = project.render.height || 1080;
-  const compiled = compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root });
+  const fmtInfo = renderFormatFor(project, brief, opts);
+  const width = fmtInfo.format.width;
+  const height = fmtInfo.format.height;
+  const renderScenes = scenesForFormat(scenes, project, fmtInfo);
+  const compiled = compile.compileScenes(renderScenes, { fps, width, height, assetsBase: bundle.paths.root });
   const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [locale], strictCoverage: false });
   if (!validation.ok && opts.force !== true) {
     project.pipeline.lastError = 'validation_failed';
@@ -700,18 +784,21 @@ async function preview(id, options) {
     return { ok: false, stage: 'validation', errors: validation.errors, warnings: validation.warnings, validation };
   }
   const previewSeconds = Math.max(1, Number(opts.seconds || opts.previewSeconds || 20));
-  const outName = locale === brief.locale ? 'preview.mp4' : 'preview-' + locale + '.mp4';
+  const fmtSuffix = fmtInfo.reframed ? '-' + fmtInfo.format.ratio.replace(':', 'x') : '';
+  const outName = (locale === brief.locale ? 'preview' : 'preview-' + locale) + fmtSuffix + '.mp4';
   const outPath = opts.outputPath || path.join(bundle.paths.outputDir, outName);
   const workers = opts.workers === undefined ? 1 : opts.workers;
+  const audioArgs = projectAudioSettings(project, brief, opts);
   const render = await nodeRenderer.renderProject({
     compiledScenes: compiled, theme, locale, outPath, previewSeconds,
     projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
     fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium',
-    reuseCache: opts.reuseCache !== false
+    reuseCache: opts.reuseCache !== false,
+    audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak, globalAudio: audioArgs.globalAudio
   });
   const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
   const review = artifacts.buildReviewPacket({
-    project, brief, story: bundle.story, scenes, compiledScenes: compiled,
+    project, brief, story: bundle.story, scenes: renderScenes, compiledScenes: compiled,
     locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, previewSeconds, mode: 'preview',
     artifactPrefix: locale === brief.locale ? 'preview' : 'preview-' + locale, renderResult: render, validation, images: imagesMap
   });
@@ -732,7 +819,7 @@ async function preview(id, options) {
   cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
   return {
     ok: true, stage: 'previewed', projectId: id, output: outPath, durationSec: render.durationSec, frames: render.expected.frameCount,
-    verification: render.verification, review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
+    verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
     validation, preview: project.pipeline.preview
   };
 }
@@ -772,23 +859,28 @@ async function render(id, options) {
   if (!checkLocaleReady(scenes, locale)) return { ok: false, stage: 'locale', code: 'missing_locale_text', message: 'No text cues for locale ' + locale + '.', locale };
   const theme = project.theme || brief.theme;
   const fps = project.render.fps || 30;
-  const width = project.render.width || 1920;
-  const height = project.render.height || 1080;
-  const compiled = compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root });
+  const fmtInfo = renderFormatFor(project, brief, opts);
+  const width = fmtInfo.format.width;
+  const height = fmtInfo.format.height;
+  const renderScenes = scenesForFormat(scenes, project, fmtInfo);
+  const compiled = compile.compileScenes(renderScenes, { fps, width, height, assetsBase: bundle.paths.root });
   const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [locale], strictCoverage: false });
   if (!validation.ok && opts.force !== true) {
     project.pipeline.lastError = 'validation_failed';
     projectLib.saveBundle({ project, brief, story: bundle.story, scenes, questions: bundle.questions, guide: bundle.guide }, { validation, cleanScenes: false });
     return { ok: false, stage: 'validation', errors: validation.errors, warnings: validation.warnings, validation };
   }
-  const outName = opts.outputName || (locale === brief.locale ? 'film.mp4' : 'film-' + locale + '.mp4');
+  const fmtSuffix = fmtInfo.reframed ? '-' + fmtInfo.format.ratio.replace(':', 'x') : '';
+  const outName = opts.outputName || ((locale === brief.locale ? 'film' : 'film-' + locale) + fmtSuffix + '.mp4');
   const outPath = opts.outputPath || path.join(bundle.paths.outputDir, outName);
   const workers = opts.workers === undefined ? Math.min(4, Math.max(1, os.cpus().length)) : Math.max(1, opts.workers);
   const renderStart = Date.now();
+  const audioArgs = projectAudioSettings(project, brief, opts);
   const renderResult = await nodeRenderer.renderProject({
     compiledScenes: compiled, theme, locale, outPath,
     projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
-    fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false
+    fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false,
+    audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak, globalAudio: audioArgs.globalAudio
   });
   const renderMs = Date.now() - renderStart;
   validation.checks.ffprobe = {
@@ -801,13 +893,16 @@ async function render(id, options) {
     fps: renderResult.verification.info.fps,
     codec: renderResult.verification.info.codec,
     pixFmt: renderResult.verification.info.pixFmt,
-    audioStreams: renderResult.verification.info.audioStreams
+    audioStreams: renderResult.verification.info.audioStreams,
+    audioCodec: renderResult.verification.info.audioCodec || null,
+    loudness: renderResult.verification.info.loudness || null,
+    audioSync: renderResult.verification.info.audioDuration || null
   };
   validation.checks.hashes = { ok: true, fileHash: cacheLib.fileHash(outPath) };
   validation.checks.evaluation_mode = 'metadata_and_frames';
   const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
   const review = artifacts.buildReviewPacket({
-    project, brief, story: bundle.story, scenes, compiledScenes: compiled,
+    project, brief, story: bundle.story, scenes: renderScenes, compiledScenes: compiled,
     locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, mode: 'film',
     artifactPrefix: locale === brief.locale ? 'film' : 'film-' + locale, renderResult, validation, images: imagesMap
   });
@@ -831,7 +926,7 @@ async function render(id, options) {
   cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
   return {
     ok: true, stage: 'rendered', projectId: id, output: outPath, durationSec: renderResult.durationSec, frames: renderResult.expected.frameCount,
-    bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification,
+    bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification, audio: renderResult.audio || null,
     review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
     validation, film: project.pipeline.film
   };
@@ -848,10 +943,12 @@ async function renderScene(id, sceneId, options) {
   const local = validate.validateCompiledScene(compiled, { theme, locales: [locale] });
   if (!local.ok && !opts.force) return { ok: false, stage: 'validation', errors: local.errors };
   const outPath = opts.outputPath || path.join(bundle.paths.outputDir, 'scene-' + sceneId + '-' + locale + '.mp4');
+  const audioArgs = projectAudioSettings(bundle.project, bundle.brief, opts);
   const res = await nodeRenderer.renderProject({
     compiledScenes: [compiled], theme, locale, outPath, projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
     fps: bundle.project.render.fps, width: bundle.project.render.width, height: bundle.project.render.height,
-    workers: 1, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false
+    workers: 1, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false,
+    audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak
   });
   return { ok: true, sceneId, output: outPath, verification: res.verification, durationSec: res.durationSec, frames: res.expected.frameCount };
 }
@@ -1101,6 +1198,10 @@ function status(id) {
     durationSec: (scenes || []).reduce((s, x) => s + x.duration, 0),
     validation: project.validation,
     theme: project.theme,
+    ratio: project.render.ratio || brief.ratio,
+    resolution: { width: project.render.width, height: project.render.height },
+    audio: project.render.audio !== false && brief.audio !== false,
+    sound: project.render.sound || brief.sound || null,
     provider: project.provider,
     preview: project.pipeline.preview ? Object.assign({}, project.pipeline.preview, { file: fileInfo(project.pipeline.preview.output) }) : null,
     film: project.pipeline.film ? Object.assign({}, project.pipeline.film, { file: fileInfo(project.pipeline.film.output) }) : null,

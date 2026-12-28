@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "id": "s01a",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "What If You Were the Last Human on Earth?",
+  "title": "Waking Up",
+  "duration": 4.5,
+  "summary": "Alex wakes with a start and jumps out of bed into an empty room.",
+  "setting": "bedroom",
+  "mood": "mystery",
+  "archetype": "character-stage",
+  "seed": 303514479,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 740,
+      "y": 825,
+      "zoom": 4.35
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "wide",
+        "at": 0.7,
+        "move": 2,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 720,
+        "y": 1236,
+        "facing": 1,
+        "pose": "sit",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    }
+  ],
+  "props": [
+    {
+      "id": "bed",
+      "kind": "bed",
+      "x": 760,
+      "y": 1110,
+      "scale": 1.15,
+      "z": 3,
+      "allowOverlap": true,
+      "support": "ground"
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01a-b1",
+      "at": 0.2,
+      "dur": 0.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "wake",
+      "params": {},
+      "description": "Alex's eyes snap open."
+    },
+    {
+      "id": "s01a-b2",
+      "at": 1,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "stand",
+      "params": {},
+      "description": "Alex scrambles upright."
+    },
+    {
+      "id": "s01a-b3",
+      "at": 1.8,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "alex",
+      "action": "jump",
+      "params": {
+        "x": 580,
+        "height": 110
+      },
+      "description": "Alex leaps out of bed."
+    },
+    {
+      "id": "s01a-b4",
+      "at": 2.7,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "surprised"
+      },
+      "description": "Alex looks around the empty room."
+    },
+    {
+      "id": "s01a-b5",
+      "at": 3.8,
+      "dur": 0.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 300,
+        "y": 900
+      },
+      "description": "The room is completely empty."
+    }
+  ],
+  "text": [
+    {
+      "id": "s01a-t1",
+      "lang": "en",
+      "text": "One morning, you wake up...",
+      "role": "explanation",
+      "start": 0.3,
+      "end": 3.4,
+      "emphasis": [
+        "wake"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [
+    {
+      "type": "flash",
+      "at": 0.02,
+      "dur": 0.2,
+      "alpha": 0.22
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "mystery",
+        "at": 0,
+        "dur": 4.5,
+        "gain": 0.32,
+        "fadeIn": 0.15,
+        "fadeOut": 0.25,
+        "params": {
+          "intensity": 0.9
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "room",
+        "at": 0,
+        "dur": 4.5,
+        "gain": 0.45
+      }
+    ],
+    "sfx": [
+      {
+        "name": "impact",
+        "at": 0.02,
+        "gain": 0.7
+      },
+      {
+        "name": "clothRustle",
+        "at": 0.25,
+        "gain": 0.45
+      },
+      {
+        "name": "whoosh",
+        "at": 0.65,
+        "dur": 0.85,
+        "gain": 0.48
+      },
+      {
+        "name": "clothRustle",
+        "at": 1.1,
+        "gain": 0.35
+      },
+      {
+        "name": "thud",
+        "at": 2.55,
+        "dur": 0.35,
+        "gain": 0.42
+      },
+      {
+        "name": "heartbeat",
+        "at": 1.3,
+        "gain": 0.35
+      }
+    ]
+  }
+}

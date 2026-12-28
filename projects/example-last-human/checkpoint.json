@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-27T22:37:03.265Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-27T22:37:03.762Z",
+      "scenes": 11,
+      "durationSec": 83.5,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 0
+    },
+    "preview": {
+      "completedAt": "2026-12-28T00:26:01.146Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/output/preview.mp4",
+      "locale": "en",
+      "frames": 600,
+      "verified": true,
+      "accepted": true
+    },
+    "render": {
+      "completedAt": "2026-12-28T00:53:54.725Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/output/film.mp4",
+      "frames": 2505,
+      "verified": true,
+      "renderMs": 444514,
+      "workers": 4,
+      "locale": "en"
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-28T00:53:54.725Z"
+}

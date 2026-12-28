@@ -22,5 +22,5 @@ Ask only for missing information, in this order. Never re-ask what the user or s
 - No assets → procedural props/emblems/environment presets only.
 
 ## Never ask
-- Do not ask for audio, voice-over, music, video-generation model, or paid API details (not supported; silent film only).
+- Do not ask for human voice/TTS/voice-over or paid/video-generation APIs (not supported). Sound is synthesized offline by default (SFX, ambience, instrumental music) and can be turned off; ask only whether the user wants sound on or off if relevant.
 - Do not ask the user to manually arrange coordinates unless they want exact staging; the composer and layout engine place scene elements automatically and resolve collisions.

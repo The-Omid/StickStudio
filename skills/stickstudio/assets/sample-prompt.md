@@ -23,7 +23,7 @@ They walk to the bench; Alex's posture opens. Cut to the office nook: Alex types
 ## Part B — Production prompt (copy into the agent)
 
 ```text
-Create a silent 16:9 StickStudio video titled “One Small Step” using a DirectorScript (agent-composed scenes). Follow the core rule: do not invent any facts, quotes, captions, pop-ups or extra text; every on-screen character of text must be the dialogue, the one pop line, and the image label below.
+Create a 9:16 StickStudio video with sound (no human voice) titled “One Small Step” using a DirectorScript (agent-composed scenes). Follow the core rule: do not invent any facts, quotes, captions, pop-ups or extra text; every on-screen character of text must be the dialogue, the one pop line, and the image label below.
 
 Inputs and controls
 - Mode: dialogue. On-screen text: speech bubbles only, plus one requested pop-style line and one image label. No captions, no cards, no titles.

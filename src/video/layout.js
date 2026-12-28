@@ -1,6 +1,7 @@
 'use strict';
 
 const util = require('./util');
+const format = require('./format');
 
 function overlap(a, b, pad) {
   const p = pad || 0;
@@ -19,18 +20,18 @@ function propBox(prop) {
   const propsReg = require('./registry/props');
   const def = propsReg.get(prop.kind);
   const scale = prop.scale === undefined ? 1 : prop.scale;
-  const w = (prop.w || def.w * scale);
-  const h = (prop.h || def.h * scale);
+  const w = ((prop.w || def.w) * scale);
+  const h = ((prop.h || def.h) * scale);
   const x = (prop.x === undefined ? 960 : prop.x) - w / 2;
   const y = (prop.y === undefined ? 620 : prop.y) - h / 2;
   return { x, y, w, h };
 }
 
-function actorBox(actor) {
+function actorBox(actor, groundY) {
   const start = actor.start || actor;
   const h = start.height || actor.height || 360;
   const x = start.x === undefined ? 640 : start.x;
-  const y = start.y === undefined ? 760 : start.y;
+  const y = start.y === undefined ? (groundY || 760) : start.y;
   const w = h * 0.42;
   return { x: x - w / 2, y: y - h * 0.98, w, h: h * 0.98 };
 }
@@ -43,8 +44,11 @@ function actorStateBox(st) {
 
 function sceneActorTrack(scene, actor) {
   const start = actor.start || {};
+  const stage = scene.stage || {};
+  const stageW = stage.width || scene.width || 1920;
+  const groundY = stage.groundY || scene.groundY || 760;
   const x0 = start.x === undefined ? 640 : start.x;
-  const y0 = start.y === undefined ? 760 : start.y;
+  const y0 = start.y === undefined ? groundY : start.y;
   const h = start.height || actor.height || 360;
   const points = [{ x: x0, y: y0, h, at: 0, end: scene.duration }];
   const beats = (scene.beats || []).filter((b) => b.kind === 'action' && (b.actor === actor.id || b.actorId === actor.id));
@@ -55,12 +59,12 @@ function sceneActorTrack(scene, actor) {
       if (b.action === 'enter') {
         if (x === undefined) x = x0;
         const from = p.from || 'left';
-        points.push({ x: from === 'left' ? -220 : 2140, y: p.y === undefined ? y0 : p.y, h, at: b.at, end: b.at + (b.dur || 1.4) });
+        points.push({ x: maintainOff('enter', from, stageW, h), y: p.y === undefined ? y0 : p.y, h, at: b.at, end: b.at + (b.dur || 1.4) });
         x = p.x === undefined ? x0 : p.x;
       }
       if (b.action === 'exit') {
         const to = p.to || (p.x !== undefined && p.x > x0 ? 'right' : 'left');
-        x = to === 'left' ? -240 : 2160;
+        x = maintainOff('exit', to, stageW, h);
       }
       if (x !== undefined) points.push({ x, y: p.y === undefined ? y0 : p.y, h, at: b.at + (b.dur || 1), end: scene.duration });
     }
@@ -68,8 +72,14 @@ function sceneActorTrack(scene, actor) {
   return points;
 }
 
+function maintainOff(kind, dir, width, h) {
+  try { return require('./movement').offscreenX(kind, dir, { width, actorHeight: h }); }
+  catch (e) { return dir === 'left' ? -220 : (width || 1920) + 220; }
+}
+
 function actorBoxesAt(scene, t) {
   const boxes = [];
+  const groundY = (scene.stage && scene.stage.groundY) || scene.groundY || 760;
   for (const actor of scene.actors || []) {
     const track = sceneActorTrack(scene, actor);
     let pos = track[0];
@@ -87,7 +97,7 @@ function actorBoxesAt(scene, t) {
       if (b.action === 'enter' && t >= b.at && t <= b.at + (b.dur || 1.4)) visible = true;
     }
     if (!visible) continue;
-    boxes.push(Object.assign({ id: actor.id }, actorBox({ start: { x: pos.x, y: pos.y, height: pos.h } })));
+    boxes.push(Object.assign({ id: actor.id }, actorBox({ start: { x: pos.x, y: pos.y, height: pos.h } }, groundY)));
   }
   return boxes;
 }
@@ -132,10 +142,10 @@ function safeRect(theme, dims) {
   return { x: sx, y: L.safeTop || 72, w: W - 2 * sx, h: H - (L.safeTop || 72) - (L.safeBottom || 72) };
 }
 
-function presentationItems(scene, theme, duration) {
+function presentationItems(scene, theme, duration, dims) {
   const presentation = require('./draw/presentation');
   return (scene.presentation || []).map((item) => {
-    const rect = presentation.resolveRect(item, theme, item.type || 'card', duration);
+    const rect = presentation.resolveRect(item, theme, item.type || 'card', duration, dims);
     const at = item.at === undefined ? 0 : item.at;
     let end = item.end;
     if (end === undefined) end = item.dur !== undefined ? at + item.dur : duration;
@@ -250,16 +260,19 @@ function sceneActorScreenBoxes(scene, from, to, step, dims) {
 
 function resolveSceneLayout(inputScene, options) {
   const opts = options || {};
-  const theme = require('./theme').get(opts.theme || 'midnight-glass');
+  const rawTheme = require('./theme').get(opts.theme || 'midnight-glass');
   const dims = { width: opts.width || 1920, height: opts.height || 1080 };
+  const theme = format.themeFor(rawTheme, dims);
   const scene = util.clone(inputScene);
   const duration = scene.duration || 20;
   const moves = [];
   const L = theme.layout || {};
   const captionTop = L.captionTop || (dims.height - 304);
+  scene.stage = scene.stage || { width: dims.width, height: dims.height, groundY: L.groundY };
+  if (scene.stage.groundY === undefined) scene.stage.groundY = L.groundY;
 
   // --- presentation items: resolve overlaps with each other, actors, caption band
-  const items = presentationItems(scene, theme, duration);
+  const items = presentationItems(scene, theme, duration, dims);
   const placed = [];
   for (let i = 0; i < items.length; i++) {
     const cur = items[i];
@@ -342,14 +355,15 @@ function resolveSceneLayout(inputScene, options) {
   return { scene, moves, theme, dims };
 }
 
-function activePresentationAt(compiled, theme, t) {
+function activePresentationAt(compiled, theme, t, dims) {
+  dims = dims || { width: compiled.width || 1920, height: compiled.height || 1080 };
   const presentation = require('./draw/presentation');
   const out = [];
   for (const item of compiled.presentation || []) {
     if (['connector', 'spotlight', 'progress'].includes(item.type)) continue;
     const timing = presentation.itemTiming(item, compiled.duration);
     if (t < timing.at - 0.015 || t > timing.end + 0.015) continue;
-    const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration);
+    const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration, dims);
     out.push({ id: item.id, type: item.type, rect: { x: rect.x, y: rect.y, w: rect.w, h: rect.h } });
   }
   return out;
@@ -357,8 +371,8 @@ function activePresentationAt(compiled, theme, t) {
 
 function locateIssues(compiled, options) {
   const opts = options || {};
-  const theme = require('./theme').get(opts.theme || 'midnight-glass');
   const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
+  const theme = format.themeFor(require('./theme').get(opts.theme || 'midnight-glass'), dims);
   const locale = opts.locale || 'en';
   const actorLib = require('./rig/actor');
   const bubbles = require('./draw/bubbles');
@@ -399,7 +413,7 @@ function locateIssues(compiled, options) {
     const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates, actorsAt });
     const projectedStates = actorStates.map((st) => camPlan.projectActorState(st, cam, dims.width, dims.height));
     const actors = projectedStates.filter((s) => s.visible).map((s) => ({ id: s.id, rect: actorStateBox(s) }));
-    const pres = activePresentationAt(compiled, theme, t);
+    const pres = activePresentationAt(compiled, theme, t, dims);
     const cues = (compiled.text || []).filter((c) => (c.lang === locale || c.lang === 'both') && t >= c.start && t <= c.end).map((c) => {
       const lay = captions.layoutCue(null, c, theme, locale, dims, null);
       return { id: c.id, rect: lay.box };

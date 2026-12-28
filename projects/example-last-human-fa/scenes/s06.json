@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "id": "s06",
+  "chapterId": "ch11",
+  "chapterNumber": 11,
+  "chapterTitle": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+  "title": "پیچش",
+  "duration": 11,
+  "summary": "The figure steps into the light: another stickman, smiling. He whispers, Alex steps back, and a knock hits from behind.",
+  "setting": "home",
+  "mood": "horror mystery",
+  "archetype": "character-stage",
+  "seed": 2027273510,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 560,
+      "y": 900,
+      "zoom": 1.2
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "medium",
+        "at": 0.4,
+        "move": 0.9,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-2",
+        "shot": "medium",
+        "at": 1.4,
+        "move": 1,
+        "target": "stranger",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-3",
+        "shot": "twoShot",
+        "at": 2.6,
+        "move": 1.1,
+        "target": [
+          "alex",
+          "stranger"
+        ],
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-4",
+        "shot": "closeUp",
+        "at": 4.8,
+        "move": 1,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-5",
+        "shot": "face",
+        "at": 6.8,
+        "move": 1,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      }
+    ],
+    "shake": {
+      "amount": 4,
+      "seed": 2027273510
+    }
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 380,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    },
+    {
+      "id": "stranger",
+      "castId": "Stranger",
+      "name": "Stranger",
+      "role": "support",
+      "start": {
+        "x": 900,
+        "y": 1236,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 570,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#43517a"
+    }
+  ],
+  "props": [
+    {
+      "id": "door",
+      "kind": "roomDoor",
+      "x": 800,
+      "y": 1052,
+      "scale": 1.15,
+      "z": 3,
+      "lit": true,
+      "open": true,
+      "support": "ground"
+    },
+    {
+      "id": "sofa",
+      "kind": "sofa",
+      "x": 240,
+      "y": 1146,
+      "scale": 0.9,
+      "z": 2,
+      "allowOverlap": true,
+      "support": "ground"
+    }
+  ],
+  "beats": [
+    {
+      "id": "s06-b1",
+      "at": 0.5,
+      "dur": 2.2,
+      "kind": "action",
+      "actor": "stranger",
+      "action": "walkTo",
+      "params": {
+        "x": 690
+      },
+      "description": "The stranger steps slowly into the light."
+    },
+    {
+      "id": "s06-b2",
+      "at": 1.2,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "stranger"
+      },
+      "description": "Alex stares at the stranger."
+    },
+    {
+      "id": "s06-b3",
+      "at": 2.8,
+      "dur": 1.5,
+      "kind": "action",
+      "actor": "stranger",
+      "action": "react",
+      "params": {
+        "expression": "confident"
+      },
+      "description": "The second stickman gives a mysterious smirk."
+    },
+    {
+      "id": "s06-b4",
+      "at": 3.8,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "stepBack",
+      "params": {
+        "dx": -70
+      },
+      "description": "Alex steps back in alarm."
+    },
+    {
+      "id": "s06-b5",
+      "at": 4.35,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "stranger",
+      "action": "whisper",
+      "params": {
+        "target": "alex"
+      },
+      "description": "The stranger whispers a question."
+    },
+    {
+      "id": "s06-b6",
+      "at": 4.9,
+      "dur": 1.3,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "surprised"
+      },
+      "description": "Alex stares in disbelief."
+    },
+    {
+      "id": "s06-b7",
+      "at": 6.3,
+      "dur": 1,
+      "kind": "action",
+      "actor": "stranger",
+      "action": "gesture",
+      "params": {
+        "style": "consider",
+        "target": "alex"
+      },
+      "description": "The stranger tilts his head, smiling."
+    },
+    {
+      "id": "s06-b8",
+      "at": 7.5,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "tremble",
+      "params": {
+        "intensity": 0.8
+      },
+      "description": "Alex trembles."
+    },
+    {
+      "id": "s06-b9",
+      "at": 8.7,
+      "dur": 0.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "turn",
+      "params": {},
+      "description": "A sudden knock sounds from behind Alex."
+    },
+    {
+      "id": "s06-b10",
+      "at": 9.2,
+      "dur": 0.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "tremble",
+      "params": {
+        "intensity": 1
+      },
+      "description": "Alex spins toward the sound."
+    }
+  ],
+  "text": [
+    {
+      "id": "s06-t1",
+      "lang": "fa",
+      "text": "یک استیک‌من دیگر پشت در ایستاده بود...",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 4.1,
+      "emphasis": [
+        "استیک‌من"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s06-t2",
+      "lang": "fa",
+      "text": "و زمزمه کرد:",
+      "role": "explanation",
+      "start": 4.4,
+      "end": 5.65,
+      "emphasis": [
+        "زمزمه"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s06-t3",
+      "lang": "fa",
+      "text": "فکر کردی تنهایی؟",
+      "role": "explanation",
+      "start": 5.9,
+      "end": 8.4,
+      "emphasis": [
+        "تنهایی"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s06-pop1",
+      "type": "popText",
+      "at": 7.55,
+      "dur": 2,
+      "text": "پس چه کسی پشت سرش در زد؟",
+      "size": 72,
+      "x": 72,
+      "y": 225,
+      "w": 936,
+      "h": 250,
+      "align": "center",
+      "color": "#fb7185",
+      "locale": "fa"
+    }
+  ],
+  "effects": [
+    {
+      "type": "darkness",
+      "at": 0,
+      "dur": 9.7,
+      "alpha": 0.25,
+      "fade": 0.4
+    },
+    {
+      "type": "blackout",
+      "at": 9.7,
+      "dur": 0.35,
+      "from": 0,
+      "to": 1
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "suspense",
+        "at": 0,
+        "dur": 8.4,
+        "gain": 0.3,
+        "fadeIn": 0.2,
+        "fadeOut": 0.3,
+        "params": {
+          "intensity": 0.9
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "room",
+        "at": 0,
+        "dur": 9.78,
+        "gain": 0.42,
+        "fadeOut": 0.12
+      }
+    ],
+    "sfx": [
+      {
+        "name": "shadowReveal",
+        "at": 0.2,
+        "dur": 2,
+        "gain": 0.42
+      },
+      {
+        "name": "footstep",
+        "at": 0.75,
+        "gain": 0.3,
+        "pan": 0.25
+      },
+      {
+        "name": "footstep",
+        "at": 1.4,
+        "gain": 0.28,
+        "pan": 0.2
+      },
+      {
+        "name": "footstep",
+        "at": 2.05,
+        "gain": 0.28,
+        "pan": 0.15
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 1.9,
+        "dur": 1.35,
+        "gain": 0.36
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 3.4,
+        "dur": 1.35,
+        "gain": 0.38
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 4.9,
+        "dur": 1.35,
+        "gain": 0.4
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 6.5,
+        "dur": 1.35,
+        "gain": 0.42
+      },
+      {
+        "name": "rise",
+        "at": 7.4,
+        "dur": 1.6,
+        "gain": 0.26
+      },
+      {
+        "name": "knockThree",
+        "at": 8.7,
+        "dur": 0.95,
+        "gain": 0.86,
+        "pan": -0.5
+      },
+      {
+        "name": "finalHit",
+        "at": 9.75,
+        "dur": 0.85,
+        "gain": 0.92
+      }
+    ]
+  }
+}

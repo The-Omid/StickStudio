@@ -7,7 +7,7 @@ A passing technical check is **not** visual approval. StickStudio produces deter
 | Check | What it verifies |
 |---|---|
 | schema | SceneSpec/fields/shape, required fields; scenes may be textless (pure animation) or dialogue-only; empty scene error allows dialogue/presentation text |
-| audio/code rejection | No audio, music, SFX, voice, narration, TTS fields; no code/script/eval/URL/imagePrompt fields |
+| audio/code safety | No human-voice fields (voice/TTS/speech/vocal) or code/script/eval/URL/imagePrompt fields; scene `audio` cues are whitelisted and voice-like names rejected |
 | story / causality | Every scene has ≥1 visible causal action; each chapter has hook/payoff and existing scenes |
 | layout | Dense time-sampled collision gate across presentation items, captions, speech boxes, camera-projected moving actors and props (including prop–actor and prop–prop); compile resolves collisions (including locked manual nudges on save); bubbles stay above or beside the head with tails outside the head halo (`bubble-head`, `bubble-tail-head` errors) |
 | movement | Sampled actor displacement while walking/running/sneaking must respect the central speed contract (`movement_too_fast` error); compile caps travel durations and normalizes overlapping actions |
@@ -29,7 +29,7 @@ A passing technical check is **not** visual approval. StickStudio produces deter
 | contextCoverage | Strict guide mode: every top-level direction bullet has ≥1 valid target; unmapped = error |
 | duration | Sum of compiled scenes matches brief target (±1 s / 0.5%) |
 | chapterCoverage | All chapters have scenes and sceneIds resolve |
-| ffprobe | Recorded after render: h264, 1920×1080, yuv420p, 30 fps, packet count = expected frames, duration match, start_time ~0, **0 audio streams** |
+| ffprobe | Recorded after render: h264, project width×height (9:16 or 16:9), yuv420p, 30 fps, packet count = expected frames, duration match, start_time ~0; AAC 48 kHz stereo when audio is on (loudness ≈ -14 LUFS, true peak ≤ -1 dBTP), **0 audio streams** when disabled |
 | hashes | Story/scene/film content hashes recorded |
 
 `checks.ffprobe` and `checks.hashes` are honestly `not_checked` in `review/validation.json` at plan time and filled after render.

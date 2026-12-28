@@ -1,0 +1,259 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.6,
+        "sceneId": "s01",
+        "localT": 0.6,
+        "meanLuma": 55.44,
+        "contrastStd": 44.39,
+        "centerStd": 60.09,
+        "activityRatio": 0.41,
+        "bottomSafeRatio": 0.027,
+        "edgeRatio": 0.363,
+        "issues": [],
+        "fingerprint": "0010010000011100001111001011111100110011000000000001100000000000",
+        "frameHash": "91c98f3d241c3cbf33001800",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 2.4,
+        "sceneId": "s01",
+        "localT": 2.4,
+        "meanLuma": 69.88,
+        "contrastStd": 53.59,
+        "centerStd": 44.3,
+        "activityRatio": 0.614,
+        "bottomSafeRatio": 0.225,
+        "edgeRatio": 0.478,
+        "issues": [],
+        "fingerprint": "0100010011111100111100001111000011110010111000000000000000000000",
+        "frameHash": "e16cfde844fcf0f0f2e00000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01",
+        "localT": 5.2,
+        "meanLuma": 73.55,
+        "contrastStd": 54.03,
+        "centerStd": 69.25,
+        "activityRatio": 0.526,
+        "bottomSafeRatio": 0.743,
+        "edgeRatio": 0.471,
+        "issues": [],
+        "fingerprint": "0000000011000000111010001111100011000000111000111110000011001011",
+        "frameHash": "38d616f900c0e8f8c0e3e0cb",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 8.4,
+        "sceneId": "s02a",
+        "localT": 1.4,
+        "meanLuma": 66.26,
+        "contrastStd": 53.5,
+        "centerStd": 54.17,
+        "activityRatio": 0.813,
+        "bottomSafeRatio": 0.959,
+        "edgeRatio": 0.572,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0001001000011000011111100011111001111110001100000000000000000000",
+        "frameHash": "d5b0c22212187e3e7e300000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-04-s02a.png"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "localT": 4.6,
+        "meanLuma": 64.2,
+        "contrastStd": 48.67,
+        "centerStd": 57.45,
+        "activityRatio": 0.906,
+        "bottomSafeRatio": 0.969,
+        "edgeRatio": 0.813,
+        "issues": [
+          "bottom_safe_area_crowding",
+          "edge_crowding"
+        ],
+        "fingerprint": "0000000000000000001111100001111011011110111011100000000000000000",
+        "frameHash": "d0353bee00003e1edeee0000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-05-s02a.png"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02b",
+        "localT": 0.8,
+        "meanLuma": 61.86,
+        "contrastStd": 49.02,
+        "centerStd": 59.88,
+        "activityRatio": 0.835,
+        "bottomSafeRatio": 0.967,
+        "edgeRatio": 0.636,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0000000000000000001111100011111000101111001001000000000000000000",
+        "frameHash": "4e96717f00003e3e2f240000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-06-s02b.png"
+      },
+      {
+        "t": 18,
+        "sceneId": "s02b",
+        "localT": 4,
+        "meanLuma": 89.8,
+        "contrastStd": 67.65,
+        "centerStd": 74.57,
+        "activityRatio": 0.59,
+        "bottomSafeRatio": 0.772,
+        "edgeRatio": 0.373,
+        "issues": [],
+        "fingerprint": "0000000000000000011111110111111101110111011001110010000101110011",
+        "frameHash": "54676d2b00007f7f77672173",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-07-s02b.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 8.4,
+        "sceneId": "s02a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "issue": "edge_crowding"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02b",
+        "issue": "bottom_safe_area_crowding"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 68.71,
+      "meanContrast": 52.98,
+      "meanActivity": 0.67,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "actor_start_off_stage",
+            "actorId": "zombie"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 4,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 5,
+          "text": 2,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 4,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 4,
+          "text": 4,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 3,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 2,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [
+      {
+        "code": "actor_start_off_stage",
+        "actorId": "zombie"
+      }
+    ],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-28T00:30:30.262Z"
+}

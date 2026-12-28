@@ -1,6 +1,6 @@
 # Quickstart
 
-StickStudio turns a prompt, a complete narration/source text, a DirectorScript, or a context guide into a silent 1920×1080, 30 fps film: pure animation, dialogue with speech bubbles, visual explainer, or presentation. No audio, no image/video models, no paid APIs.
+StickStudio turns a prompt, a complete narration/source text, a DirectorScript, or a context guide into a 16:9 or vertical 9:16, 30 fps film with sound on by default (no human voice): pure animation, dialogue with speech bubbles, visual explainer, or presentation. No human voice/TTS, no image/video models, no paid APIs; sound is synthesized offline by default and can be disabled.
 
 ## 0. Install & verify
 
@@ -57,7 +57,7 @@ Render the full film and verify it with ffprobe:
 npm run studio -- render my-habits --auto --workers 4
 ```
 
-Output: `projects/my-habits/output/film.mp4` — H.264, 1920×1080, 30 fps, `yuv420p`, `+faststart`, **no audio stream**. Review packet: `projects/my-habits/review/film-review.html`.
+Output: `projects/my-habits/output/film.mp4` — H.264, project resolution (1920×1080 or 1080×1920), 30 fps, `yuv420p`, `+faststart`, **AAC 48 kHz stereo when sound is on** (`--no-audio` gives zero audio streams). Review packet: `projects/my-habits/review/film-review.html`.
 
 ## 2. Context-guide film (high fidelity)
 

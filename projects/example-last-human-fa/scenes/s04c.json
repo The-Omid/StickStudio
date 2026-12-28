@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "id": "s04c",
+  "chapterId": "ch09",
+  "chapterNumber": 9,
+  "chapterTitle": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
+  "title": "پنجره",
+  "duration": 5.5,
+  "summary": "Alex walks to the window and watches the strange light in the sky.",
+  "setting": "home",
+  "mood": "eerie mystery",
+  "archetype": "character-stage",
+  "seed": 589884075,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": true,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 480,
+      "y": 980,
+      "zoom": 1.15
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "custom",
+        "at": 0.4,
+        "move": 1.6,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.3,
+        "x": 560,
+        "y": 920
+      },
+      {
+        "id": "shot-2",
+        "shot": "closeUp",
+        "at": 2.3,
+        "move": 1,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-3",
+        "shot": "custom",
+        "at": 3.8,
+        "move": 1.3,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.22,
+        "x": 660,
+        "y": 760
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 360,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    }
+  ],
+  "props": [],
+  "beats": [
+    {
+      "id": "s04c-b1",
+      "at": 0.4,
+      "dur": 2.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 670
+      },
+      "description": "Alex approaches the window."
+    },
+    {
+      "id": "s04c-b2",
+      "at": 2.6,
+      "dur": 1.3,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 780,
+        "y": 470
+      },
+      "description": "A strange light shines in the sky."
+    },
+    {
+      "id": "s04c-b3",
+      "at": 4,
+      "dur": 1.35,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "awed"
+      },
+      "description": "Alex stares at the light, awestruck."
+    }
+  ],
+  "text": [],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [
+    {
+      "type": "darkness",
+      "at": 0,
+      "dur": 5.5,
+      "alpha": 0.24,
+      "fade": 0.3
+    },
+    {
+      "type": "lightBeam",
+      "at": 1.6,
+      "dur": 3.3,
+      "x": 0.72,
+      "y": 0.2,
+      "toX": 0.58,
+      "toY": 0.72,
+      "spread": 0.22,
+      "color": "#cfe9ff",
+      "alpha": 0.46
+    }
+  ],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "suspense",
+        "at": 0,
+        "dur": 5.5,
+        "gain": 0.26,
+        "fadeIn": 0.25,
+        "fadeOut": 0.3,
+        "params": {
+          "intensity": 0.9
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "room",
+        "at": 0,
+        "dur": 5.5,
+        "gain": 0.45
+      },
+      {
+        "name": "wind",
+        "at": 0,
+        "dur": 5.5,
+        "gain": 0.22
+      }
+    ],
+    "sfx": [
+      {
+        "name": "footstep",
+        "at": 0.7,
+        "gain": 0.3
+      },
+      {
+        "name": "footstep",
+        "at": 1.2,
+        "gain": 0.28
+      },
+      {
+        "name": "footstep",
+        "at": 1.7,
+        "gain": 0.3
+      },
+      {
+        "name": "footstep",
+        "at": 2.2,
+        "gain": 0.28
+      },
+      {
+        "name": "lightBeam",
+        "at": 1.6,
+        "dur": 3.2,
+        "gain": 0.55
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 3.1,
+        "dur": 1.35,
+        "gain": 0.32
+      },
+      {
+        "name": "heartbeatSlow",
+        "at": 4.5,
+        "dur": 1.35,
+        "gain": 0.34
+      }
+    ]
+  }
+}

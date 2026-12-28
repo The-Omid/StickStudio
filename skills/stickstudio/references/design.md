@@ -10,7 +10,8 @@
 - Narration-first preserves the supplied text exactly and pairs it with light, meaningful visuals.
 
 ## Staging and locations
-- 1920×1080, safe margins ~96 px sides/top, ground line y≈760, captions y≈780–930. Keep characters on the ground line unless jumping/lying/sitting; avoid placing them over the caption band.
+- 16:9 landscape 1920×1080 (safe margins ~96 px sides/top, ground y≈760, captions y≈780–930) or 9:16 vertical 1080×1920 (safe ~72 px sides, 160 top, 250 bottom; captions start ≈ y 1454 with phone-readable type). Keep characters on the ground line unless jumping/lying/sitting; avoid placing them over the caption band.
+- Props must rest on supports (ground/shelf/wall/another prop) or be attached to a hand; directional held items declare `grip` and `forward`. Pacing: 1–2 short sentences ≈ 3–4 s, longer text more; include pauses and establishing holds; no filler icons.
 - Simple readable settings: park (bench + lamp post + tree + clouds/sun), office/computer (desk + monitor + keyboard + chair + cup + plant + window/shelf), cafe (table, cup, chairs), home (sofa, table, lamp, plant), bedroom (bed, desk, laptop), classroom (whiteboard, desks), library (shelves, table), street (buildings, lamp posts, bench), gym, beach, forest, mountain, space, studio, kitchen, hospital, transit. Environment props are placed behind the action; keep interactive props within arm reach (~0.31×height from shoulder).
 - Use staged left/right balance for dialogue and presentation; use foreground/background z-order (environment 1–2, interactive props 4, actors 4–5, bubbles/pop-ups above).
 - Use weather (`rain`, `snow`) and `timeOfDay: "night"` only when it serves the story/request.

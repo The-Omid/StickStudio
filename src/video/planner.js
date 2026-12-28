@@ -1681,10 +1681,13 @@ function actorsMeta(defs, locale) {
 
 function planDirectorProject(brief, script, options) {
   const opts = options || {};
-  const result = composer.compileDirector(script, { locale: brief.locale, mode: brief.mode || (script && script.mode), features: brief.features, theme: brief.theme || opts.theme });
+  const result = composer.compileDirector(script, { locale: brief.locale, mode: brief.mode || (script && script.mode), features: brief.features, theme: brief.theme || opts.theme, format: script.format || script.ratio || script.resolution || (brief.resolution && brief.resolution.width && brief.resolution.height ? brief.resolution : null) });
   const duration = result.scenes.reduce((n, s) => n + s.duration, 0);
+  const sceneFormat = result.format || (brief.resolution && brief.resolution.width && brief.resolution.height ? brief.resolution : null);
   const nextBrief = Object.assign({}, brief, {
     durationSec: Math.max(1, Math.round(duration)),
+    ratio: sceneFormat ? (sceneFormat.ratio || brief.ratio) : brief.ratio,
+    resolution: sceneFormat ? { width: sceneFormat.width, height: sceneFormat.height } : brief.resolution,
     title: brief.title || result.title,
     topic: brief.topic || result.topic,
     locale: result.locale,

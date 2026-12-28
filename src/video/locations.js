@@ -11,7 +11,9 @@ const ALIASES = {
   gym: 'gym', beach: 'beach', sea: 'beach', forest: 'forest', woods: 'forest',
   mountain: 'mountain', hills: 'mountain', space: 'space', studio: 'studio',
   mirror: 'mirror', hospital: 'hospital', clinic: 'hospital', train: 'transit', bus: 'transit', airport: 'transit',
-  night: 'street', parkNight: 'park'
+  night: 'street', parkNight: 'park',
+  supermarket: 'supermarket', grocery: 'supermarket', groceryStore: 'supermarket', market: 'supermarket', store: 'supermarket', shop: 'supermarket', mall: 'supermarket',
+  freezer: 'freezer', coldRoom: 'freezer', coldStorage: 'freezer', walkInFreezer: 'freezer', walkin: 'freezer'
 };
 
 const CATALOG = {
@@ -35,7 +37,9 @@ const CATALOG = {
   mirror: { backdrop: 'mirror', ground: 'mirror' },
   kitchen: { backdrop: 'kitchen', ground: 'wood' },
   hospital: { backdrop: 'hospital', ground: 'pavement' },
-  transit: { backdrop: 'transit', ground: 'pavement' }
+  transit: { backdrop: 'transit', ground: 'pavement' },
+  supermarket: { backdrop: 'supermarket', ground: 'tile' },
+  freezer: { backdrop: 'freezer', ground: 'tile' }
 };
 
 const GROUND_Y = 760;
@@ -86,9 +90,6 @@ function environmentProps(location, options) {
       add('tree-r', 'tree', 1710, base - 40, { scale: 0.78, z: 1, background: true });
       add('bench', 'bench', 1560, base - 34, { scale: 0.9, z: 2 });
       add('lamp', 'lampPost', 360, base - 60, { scale: 0.8, z: 2 });
-      add('cloud-1', 'cloud', 620, 190, { scale: 1.1, z: 0, background: true });
-      add('cloud-2', 'cloud', 1380, 150, { scale: 0.85, z: 0, background: true });
-      add('sun', 'sun', 1640, 150, { scale: 0.55, z: 0, background: true });
       break;
     case 'office':
       add('window', 'window', 1660, 300, { scale: 1.15, z: 0, background: true });
@@ -135,8 +136,6 @@ function environmentProps(location, options) {
       add('lamp', 'lampPost', 520, base - 56, { scale: 0.52, z: 2 });
       break;
     case 'street':
-      add('building-l', 'building', 230, base - 180, { scale: 1.15, z: 0, background: true });
-      add('building-r', 'building', 1680, base - 180, { scale: 1.05, z: 0, background: true });
       add('lamp-l', 'lampPost', 470, base - 60, { scale: 0.78, z: 2 });
       add('lamp-r', 'lampPost', 1460, base - 60, { scale: 0.78, z: 2 });
       add('bench', 'bench', 1180, base - 34, { scale: 0.8, z: 2 });
@@ -148,10 +147,8 @@ function environmentProps(location, options) {
       add('bottle', 'cup', 1720, base - 60, { scale: 0.56, z: 2 });
       break;
     case 'beach':
-      add('sun', 'sun', 1580, 180, { scale: 0.95, z: 0, background: true });
       add('umbrella', 'umbrella', 1520, base - 80, { scale: 0.9, z: 2 });
       add('ball', 'ball', 1560, base - 36, { scale: 0.78, z: 2 });
-      add('cloud', 'cloud', 520, 190, { scale: 1.0, z: 0, background: true });
       break;
     case 'forest':
       add('tree-l', 'tree', 220, base - 44, { scale: 1.0, z: 1, background: true });
@@ -160,16 +157,10 @@ function environmentProps(location, options) {
       add('bird', 'bird', 760, 220, { scale: 0.7, z: 1, background: true });
       break;
     case 'mountain':
-      add('mountain-l', 'mountain', 400, base - 160, { scale: 1.2, z: 0, background: true });
-      add('mountain-r', 'mountain', 1520, base - 150, { scale: 1.05, z: 0, background: true });
       add('flag', 'flag', 1520, base - 280, { scale: 0.7, z: 2 });
-      add('sun', 'sun', 300, 180, { scale: 0.8, z: 0, background: true });
       break;
     case 'space':
-      add('moon', 'moon', 1560, 220, { scale: 0.9, z: 0, background: true });
-      add('star-1', 'star', 320, 190, { scale: 0.5, z: 0, background: true });
-      add('star-2', 'star', 720, 140, { scale: 0.4, z: 0, background: true });
-      add('star-3', 'star', 1320, 300, { scale: 0.45, z: 0, background: true });
+      break;
       break;
     default:
       break;
@@ -181,12 +172,14 @@ function locationName(locale, name) {
   const fa = {
     park: 'پارک', office: 'دفتر کار', cafe: 'کافه', home: 'خانه', bedroom: 'اتاق خواب', classroom: 'کلاس درس',
     library: 'کتابخانه', street: 'خیابان', gym: 'باشگاه', beach: 'ساحل', forest: 'جنگل', mountain: 'کوه',
-    space: 'فضا', stage: 'صحنه', studio: 'استودیو', room: 'اتاق', kitchen: 'آشپزخانه', hospital: 'بیمارستان', transit: 'ایستگاه'
+    space: 'فضا', stage: 'صحنه', studio: 'استودیو', room: 'اتاق', kitchen: 'آشپزخانه', hospital: 'بیمارستان', transit: 'ایستگاه',
+    supermarket: 'سوپرمارکت', freezer: 'فریزر'
   };
   const en = {
     park: 'Park', office: 'Office', cafe: 'Cafe', home: 'Home', bedroom: 'Bedroom', classroom: 'Classroom',
     library: 'Library', street: 'Street', gym: 'Gym', beach: 'Beach', forest: 'Forest', mountain: 'Mountain',
-    space: 'Space', stage: 'Stage', studio: 'Studio', room: 'Room', kitchen: 'Kitchen', hospital: 'Hospital', transit: 'Transit'
+    space: 'Space', stage: 'Stage', studio: 'Studio', room: 'Room', kitchen: 'Kitchen', hospital: 'Hospital', transit: 'Transit',
+    supermarket: 'Supermarket', freezer: 'Freezer'
   };
   const id = normalizeLocation(name);
   return locale === 'fa' ? (fa[id] || id) : (en[id] || id);

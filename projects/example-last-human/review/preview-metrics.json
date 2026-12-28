@@ -1,0 +1,380 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.6,
+        "sceneId": "s01a",
+        "localT": 0.6,
+        "meanLuma": 196.7,
+        "contrastStd": 65.6,
+        "centerStd": 76.29,
+        "activityRatio": 0.548,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.508,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111110011111100111111101111100011110000001",
+        "frameHash": "3ec255a5ffffffe7e7f7c781",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-01-s01a.png"
+      },
+      {
+        "t": 2.4,
+        "sceneId": "s01a",
+        "localT": 2.4,
+        "meanLuma": 199.23,
+        "contrastStd": 52.76,
+        "centerStd": 71.26,
+        "activityRatio": 0.488,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.5,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111011111110001000000000000000000000000",
+        "frameHash": "eab9a408fffffff7f1000000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-02-s01a.png"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01b",
+        "localT": 0.7,
+        "meanLuma": 189.01,
+        "contrastStd": 47.19,
+        "centerStd": 66.12,
+        "activityRatio": 0.922,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.771,
+        "issues": [
+          "bottom_safe_area_crowding",
+          "edge_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111110011100100000000000000111111000000000",
+        "frameHash": "8c68f6d7ffffffe720007e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-03-s01b.png"
+      },
+      {
+        "t": 8.4,
+        "sceneId": "s01b",
+        "localT": 3.9,
+        "meanLuma": 188.56,
+        "contrastStd": 73.62,
+        "centerStd": 94.92,
+        "activityRatio": 0.446,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.376,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111100111111100111111001111111111110001111100011110000111",
+        "frameHash": "76028b34ffe7f3f3ffc7c787",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-04-s01b.png"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "localT": 2.1,
+        "meanLuma": 191.43,
+        "contrastStd": 55.86,
+        "centerStd": 86.4,
+        "activityRatio": 0.751,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.622,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111110111111001110110011101110100011000000111111000000000",
+        "frameHash": "a3564ab6fff7e76774607e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-05-s02a.png"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02a",
+        "localT": 5.3,
+        "meanLuma": 177.68,
+        "contrastStd": 66.47,
+        "centerStd": 88.68,
+        "activityRatio": 0.932,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.845,
+        "issues": [
+          "bottom_safe_area_crowding",
+          "edge_crowding"
+        ],
+        "fingerprint": "1111111111111111111000111110001111000011110011001100100000000000",
+        "frameHash": "c61f44caffffe3e3c3ccc800",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-06-s02a.png"
+      },
+      {
+        "t": 18,
+        "sceneId": "s02b",
+        "localT": 1.5,
+        "meanLuma": 174.12,
+        "contrastStd": 64.73,
+        "centerStd": 67.12,
+        "activityRatio": 0.999,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.99,
+        "issues": [
+          "bottom_safe_area_crowding",
+          "edge_crowding"
+        ],
+        "fingerprint": "1111111111110111001001100000000000000000000000001111111111111111",
+        "frameHash": "72b4ac4ffff726000000ffff",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/review/keyframes/preview-07-s02b.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 0.6,
+        "sceneId": "s01a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 2.4,
+        "sceneId": "s01a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01b",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01b",
+        "issue": "edge_crowding"
+      },
+      {
+        "t": 8.4,
+        "sceneId": "s01b",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02a",
+        "issue": "edge_crowding"
+      },
+      {
+        "t": 18,
+        "sceneId": "s02b",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 18,
+        "sceneId": "s02b",
+        "issue": "edge_crowding"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 188.1,
+      "meanContrast": 60.89,
+      "meanActivity": 0.73,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 1,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 3,
+          "text": 1,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 4,
+          "text": 4,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [
+          "text_free_scene"
+        ],
+        "entityCounts": {
+          "actors": 1,
+          "props": 2,
+          "text": 0,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 5,
+          "text": 2,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "luxCar",
+            "kind": "car"
+          },
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "bagGround",
+            "kind": "shoppingBag"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 4,
+          "text": 0,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 3,
+          "text": 2,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [
+          "text_free_scene"
+        ],
+        "entityCounts": {
+          "actors": 1,
+          "props": 2,
+          "text": 0,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [
+          "text_free_scene"
+        ],
+        "entityCounts": {
+          "actors": 1,
+          "props": 0,
+          "text": 0,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 3,
+          "text": 2,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "door",
+            "kind": "roomDoor"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "luxCar",
+        "kind": "car"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "bagGround",
+        "kind": "shoppingBag"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "door",
+        "kind": "roomDoor"
+      }
+    ],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-28T00:26:01.096Z"
+}

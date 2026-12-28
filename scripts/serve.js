@@ -133,7 +133,8 @@ async function handleApi(req, res, pathname) {
           mode: body.mode, features: body.features, captions: body.captions, popups: body.popups, bubbles: body.bubbles, text: body.text, chrome: body.chrome,
           noCaptions: body.noCaptions, noPopups: body.noPopups, noBubbles: body.noBubbles, noText: body.noText,
           narration: body.narration, narrationPath: body.narrationPath, sourcePath: body.sourcePath,
-          director: body.director, directorPath: body.directorPath, allowNetwork: body.allowNetwork !== false
+          director: body.director, directorPath: body.directorPath, allowNetwork: body.allowNetwork !== false,
+          format: body.format || body.ratio, orientation: body.orientation, audio: body.audio, sound: body.sound, silent: body.silent, noAudio: body.noAudio
         };
         if (opts.durationSec !== undefined) opts.durationSec = core.parseDurationOption(opts.durationSec);
         const result = await core.create(opts);
@@ -159,6 +160,8 @@ async function handleApi(req, res, pathname) {
         const args = ['preview', body.id, '--seconds', String(body.seconds || 20), '--accept', '--workers', String(body.workers || 1)];
         args.push('--preset', body.preset || 'ultrafast');
         if (body.locale) args.push('--lang', body.locale);
+        if (body.format || body.ratio) args.push('--format', String(body.format || body.ratio));
+        if (body.audio === false || body.silent) args.push('--no-audio');
         const job = startJob('preview', args);
         return sendJson(res, 200, { ok: true, jobId: job.id });
       }
@@ -166,13 +169,16 @@ async function handleApi(req, res, pathname) {
         const args = ['render', body.id, '--auto', '--workers', String(body.workers || 4)];
         if (body.locale) args.push('--lang', body.locale);
         if (body.preset) args.push('--preset', body.preset);
+        if (body.format || body.ratio) args.push('--format', String(body.format || body.ratio));
+        if (body.audio === false || body.silent) args.push('--no-audio');
         const job = startJob('render', args);
         return sendJson(res, 200, { ok: true, jobId: job.id });
       }
       if (pathname === '/api/compose') {
         const result = await core.compose(body.script || body.director, Object.assign({
           id: body.id, title: body.title, locale: body.locale || body.lang, stylePack: body.stylePack || body.style || body.theme,
-          auto: body.auto !== false, mock: true, allowNetwork: body.allowNetwork !== false
+          auto: body.auto !== false, mock: true, allowNetwork: body.allowNetwork !== false,
+          format: body.format || body.ratio, audio: body.audio, sound: body.sound, silent: body.silent, noAudio: body.noAudio
         }, body.options || {}));
         return sendJson(res, 200, result);
       }

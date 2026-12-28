@@ -88,11 +88,14 @@ function normalizeShots(shots, duration) {
   if (!Array.isArray(shots) || !shots.length) return [];
   const out = shots.map((s, i) => (s && s.normalized ? s : normalizeShot(s, i, duration)));
   out.sort((a, b) => a.at - b.at || String(a.id).localeCompare(String(b.id)));
-  // Clamp transition duration so it doesn't run past the next shot start.
+  // Clamp transition duration to the remaining scene time. A shot's move is
+  // the transition INTO that shot starting at shot.at, so it must not be
+  // shortened by the gap to the following shot.
+  const end = duration && duration > 0 ? duration : Infinity;
   for (let i = 0; i < out.length; i++) {
-    if (i + 1 < out.length) {
-      const gap = out[i + 1].at - out[i].at;
-      if (gap > 0.05 && out[i + 1].move > gap) out[i + 1].move = Math.max(0.28, Math.round((gap - 0.02) * 1000) / 1000);
+    const remaining = end - out[i].at;
+    if (Number.isFinite(remaining) && remaining > 0 && out[i].move > remaining) {
+      out[i].move = Math.max(0.28, Math.round((remaining - 0.02) * 1000) / 1000);
     }
   }
   return out;
@@ -133,29 +136,32 @@ function framingForShot(shot, ctx) {
   const pick = (arr) => arr.length ? arr : pool.slice(0, 2);
   let fr = { x: W / 2, y: H / 2, zoom: 1 };
 
+  const portrait = H > W * 1.05;
+  // Goals are expressed as fractions of the frame height so vertical framing is
+  // composed for a phone (larger heads/figures) instead of being a crop.
   const single = (st, mode) => {
     const info = actorInfo(st);
     if (mode === 'medium') {
-      const zoom = util.clamp(600 / (1.015 * info.h), 1.18, 1.9);
+      const zoom = util.clamp((H * 0.5556) / (1.015 * info.h), 1.18, portrait ? 2.1 : 1.9);
       return { x: info.x, y: info.y - info.h * 0.34, zoom };
     }
     if (mode === 'mediumCloseUp') {
-      const zoom = util.clamp(700 / (1.015 * info.h), 1.6, 2.9);
+      const zoom = util.clamp((H * 0.648) / (1.015 * info.h), 1.6, 2.9);
       return { x: info.x, y: info.head.y + info.h * 0.1, zoom };
     }
     if (mode === 'closeUp') {
-      const zoom = util.clamp(200 / (0.21 * info.h), 2.0, 3.4);
-      const targetScreenY = 430;
+      const zoom = util.clamp((H * 0.1852) / (0.21 * info.h), 2.0, 3.4);
+      const targetScreenY = H * 0.40;
       return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
     }
     if (mode === 'face') {
-      const zoom = util.clamp(300 / (0.21 * info.h), 3.0, 4.6);
-      const targetScreenY = 500;
+      const zoom = util.clamp((H * 0.2778) / (0.21 * info.h), 2.4, 4.6);
+      const targetScreenY = H * 0.44;
       return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
     }
     if (mode === 'extremeCloseUp') {
-      const zoom = util.clamp(380 / (0.21 * info.h), 3.6, 5.2);
-      const targetScreenY = 510;
+      const zoom = util.clamp((H * 0.352) / (0.21 * info.h), 3.2, 5.2);
+      const targetScreenY = H * 0.45;
       return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
     }
     if (mode === 'overShoulder') {
@@ -174,7 +180,7 @@ function framingForShot(shot, ctx) {
       const i1 = actorInfo(arr[0]); const i2 = actorInfo(arr[1]);
       const avgH = (i1.h + i2.h) / 2;
       const span = Math.abs(i1.x - i2.x) + avgH * 0.96;
-      const zoom = util.clamp((W * 0.72) / Math.max(1, span), 1.0, 1.85);
+      const zoom = util.clamp((W * (portrait ? 0.86 : 0.72)) / Math.max(1, span), 1.0, 1.85);
       fr = { x: (i1.x + i2.x) / 2, y: (i1.y + i2.y) / 2 - avgH * 0.40, zoom };
     }
   } else if (shot.shot === 'group') {
@@ -186,7 +192,7 @@ function framingForShot(shot, ctx) {
       const ys = infos.map((i) => i.y);
       const avgH = infos.reduce((n, i) => n + i.h, 0) / infos.length;
       const span = Math.max(...xs) - Math.min(...xs) + avgH * 1.0;
-      const zoom = util.clamp((W * 0.74) / Math.max(1, span), 1.0, 1.55);
+      const zoom = util.clamp((W * (portrait ? 0.86 : 0.74)) / Math.max(1, span), 1.0, 1.55);
       fr = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - avgH * 0.40, zoom };
     }
   } else if (targetPoint) {

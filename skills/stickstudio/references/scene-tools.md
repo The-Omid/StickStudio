@@ -1,6 +1,6 @@
 # Agent Scene Tools — DirectorScript
 
-StickStudio's agent composes scenes with a small, flexible toolkit. The same tools are available as a JSON DirectorScript (`compose`/`create --director`), via the CLI planners, and programmatically through `src/video/composer.js` (`SceneBuilder`, `compileDirector`, `describeTools()`). The LLM produces **data only**; code/audio/URLs that execute are rejected by the DSL.
+StickStudio's agent composes scenes with a small, flexible toolkit. The same tools are available as a JSON DirectorScript (`compose`/`create --director`), via the CLI planners, and programmatically through `src/video/composer.js` (`SceneBuilder`, `compileDirector`, `describeTools()`). The LLM produces **data only**; code/voice/URLs that execute are rejected by the DSL (scene `audio` cue data is allowed and synthesized offline).
 
 ## DirectorScript top level
 ```json
@@ -60,7 +60,7 @@ StickStudio's agent composes scenes with a small, flexible toolkit. The same too
 `actions` is an alias for `beats`; `line`/`dialogue`/`dialogueSay`; `text`/`captions`; `presentation`/`popups`; `popTexts`; `images`; `emotes`/`reactions`.
 
 ### Actors
-- Stage is 1920×1080, ground line y≈760. Lead default x=540 (EN) / 1380 (fa RTL), partner x≈920/980 with facing flipped. `height` ~340–370. `enter`/`exit` default to off-stage edges.
+- Stage is project format: 1920×1080 landscape (ground y=760) or 1080×1920 vertical (ground y=1236); defaults adapt. Lead/partner positions and camera framing follow the format, and a project can be re-framed. `height` ~360 in landscape / ~560 in portrait. Props use `support:'ground'`, `on:'shelfId', row, col`, `mount:'wall'`, `ui:true`, or `heldBy:'actor', heldFrom/heldTo, grip, forward, aim, holdUpright`. Open-source icons: `{kind:'icon', icon:'fa:cart-shopping'}`. Add `audio:{music:[{name,at,dur,gain}],ambience:[...],sfx:[...]}` — whitelisted cue names only, never voice.
 - `expression`: `neutral, happy, curious, surprised, sad, focused, thinking, worried, excited, calm, confident, confused, grief, angry, scared, bored, proud, grateful, embarrassed, hopeful, relieved, determined, awed, disgusted, sleepy, shy`.
 - `accessories`: `{ hair, bag }` (scarf is accepted for compatibility but never drawn; characters are plain); `pose`: `stand`, `walk`, `run`, `sit`, `crouch`, `lean`, `think`.
 

@@ -61,7 +61,10 @@
   .editor-grid > * { min-width:0; }
   .side-col .panel { position:sticky; top:68px; max-height:calc(100vh - 86px); overflow:auto; scrollbar-width:thin; }
   .canvas-wrap { padding:8px; background:#050912; }
-  canvas#previewCanvas { width:100%; aspect-ratio:16/9; display:block; border-radius:9px; background:#050912; }
+  canvas#previewCanvas { width:100%; aspect-ratio:16/9; display:block; border-radius:9px; background:#050912; object-fit:contain; }
+  .canvas-wrap.portrait { display:flex; justify-content:center; background:#050912; }
+  .canvas-wrap.portrait canvas#previewCanvas { width:auto; height:min(72vh, 780px); aspect-ratio:9/16; max-width:100%; }
+  .canvas-wrap.square canvas#previewCanvas { width:auto; height:min(68vh, 720px); aspect-ratio:1/1; max-width:100%; }
   .transport { margin-top:10px; }
   .transport input[type=range] { flex:1; }
   .scene-strip { margin-top:10px; display:flex; gap:6px; overflow:auto; padding-bottom:2px; }
@@ -123,7 +126,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><h1>StickStudio</h1><span>Animation Wizard · lightweight editor · silent 16:9</span></div>
+  <div class="brand"><h1>StickStudio</h1><span>Animation Wizard · offline · no human voice · 16:9 &amp; 9:16</span></div>
   <div class="row shrink">
     <button id="helpToggle" class="ghost small">Core rule: nothing appears unless you ask</button>
   </div>
@@ -158,14 +161,16 @@
       <div class="mode-grid" id="modeGrid"></div>
       <div class="row" style="margin-top:10px">
         <div><label>Language</label><select id="createLang"><option value="">Auto</option><option value="en">English</option><option value="fa">Persian (فارسی)</option></select></div>
+        <div><label>Format</label><select id="createFormat"><option value="16:9">16:9 horizontal</option><option value="9:16">9:16 vertical (Shorts)</option><option value="1:1">1:1 square</option><option value="4:5">4:5 portrait</option></select></div>
         <div><label>Duration (optional)</label><input id="createDuration" placeholder="Auto — estimated from content"></div>
-        <div><label>Theme</label><select id="createTheme"><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink & Paper</option><option value="signal-pop">Signal Pop</option></select></div>
+        <div><label>Theme</label><select id="createTheme"><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink &amp; Paper</option><option value="signal-pop">Signal Pop</option></select></div>
       </div>
       <label>On-screen text (default follows the mode; change only if you want)</label>
       <div class="checks">
         <label><input type="checkbox" id="fCaptions"> Captions / subtitles</label>
         <label><input type="checkbox" id="fPopups"> Pop-ups / cards</label>
-        <label><input type="checkbox" id="fBubbles"> Speech bubbles</label>
+        <label><input type="checkbox" id="fBubbles"> Dialogue boxes</label>
+        <label><input type="checkbox" id="createAudio" checked> Sound (music, ambience, effects — no voice)</label>
       </div>
       <details>
         <summary>Optional details</summary>
@@ -241,7 +246,16 @@
               <label>Logline</label><textarea id="setLogline" dir="auto"></textarea>
               <div class="row">
                 <div><label>Language</label><select id="setLocale"><option value="en">English</option><option value="fa">Persian</option></select></div>
-                <div><label>Theme</label><select id="setTheme"><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink & Paper</option><option value="signal-pop">Signal Pop</option></select></div>
+                <div><label>Theme</label><select id="setTheme"><option value="midnight-glass">Midnight Glass</option><option value="ink-paper">Ink &amp; Paper</option><option value="signal-pop">Signal Pop</option></select></div>
+              </div>
+              <div class="row">
+                <div><label>Format</label><select id="setFormat"><option value="16:9">16:9 horizontal</option><option value="9:16">9:16 vertical</option><option value="1:1">1:1 square</option><option value="4:5">4:5 portrait</option></select></div>
+                <div><label>Audio</label><div class="checks"><label><input type="checkbox" id="setAudio"> Sound on</label></div></div>
+              </div>
+              <div class="checks" style="margin-top:6px">
+                <label><input type="checkbox" id="setMusic"> Music</label>
+                <label><input type="checkbox" id="setSfx"> Effects</label>
+                <label><input type="checkbox" id="setAmbience"> Ambience</label>
               </div>
               <label>Duration override (e.g. 12m, 60s — leave empty to keep)</label><input id="setDuration" placeholder="Keep current">
               <div class="row" style="margin-top:10px"><button id="saveSettingsBtn" class="primary shrink">Save settings</button></div>
@@ -292,6 +306,16 @@
   }
   function debounce(fn, ms) { let t; return function () { clearTimeout(t); const a = arguments, c = this; t = setTimeout(() => fn.apply(c, a), ms || 80); }; }
   function isRtl(scene) { return state.locale === 'fa'; }
+  function renderDims() {
+    const r = (state.payload && state.payload.project && state.payload.project.render) || {};
+    return { width: Number(r.width) || 1920, height: Number(r.height) || 1080 };
+  }
+  function applyCanvasShape() {
+    const wrap = $('previewCanvas').parentElement; if (!wrap) return;
+    const d = renderDims(); const portrait = d.height > d.width * 1.05; const square = Math.abs(d.width - d.height) < 2;
+    wrap.classList.toggle('portrait', portrait); wrap.classList.toggle('square', square);
+    const c = $('previewCanvas'); if (c.width !== d.width) c.width = d.width; if (c.height !== d.height) c.height = d.height;
+  }
 
   async function loadFonts() {
     const defs = [
@@ -355,6 +379,7 @@
       title: $('createTitle').value.trim() || undefined,
       audience: $('createAudience').value.trim() || undefined,
       durationSec: $('createDuration').value.trim() || undefined,
+      format: $('createFormat').value, audio: $('createAudio').checked,
       captions: $('fCaptions').checked, popups: $('fPopups').checked, bubbles: $('fBubbles').checked,
       auto: true, allowNetwork: true
     };
@@ -416,6 +441,7 @@
     state.caches = {}; state.images = {}; state.playing = false; stopPlay();
     await preloadImages();
     $('createView').hidden = true; $('projectView').hidden = false;
+    applyCanvasShape();
     renderHeader(); renderLocaleSelect(); renderSceneStrip(); renderInspector(); renderOutputs(); renderSettings();
     const scenes = data.scenes || [];
     const wanted = o.sceneId || state.selectedSceneId;
@@ -448,6 +474,8 @@
     add('mode: ' + (d.mode || b.mode || 'explainer'));
     add('locale: ' + state.locale);
     add('theme: ' + state.theme);
+    const rd = renderDims(); add(rd.width + 'x' + rd.height);
+    add('audio: ' + ((d.project && d.project.render && d.project.render.audio !== false && (d.brief || {}).audio !== false) ? 'on' : 'off'));
     add((d.scenes || []).length + ' scenes · ' + Math.round((d.scenes || []).reduce((n, s) => n + (s.duration || 0), 0)) + 's');
     if (d.validation) add('validation: ' + (d.validation.ok ? 'PASS' : 'FAIL'), d.validation.ok ? 'ok' : 'bad');
     if (d.inputType) add('input: ' + d.inputType);
@@ -500,7 +528,8 @@
   function compileSelected() {
     if (!state.scene) { state.compiled = null; return; }
     try {
-      state.compiled = V.scene.compile.compileScene(state.scene, { fps: 30, width: 1920, height: 1080, theme: state.theme });
+      const dims = renderDims();
+      state.compiled = V.scene.compile.compileScene(state.scene, { fps: 30, width: dims.width, height: dims.height, theme: state.theme });
     } catch (e) {
       $('validationInline').textContent = String(e.message || e);
     }
@@ -508,23 +537,26 @@
   function themeObj() { return V.theme.get(state.theme); }
   function getCache() {
     if (!state.compiled) return {};
-    const key = state.compiled.sceneId + '|' + state.theme + '|' + (state.compiled.timeOfDay || '');
+    const dims = renderDims();
+    const key = state.compiled.sceneId + '|' + state.theme + '|' + (state.compiled.timeOfDay || '') + '|' + dims.width + 'x' + dims.height;
     const setting = V.locations.normalizeLocation(state.compiled.setting || 'stage');
     const timeOfDay = state.compiled.timeOfDay || null;
     if (state.caches[key] && state.caches[key].bgSetting === setting && state.caches[key].bgTime === timeOfDay) return state.caches[key];
-    const bg = document.createElement('canvas'); bg.width = 1920; bg.height = 1080;
+    const bg = document.createElement('canvas'); bg.width = dims.width; bg.height = dims.height;
     const bctx = bg.getContext('2d');
-    V.render.drawStaticBackdrop(bctx, themeObj(), setting, { width: 1920, height: 1080 }, state.compiled.seed || 11, timeOfDay);
-    const cache = { bgCanvas: bg, bgSetting: setting, bgTheme: state.theme, bgTime: timeOfDay, bgWidth: 1920, bgHeight: 1080, textLayouts: new Map(), images: state.images[state.selectedSceneId] || {} };
+    V.render.drawStaticBackdrop(bctx, themeObj(), setting, dims, state.compiled.seed || 11, timeOfDay);
+    const cache = { bgCanvas: bg, bgSetting: setting, bgTheme: state.theme, bgTime: timeOfDay, bgWidth: dims.width, bgHeight: dims.height, textLayouts: new Map(), images: state.images[state.selectedSceneId] || {} };
     state.caches[key] = cache;
     return cache;
   }
   function renderPreview() { draw(); }
   function draw() {
     const canvas = $('previewCanvas'); const ctx = canvas.getContext('2d');
-    if (!state.compiled) { ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, 1920, 1080); return; }
+    const dims = renderDims();
+    if (canvas.width !== dims.width) canvas.width = dims.width; if (canvas.height !== dims.height) canvas.height = dims.height;
+    if (!state.compiled) { ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, dims.width, dims.height); return; }
     try {
-      V.render.renderSceneFrame(ctx, state.compiled, state.time, state.theme, state.locale, { width: 1920, height: 1080, cache: getCache() });
+      V.render.renderSceneFrame(ctx, state.compiled, state.time, state.theme, state.locale, { width: dims.width, height: dims.height, cache: getCache() });
     } catch (e) {
       $('validationInline').textContent = 'Preview error: ' + String(e.message || e);
     }
@@ -804,7 +836,7 @@
       card.appendChild(nudgeButtons(
         () => {
           if (item.x === undefined || item.y === undefined) {
-            const r = V.draw.presentation.resolveRect(item, theme, item.type || 'card', scene.duration || 20);
+            const r = V.draw.presentation.resolveRect(item, theme, item.type || 'card', scene.duration || 20, renderDims());
             item.x = r.x; item.y = r.y;
             if (item.w === undefined) item.w = r.w; if (item.h === undefined) item.h = r.h;
           }
@@ -899,10 +931,16 @@
     const b = state.payload.brief || {};
     $('setTitle').value = b.title || ''; $('setLogline').value = b.logline || '';
     $('setLocale').value = b.locale || 'en'; $('setTheme').value = state.payload.theme || b.theme || 'midnight-glass';
+    const r = (state.payload.project && state.payload.project.render) || {};
+    const fmt = r.ratio || b.ratio || '16:9';
+    $('setFormat').value = Array.from($('setFormat').options).some((o) => o.value === fmt) ? fmt : '16:9';
+    $('setAudio').checked = r.audio !== false && b.audio !== false;
+    const snd = Object.assign({ music: true, sfx: true, ambience: true }, b.sound || {}, r.sound || {});
+    $('setMusic').checked = snd.music !== false; $('setSfx').checked = snd.sfx !== false; $('setAmbience').checked = snd.ambience !== false;
     $('setDuration').value = '';
   }
   $('saveSettingsBtn').onclick = async () => {
-    const edits = { title: $('setTitle').value.trim(), logline: $('setLogline').value.trim(), locale: $('setLocale').value, stylePack: $('setTheme').value };
+    const edits = { title: $('setTitle').value.trim(), logline: $('setLogline').value.trim(), locale: $('setLocale').value, stylePack: $('setTheme').value, format: $('setFormat').value, audio: $('setAudio').checked, sound: { enabled: $('setAudio').checked, music: $('setMusic').checked, sfx: $('setSfx').checked, ambience: $('setAmbience').checked } };
     if ($('setDuration').value.trim()) edits.duration = $('setDuration').value.trim();
     try {
       const res = await api('/api/confirm', { id: state.projectId, edits, auto: true });
@@ -928,7 +966,7 @@
       box.appendChild(el('div', 'hint', 'Film · ' + (o.film.locale || '') + ' · ' + (o.film.durationSec || '?') + 's'));
       const v = document.createElement('video'); v.controls = true; v.preload = 'metadata'; v.src = o.film.url + '?t=' + Date.now(); box.appendChild(v);
     }
-    if (!o.preview && !o.film) box.appendChild(el('div', 'hint', 'Use “Render preview” for a 20s clip or “Render full film” for the complete silent MP4.'));
+    if (!o.preview && !o.film) box.appendChild(el('div', 'hint', 'Use “Render preview” for a 20s clip or “Render full film” for the complete MP4 (with sound when enabled; no human voice).'));
   }
   function startJobPolling(jobId, label) {
     state.job = jobId;

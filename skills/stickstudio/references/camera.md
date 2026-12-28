@@ -5,7 +5,7 @@ StickStudio's camera transforms the **world layer** (backdrop, characters, props
 ## Shot presets
 | Preset | Framing | Notes |
 |---|---|---|
-| `wide` | Full 1920×1080 stage | Establishing shot / environment + both characters |
+| `wide` | Full stage (1920×1080 or 1080×1920) | Establishing shot / environment + both characters |
 | `medium` | Full figure with caption headroom | Head top high, feet above the caption band |
 | `mediumCloseUp` (`mcu`) | Waist-up | Clear face + hands; speech boxes can sit beside head |
 | `closeUp` (`close`) | Head and shoulders | Head ≈200 px wide; headroom for a speech box above |

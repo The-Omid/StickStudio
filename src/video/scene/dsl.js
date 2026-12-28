@@ -17,7 +17,7 @@ const BUBBLE_STYLES = new Set(['box', 'cloud', 'round', 'speech', 'thought', 'sh
 const IMAGE_EXT = /^[a-zA-Z0-9._\-/]+\.(png|jpe?g|webp|gif|bmp|svg)$/i;
 const SAFE_ASSET_PATH = /^[a-zA-Z0-9._\-/]+$/;
 const SAFE_FONT_NAME = /^[a-zA-Z0-9 _\.\-]{1,64}$/;
-const FORBIDDEN_KEYS = new Set(['music', 'sfx', 'voice', 'voiceover', 'voice_over', 'narration', 'tts', 'soundtrack', 'song', 'speech', 'lipSync', 'lip_sync', 'audioTrack', 'ambience', 'musicPrompt', 'voicePrompt', 'narrationScript']);
+const FORBIDDEN_KEYS = new Set(['voice', 'voiceover', 'voice_over', 'voiceTrack', 'narration', 'tts', 'speech', 'lipSync', 'lip_sync', 'voicePrompt', 'narrationScript', 'vocal', 'vocals', 'singing', 'humming', 'chatter', 'laughAudio', 'voiceSample', 'speechAudio']);
 const CODE_KEYS = new Set(['code', 'script', 'eval', 'js', 'javascript', 'python', 'shell', 'command', 'exec', 'imagePrompt', 'videoPrompt', 'generatedImage', 'videoClip', 'svgRaw', 'rawSvg']);
 
 function scanForbidden(value, path, errors, seen) {
@@ -28,20 +28,21 @@ function scanForbidden(value, path, errors, seen) {
     value.forEach((v, i) => scanForbidden(v, path + '[' + i + ']', errors, seen));
     return;
   }
+  const ROOT_LEGACY_AUDIO = new Set(['music', 'sfx', 'soundtrack', 'song', 'audioTrack', 'ambience']);
   for (const key of Object.keys(value)) {
     const lower = key.toLowerCase();
+    if (path === 'scene' && ROOT_LEGACY_AUDIO.has(key) && value[key] !== false && value[key] !== null && value[key] !== undefined) {
+      errors.push({ code: 'audio_shape_invalid', path: 'scene.' + key, message: 'scene audio must live under scene.audio: ' + key });
+    }
     if (FORBIDDEN_KEYS.has(key) || FORBIDDEN_KEYS.has(lower)) {
       if (value[key] !== false && value[key] !== null && value[key] !== undefined) {
-        errors.push({ code: 'forbidden_audio_field', path: path + '.' + key, message: 'audio/narration field is not allowed in a silent film: ' + key });
+        errors.push({ code: 'forbidden_voice_field', path: path + '.' + key, message: 'human voice/narration audio fields are not allowed: ' + key });
       }
     }
     if (CODE_KEYS.has(key) || CODE_KEYS.has(lower)) {
       if (value[key] !== null && value[key] !== undefined && value[key] !== '') {
         errors.push({ code: 'forbidden_code_field', path: path + '.' + key, message: 'executable/generated-media field is not allowed: ' + key });
       }
-    }
-    if (key === 'audio' && value[key] !== false) {
-      errors.push({ code: 'audio_not_allowed', path: path + '.audio', message: 'audio must be false' });
     }
     scanForbidden(value[key], path + '.' + key, errors, seen);
   }
@@ -84,6 +85,10 @@ function validateScene(scene, options) {
   if (!Array.isArray(scene.text)) push('text_missing', 'text array required', { sceneId: scene.id });
   if (!Array.isArray(scene.presentation)) push('presentation_missing', 'presentation array required', { sceneId: scene.id });
   errors.push(...scanAudioFields(scene));
+  if (scene.audio !== undefined && scene.audio !== null) {
+    const audioCheck = require('../audio/registry').normalizeAudioSpec(scene.audio, scene.duration);
+    if (!audioCheck.ok) for (const e of audioCheck.errors) errors.push({ code: e.code, message: e.message, path: e.path || ('scene.audio.' + (e.layer || '')) });
+  }
   if (!scene.actors || !scene.props || !scene.text || !scene.beats || !scene.presentation) return { ok: errors.length === 0, errors, warnings };
 
   const actorIds = new Set();

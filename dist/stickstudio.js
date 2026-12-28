@@ -1277,6 +1277,1765 @@
       module.exports = { isPrivateHost, validateRemoteUrl, sniffMime, sanitizeSvg, downloadBuffer, searchAssets, importAsset, MAX_BYTES, MIME_EXT };
     },
 
+    "src/video/attachments": function (module, exports, require) {
+      'use strict';
+
+      // Prop support (ground / shelf / wall / held) and hand attachment.
+      // One place resolves where props rest and how held props follow the hand and
+      // keep their grip/aim direction, so scenes cannot place objects in mid-air or
+      // leave held items behind when the arm moves.
+
+      const util = require('./util');
+      const GROUNDED_KINDS = new Set([
+        'tree', 'bench', 'lampPost', 'streetLamp', 'table', 'chair', 'sofa', 'couch', 'bed', 'desk', 'car', 'house', 'door',
+        'shoppingCart', 'cart', 'freezer', 'freezerDoor', 'checkoutCounter', 'shelf', 'tv', 'box', 'boxes', 'trafficLight',
+        'can', 'basket', 'calendar', 'slidingDoor', 'glassDoor', 'building', 'shopCounter', 'cart', 'roomDoor', 'shoppingBag',
+        'trashCan', 'fridge', 'container', 'crate'
+      ]);
+      const WALL_KINDS = new Set(['window', 'clock', 'photo', 'photos', 'whiteboard', 'calendar', 'tv', 'mirror', 'sign', 'painting']);
+      const FLYING_KINDS = new Set(['bird', 'birds', 'butterfly', 'cloud', 'balloon', 'plane', 'airplane', 'rocket', 'star', 'stars', 'sun', 'moon', 'raindrop', 'snowflake', 'leaf', 'leaves', 'spark', 'sparkle']);
+
+      function propDims(prop, def) {
+        const scale = prop && prop.scale !== undefined ? Number(prop.scale) || 1 : 1;
+        return {
+          w: Number((prop && prop.w) || (def && def.w) || 200) * scale,
+          h: Number((prop && prop.h) || (def && def.h) || 200) * scale,
+          scale
+        };
+      }
+
+      function shelfSlot(parent, parentDef, prop, def) {
+        const surf = parentDef && parentDef.surfaces;
+        if (!surf) return null;
+        const pd = propDims(parent, parentDef);
+        const id = propDims(prop, def);
+        const row = Math.max(0, Math.min((surf.rows || []).length - 1, Number(prop.row === undefined ? (prop.shelfRow === undefined ? 0 : prop.shelfRow) : prop.row)));
+        const col = Math.max(0, Math.min((surf.cols || 5) - 1, Number(prop.col === undefined ? (prop.shelfCol === undefined ? 0 : prop.shelfCol) : prop.col)));
+        const rowY = (surf.rows && surf.rows[row] !== undefined) ? surf.rows[row] : 0.24 + row * 0.2;
+        const colX = (surf.colStart === undefined ? 0.15 : surf.colStart) + col * (surf.colStep === undefined ? 0.17 : surf.colStep);
+        const boardTop = parent.y - pd.h / 2 + (rowY - (surf.boardHalf || 0)) * pd.h;
+        const x = parent.x - pd.w / 2 + colX * pd.w;
+        const y = boardTop - id.h / 2;
+        return { x, y, row, col, parentId: parent.id, support: 'shelf' };
+      }
+
+      function resolveSupports(scene, options) {
+        const opts = options || {};
+        const props = scene.props || [];
+        const byId = {};
+        for (const p of props) byId[p.id] = p;
+        const propsReg = require('./registry/props');
+        const fixes = [];
+        const groundY = (scene.stage && scene.stage.groundY) || opts.groundY || 760;
+        const contactTargets = new Set((scene.beats || []).filter((b) => b.kind === 'action' || b.kind === 'contact').map((b) => b.params && b.params.target).filter(Boolean));
+
+        // Pass 1: shelf / on-prop supports (parents first; supports can be nested one level)
+        for (const prop of props) {
+          const def = propsReg.get(prop.kind);
+          const supportSpec = prop.on !== undefined ? prop.on : (prop.support && typeof prop.support === 'object' ? prop.support : null);
+          let parentId = null;
+          if (typeof supportSpec === 'string') parentId = supportSpec;
+          else if (supportSpec && typeof supportSpec === 'object') parentId = supportSpec.prop || supportSpec.on || supportSpec.id;
+          if (prop.supportOn) parentId = prop.supportOn;
+          if (parentId && byId[parentId]) {
+            const parent = byId[parentId];
+            const parentDef = propsReg.get(parent.kind);
+            const slot = shelfSlot(parent, parentDef, prop, def);
+            if (slot) {
+              prop.x = slot.x; prop.y = slot.y;
+              prop.resolvedSupport = { type: 'shelf', on: parentId, row: slot.row, col: slot.col };
+              prop.allowOverlap = true;
+              continue;
+            }
+            const pd = propDims(parent, parentDef);
+            const id = propDims(prop, def);
+            const topY = parent.y - pd.h / 2;
+            prop.x = prop.x === undefined ? parent.x : prop.x;
+            prop.y = topY - id.h / 2;
+            prop.resolvedSupport = { type: 'top', on: parentId };
+            prop.allowOverlap = true;
+            continue;
+          }
+          if (typeof prop.support === 'string' && prop.support === 'ground') {
+            const id = propDims(prop, def);
+            prop.y = groundY - id.h / 2;
+            prop.resolvedSupport = { type: 'ground' };
+            continue;
+          }
+          if (prop.mount === 'ground') {
+            const id = propDims(prop, def);
+            prop.y = groundY - id.h / 2;
+            prop.resolvedSupport = { type: 'ground' };
+            continue;
+          }
+          // Safe automatic fix for explicitly grounded props (or autoGround).
+          const kindResolved = propsReg.resolveKind(prop.kind);
+          const isGrounded = GROUNDED_KINDS.has(prop.kind) || GROUNDED_KINDS.has(kindResolved);
+          if ((prop.autoGround || prop.grounded === true) && isGrounded && !prop.heldBy && !prop.held) {
+            const id = propDims(prop, def);
+            prop.y = groundY - id.h / 2;
+            prop.resolvedSupport = { type: 'ground' };
+            fixes.push({ code: 'prop_grounded', propId: prop.id, kind: prop.kind, y: Math.round(prop.y) });
+          } else if (isGrounded && !prop.ui && !prop.overlay && !prop.background && !prop.environment && !prop.heldBy && !prop.held && prop.mount !== 'wall' && !prop.allowFloat && !prop.floating) {
+            const id = propDims(prop, def);
+            const bottom = prop.y + id.h / 2;
+            if (Math.abs(bottom - groundY) <= 4) prop.resolvedSupport = { type: 'ground' };
+            else if (contactTargets && contactTargets.has(prop.id)) prop.resolvedSupport = { type: 'interaction' };
+          } else if (prop.mount === 'wall' || WALL_KINDS.has(prop.kind) || WALL_KINDS.has(kindResolved)) {
+            prop.resolvedSupport = prop.resolvedSupport || { type: 'wall' };
+          } else if (FLYING_KINDS.has(prop.kind) || FLYING_KINDS.has(kindResolved) || prop.airborne) {
+            prop.resolvedSupport = prop.resolvedSupport || { type: 'air' };
+          } else if (prop.ui || prop.overlay) {
+            prop.resolvedSupport = prop.resolvedSupport || { type: 'ui' };
+          } else if (prop.background || prop.environment) {
+            prop.resolvedSupport = prop.resolvedSupport || { type: 'background' };
+          } else if (prop.heldBy || prop.held) {
+            prop.resolvedSupport = prop.resolvedSupport || { type: 'held' };
+            prop.allowOverlap = true;
+          }
+        }
+        return { scene, fixes };
+      }
+
+      function isHeldAt(prop, t) {
+        if (!prop || !(prop.heldBy || prop.held)) return false;
+        const holder = prop.heldBy || (prop.held && prop.held.actor);
+        if (!holder) return false;
+        const from = prop.heldFrom === undefined ? (prop.held && prop.held.from) : prop.heldFrom;
+        const to = prop.heldTo === undefined ? (prop.held && prop.held.to) : prop.heldTo;
+        if (from !== undefined && t < from) return false;
+        if (to !== undefined && t > to) return false;
+        return true;
+      }
+
+      function holderId(prop) {
+        return prop.heldBy || (prop.held && prop.held.actor) || null;
+      }
+
+      // Transform a held prop so its grip point sits in the actor's hand and its
+      // natural forward vector follows the aim direction (or stays upright for
+      // screens/phones/bags). Returns {x,y,rotate,visible}.
+      function heldPropTransform(prop, actorState, def, t) {
+        if (!actorState || !actorState.solved) return null;
+        const joints = actorState.solved.joints;
+        const handKey = prop.holdHand || (prop.held && prop.held.hand) || 'handF';
+        const elbowKey = handKey === 'handB' ? 'elbowB' : 'elbowF';
+        const hand = joints[handKey] || joints.handF;
+        const elbow = joints[elbowKey] || joints.elbowF;
+        if (!hand) return null;
+        const dims = propDims(prop, def);
+        const w = dims.w, h = dims.h;
+        const grip = prop.grip || def.grip || [0.5, 0.5];
+        const facing = actorState.facing || 1;
+        const upright = prop.holdUpright === true || (def.holdUpright === true && prop.holdUpright !== false);
+        let angle = 0;
+        if (upright) {
+          const baseTilt = (prop.holdTilt !== undefined ? prop.holdTilt : (def.holdTilt !== undefined ? def.holdTilt : -0.06)) * facing;
+          // gentle carry sway follows arm motion
+          const armAng = Math.atan2(hand.y - elbow.y, hand.x - elbow.x);
+          angle = baseTilt + Math.sin((t || 0) * 1.7 + (actorState.seed || 0)) * 0.015 + (armAng - (facing > 0 ? 0 : Math.PI)) * 0.08;
+        } else {
+          let aim = { x: hand.x - elbow.x, y: hand.y - elbow.y };
+          if (actorState.handTarget && actorState.handTarget.x !== undefined) {
+            const dx = actorState.handTarget.x - hand.x, dy = actorState.handTarget.y - hand.y;
+            if (Math.hypot(dx, dy) > 8) aim = { x: dx, y: dy };
+          }
+          if (Math.hypot(aim.x, aim.y) < 4) aim = { x: facing, y: 0 };
+          // Optional explicit aim preference: facing horizontal (flashlight/remote aimed forward)
+          const mode = prop.aim || def.aim;
+          if (mode === 'facing') aim = { x: facing, y: 0 };
+          const fwd = prop.forward || def.forward || [0, -1];
+          const fwdAng = Math.atan2(fwd[1], fwd[0]);
+          angle = Math.atan2(aim.y, aim.x) - fwdAng;
+        }
+        if (prop.holdRotate !== undefined) angle += Number(prop.holdRotate) * Math.PI / 180;
+        const lx = (grip[0] - 0.5) * w, ly = (grip[1] - 0.5) * h;
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        const rx = lx * cos - ly * sin, ry = lx * sin + ly * cos;
+        const off = prop.holdOffset || (prop.held && prop.held.offset) || [0, 0];
+        return {
+          x: hand.x - rx + (Number(off[0]) || 0),
+          y: hand.y - ry + (Number(off[1]) || 0),
+          rotate: angle * 180 / Math.PI,
+          visible: true
+        };
+      }
+
+      function supportIssue(prop, def, groundY, tol) {
+        if (!prop) return null;
+        if (prop.background || prop.environment || prop.ui || prop.overlay || prop.allowFloat || prop.floating || prop.mount === 'wall') return null;
+        if (prop.heldBy || prop.held) return null;
+        if (prop.resolvedSupport && (prop.resolvedSupport.type === 'interaction' || prop.resolvedSupport.type === 'air')) return null;
+        if (prop.resolvedSupport) {
+          if (prop.resolvedSupport.type === 'ground') {
+            const dims = propDims(prop, def);
+            const bottom = prop.y + dims.h / 2;
+            if (bottom < groundY - (tol || 70)) return { code: 'floating_prop', message: 'grounded prop is above the floor', bottom: Math.round(bottom), groundY: Math.round(groundY) };
+          }
+          return null;
+        }
+        const dims = propDims(prop, def);
+        const bottom = prop.y + dims.h / 2;
+        if (bottom < groundY - (tol || 70)) return { code: 'unsupported_prop', message: 'prop is not resting on the ground, a shelf, a wall or a hand', bottom: Math.round(bottom), groundY: Math.round(groundY) };
+        return null;
+      }
+
+      module.exports = { resolveSupports, isHeldAt, holderId, heldPropTransform, propDims, supportIssue, GROUNDED_KINDS, WALL_KINDS };
+    },
+
+    "src/video/audio/mix": function (module, exports, require) {
+      'use strict';
+
+      const fs = require('fs');
+      const path = require('path');
+      const os = require('os');
+      const synth = require('./synth');
+      const ffmpeg = require('../render/ffmpeg');
+
+      const TARGET_LUFS = -14;
+      const TARGET_TP = -1.0;
+
+      function parseLoudnormJson(stderr) {
+        const text = String(stderr || '');
+        const start = text.lastIndexOf('{');
+        if (start === -1) return null;
+        // find matching close brace from the last JSON block
+        let depth = 0;
+        for (let i = start; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) {
+              try { return JSON.parse(text.slice(start, i + 1)); } catch (e) { return null; }
+            }
+          }
+        }
+        return null;
+      }
+
+      function parseEbur128(stderr) {
+        const text = String(stderr || '');
+        const cap = (re) => { const m = text.match(re); return m ? Number(m[1]) : null; };
+        const integrated = cap(/Integrated loudness:\s*\n\s*I:\s*(-?[\d.]+)\s*LUFS/);
+        const truePeak = cap(/True peak:\s*\n\s*Peak:\s*(-?[\d.]+)\s*dBFS/);
+        const lra = cap(/Loudness range:\s*\n\s*LRA:\s*(-?[\d.]+)\s*LU/);
+        return { integratedLufs: integrated, truePeakDbfs: truePeak, lra };
+      }
+
+      async function measureLoudness(file) {
+        const bin = ffmpeg.binary('ffmpeg', 'FFMPEG');
+        const args = ['-hide_banner', '-nostats', '-i', file, '-filter_complex', 'ebur128=peak=true', '-f', 'null', '-'];
+        try {
+          const res = await ffmpeg.run(bin, args);
+          return parseEbur128(res.stderr);
+        } catch (error) {
+          // ffmpeg writes measurements to stderr even if exit is non-zero; try to parse
+          const parsed = parseEbur128(error.stderr || String(error.message || ''));
+          return parsed.integratedLufs === null ? { integratedLufs: null, truePeakDbfs: null, lra: null, error: String(error.message || error).slice(0, 200) } : parsed;
+        }
+      }
+
+      function normalizeShort(mixed, targetLufs, targetPeak) {
+        // For very short previews loudnorm is unreliable; apply clean RMS gain and a
+        // smooth envelope limiter (no waveshaping) to stay under the true-peak cap.
+        const n = mixed.frameCount;
+        const measure = () => {
+          let sum = 0, peak = 0;
+          for (let i = 0; i < n; i++) {
+            const l = mixed.L[i], r = mixed.R[i];
+            sum += l * l + r * r;
+            const p = Math.max(Math.abs(l), Math.abs(r));
+            if (p > peak) peak = p;
+          }
+          return { rms: Math.sqrt(sum / Math.max(1, n * 2)), peak };
+        };
+        const targetRms = 0.105;
+        const ceiling = Math.pow(10, (targetPeak - 1.2) / 20);
+        let m = measure();
+        if (m.rms > 1e-7) {
+          let g = targetRms / m.rms;
+          for (let i = 0; i < n; i++) { mixed.L[i] *= g; mixed.R[i] *= g; }
+          for (let pass = 0; pass < 3; pass++) {
+            let genv = 1;
+            const att = 1 - Math.exp(-1 / (0.0018 * 48000));
+            const rel = 1 - Math.exp(-1 / (0.11 * 48000));
+            let over = false;
+            for (let i = 0; i < n; i++) {
+              const l = mixed.L[i], r = mixed.R[i];
+              const peak = Math.max(Math.abs(l), Math.abs(r));
+              const needed = peak > ceiling ? ceiling / peak : 1;
+              genv += (needed < genv ? att : rel) * (needed - genv);
+              if (genv < 0.9999) { mixed.L[i] = l * genv; mixed.R[i] = r * genv; over = true; }
+            }
+            if (!over) break;
+            m = measure();
+            if (m.rms > 0) {
+              const g2 = targetRms / m.rms;
+              for (let i = 0; i < n; i++) { mixed.L[i] *= g2; mixed.R[i] *= g2; }
+            }
+          }
+        }
+        return mixed;
+      }
+
+      /**
+       * Render the audio plan to a loudness-normalised 48 kHz stereo 16-bit WAV.
+       * @returns {{wavPath:string, measure:object, rawPath:string}}
+       */
+      async function buildAudioTrack(plan, options) {
+        const opts = options || {};
+        const workDir = opts.workDir || fs.mkdtempSync(path.join(os.tmpdir(), 'stickstudio-audio-'));
+        fs.mkdirSync(workDir, { recursive: true });
+        const duration = Math.max(0.2, Number(plan.durationSec) || 1);
+        const targetLufs = opts.targetLufs === undefined ? TARGET_LUFS : Number(opts.targetLufs);
+        const targetTp = opts.truePeak === undefined ? TARGET_TP : Number(opts.truePeak);
+        const rawPath = opts.rawPath || path.join(workDir, 'mix-raw.wav');
+        const wavPath = opts.wavPath || path.join(workDir, 'mix-final.wav');
+        const mixed = synth.mixPlan(Object.assign({}, plan, { durationSec: duration }));
+        // Exact length: duration * sampleRate frames.
+        const exactFrames = Math.round(duration * synth.SR);
+        if (mixed.frameCount !== exactFrames) {
+          const adjust = (arr) => {
+            const out = new Float32Array(exactFrames);
+            out.set(arr.subarray(0, Math.min(arr.length, exactFrames)));
+            return out;
+          };
+          mixed.L = adjust(mixed.L); mixed.R = adjust(mixed.R); mixed.frameCount = exactFrames;
+        }
+        // avoid click at the very end unless the final cue is a deliberate hit
+        const tail = Math.min(exactFrames, Math.round(0.02 * synth.SR));
+        for (let i = 0; i < tail; i++) {
+          const k = i / Math.max(1, tail);
+          mixed.L[exactFrames - 1 - i] *= k;
+          mixed.R[exactFrames - 1 - i] *= k;
+        }
+        synth.writeWav(rawPath, mixed);
+        let measure;
+        if (duration < 2.2) {
+          const norm = normalizeShort(mixed, targetLufs, targetTp);
+          synth.writeWav(wavPath, norm);
+          measure = await measureLoudness(wavPath);
+        } else {
+          const bin = ffmpeg.binary('ffmpeg', 'FFMPEG');
+          // Pass 1: measure
+          let stats = null;
+          try {
+            const pass1 = await ffmpeg.run(bin, ['-hide_banner', '-nostats', '-i', rawPath, '-af', 'loudnorm=I=' + targetLufs + ':TP=' + (targetTp - 0.3) + ':LRA=11:print_format=json', '-f', 'null', '-']);
+            stats = parseLoudnormJson(pass1.stderr);
+          } catch (error) {
+            stats = parseLoudnormJson(error.stderr || String(error.message || ''));
+          }
+          let normalized = false;
+          if (stats && Number.isFinite(stats.input_i) && Number.isFinite(stats.input_tp)) {
+            const filter = 'loudnorm=I=' + targetLufs + ':TP=' + (targetTp - 0.3) + ':LRA=11' +
+              ':measured_I=' + stats.input_i + ':measured_TP=' + stats.input_tp + ':measured_LRA=' + stats.input_lra +
+              ':measured_thresh=' + stats.input_thresh + ':offset=' + stats.target_offset + ':linear=true';
+            try {
+              await ffmpeg.run(bin, ['-hide_banner', '-loglevel', 'error', '-i', rawPath, '-af', filter, '-ar', String(synth.SR), '-ac', '2', '-c:a', 'pcm_s16le', '-t', String(duration), '-y', wavPath]);
+              normalized = true;
+            } catch (error) { normalized = false; }
+          }
+          if (!normalized) {
+            try {
+              await ffmpeg.run(bin, ['-hide_banner', '-loglevel', 'error', '-i', rawPath, '-af', 'loudnorm=I=' + targetLufs + ':TP=' + (targetTp - 0.3) + ':LRA=11', '-ar', String(synth.SR), '-ac', '2', '-c:a', 'pcm_s16le', '-t', String(duration), '-y', wavPath]);
+            } catch (error) {
+              const norm = normalizeShort(mixed, targetLufs, targetTp);
+              synth.writeWav(wavPath, norm);
+            }
+          }
+          measure = await measureLoudness(wavPath);
+          // If true peak still exceeds target, apply one corrective gain pass.
+          if (measure && measure.truePeakDbfs !== null && measure.truePeakDbfs > targetTp - 0.05) {
+            const trimDb = Math.min(0, (targetTp - 0.15) - measure.truePeakDbfs);
+            try {
+              await ffmpeg.run(bin, ['-hide_banner', '-loglevel', 'error', '-i', wavPath, '-af', 'volume=' + trimDb + 'dB', '-ar', String(synth.SR), '-ac', '2', '-c:a', 'pcm_s16le', '-t', String(duration), '-y', wavPath + '.trim.wav']);
+              fs.renameSync(wavPath + '.trim.wav', wavPath);
+              measure = await measureLoudness(wavPath);
+            } catch (error) { /* keep previous */ }
+          }
+        }
+        const out = Object.assign({}, measure || {});
+        out.rawPath = rawPath;
+        out.wavPath = wavPath;
+        out.durationSec = duration;
+        out.targetLufs = targetLufs;
+        out.targetTruePeak = targetTp;
+        out.bytes = fs.existsSync(wavPath) ? fs.statSync(wavPath).size : 0;
+        return out;
+      }
+
+      async function muxAudio(videoPath, wavPath, outPath) {
+        const bin = ffmpeg.binary('ffmpeg', 'FFMPEG');
+        const tmp = outPath + '.mux-' + process.pid + '-' + Date.now() + '.mp4';
+        const args = [
+          '-hide_banner', '-loglevel', 'error',
+          '-i', videoPath, '-i', wavPath,
+          '-map', '0:v:0', '-map', '1:a:0',
+          '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', String(synth.SR), '-ac', '2',
+          '-movflags', '+faststart', '-shortest', '-y', tmp
+        ];
+        try {
+          await ffmpeg.run(bin, args);
+          return tmp;
+        } catch (error) {
+          try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch (e) { /* ignore */ }
+          throw error;
+        }
+      }
+
+      module.exports = { buildAudioTrack, muxAudio, measureLoudness, parseEbur128, normalizeShort, TARGET_LUFS, TARGET_TP };
+    },
+
+    "src/video/audio/plan": function (module, exports, require) {
+      'use strict';
+
+      const registry = require('./registry');
+      const locations = require('../locations');
+
+      const AMBIENCE_BY_SETTING = {
+        park: 'wind', beach: 'waves', forest: 'wind', mountain: 'wind', street: 'city', city: 'city',
+        office: 'room', cafe: 'room', home: 'room', bedroom: 'room', classroom: 'room', library: 'room',
+        kitchen: 'room', hospital: 'room', transit: 'city', gym: 'room', studio: 'room', room: 'room',
+        supermarket: 'supermarket', freezer: 'freezer', space: 'horrorDrone', stage: 'room', void: 'room'
+      };
+
+      function moodMusic(mood, setting, theme) {
+        const m = String(mood || '').toLowerCase();
+        if (/horror|dread|terrifying/.test(m)) return 'horror';
+        if (/tense|tension|scared|fear|anxious|suspense|thriller|panic/.test(m)) return 'tension';
+        if (/mystery|mysterious|suspicious|curious|puzzle/.test(m)) return 'mystery';
+        if (/eerie|uncanny|strange/.test(m)) return 'eerie';
+        if (/funny|comic|playful|silly/.test(m)) return 'funny';
+        if (/happy|hopeful|joy|upbeat|relieved|proud|celebrat|excited/.test(m)) return 'upbeat';
+        if (/sad|grief|melancholy|lonely|tragic/.test(m)) return 'sad';
+        if (/chase|action|urgent|fast/.test(m)) return 'chase';
+        if (/epic|heroic|dramatic/.test(m)) return 'epic';
+        if (/triumph|resolution|victory/.test(m)) return 'triumph';
+        if (String(setting) === 'space') return 'eerie';
+        void theme;
+        return 'calm';
+      }
+
+      function stepCuesForAction(action, params, at, dur) {
+        const out = [];
+        const p = params || {};
+        const push = (name, t, gain, extra) => out.push(Object.assign({ name, at: Math.round(t * 1000) / 1000, dur: undefined, gain: gain === undefined ? 0.55 : gain }, extra || {}));
+        if (action === 'enter' || action === 'walkTo' || action === 'sneakTo' || action === 'exit' || action === 'stepBack') {
+          const count = Math.max(1, Math.min(5, Math.round(dur / 0.38)));
+          const gain = action === 'sneakTo' ? 0.22 : 0.42;
+          for (let i = 0; i < count; i++) push('footstep', at + (i / count) * dur + 0.05, gain, { variation: i + 1 });
+        } else if (action === 'runTo') {
+          const count = Math.max(2, Math.min(7, Math.round(dur / 0.24)));
+          for (let i = 0; i < count; i++) push('footstep', at + (i / count) * dur + 0.04, 0.5, { variation: i + 3, pitch: 1.12 });
+        } else if (action === 'jump') push('whoosh', at, 0.45, { params: { dur: 0.35 } });
+        else if (action === 'land' || action === 'fall') push('thud', at + Math.max(0, dur - 0.12), 0.5);
+        else if (action === 'open') push('doorOpen', at, 0.5, { params: { dur: Math.min(0.7, dur + 0.2) } });
+        else if (action === 'close') push('doorClose', at, 0.55);
+        else if (action === 'press') push('click', at + dur * 0.35, 0.6);
+        else if (action === 'grab' || action === 'place') push('thud', at + dur * 0.5, 0.32);
+        else if (action === 'pull' || action === 'push') push('whoosh', at, 0.25, { params: { dur: 0.35 } });
+        return out;
+      }
+
+      function autoSceneAudio(compiled, scene) {
+        const duration = compiled.duration || scene.duration || 8;
+        const setting = locations.normalizeLocation(compiled.setting || scene.setting || 'stage');
+        const amb = [];
+        const night = compiled.timeOfDay === 'night';
+        if (compiled.weather === 'rain') amb.push({ name: 'rain', at: 0, dur: duration, gain: 0.75, fadeIn: 0.4, fadeOut: 0.5 });
+        const ambType = AMBIENCE_BY_SETTING[setting] || 'room';
+        if (ambType && ambType !== 'silence') {
+          const nType = night && (ambType === 'wind' || ambType === 'city') ? 'night' : ambType;
+          amb.push({ name: nType, at: 0, dur: duration, gain: 0.62, fadeIn: 0.45, fadeOut: 0.55 });
+        }
+        const mood = scene.mood || compiled.mood || 'calm';
+        const musicName = moodMusic(mood, setting, null);
+        const music = musicName === 'silence' ? [] : [{ name: musicName, at: 0, dur: duration, gain: 0.55, fadeIn: 0.35, fadeOut: 0.5, params: { intensity: /tense|horror|chase|epic/.test(String(mood)) ? 1.12 : 0.95 } }];
+        const sfx = [];
+        const seenActions = new Set();
+        for (const actor of compiled.actors || []) {
+          for (const a of actor.actions || []) {
+            const key = a.at + '|' + a.action + '|' + Math.round((a.params && a.params.x) || 0);
+            if (seenActions.has(key)) continue;
+            seenActions.add(key);
+            sfx.push(...stepCuesForAction(a.action, a.params, a.at, a.dur || 0.8));
+          }
+        }
+        for (const prop of compiled.props || []) {
+          const kind = String(prop.kind || '');
+          for (const a of prop.actions || []) {
+            if (kind === 'phone' && (a.action === 'pulse' || a.action === 'highlight' || a.action === 'show')) sfx.push({ name: 'phoneBuzz', at: a.at, gain: 0.45 });
+            else if (a.action === 'pulse' && /door|freezer|glass|knock/i.test(kind)) sfx.push({ name: 'glassKnock', at: a.at, gain: 0.45 });
+            else if (a.action === 'open' && /door|freezer/i.test(kind)) sfx.push({ name: 'doorOpen', at: a.at, gain: 0.45 });
+            else if (a.action === 'close' && /door|freezer/i.test(kind)) sfx.push({ name: 'doorClose', at: a.at, gain: 0.5 });
+          }
+        }
+        return { enabled: true, music, ambience: amb, sfx };
+      }
+
+      function cueKey(c) { return [c.layer, c.name, c.sceneIndex, c.at, c.dur, c.gain, JSON.stringify(c.params || {})].join('|'); }
+
+      function buildAudioPlan(compiledScenes, options) {
+        const opts = options || {};
+        const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75 }, opts.sound || {});
+        const enabled = opts.enabled !== false && sound.enabled !== false && sound.music !== false || (opts.enabled !== false && sound.enabled !== false && (sound.sfx || sound.ambience));
+        const totalFull = (compiledScenes || []).reduce((n, c) => n + (c.duration || 0), 0);
+        const previewSeconds = opts.previewSeconds ? Math.max(0.2, Number(opts.previewSeconds)) : null;
+        const total = previewSeconds ? Math.min(previewSeconds, totalFull) : totalFull;
+        const plan = { enabled: enabled !== false && total > 0, durationSec: total, cues: [], layers: sound, fullDurationSec: totalFull };
+        if (!plan.enabled) return plan;
+        let offset = 0;
+        const autoMusicMerge = [];
+        let globalIndex = 0;
+        for (let si = 0; si < (compiledScenes || []).length; si++) {
+          const compiled = compiledScenes[si];
+          const dur = compiled.duration || 0;
+          if (offset >= total - 0.001 && !previewSeconds) { offset += dur; continue; }
+          let spec = compiled.audio;
+          let auto = false;
+          if (spec === undefined || spec === null) { auto = true; spec = autoSceneAudio(compiled, compiled); }
+          else if (spec.auto === true) {
+            const generated = autoSceneAudio(compiled, compiled);
+            spec = { enabled: spec.enabled !== false, music: spec.music || generated.music, ambience: spec.ambience || generated.ambience, sfx: spec.sfx || generated.sfx };
+          }
+          const check = registry.normalizeAudioSpec(spec, dur);
+          if (!check.ok) {
+            // Invalid audio should be caught by validation; fall back to auto so renders stay safe.
+            auto = true;
+            spec = autoSceneAudio(compiled, compiled);
+          }
+          const normalized = registry.normalizeAudioSpec(spec, dur).audio;
+          if (!normalized || normalized.enabled === false) { offset += dur; continue; }
+          for (const layer of ['music', 'ambience', 'sfx']) {
+            if (sound[layer] === false) continue;
+            const layerVol = layer === 'music' ? sound.musicVolume : layer === 'sfx' ? sound.sfxVolume : sound.ambienceVolume;
+            const volume = layerVol === undefined ? 1 : Number(layerVol);
+            const cues = normalized[layer] || [];
+            for (let ci = 0; ci < cues.length; ci++) {
+              const cue = cues[ci];
+              const absAt = offset + cue.at;
+              if (absAt >= total - 0.001) continue;
+              let useDur = cue.dur;
+              if (layer !== 'sfx') useDur = Math.min(useDur, Math.max(0.05, dur - cue.at));
+              useDur = Math.min(useDur, Math.max(0.05, total - absAt));
+              const item = {
+                layer, name: cue.name, at: Math.round(absAt * 1000) / 1000, dur: Math.round(useDur * 1000) / 1000,
+                gain: Math.round(((cue.gain === undefined ? 1 : cue.gain) * (cue.volume === undefined ? 1 : cue.volume) * volume) * 1000) / 1000,
+                fadeIn: cue.fadeIn === undefined ? (layer === 'sfx' ? 0 : 0.35) : cue.fadeIn,
+                fadeOut: cue.fadeOut === undefined ? (layer === 'sfx' ? 0 : 0.5) : cue.fadeOut,
+                params: cue.params || {}, sceneIndex: si, index: ci
+              };
+              if (cue.pan !== undefined) item.pan = cue.pan;
+              if (cue.pitch !== undefined) item.pitch = cue.pitch;
+              if (cue.intensity !== undefined) item.intensity = cue.intensity;
+              if (cue.variation !== undefined) item.pan = Math.sin((si * 7 + ci * 3 + cue.variation) * 1.7) * 0.25;
+              if (auto && layer === 'music') {
+                const prev = autoMusicMerge[autoMusicMerge.length - 1];
+                if (prev && prev.name === item.name && Math.abs((prev.at + prev.dur) - item.at) < 0.06 && prev.sceneIndex === si - 1 && !previewSeconds) {
+                  prev.dur = Math.round((item.at + item.dur - prev.at) * 1000) / 1000;
+                  prev.sceneIndex = si;
+                  prev.fadeOut = item.fadeOut;
+                  continue;
+                }
+              }
+              plan.cues.push(item);
+              if (auto && layer === 'music') autoMusicMerge.push(item);
+              globalIndex++;
+            }
+          }
+          offset += dur;
+        }
+        // Optional explicit global cues (absolute time), e.g. script.audio.
+        const globals = opts.globalAudio;
+        if (globals && typeof globals === 'object' && globals.enabled !== false) {
+          for (const layer of ['music', 'ambience', 'sfx']) {
+            if (sound[layer] === false) continue;
+            let list = globals[layer];
+            if (!list) continue;
+            if (!Array.isArray(list)) list = [list];
+            for (const entry of list) {
+              const cue = typeof entry === 'string' ? { name: entry } : Object.assign({}, entry || {});
+              const check = registry.validateCueName(layer, cue.name || cue.type);
+              if (!check.ok) continue;
+              const at = Number(cue.at) || 0;
+              if (at >= total - 0.001) continue;
+              const durRaw = cue.dur === undefined ? (layer === 'sfx' ? (registry.SFX[check.name].dur || 0.6) : total - at) : Number(cue.dur);
+              const dur2 = Math.min(durRaw, Math.max(0.05, total - at));
+              const layerVol = layer === 'music' ? sound.musicVolume : layer === 'sfx' ? sound.sfxVolume : sound.ambienceVolume;
+              plan.cues.push({
+                layer, name: check.name, at, dur: Math.round(dur2 * 1000) / 1000,
+                gain: Math.round((cue.gain === undefined ? 1 : Number(cue.gain)) * (layerVol === undefined ? 1 : Number(layerVol)) * 1000) / 1000,
+                fadeIn: cue.fadeIn === undefined ? (layer === 'sfx' ? 0 : 0.35) : Number(cue.fadeIn),
+                fadeOut: cue.fadeOut === undefined ? (layer === 'sfx' ? 0 : 0.5) : Number(cue.fadeOut),
+                params: cue.params || {}, sceneIndex: -1, index: globalIndex++, global: true
+              });
+            }
+          }
+        }
+        plan.cues.sort((a, b) => a.at - b.at);
+        plan.summary = {
+          total: plan.cues.length,
+          music: plan.cues.filter((c) => c.layer === 'music').length,
+          sfx: plan.cues.filter((c) => c.layer === 'sfx').length,
+          ambience: plan.cues.filter((c) => c.layer === 'ambience').length
+        };
+        return plan;
+      }
+
+      module.exports = { buildAudioPlan, autoSceneAudio, moodMusic, AMBIENCE_BY_SETTING, stepCuesForAction };
+    },
+
+    "src/video/audio/registry": function (module, exports, require) {
+      'use strict';
+
+      // Sound vocabulary shared by the DSL, composer, planner, studio and renderer.
+      // All sounds are synthesized offline by src/video/audio/synth.js (no samples,
+      // no network, no human voice; instrumental music and physical effects only).
+
+      const SFX = {
+        impact: { desc: 'Short low sudden impact hit', dur: 0.5 },
+        thud: { desc: 'Soft body/object thud', dur: 0.35 },
+        whoosh: { desc: 'Fast air whoosh', dur: 0.55 },
+        doorSlam: { desc: 'Heavy automatic door slam', dur: 0.6 },
+        doorOpen: { desc: 'Door click and light creak', dur: 0.7 },
+        doorClose: { desc: 'Door closing thump and latch', dur: 0.5 },
+        doorCreak: { desc: 'Slow creaking hinge', dur: 1.1 },
+        doorHandle: { desc: 'Metal handle rattle and turn', dur: 0.45 },
+        knock: { desc: 'Single wooden knock', dur: 0.24 },
+        knockThree: { desc: 'Three heavy knocks', dur: 0.95 },
+        knockSlow: { desc: 'Three slow heavy knocks', dur: 1.6 },
+        glassKnock: { desc: 'Knock on glass', dur: 0.35 },
+        glassKnockThree: { desc: 'Three glass knocks from inside', dur: 1.15 },
+        glassPressure: { desc: 'Hand pressing on frosted glass, low stress groan', dur: 0.9 },
+        glassCrack: { desc: 'Sharp glass stress crackle', dur: 0.5 },
+        canDrop: { desc: 'Metal can dropped on floor', dur: 0.3 },
+        canRoll: { desc: 'Metal can rolling and wobbling on floor', dur: 1.6 },
+        cartRoll: { desc: 'Metal shopping cart rolling and squeaking', dur: 1.8 },
+        boxDrop: { desc: 'Cardboard box dropped and shoved', dur: 0.55 },
+        boxStack: { desc: 'Boxes stacked with soft thumps', dur: 0.9 },
+        phoneBuzz: { desc: 'Phone vibrating on a surface', dur: 0.75 },
+        notification: { desc: 'Instrumental two-tone message chime', dur: 0.6 },
+        click: { desc: 'Small button/remote click', dur: 0.1 },
+        buttonPress: { desc: 'Confident button press', dur: 0.14 },
+        heartbeat: { desc: 'Two-beat heartbeat', dur: 0.95 },
+        heartbeatSlow: { desc: 'Slow single double-beat heartbeat', dur: 1.35 },
+        powerDown: { desc: 'Electrical power winding down', dur: 1.2 },
+        electricFlicker: { desc: 'Lights buzzing and crackling', dur: 0.7 },
+        tvStatic: { desc: 'TV losing signal static burst', dur: 0.8 },
+        calendarFlip: { desc: 'Paper calendar pages flipping', dur: 0.42 },
+        calendarFlipFast: { desc: 'Several pages flipping quickly', dur: 0.9 },
+        footstep: { desc: 'Single footstep', dur: 0.22 },
+        footsteps: { desc: 'Several footsteps', dur: 1.5 },
+        slowSteps: { desc: 'Slow creeping footsteps', dur: 2.0 },
+        rise: { desc: 'Suspense riser', dur: 1.5 },
+        scarySting: { desc: 'Horror sting cluster with low boom', dur: 1.4 },
+        bassDrop: { desc: 'Deep bass impact drop', dur: 1.1 },
+        hit: { desc: 'Dramatic short hit', dur: 0.8 },
+        finalHit: { desc: 'Big final horror hit and sudden cut', dur: 1.2 },
+        monsterRumble: { desc: 'Low non-vocal monster rumble from behind frosted glass', dur: 1.4 },
+        tinFall: { desc: 'Metal tins clattering', dur: 0.75 },
+        batPickup: { desc: 'Metal bat grabbed and scraped', dur: 0.5 },
+        shadowReveal: { desc: 'Dark drone swell as a shadow appears', dur: 1.6 },
+        lightBeam: { desc: 'Strange sky light shimmer', dur: 1.8 },
+        zip: { desc: 'Quick zipper/plastic rustle', dur: 0.35 },
+        switchFlick: { desc: 'Wall light switch flick', dur: 0.14 },
+        carDoor: { desc: 'Car door shut', dur: 0.5 },
+        engineStart: { desc: 'Engine blip and idle', dur: 1.0 },
+        shopping: { desc: 'Items placed into a basket', dur: 0.65 },
+        phoneError: { desc: 'Phone call failed: short disconnected beeps', dur: 1.0 },
+        clothRustle: { desc: 'Soft cloth or bag rustle', dur: 0.4 },
+        shelfCreak: { desc: 'Light shelf or wooden creak', dur: 0.5 },
+        clockTick: { desc: 'Quiet room clock tick', dur: 0.09 },
+        carCreak: { desc: 'Car suspension creak and settle', dur: 0.45 },
+        softTap: { desc: 'Soft distant tap', dur: 0.18 }
+      };
+
+      const ALIASES = {
+        slam: 'doorSlam', door: 'doorOpen', creak: 'doorCreak', knock3: 'knockThree', glass: 'glassKnock',
+        can: 'canDrop', cart: 'cartRoll', boxes: 'boxDrop', buzz: 'phoneBuzz', chime: 'notification', msg: 'notification',
+        power: 'powerDown', flicker: 'electricFlicker', calendar: 'calendarFlip', steps: 'footsteps', riser: 'rise',
+        sting: 'scarySting', boom: 'bassDrop', rumble: 'monsterRumble', growl: 'monsterRumble', zombie: 'monsterRumble',
+        bat: 'batPickup', reveal: 'shadowReveal', beam: 'lightBeam', switch: 'switchFlick', trash: 'tinFall', thump: 'thud',
+        scare: 'scarySting', endHit: 'finalHit', noService: 'phoneError', disconnected: 'phoneError', bagRustle: 'clothRustle', rustle: 'clothRustle', creak: 'doorCreak', tick: 'clockTick'
+      };
+
+      const MUSIC = {
+        tension: { bpm: 104, key: 'A', mode: 'minor', mood: 'tense pulsing' },
+        horror: { bpm: 82, key: 'D', mode: 'phrygian', mood: 'dark dread' },
+        suspense: { bpm: 94, key: 'A', mode: 'minor', mood: 'restrained suspense' },
+        mystery: { bpm: 88, key: 'E', mode: 'minor', mood: 'curious mystery' },
+        eerie: { bpm: 74, key: 'C', mode: 'minor', mood: 'eerie ambient dread' },
+        upbeat: { bpm: 126, key: 'C', mode: 'major', mood: 'bright carefree' },
+        funny: { bpm: 138, key: 'F', mode: 'major', mood: 'playful bouncy' },
+        calm: { bpm: 72, key: 'C', mode: 'major', mood: 'calm pad' },
+        sad: { bpm: 70, key: 'A', mode: 'minor', mood: 'melancholy' },
+        epic: { bpm: 108, key: 'D', mode: 'minor', mood: 'driving epic' },
+        chase: { bpm: 152, key: 'E', mode: 'minor', mood: 'fast chase' },
+        triumph: { bpm: 116, key: 'C', mode: 'major', mood: 'uplifting resolve' },
+        silence: { bpm: 0, key: 'A', mode: 'minor', mood: 'none' }
+      };
+      const MUSIC_ALIASES = { horrorTension: 'tension', scary: 'horror', upbeatFunny: 'funny', happy: 'upbeat', happyUpbeat: 'upbeat', action: 'chase', dramatic: 'epic', resolve: 'triumph' };
+
+      const AMBIENCE = {
+        wind: { desc: 'Open-air wind' },
+        rain: { desc: 'Steady rain' },
+        room: { desc: 'Quiet indoor room tone' },
+        supermarket: { desc: 'Supermarket fluorescent hum and air conditioning' },
+        freezer: { desc: 'Cold freezer compressor drone and frost hiss' },
+        city: { desc: 'Empty city hum and distant wind' },
+        night: { desc: 'Night air with sparse insects' },
+        waves: { desc: 'Distant sea wash' },
+        horrorDrone: { desc: 'Low evolving dread drone' },
+        silence: { desc: 'No ambience' }
+      };
+      const AMBIENCE_ALIASES = { indoor: 'room', store: 'supermarket', fridge: 'freezer', street: 'city', sea: 'waves', beach: 'waves', office: 'room', home: 'room', park: 'wind', forest: 'wind', mountain: 'wind', space: 'horrorDrone' };
+
+      const VOICE_LIKE = /^(voice|speech|vocal|vocals|sing|singing|song|hum|humming|chatter|laugh|laughter|cry|crying|sigh|scream|shout|whisper|tts|narrat|speak)/i;
+
+      function resolveSfx(name) {
+        const key = String(name || '').trim();
+        if (SFX[key]) return key;
+        if (ALIASES[key]) return ALIASES[key];
+        const lower = key.toLowerCase();
+        if (SFX[lower]) return lower;
+        if (ALIASES[lower]) return ALIASES[lower];
+        return null;
+      }
+
+      function resolveMusic(name) {
+        const key = String(name || '').trim();
+        if (MUSIC[key]) return key;
+        if (MUSIC_ALIASES[key]) return MUSIC_ALIASES[key];
+        const lower = key.toLowerCase();
+        if (MUSIC[lower]) return lower;
+        if (MUSIC_ALIASES[lower]) return MUSIC_ALIASES[lower];
+        return null;
+      }
+
+      function resolveAmbience(name) {
+        const key = String(name || '').trim();
+        if (AMBIENCE[key]) return key;
+        if (AMBIENCE_ALIASES[key]) return AMBIENCE_ALIASES[key];
+        const lower = key.toLowerCase();
+        if (AMBIENCE[lower]) return lower;
+        if (AMBIENCE_ALIASES[lower]) return AMBIENCE_ALIASES[lower];
+        return null;
+      }
+
+      function list() {
+        return { sfx: Object.keys(SFX), music: Object.keys(MUSIC), ambience: Object.keys(AMBIENCE) };
+      }
+
+      function validateCueName(layer, name) {
+        if (VOICE_LIKE.test(String(name || ''))) return { ok: false, error: 'voice_not_allowed' };
+        const resolved = layer === 'music' ? resolveMusic(name) : layer === 'ambience' ? resolveAmbience(name) : resolveSfx(name);
+        if (!resolved) return { ok: false, error: 'unknown_' + layer + '_name' };
+        return { ok: true, name: resolved };
+      }
+
+      function normalizeAudioSpec(spec, sceneDuration) {
+        const errors = [];
+        if (spec === undefined || spec === null) return { ok: true, audio: null, errors };
+        if (spec === false) return { ok: true, audio: { enabled: false }, errors };
+        if (spec === true) return { ok: true, audio: { enabled: true }, errors };
+        if (typeof spec !== 'object' || Array.isArray(spec)) return { ok: false, audio: null, errors: [{ code: 'audio_invalid', message: 'scene.audio must be an object, true, false or null' }] };
+        const raw = JSON.parse(JSON.stringify(spec));
+        for (const key of Object.keys(raw)) {
+          if (/^(voice|voiceover|voice_over|tts|speech|vocal|vocals|sing|singing|humming|laughter|narrationScript|voicePrompt)$/i.test(key)) {
+            if (raw[key] !== false && raw[key] !== null && raw[key] !== undefined) errors.push({ code: 'voice_not_allowed', path: 'audio.' + key, message: 'human voice or vocal audio is not allowed' });
+          }
+        }
+        const out = { enabled: raw.enabled === false ? false : true };
+        const layers = ['music', 'ambience', 'sfx'];
+        for (const layer of layers) {
+          let list = raw[layer];
+          if (list === undefined || list === null || list === false) continue;
+          if (typeof list === 'string') list = [{ name: list, at: 0 }];
+          else if (typeof list === 'object' && !Array.isArray(list)) list = [list];
+          if (!Array.isArray(list)) { errors.push({ code: 'audio_layer_invalid', layer, message: layer + ' must be a cue, string or array' }); continue; }
+          const cues = [];
+          for (const entry of list) {
+            const cue = typeof entry === 'string' ? { name: entry } : Object.assign({}, entry || {});
+            const name = cue.name || cue.type || cue.mood || cue.id;
+            const check = validateCueName(layer, name);
+            if (!check.ok) { errors.push({ code: check.error, layer, name: String(name || ''), message: 'invalid ' + layer + ' cue: ' + (name || '(empty)') }); continue; }
+            const at = cue.at === undefined ? 0 : Number(cue.at);
+            if (!Number.isFinite(at) || at < 0) { errors.push({ code: 'audio_cue_at', layer, message: 'cue at must be a non-negative number' }); continue; }
+            let dur = cue.dur !== undefined ? Number(cue.dur) : undefined;
+            if (dur !== undefined && (!Number.isFinite(dur) || dur <= 0)) { errors.push({ code: 'audio_cue_dur', layer, message: 'cue dur must be > 0' }); continue; }
+            if (layer !== 'sfx') {
+              if (dur === undefined) dur = Math.max(0.2, (sceneDuration || 0) - at);
+              if (at > (sceneDuration || 9999) + 0.01) continue;
+              dur = Math.min(dur, Math.max(0.2, (sceneDuration || dur) - at));
+            } else if (dur === undefined) {
+              dur = (SFX[check.name] && SFX[check.name].dur) || 0.6;
+            }
+            const gain = cue.gain === undefined ? 1 : Number(cue.gain);
+            if (!Number.isFinite(gain) || gain < 0) { errors.push({ code: 'audio_cue_gain', layer, message: 'cue gain must be >= 0' }); continue; }
+            const clean = { name: check.name, at: Math.round(at * 1000) / 1000, dur: Math.round(dur * 1000) / 1000, gain: Math.round(gain * 1000) / 1000 };
+            if (cue.fadeIn !== undefined) clean.fadeIn = Math.max(0, Number(cue.fadeIn) || 0);
+            if (cue.fadeOut !== undefined) clean.fadeOut = Math.max(0, Number(cue.fadeOut) || 0);
+            if (cue.volume !== undefined) clean.volume = Math.max(0, Math.min(1.5, Number(cue.volume) || 0));
+            if (cue.params && typeof cue.params === 'object') {
+              const params = {};
+              for (const k of Object.keys(cue.params)) {
+                if (/voice|speech|vocal|tts|sing|hum/i.test(k)) { errors.push({ code: 'voice_not_allowed', layer, message: 'voice-like parameter not allowed: ' + k }); continue; }
+                const v = cue.params[k];
+                if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') params[k] = v;
+              }
+              clean.params = params;
+            }
+            for (const key of ['pan', 'pitch', 'variation', 'intensity']) if (cue[key] !== undefined && Number.isFinite(Number(cue[key]))) clean[key] = Number(cue[key]);
+            cues.push(clean);
+          }
+          if (cues.length) out[layer] = cues;
+        }
+        return { ok: errors.length === 0, audio: out, errors };
+      }
+
+      module.exports = { SFX, MUSIC, AMBIENCE, ALIASES, MUSIC_ALIASES, AMBIENCE_ALIASES, resolveSfx, resolveMusic, resolveAmbience, list, validateCueName, normalizeAudioSpec, VOICE_LIKE };
+    },
+
+    "src/video/audio/synth": function (module, exports, require) {
+      'use strict';
+
+      // Deterministic offline procedural audio synthesizer. No samples, no network,
+      // no external dependencies and no human voice: music is instrumental, effects
+      // are physical/foley-like synthesis and ambiences are filtered noise/drones.
+
+      const registry = require('./registry');
+
+      const SR = 48000;
+
+      function mulberry32(seed) {
+        let a = (seed >>> 0) || 1;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hashSeed() {
+        let h = 2166136261;
+        for (let i = 0; i < arguments.length; i++) {
+          const s = String(arguments[i] === undefined ? '' : arguments[i]);
+          for (let j = 0; j < s.length; j++) { h ^= s.charCodeAt(j); h = Math.imul(h, 16777619); }
+        }
+        return h >>> 0;
+      }
+
+      class Stereo {
+        constructor(seconds) {
+          this.sr = SR;
+          this.n = Math.max(1, Math.ceil(seconds * SR));
+          this.L = new Float32Array(this.n);
+          this.R = new Float32Array(this.n);
+        }
+      }
+
+      function clampSample(v) { return v > 1 ? 1 : (v < -1 ? -1 : v); }
+
+      function addSample(track, i, v, pan) {
+        if (i < 0 || i >= track.n) return;
+        const p = pan === undefined ? 0 : Math.max(-1, Math.min(1, pan));
+        const lg = Math.cos((p + 1) * Math.PI / 4);
+        const rg = Math.sin((p + 1) * Math.PI / 4);
+        track.L[i] += v * lg;
+        track.R[i] += v * rg;
+      }
+
+      function addMono(track, samples, startSec, gain, pan) {
+        const start = Math.round((startSec || 0) * SR);
+        const g = gain === undefined ? 1 : gain;
+        for (let i = 0; i < samples.length; i++) addSample(track, start + i, samples[i] * g, pan);
+      }
+
+      function fadeEdges(samples, sr, fadeIn, fadeOut) {
+        const fi = Math.min(samples.length, Math.round((fadeIn || 0) * sr));
+        const fo = Math.min(samples.length, Math.round((fadeOut || 0) * sr));
+        for (let i = 0; i < fi; i++) samples[i] *= i / Math.max(1, fi);
+        for (let i = 0; i < fo; i++) samples[samples.length - 1 - i] *= i / Math.max(1, fo);
+        return samples;
+      }
+
+      function addTone(out, sr, o) {
+        const t0 = o.t0 || 0;
+        const dur = Math.max(0.005, o.dur || 0.2);
+        const start = Math.round(t0 * sr);
+        const n = Math.min(out.length - Math.max(0, start), Math.round(dur * sr));
+        if (n <= 0) return;
+        const f0 = o.f0 === undefined ? 440 : o.f0;
+        const f1 = o.f1 === undefined ? f0 : o.f1;
+        const attack = Math.max(0.001, o.attack === undefined ? 0.008 : o.attack);
+        const decay = o.decay === undefined ? null : o.decay;
+        const release = o.release === undefined ? 0.05 : o.release;
+        const curve = o.curve || 'exp';
+        const type = o.type || 'sine';
+        const gain = o.gain === undefined ? 0.4 : o.gain;
+        const detune = o.detune || 0;
+        const vibrato = o.vibrato || 0;
+        const vibratoRate = o.vibratoRate || 5.5;
+        let phase = 0;
+        let phase2 = 0;
+        for (let i = 0; i < n; i++) {
+          const u = i / n;
+          const t = i / sr;
+          const freq = curve === 'exp' ? f0 * Math.pow(f1 / Math.max(1, f0), u) : f0 + (f1 - f0) * u;
+          const fm = freq * (1 + Math.sin(t * Math.PI * 2 * vibratoRate) * vibrato);
+          phase += (2 * Math.PI * fm) / sr;
+          if (detune) phase2 += (2 * Math.PI * fm * (1 + detune)) / sr;
+          let s;
+          const p = phase % (Math.PI * 2);
+          if (type === 'sine') s = Math.sin(phase);
+          else if (type === 'triangle') s = (2 / Math.PI) * Math.asin(Math.sin(phase));
+          else if (type === 'saw') s = (2 / Math.PI) * (p > Math.PI ? p / Math.PI - 1.5 : p / Math.PI - 0.5) * Math.PI / 1.5;
+          else if (type === 'square') s = Math.sin(phase) >= 0 ? 1 : -1;
+          else s = Math.sin(phase) + 0.5 * Math.sin(phase2);
+          if (detune) s = (s + Math.sin(phase2)) * 0.5;
+          let env = 1;
+          if (t < attack) env = t / attack;
+          else if (decay !== null) env = Math.exp(-(t - attack) * decay);
+          const left = dur - t;
+          if (left < release) env *= Math.max(0, left / release);
+          const fadeOutAtEnd = Math.min(1, (n - 1 - i) / Math.max(1, sr * 0.004));
+          out[start + i] += s * env * gain * fadeOutAtEnd;
+        }
+      }
+
+      function makeNoise(n, rnd) {
+        const out = new Float32Array(n);
+        for (let i = 0; i < n; i++) out[i] = rnd() * 2 - 1;
+        return out;
+      }
+
+      function filterLowpass(buf, sr, cutoff) {
+        const alpha = 1 - Math.exp(-2 * Math.PI * cutoff / sr);
+        let y = 0;
+        for (let i = 0; i < buf.length; i++) { y += alpha * (buf[i] - y); buf[i] = y; }
+        return buf;
+      }
+
+      function filterHighpass(buf, sr, cutoff) {
+        const alpha = 1 - Math.exp(-2 * Math.PI * cutoff / sr);
+        let y = 0;
+        for (let i = 0; i < buf.length; i++) { y += alpha * (buf[i] - y); buf[i] = buf[i] - y; }
+        return buf;
+      }
+
+      function filterBandpass(buf, sr, center, q) {
+        const w0 = 2 * Math.PI * Math.max(20, center) / sr;
+        const alpha = Math.sin(w0) / (2 * Math.max(0.5, q || 1));
+        const b0 = alpha, b2 = -alpha, a0 = 1 + alpha, a1 = -2 * Math.cos(w0), a2 = 1 - alpha;
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const x0 = buf[i];
+          const y0 = (b0 * x0 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+          x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+          buf[i] = y0;
+        }
+        return buf;
+      }
+
+      function addNoise(out, sr, o) {
+        const t0 = o.t0 || 0;
+        const dur = Math.max(0.005, o.dur || 0.2);
+        const start = Math.round(t0 * sr);
+        const n = Math.min(out.length - Math.max(0, start), Math.round(dur * sr));
+        if (n <= 0) return;
+        const rnd = o.rnd || mulberry32(hashSeed('noise', o.seed || 1, t0, dur));
+        const buf = o.buf ? o.buf.subarray(0, Math.min(n, o.buf.length)) : makeNoise(n, rnd);
+        if (o.filter === 'low') filterLowpass(buf, sr, o.freq || 500);
+        else if (o.filter === 'high') filterHighpass(buf, sr, o.freq || 2000);
+        else if (o.filter === 'band') filterBandpass(buf, sr, o.freq || 1000, o.q || 1.4);
+        const gain = o.gain === undefined ? 0.25 : o.gain;
+        const attack = o.attack === undefined ? 0.004 : o.attack;
+        const decay = o.decay;
+        let hp = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const t = i / sr;
+          let env = 1;
+          if (t < attack) env = t / attack;
+          else if (decay) env = Math.exp(-(t - attack) * decay);
+          const tail = Math.min(1, (n - 1 - i) / Math.max(1, sr * 0.004));
+          if (i >= n) break;
+          out[start + i] += buf[i] * env * gain * tail;
+        }
+      }
+
+      function addPing(out, sr, t0, freq, dur, gain, decay) {
+        addTone(out, sr, { t0, dur, f0: freq, f1: freq * 0.995, type: 'sine', gain, attack: 0.002, decay: decay || 10, release: 0.02 });
+        addTone(out, sr, { t0, dur: dur * 0.6, f0: freq * 2.02, f1: freq * 1.98, type: 'sine', gain: gain * 0.32, attack: 0.001, decay: (decay || 10) * 1.6, release: 0.01 });
+      }
+
+      function makeSfx(name, params, seed) {
+        const rnd = mulberry32(hashSeed('sfx', name, seed || 1));
+        const p = params || {};
+        const sr = SR;
+        const def = registry.SFX[name] || { dur: 0.6 };
+        const dur = Number(p.dur) > 0 ? Number(p.dur) : def.dur;
+        const out = new Float32Array(Math.ceil((dur + 0.15) * sr));
+        const gain = p.intensity === undefined ? 1 : Math.max(0.2, Math.min(2, Number(p.intensity) || 1));
+        const pitch = p.pitch === undefined ? 1 : Math.max(0.5, Math.min(2, Number(p.pitch) || 1));
+        const g = gain;
+        switch (name) {
+          case 'impact':
+          case 'thud':
+          case 'hit': {
+            const heavy = name === 'impact' || name === 'hit';
+            addTone(out, sr, { t0: 0, dur: heavy ? 0.42 : 0.24, f0: 130 * pitch, f1: 38 * pitch, type: 'sine', gain: 0.75 * g, attack: 0.002, decay: heavy ? 6 : 10 });
+            addNoise(out, sr, { t0: 0, dur: 0.13, gain: (heavy ? 0.48 : 0.28) * g, filter: 'low', freq: 480, decay: 22, rnd });
+            if (heavy) addNoise(out, sr, { t0: 0, dur: 0.05, gain: 0.3 * g, filter: 'band', freq: 2200, q: 0.8, decay: 40, rnd });
+            break;
+          }
+          case 'whoosh': {
+            // swept noise (bandpass approximated by crossfaded filtered bursts)
+            for (let k = 0; k < 7; k++) {
+              const u = k / 6;
+              const seg = 0.13;
+              const freq = 240 + Math.pow(u, 1.6) * 1600;
+              const buf = makeNoise(Math.round(seg * sr), rnd);
+              filterBandpass(buf, sr, freq, 1.1);
+              const amp = 0.38 * g * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (0.6 + 0.4 * u);
+              const start = Math.round((u * 0.36) * sr);
+              for (let i = 0; i < buf.length && start + i < out.length; i++) {
+                const win = Math.sin(Math.PI * i / buf.length);
+                out[start + i] += buf[i] * amp * win;
+              }
+            }
+            addTone(out, sr, { t0: 0.08, dur: 0.3, f0: 180, f1: 420, type: 'sine', gain: 0.06 * g, attack: 0.1, decay: 5 });
+            break;
+          }
+          case 'doorSlam': {
+            addTone(out, sr, { t0: 0, dur: 0.42, f0: 105 * pitch, f1: 44, type: 'sine', gain: 0.8 * g, attack: 0.002, decay: 7 });
+            addNoise(out, sr, { t0: 0, dur: 0.2, gain: 0.55 * g, filter: 'low', freq: 900, decay: 18, rnd });
+            addNoise(out, sr, { t0: 0.01, dur: 0.1, gain: 0.18 * g, filter: 'band', freq: 2800, q: 2, decay: 30, rnd });
+            addPing(out, sr, 0.06, 310, 0.3, 0.05 * g, 14);
+            break;
+          }
+          case 'doorOpen': {
+            addNoise(out, sr, { t0: 0, dur: 0.05, gain: 0.22 * g, filter: 'band', freq: 1600, q: 2, decay: 30, rnd });
+            addTone(out, sr, { t0: 0.08, dur: 0.45, f0: 190, f1: 250, type: 'saw', gain: 0.12 * g, attack: 0.08, release: 0.18, vibrato: 0.02, vibratoRate: 9 });
+            addNoise(out, sr, { t0: 0.1, dur: 0.4, gain: 0.08 * g, filter: 'band', freq: 1100, q: 3, rnd });
+            break;
+          }
+          case 'doorClose': {
+            addTone(out, sr, { t0: 0, dur: 0.22, f0: 150, f1: 60, type: 'sine', gain: 0.5 * g, attack: 0.003, decay: 12 });
+            addNoise(out, sr, { t0: 0, dur: 0.12, gain: 0.28 * g, filter: 'low', freq: 700, decay: 26, rnd });
+            addNoise(out, sr, { t0: 0.09, dur: 0.04, gain: 0.26 * g, filter: 'band', freq: 1900, q: 2.5, decay: 40, rnd });
+            break;
+          }
+          case 'doorCreak': {
+            const steps = 26;
+            for (let k = 0; k < steps; k++) {
+              const u = k / (steps - 1);
+              const t0 = u * 0.85;
+              const f = (150 + Math.sin(u * 9.5) * 34 + u * 70) * pitch;
+              addTone(out, sr, { t0, dur: 0.09, f0: f, f1: f * 1.04, type: 'saw', gain: 0.11 * g * (0.4 + 0.6 * Math.sin(Math.PI * u)), attack: 0.02, release: 0.03 });
+              addNoise(out, sr, { t0, dur: 0.08, gain: 0.05 * g, filter: 'band', freq: f * 6, q: 2.5, rnd });
+            }
+            break;
+          }
+          case 'doorHandle': {
+            addNoise(out, sr, { t0: 0, dur: 0.05, gain: 0.25 * g, filter: 'band', freq: 2400, q: 3, decay: 30, rnd });
+            addTone(out, sr, { t0: 0.04, dur: 0.28, f0: 520, f1: 760, type: 'sine', gain: 0.13 * g, attack: 0.01, decay: 8 });
+            addNoise(out, sr, { t0: 0.08, dur: 0.25, gain: 0.15 * g, filter: 'band', freq: 1500, q: 2, rnd });
+            break;
+          }
+          case 'knock':
+          case 'knockThree':
+          case 'knockSlow':
+          case 'glassKnock':
+          case 'glassKnockThree': {
+            const isGlass = name.startsWith('glass');
+            const count = /Three/.test(name) ? 3 : 1;
+            const spacing = name === 'knockSlow' ? 0.46 : (name === 'knockThree' ? 0.29 : (name === 'glassKnockThree' ? 0.31 : 0));
+            const each = isGlass ? 0.3 : 0.22;
+            for (let k = 0; k < count; k++) {
+              const t0 = k * spacing;
+              const amp = (0.85 + 0.15 * k) * g;
+              if (isGlass) {
+                addNoise(out, sr, { t0, dur: 0.09, gain: 0.42 * amp, filter: 'band', freq: (1250 + k * 70) * pitch, q: 2.6, decay: 34, rnd });
+                addPing(out, sr, t0, (760 + k * 24) * pitch, each, 0.26 * amp, 12);
+                addPing(out, sr, t0 + 0.012, (1790 + k * 40) * pitch, each * 0.6, 0.12 * amp, 18);
+                addTone(out, sr, { t0, dur: 0.16, f0: 95 * pitch, f1: 70, type: 'sine', gain: 0.22 * amp, attack: 0.002, decay: 14 });
+              } else {
+                addTone(out, sr, { t0, dur: 0.18, f0: (150 + k * 4) * pitch, f1: 96 * pitch, type: 'sine', gain: 0.55 * amp, attack: 0.002, decay: 16 });
+                addTone(out, sr, { t0, dur: 0.1, f0: (265 + k * 6) * pitch, f1: 205 * pitch, type: 'triangle', gain: 0.24 * amp, attack: 0.002, decay: 26 });
+                addNoise(out, sr, { t0, dur: 0.05, gain: 0.32 * amp, filter: 'low', freq: 1300, decay: 40, rnd });
+              }
+            }
+            break;
+          }
+          case 'glassPressure': {
+            // low stress groan + creak under a palm on frosted glass
+            for (let k = 0; k < 14; k++) {
+              const u = k / 13;
+              addTone(out, sr, { t0: u * 0.7, dur: 0.14, f0: (120 + u * 36) * pitch, f1: (126 + u * 42) * pitch, type: 'saw', gain: 0.13 * g, attack: 0.03, release: 0.05 });
+              addTone(out, sr, { t0: u * 0.7 + 0.02, dur: 0.1, f0: 440 + u * 110, type: 'sine', gain: 0.05 * g, attack: 0.02, decay: 8 });
+            }
+            addNoise(out, sr, { t0: 0.05, dur: 0.75, gain: 0.12 * g, filter: 'band', freq: 1800, q: 2, rnd });
+            break;
+          }
+          case 'glassCrack': {
+            for (let k = 0; k < 5; k++) addNoise(out, sr, { t0: 0.05 + k * 0.07, dur: 0.05, gain: 0.25 * g, filter: 'high', freq: 2600, decay: 40, rnd });
+            addPing(out, sr, 0.08, 2100, 0.35, 0.1 * g, 16);
+            break;
+          }
+          case 'canDrop': {
+            addNoise(out, sr, { t0: 0, dur: 0.12, gain: 0.28 * g, filter: 'band', freq: 2100, q: 2, decay: 30, rnd });
+            addPing(out, sr, 0.01, 690 * pitch, 0.3, 0.22 * g, 14);
+            addPing(out, sr, 0.03, 1340 * pitch, 0.24, 0.12 * g, 18);
+            addTone(out, sr, { t0: 0, dur: 0.15, f0: 120, f1: 60, type: 'sine', gain: 0.25 * g, decay: 18 });
+            break;
+          }
+          case 'canRoll': {
+            const steps = 11;
+            for (let k = 0; k < steps; k++) {
+              const u = k / (steps - 1);
+              const t0 = 0.06 + u * 1.22;
+              const amp = g * Math.pow(1 - u * 0.78, 1.4);
+              const f = (620 + Math.sin(k * 2.3) * 90) * pitch;
+              addPing(out, sr, t0, f, 0.26, 0.16 * amp, 12 + k);
+              addNoise(out, sr, { t0, dur: 0.12, gain: 0.1 * amp, filter: 'band', freq: 1700 + (k % 3) * 180, q: 2.4, decay: 24, rnd });
+              addTone(out, sr, { t0, dur: 0.14, f0: 240, f1: 180, type: 'sine', gain: 0.09 * amp, attack: 0.005, decay: 24 });
+            }
+            break;
+          }
+          case 'cartRoll': {
+            addNoise(out, sr, { t0: 0, dur: 1.45, gain: 0.34 * g, filter: 'low', freq: 420, attack: 0.08, decay: 1.2, rnd });
+            for (let k = 0; k < 9; k++) {
+              const t0 = 0.12 + k * 0.15;
+              const amp = g * (0.35 + 0.2 * Math.sin(k * 1.7)) * Math.max(0.25, 1 - k * 0.06);
+              addTone(out, sr, { t0, dur: 0.17, f0: (760 + Math.sin(k * 2.1) * 140) * pitch, f1: (690 + Math.sin(k * 2.1) * 160) * pitch, type: 'saw', gain: 0.1 * amp, attack: 0.02, release: 0.05 });
+              addNoise(out, sr, { t0, dur: 0.12, gain: 0.09 * amp, filter: 'band', freq: 1600, q: 2, rnd });
+            }
+            addNoise(out, sr, { t0: 0, dur: 0.1, gain: 0.22 * g, filter: 'low', freq: 700, decay: 28, rnd });
+            break;
+          }
+          case 'boxDrop':
+          case 'boxStack': {
+            const n = name === 'boxStack' ? 3 : 1;
+            for (let k = 0; k < n; k++) {
+              const t0 = k * 0.24;
+              addTone(out, sr, { t0, dur: 0.24, f0: 130 - k * 8, f1: 62, type: 'sine', gain: 0.42 * g, attack: 0.003, decay: 12 });
+              addNoise(out, sr, { t0, dur: 0.16, gain: 0.24 * g, filter: 'low', freq: 680, decay: 20, rnd });
+              addNoise(out, sr, { t0: t0 + 0.01, dur: 0.08, gain: 0.1 * g, filter: 'band', freq: 1600, q: 1.2, rnd });
+            }
+            break;
+          }
+          case 'shopping': {
+            addNoise(out, sr, { t0: 0, dur: 0.18, gain: 0.16 * g, filter: 'band', freq: 1700, q: 1.2, rnd });
+            addNoise(out, sr, { t0: 0.3, dur: 0.15, gain: 0.14 * g, filter: 'band', freq: 2100, q: 1.4, rnd });
+            addTone(out, sr, { t0: 0.32, dur: 0.16, f0: 140, f1: 80, type: 'sine', gain: 0.2 * g, decay: 16 });
+            break;
+          }
+          case 'phoneBuzz': {
+            for (let k = 0; k < 2; k++) {
+              const t0 = k * 0.37;
+              for (let i = 0; i < Math.round(0.28 * sr); i++) {
+                const t = i / sr;
+                const mod = Math.sin(t * Math.PI * 2 * 24) > 0 ? 1 : 0.25;
+                const env = Math.min(1, t / 0.02) * Math.min(1, (0.28 - t) / 0.03);
+                const s = Math.sin(t * Math.PI * 2 * 132 + Math.sin(t * 2 * Math.PI * 24) * 1.4) * mod * env * 0.26 * g;
+                const idx = Math.round(t0 * sr) + i;
+                if (idx < out.length) out[idx] += s;
+              }
+            }
+            break;
+          }
+          case 'notification': {
+            addTone(out, sr, { t0: 0.01, dur: 0.42, f0: 880, f1: 880, type: 'sine', gain: 0.32 * g, attack: 0.004, decay: 9, release: 0.08 });
+            addTone(out, sr, { t0: 0.16, dur: 0.42, f0: 1318.5, f1: 1318.5, type: 'sine', gain: 0.28 * g, attack: 0.004, decay: 8, release: 0.08 });
+            addTone(out, sr, { t0: 0.01, dur: 0.2, f0: 1760, f1: 1760, type: 'sine', gain: 0.06 * g, attack: 0.004, decay: 14 });
+            break;
+          }
+          case 'click':
+          case 'buttonPress':
+          case 'switchFlick': {
+            addNoise(out, sr, { t0: 0, dur: 0.025, gain: 0.3 * g, filter: 'band', freq: 2600, q: 2.4, decay: 60, rnd });
+            addTone(out, sr, { t0: 0, dur: 0.05, f0: 900, f1: 620, type: 'square', gain: 0.06 * g, attack: 0.001, decay: 40 });
+            if (name !== 'click') { addNoise(out, sr, { t0: 0.045, dur: 0.02, gain: 0.18 * g, filter: 'band', freq: 1900, q: 2.4, decay: 60, rnd }); }
+            break;
+          }
+          case 'heartbeat':
+          case 'heartbeatSlow': {
+            const beats = [[0, 0.55], [0.3, 0.38]];
+            for (const [t0, amp] of beats) {
+              addTone(out, sr, { t0, dur: 0.24, f0: 72 * pitch, f1: 40, type: 'sine', gain: amp * 0.62 * g, attack: 0.01, decay: 10 });
+              addTone(out, sr, { t0, dur: 0.16, f0: 120 * pitch, f1: 56, type: 'sine', gain: amp * 0.2 * g, attack: 0.005, decay: 16 });
+            }
+            break;
+          }
+          case 'powerDown': {
+            addTone(out, sr, { t0: 0, dur: 0.9, f0: 240 * pitch, f1: 34, type: 'saw', gain: 0.2 * g, attack: 0.01, release: 0.2 });
+            addTone(out, sr, { t0: 0, dur: 0.8, f0: 480 * pitch, f1: 68, type: 'sine', gain: 0.14 * g, attack: 0.01, release: 0.2 });
+            addNoise(out, sr, { t0: 0.02, dur: 0.8, gain: 0.1 * g, filter: 'low', freq: 600, rnd });
+            break;
+          }
+          case 'electricFlicker': {
+            for (let k = 0; k < 5; k++) {
+              const t0 = k * 0.13;
+              const dur = 0.04 + (k % 2) * 0.05;
+              addNoise(out, sr, { t0, dur, gain: 0.28 * g, filter: 'band', freq: 3200, q: 1.5, decay: 30, rnd });
+              addTone(out, sr, { t0, dur, f0: 120, f1: 118, type: 'saw', gain: 0.12 * g, attack: 0.002, release: 0.01 });
+              addTone(out, sr, { t0, dur, f0: 240, f1: 236, type: 'square', gain: 0.05 * g, attack: 0.002, release: 0.01 });
+            }
+            break;
+          }
+          case 'tvStatic': {
+            addNoise(out, sr, { t0: 0, dur: 0.7, gain: 0.28 * g, filter: 'band', freq: 1600, q: 0.7, attack: 0.01, rnd });
+            for (let k = 0; k < 6; k++) addNoise(out, sr, { t0: 0.05 + k * 0.1, dur: 0.03, gain: 0.25 * g, filter: 'high', freq: 3500, decay: 40, rnd });
+            break;
+          }
+          case 'calendarFlip':
+          case 'calendarFlipFast': {
+            const count = name === 'calendarFlipFast' ? 4 : 1;
+            for (let k = 0; k < count; k++) {
+              const t0 = k * 0.21;
+              addNoise(out, sr, { t0, dur: 0.22, gain: 0.2 * g, filter: 'band', freq: 2400 + k * 120, q: 0.9, attack: 0.04, decay: 8, rnd });
+              addNoise(out, sr, { t0: t0 + 0.02, dur: 0.08, gain: 0.1 * g, filter: 'high', freq: 3600, decay: 20, rnd });
+            }
+            break;
+          }
+          case 'footstep':
+          case 'footsteps':
+          case 'slowSteps': {
+            const steps = name === 'footstep' ? 1 : (name === 'slowSteps' ? 3 : 4);
+            const gap = name === 'slowSteps' ? 0.64 : (name === 'footsteps' ? 0.34 : 0);
+            for (let k = 0; k < steps; k++) {
+              const t0 = k * gap;
+              const a = 0.8 + 0.2 * Math.sin(k * 2.1) * g;
+              addTone(out, sr, { t0, dur: 0.1, f0: 130 - (k % 2) * 12, f1: 62, type: 'sine', gain: 0.28 * a, attack: 0.002, decay: 30 });
+              addNoise(out, sr, { t0, dur: 0.09, gain: 0.14 * a, filter: 'band', freq: 900 + (k % 3) * 160, q: 1.4, decay: 30, rnd });
+            }
+            break;
+          }
+          case 'rise': {
+            addNoise(out, sr, { t0: 0, dur: 1.4, gain: 0.16 * g, filter: 'band', freq: 1200, q: 0.8, attack: 0.9, decay: 0.2, rnd });
+            addTone(out, sr, { t0: 0, dur: 1.35, f0: 90 * pitch, f1: 420 * pitch, type: 'saw', gain: 0.13 * g, attack: 0.8, release: 0.12, vibrato: 0.01 });
+            addTone(out, sr, { t0: 0, dur: 1.35, f0: 180 * pitch, f1: 840 * pitch, type: 'sine', gain: 0.07 * g, attack: 0.9, release: 0.12 });
+            break;
+          }
+          case 'scarySting':
+          case 'bassDrop':
+          case 'finalHit': {
+            const big = name === 'finalHit';
+            addTone(out, sr, { t0: 0, dur: big ? 0.9 : 0.7, f0: 120 * pitch, f1: 30, type: 'sine', gain: 0.72 * g, attack: 0.003, decay: 4 });
+            addNoise(out, sr, { t0: 0, dur: big ? 0.5 : 0.3, gain: 0.35 * g, filter: 'low', freq: 600, decay: 10, rnd });
+            const cluster = name === 'bassDrop' ? [138, 146] : [311, 329, 466, 493, 622];
+            cluster.forEach((f, i) => addTone(out, sr, { t0: 0.01, dur: big ? 1.0 : 0.75, f0: f * pitch, f1: f * pitch * 0.985, type: 'saw', gain: (name === 'bassDrop' ? 0.08 : 0.09) * g, attack: 0.004, decay: 3 + i * 0.5, release: 0.15, vibrato: 0.008, vibratoRate: 7 + i }));
+            if (name === 'scarySting' || big) addNoise(out, sr, { t0: 0.02, dur: 0.35, gain: 0.2 * g, filter: 'high', freq: 3600, decay: 12, rnd });
+            break;
+          }
+          case 'monsterRumble': {
+            // low non-vocal guttural rumble: sub + gravel noise, no speech formants
+            addTone(out, sr, { t0: 0, dur: dur, f0: 48 * pitch, f1: 40 * pitch, type: 'saw', gain: 0.34 * g, attack: 0.12, release: 0.25, vibrato: 0.03, vibratoRate: 11 });
+            addTone(out, sr, { t0: 0, dur: dur, f0: 72 * pitch, f1: 58 * pitch, type: 'sine', gain: 0.22 * g, attack: 0.15, release: 0.25, vibrato: 0.04, vibratoRate: 7 });
+            addNoise(out, sr, { t0: 0, dur: dur * 0.9, gain: 0.16 * g, filter: 'band', freq: 260, q: 1.1, attack: 0.12, rnd });
+            break;
+          }
+          case 'tinFall': {
+            for (let k = 0; k < 5; k++) {
+              const t0 = k * 0.1 + 0.02;
+              addPing(out, sr, t0, (520 + k * 95) * pitch, 0.3, 0.12 * g, 14);
+              addNoise(out, sr, { t0, dur: 0.08, gain: 0.15 * g, filter: 'band', freq: 1800 + k * 140, q: 2, decay: 30, rnd });
+            }
+            addTone(out, sr, { t0: 0, dur: 0.2, f0: 120, f1: 56, type: 'sine', gain: 0.26 * g, decay: 14 });
+            break;
+          }
+          case 'batPickup': {
+            addNoise(out, sr, { t0: 0, dur: 0.2, gain: 0.18 * g, filter: 'band', freq: 2400, q: 1.4, attack: 0.03, rnd });
+            addTone(out, sr, { t0: 0.04, dur: 0.3, f0: 520, f1: 780, type: 'triangle', gain: 0.12 * g, attack: 0.01, decay: 8 });
+            addNoise(out, sr, { t0: 0.12, dur: 0.16, gain: 0.12 * g, filter: 'high', freq: 2800, rnd });
+            break;
+          }
+          case 'shadowReveal': {
+            addTone(out, sr, { t0: 0, dur: 1.4, f0: 44, f1: 58, type: 'saw', gain: 0.22 * g, attack: 0.7, release: 0.4, vibrato: 0.02, vibratoRate: 3 });
+            addTone(out, sr, { t0: 0.1, dur: 1.3, f0: 116, f1: 138, type: 'sine', gain: 0.1 * g, attack: 0.5, release: 0.4 });
+            addNoise(out, sr, { t0: 0, dur: 1.45, gain: 0.12 * g, filter: 'band', freq: 480, q: 0.9, attack: 0.6, rnd });
+            break;
+          }
+          case 'lightBeam': {
+            [620, 932, 1244, 1864].forEach((f, i) => addTone(out, sr, { t0: i * 0.05, dur: 1.5, f0: f, f1: f * 1.01, type: 'sine', gain: 0.05 * g, attack: 0.4, decay: 1.5, release: 0.4, vibrato: 0.006, vibratoRate: 4 + i }));
+            addNoise(out, sr, { t0: 0, dur: 1.4, gain: 0.06 * g, filter: 'high', freq: 4200, attack: 0.5, rnd });
+            break;
+          }
+          case 'zip': {
+            addNoise(out, sr, { t0: 0, dur: 0.28, gain: 0.2 * g, filter: 'band', freq: 1800, q: 2.5, attack: 0.05, rnd });
+            addTone(out, sr, { t0: 0, dur: 0.22, f0: 260, f1: 520, type: 'saw', gain: 0.07 * g, attack: 0.03, release: 0.03 });
+            break;
+          }
+          case 'phoneError': {
+            for (let k = 0; k < 3; k++) {
+              addTone(out, sr, { t0: 0.02 + k * 0.27, dur: 0.16, f0: 620 - k * 60, f1: 620 - k * 60, type: 'sine', gain: 0.24 * g, attack: 0.004, decay: 12, release: 0.03 });
+              addTone(out, sr, { t0: 0.02 + k * 0.27, dur: 0.12, f0: 1240 - k * 120, f1: 1240 - k * 120, type: 'sine', gain: 0.07 * g, attack: 0.004, decay: 16, release: 0.03 });
+            }
+            break;
+          }
+          case 'clothRustle': {
+            addNoise(out, sr, { t0: 0, dur: 0.36, gain: 0.16 * g, filter: 'band', freq: 1400, q: 0.8, attack: 0.05, rnd });
+            addNoise(out, sr, { t0: 0.08, dur: 0.24, gain: 0.1 * g, filter: 'band', freq: 2600, q: 1.2, attack: 0.04, rnd });
+            break;
+          }
+          case 'shelfCreak': {
+            addTone(out, sr, { t0: 0, dur: 0.4, f0: 210, f1: 240, type: 'triangle', gain: 0.08 * g, attack: 0.08, release: 0.12, vibrato: 0.02, vibratoRate: 9 });
+            addNoise(out, sr, { t0: 0.05, dur: 0.3, gain: 0.07 * g, filter: 'band', freq: 1200, q: 2, rnd });
+            break;
+          }
+          case 'clockTick': {
+            addNoise(out, sr, { t0: 0, dur: 0.025, gain: 0.12 * g, filter: 'band', freq: 3200, q: 3, decay: 60, rnd });
+            addTone(out, sr, { t0: 0, dur: 0.03, f0: 1200, f1: 900, type: 'square', gain: 0.025 * g, attack: 0.001, decay: 50 });
+            break;
+          }
+          case 'carCreak': {
+            addTone(out, sr, { t0: 0, dur: 0.32, f0: 150, f1: 120, type: 'triangle', gain: 0.18 * g, attack: 0.04, decay: 9, release: 0.1 });
+            addNoise(out, sr, { t0: 0.02, dur: 0.3, gain: 0.1 * g, filter: 'low', freq: 700, decay: 12, rnd });
+            break;
+          }
+          case 'softTap': {
+            addTone(out, sr, { t0: 0, dur: 0.12, f0: 180, f1: 110, type: 'sine', gain: 0.2 * g, attack: 0.004, decay: 22 });
+            addNoise(out, sr, { t0: 0, dur: 0.06, gain: 0.06 * g, filter: 'low', freq: 800, decay: 40, rnd });
+            break;
+          }
+          case 'carDoor': {
+            addTone(out, sr, { t0: 0, dur: 0.2, f0: 110, f1: 54, type: 'sine', gain: 0.55 * g, attack: 0.003, decay: 12 });
+            addNoise(out, sr, { t0: 0, dur: 0.12, gain: 0.28 * g, filter: 'low', freq: 850, decay: 22, rnd });
+            addNoise(out, sr, { t0: 0.06, dur: 0.04, gain: 0.2 * g, filter: 'band', freq: 2100, q: 2, decay: 40, rnd });
+            break;
+          }
+          case 'engineStart': {
+            addTone(out, sr, { t0: 0, dur: 0.8, f0: 42, f1: 68, type: 'saw', gain: 0.16 * g, attack: 0.08, release: 0.15, vibrato: 0.04, vibratoRate: 9 });
+            addNoise(out, sr, { t0: 0, dur: 0.5, gain: 0.15 * g, filter: 'low', freq: 360, attack: 0.08, rnd });
+            break;
+          }
+          default: {
+            addNoise(out, sr, { t0: 0, dur: dur, gain: 0.2 * g, filter: 'band', freq: 900, q: 1.2, rnd });
+            break;
+          }
+        }
+        return fadeEdges(out, sr, 0.002, 0.03);
+      }
+
+      // ---------- music ----------
+
+      const NOTE = (semi) => 440 * Math.pow(2, semi / 12);
+
+      function musicScale(mode) {
+        if (mode === 'major') return [0, 2, 4, 5, 7, 9, 11];
+        if (mode === 'phrygian') return [0, 1, 3, 5, 7, 8, 10];
+        return [0, 2, 3, 5, 7, 8, 10];
+      }
+
+      function makeMusic(moodName, duration, seed, params) {
+        const info = registry.MUSIC[moodName] || registry.MUSIC.calm;
+        const p = params || {};
+        const sr = SR;
+        const dur = Math.max(0.3, Number(duration) || 4);
+        if (moodName === 'silence' || !info.bpm) return new Float32Array(Math.ceil(dur * sr));
+        const out = new Float32Array(Math.ceil((dur + 0.05) * sr));
+        const rnd = mulberry32(hashSeed('music-v2', moodName, seed || 1));
+        const scale = musicScale(info.mode);
+        const rootMap = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
+        const rootSemi = rootMap[info.key] === undefined ? 0 : rootMap[info.key];
+        const intensity = p.intensity === undefined ? 1 : Math.max(0.25, Math.min(1.6, Number(p.intensity) || 1));
+        const degreeFreq = (deg, oct) => NOTE(rootSemi + scale[((deg % 7) + 7) % 7] + 12 * (oct === undefined ? 3 : oct));
+        const hot = ['upbeat', 'funny', 'chase', 'triumph', 'epic'].includes(moodName);
+        const sad = moodName === 'sad';
+
+        if (!hot) {
+          // Evolving atmospheric score: slow-moving harmony, sparse motifs, soft
+          // swells and no looping drum/bass ostinato. Never repeats the same bar.
+          const padRoot = noiseSeed(moodName, seed);
+          const sectionLen = moodName === 'horror' || moodName === 'eerie' ? Math.min(4.2, Math.max(2.4, dur / 2.4)) : Math.min(3.4, Math.max(2.0, dur / 3));
+          const progressions = moodName === 'horror' || moodName === 'eerie'
+            ? [[0, 2, 4], [1, 3, 5], [0, 2, 6], [5, 0, 2]]
+            : moodName === 'mystery'
+              ? [[0, 2, 4], [5, 0, 2], [2, 4, 6], [3, 5, 0]]
+              : sad ? [[0, 2, 4], [5, 0, 2], [3, 5, 0], [4, 6, 1]]
+                : [[0, 2, 4], [5, 0, 2], [3, 5, 0], [4, 6, 1]];
+          const sections = Math.max(1, Math.ceil(dur / sectionLen));
+          for (let sIdx = 0; sIdx < sections; sIdx++) {
+            const t0 = sIdx * sectionLen;
+            const len = Math.min(sectionLen + 0.5, dur - t0 + 0.3);
+            if (len <= 0.15) break;
+            const chord = progressions[(sIdx + padRoot) % progressions.length];
+            const padG = (moodName === 'calm' || sad ? 0.042 : 0.036) * intensity;
+            // layered soft pad with slow attack/release and gentle detune
+            for (let ci = 0; ci < chord.length; ci++) {
+              const deg = chord[ci];
+              for (const oct of [-1, 0]) {
+                const f = degreeFreq(deg, oct + 2) * (moodName === 'horror' && ci === 2 ? (sIdx % 2 ? 1.012 : 0.994) : 1);
+                addTone(out, sr, {
+                  t0, dur: len, f0: f, f1: f * (1 + (rnd() - 0.5) * 0.003), type: oct < 0 ? 'triangle' : 'sine',
+                  gain: padG * (oct < 0 ? 1.15 : 0.8), attack: Math.min(1.1, len * 0.42), release: Math.min(1.2, len * 0.4),
+                  detune: 0.003, vibrato: 0.0018, vibratoRate: 0.18 + ci * 0.04
+                });
+              }
+            }
+            // low warm drone (not a distorted sub)
+            const droneF = degreeFreq(chord[0], 1);
+            addTone(out, sr, { t0, dur: len, f0: droneF, f1: droneF, type: 'sine', gain: 0.045 * intensity, attack: Math.min(1.0, len * 0.4), release: 0.9, vibrato: 0.002, vibratoRate: 0.13 });
+            // airy filtered noise swell
+            addNoise(out, sr, { t0, dur: len, gain: (moodName === 'horror' || moodName === 'eerie' ? 0.028 : 0.018) * intensity, filter: 'band', freq: 620 + rnd() * 520, q: 0.7, attack: len * 0.45, rnd });
+            // sparse glassy motif: 2-4 notes per section, varied placement/heights
+            const notes = moodName === 'horror' || moodName === 'eerie' ? 2 : 3;
+            for (let n = 0; n < notes; n++) {
+              const nt = t0 + len * (0.12 + rnd() * 0.72);
+              if (nt > dur - 0.25) continue;
+              const deg = chord[Math.floor(rnd() * chord.length)] + (rnd() < 0.3 ? 7 : 0);
+              const f = degreeFreq(deg, 4 + (rnd() < 0.25 ? 1 : 0));
+              addTone(out, sr, { t0: nt, dur: 1.4 + rnd() * 1.2, f0: f, f1: f, type: 'sine', gain: (moodName === 'mystery' ? 0.034 : 0.024) * intensity, attack: 0.02, decay: 2.4 + rnd() * 2, release: 0.6, vibrato: 0.003, vibratoRate: 3.2 + rnd() * 2 });
+              if (rnd() < 0.5) addTone(out, sr, { t0: nt + 0.03, dur: 1.1, f0: f * 2.003, f1: f * 2.003, type: 'sine', gain: 0.011 * intensity, attack: 0.03, decay: 4, release: 0.5 });
+            }
+            // distant breathy low swell on some sections
+            if (moodName === 'horror' || moodName === 'tension' || moodName === 'suspense') {
+              if (rnd() < 0.65) addNoise(out, sr, { t0: t0 + len * (0.2 + rnd() * 0.3), dur: Math.min(2.2, len * 0.7), gain: 0.035 * intensity, filter: 'low', freq: 150 + rnd() * 120, attack: 0.7, rnd });
+              if (sIdx === 0 && rnd() < 0.5) addTone(out, sr, { t0: 0.02, dur: Math.min(1.6, dur), f0: NOTE(rootSemi - 12 + 24), f1: NOTE(rootSemi - 12 + 12), type: 'sine', gain: 0.06 * intensity, attack: 0.02, decay: 3, release: 0.5 });
+            }
+            void padRoot;
+          }
+          // soft entrance/exit fades
+          fadeBuffer(out, sr, Math.min(0.25, dur * 0.1), Math.min(0.45, dur * 0.14));
+          return out;
+        }
+
+        // Upbeat/funny/chase/epic: varied chord progression + phrase-based melody
+        const beat = 60 / info.bpm;
+        const bar = beat * 4;
+        const majorProg = [[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8], [0, 2, 4], [2, 4, 6], [5, 7, 9], [3, 5, 7]];
+        const minorProg = [[0, 2, 4], [5, 0, 2], [2, 4, 6], [6, 1, 3], [0, 2, 4], [3, 5, 0], [4, 6, 1], [5, 0, 2]];
+        const progression = info.mode === 'major' ? majorProg : minorProg;
+        const startOffset = Math.floor(rnd() * progression.length);
+        const bars = Math.ceil(dur / bar);
+        for (let b = 0; b < bars; b++) {
+          const barStart = b * bar;
+          const chord = progression[(b + startOffset) % progression.length];
+          // soft chord pad
+          for (const deg of chord) {
+            for (const oct of [-1, 0]) {
+              addTone(out, sr, { t0: barStart, dur: Math.min(bar + 0.1, Math.max(0.2, dur - barStart + 0.1)), f0: degreeFreq(deg, oct + 2), f1: degreeFreq(deg, oct + 2) * 1.001, type: oct < 0 ? 'triangle' : 'sine', gain: 0.026 * intensity, attack: 0.08, release: 0.18, detune: 0.003 });
+            }
+          }
+          // bouncy bass on beats 1/3 with passing note
+          const bassDeg = chord[0];
+          const bassSteps = moodName === 'chase' || moodName === 'epic' ? 8 : 4;
+          for (let e = 0; e < bassSteps; e++) {
+            if (moodName === 'funny' && e % 2 === 1 && rnd() < 0.4) continue;
+            const deg = bassDeg + (e === bassSteps - 1 && rnd() < 0.5 ? 4 : 0);
+            const f = degreeFreq(deg, 1);
+            addTone(out, sr, { t0: barStart + e * bar / bassSteps, dur: (bar / bassSteps) * (moodName === 'funny' ? 0.5 : 0.72), f0: f, f1: f, type: 'triangle', gain: 0.075 * intensity, attack: 0.006, decay: 8, release: 0.05 });
+          }
+          // light percussion
+          for (let q = 0; q < 4; q++) {
+            const t0 = barStart + q * beat;
+            if (t0 >= dur) break;
+            if (q === 0 || q === 2) addTone(out, sr, { t0, dur: 0.16, f0: 105, f1: 58, type: 'sine', gain: 0.16 * intensity, attack: 0.003, decay: 18 });
+            else addNoise(out, sr, { t0, dur: 0.1, gain: 0.07 * intensity, filter: 'band', freq: 1900, q: 0.9, decay: 28, rnd });
+            addNoise(out, sr, { t0: t0 + beat / 2, dur: 0.04, gain: 0.035 * intensity, filter: 'high', freq: 6800, decay: 60, rnd });
+          }
+          // Phrase melody: 2-bar phrases with varied contour, rests and octave jumps
+          const noteLen = beat / 2;
+          const phraseIndex = Math.floor(b / 2);
+          const contour = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 5, 7, 4, 2, 0];
+          const eighth = Math.round(bar / noteLen);
+          for (let n = 0; n < eighth; n++) {
+            const t0 = barStart + n * noteLen;
+            if (t0 >= dur - 0.04) break;
+            const dense = moodName === 'funny' ? 0.68 : 0.55;
+            if (rnd() > dense) continue;
+            const step = contour[(n + phraseIndex * 5 + startOffset) % contour.length] + (phraseIndex % 2 === 1 && n % 4 === 3 ? 7 : 0);
+            const deg = chord[0] + step;
+            const f = degreeFreq(deg, 3);
+            addTone(out, sr, {
+              t0, dur: noteLen * (moodName === 'funny' ? 0.6 : 0.85), f0: f, f1: f,
+              type: moodName === 'funny' ? 'sine' : 'triangle', gain: (moodName === 'funny' ? 0.062 : 0.045) * intensity,
+              attack: 0.004, decay: 10 + rnd() * 4, release: 0.08
+            });
+            if (phraseIndex % 3 === 2 && n % 4 === 0) addTone(out, sr, { t0: t0 + 0.02, dur: noteLen * 1.4, f0: f * 1.5, f1: f * 1.5, type: 'sine', gain: 0.018 * intensity, attack: 0.005, decay: 12, release: 0.08 });
+          }
+        }
+        fadeBuffer(out, sr, Math.min(0.15, dur * 0.08), Math.min(0.3, dur * 0.1));
+        return out;
+      }
+
+      function noiseSeed(name, seed) {
+        return Math.floor(mulberry32(hashSeed('seedonly', name, seed || 1))() * 8);
+      }
+
+      function fadeBuffer(out, sr, fadeInSec, fadeOutSec) {
+        const fi = Math.min(out.length, Math.round((fadeInSec || 0) * sr));
+        const fo = Math.min(out.length, Math.round((fadeOutSec || 0) * sr));
+        for (let i = 0; i < fi; i++) out[i] *= i / Math.max(1, fi);
+        for (let i = 0; i < fo; i++) out[out.length - 1 - i] *= i / Math.max(1, fo);
+        return out;
+      }
+
+      // ---------- ambience ----------
+
+      function makeAmbience(type, duration, seed) {
+        const sr = SR;
+        const dur = Math.max(0.2, Number(duration) || 4);
+        const n = Math.ceil((dur + 0.02) * sr);
+        const outL = new Float32Array(n);
+        const outR = new Float32Array(n);
+        if (type === 'silence') return { L: outL, R: outR };
+        const rnd = mulberry32(hashSeed('amb', type, seed || 1));
+        const rnd2 = mulberry32(hashSeed('amb2', type, seed || 1));
+        const nL = makeNoise(n, rnd);
+        const nR = makeNoise(n, rnd2);
+        const setNoise = (filter, freq, q, gain, lfoRate, lfoAmt, attackSec) => {
+          const a = nL.slice(), b = nR.slice();
+          const L = filter === 'low' ? filterLowpass(a, sr, freq) : filter === 'high' ? filterHighpass(a, sr, freq) : filterBandpass(a, sr, freq, q || 1);
+          const R = filter === 'low' ? filterLowpass(b, sr, freq) : filter === 'high' ? filterHighpass(b, sr, freq) : filterBandpass(b, sr, freq, q || 1);
+          for (let i = 0; i < n; i++) {
+            const t = i / sr;
+            const lfo = lfoAmt ? 1 + Math.sin(t * Math.PI * 2 * (lfoRate || 0.15) + 1.3) * lfoAmt : 1;
+            const env = Math.min(1, t / Math.max(0.05, attackSec || 0.4)) * Math.min(1, (dur - t) / 0.4);
+            outL[i] += L[i] * gain * lfo * env;
+            outR[i] += R[i] * gain * lfo * env;
+          }
+        };
+        if (type === 'wind') {
+          setNoise('low', 380, 1, 0.25, 0.09, 0.45, 0.5);
+          setNoise('band', 780, 0.6, 0.07, 0.14, 0.5, 0.5);
+        } else if (type === 'rain') {
+          setNoise('high', 1800, 1, 0.14, 0, 0, 0.3);
+          setNoise('low', 500, 1, 0.1, 0, 0, 0.3);
+          for (let k = 0; k < 45; k++) {
+            const t0 = rnd() * Math.max(0.1, dur - 0.1);
+            const f = 1600 + rnd() * 2400;
+            const buf = makeNoise(Math.round(0.02 * sr), rnd);
+            filterBandpass(buf, sr, f, 2);
+            for (let i = 0; i < buf.length; i++) { const idx = Math.round(t0 * sr) + i; if (idx < n) outL[idx] += buf[i] * 0.1; }
+          }
+        } else if (type === 'room') {
+          setNoise('low', 220, 1, 0.12, 0, 0, 0.2);
+          addHum(outL, outR, sr, 60, 0.022, n);
+          addHum(outL, outR, sr, 120, 0.012, n);
+        } else if (type === 'supermarket') {
+          setNoise('low', 900, 1, 0.06, 0, 0, 0.2);
+          addHum(outL, outR, sr, 120, 0.05, n);
+          addHum(outL, outR, sr, 240, 0.022, n);
+          addHum(outL, outR, sr, 60, 0.03, n);
+        } else if (type === 'freezer') {
+          addHum(outL, outR, sr, 50, 0.085, n);
+          addHum(outL, outR, sr, 100, 0.035, n);
+          setNoise('high', 3200, 1, 0.03, 0, 0, 0.4);
+          setNoise('low', 160, 1, 0.08, 0.12, 0.25, 0.4);
+        } else if (type === 'city') {
+          setNoise('low', 260, 1, 0.18, 0.05, 0.3, 0.5);
+          setNoise('band', 600, 0.5, 0.04, 0.08, 0.4, 0.5);
+        } else if (type === 'night') {
+          setNoise('low', 300, 1, 0.12, 0.06, 0.3, 0.5);
+          // sparse insect chirps (non-vocal)
+          for (let k = 0; k < Math.max(2, Math.floor(dur * 0.8)); k++) {
+            const t0 = 0.3 + rnd() * Math.max(0.2, dur - 0.8);
+            for (let c = 0; c < 3; c++) addTone(outL, sr, { t0: t0 + c * 0.07, dur: 0.045, f0: 4200 + rnd() * 500, f1: 4100, type: 'sine', gain: 0.018, attack: 0.01, release: 0.02 });
+          }
+          // mirror a bit of chirps to R
+          for (let i = 0; i < n; i++) outR[i] += outL[i] * 0.25;
+        } else if (type === 'waves') {
+          setNoise('low', 520, 1, 0.28, 0.11, 0.65, 0.6);
+          setNoise('band', 240, 0.7, 0.1, 0.11, 0.5, 0.6);
+        } else if (type === 'horrorDrone') {
+          addHum(outL, outR, sr, 43, 0.09, n);
+          addHum(outL, outR, sr, 45.5, 0.06, n);
+          setNoise('low', 200, 1, 0.1, 0.07, 0.4, 0.6);
+          setNoise('band', 700, 1.4, 0.025, 0.1, 0.6, 0.6);
+        }
+        return { L: outL, R: outR };
+      }
+
+      function addHum(L, R, sr, freq, gain, n) {
+        for (let i = 0; i < n; i++) {
+          const t = i / sr;
+          const env = Math.min(1, t / 0.4) * Math.min(1, ((n - i) / sr) / 0.4);
+          const s = (Math.sin(t * Math.PI * 2 * freq) + 0.25 * Math.sin(t * Math.PI * 2 * freq * 2 + 0.6)) * gain * env;
+          L[i] += s; R[i] += s * 0.92;
+        }
+      }
+
+      // ---------- plan mixing ----------
+
+      function mixPlan(plan, options) {
+        const opts = options || {};
+        const sr = SR;
+        const duration = Math.max(0.2, Number(plan.durationSec) || 1);
+        const n = Math.ceil(duration * sr);
+        const L = new Float32Array(n);
+        const R = new Float32Array(n);
+        const cues = (plan.cues || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+        const master = { music: 0.82, sfx: 1.0, ambience: 0.72 };
+        if (opts.mix && typeof opts.mix === 'object') Object.assign(master, opts.mix);
+        for (const cue of cues) {
+          const layer = cue.layer || 'sfx';
+          const gain = (cue.gain === undefined ? 1 : cue.gain) * (master[layer] === undefined ? 1 : master[layer]);
+          if (gain <= 0.0001) continue;
+          const seed = hashSeed(cue.name, cue.sceneIndex, cue.at, cue.index || 0);
+          const pan = cue.pan === undefined ? 0 : cue.pan;
+          if (layer === 'sfx') {
+            const samples = makeSfx(cue.name, Object.assign({}, cue.params || {}, { pitch: cue.pitch, intensity: cue.intensity, dur: cue.dur }), seed);
+            const start = Math.round((cue.at || 0) * sr);
+            for (let i = 0; i < samples.length && start + i < n; i++) {
+              const idx = start + i;
+              if (idx < 0) continue;
+              const v = samples[i] * gain;
+              const gl = Math.cos((pan + 1) * Math.PI / 4);
+              const gr = Math.sin((pan + 1) * Math.PI / 4);
+              L[idx] += v * gl * 1.414;
+              R[idx] += v * gr * 1.414;
+            }
+          } else if (layer === 'ambience') {
+            const dur = Math.min(duration - (cue.at || 0), cue.dur || (duration - (cue.at || 0)));
+            if (dur <= 0.02) continue;
+            const amb = makeAmbience(cue.name, dur, seed);
+            const start = Math.round((cue.at || 0) * sr);
+            const fi = Math.min(amb.L.length, Math.round((cue.fadeIn === undefined ? 0.35 : cue.fadeIn) * sr));
+            const fo = Math.min(amb.L.length, Math.round((cue.fadeOut === undefined ? 0.5 : cue.fadeOut) * sr));
+            for (let i = 0; i < amb.L.length && start + i < n; i++) {
+              let e = gain;
+              if (i < fi) e *= i / Math.max(1, fi);
+              const left = amb.L.length - 1 - i;
+              if (left < fo) e *= left / Math.max(1, fo);
+              L[start + i] += amb.L[i] * e;
+              R[start + i] += amb.R[i] * e;
+            }
+          } else if (layer === 'music') {
+            const dur = Math.min(duration - (cue.at || 0), cue.dur || (duration - (cue.at || 0)));
+            if (dur <= 0.05) continue;
+            const samples = makeMusic(cue.name, dur, seed, cue.params || {});
+            const start = Math.round((cue.at || 0) * sr);
+            const fi = Math.min(samples.length, Math.round((cue.fadeIn === undefined ? 0.35 : cue.fadeIn) * sr));
+            const fo = Math.min(samples.length, Math.round((cue.fadeOut === undefined ? 0.6 : cue.fadeOut) * sr));
+            for (let i = 0; i < samples.length && start + i < n; i++) {
+              let e = gain;
+              if (i < fi) e *= i / Math.max(1, fi);
+              const left = samples.length - 1 - i;
+              if (left < fo) e *= left / Math.max(1, fo);
+              L[start + i] += samples[i] * e;
+              R[start + i] += samples[i] * e * 0.96;
+            }
+          }
+        }
+        // Master bus: DC/sub removal, gentle compressor and a clean look-ahead-free
+        // gain-envelope limiter (no waveshaping, so bass stays clean). Final loudness
+        // is set by ffmpeg loudnorm in mix.js.
+        let hpL = 0, hpR = 0;
+        const hpA = 1 - Math.exp(-2 * Math.PI * 28 / sr);
+        for (let i = 0; i < n; i++) {
+          hpL += hpA * (L[i] - hpL); L[i] -= hpL;
+          hpR += hpA * (R[i] - hpR); R[i] -= hpR;
+        }
+        const measure = () => {
+          let peak = 0, energy = 0;
+          for (let i = 0; i < n; i++) {
+            const l = L[i], r = R[i];
+            const e = Math.abs(l) > Math.abs(r) ? Math.abs(l) : Math.abs(r);
+            if (e > peak) peak = e;
+            energy += l * l + r * r;
+          }
+          return { peak, rms: Math.sqrt(energy / Math.max(1, n * 2)) };
+        };
+        const m0 = measure();
+        if (m0.rms > 1e-5) {
+          // Gentle bus compression
+          const threshold = Math.max(0.03, m0.rms * 1.28);
+          const ratio = 3.4;
+          const attack = 1 - Math.exp(-1 / (0.014 * sr));
+          const release = 1 - Math.exp(-1 / (0.24 * sr));
+          let env = 0;
+          for (let i = 0; i < n; i++) {
+            const l = L[i], r = R[i];
+            const level = Math.max(Math.abs(l), Math.abs(r));
+            env += (level > env ? attack : release) * (level - env);
+            const gr = env > threshold ? (threshold + (env - threshold) / ratio) / Math.max(1e-6, env) : 1;
+            L[i] = l * gr; R[i] = r * gr;
+          }
+          const targetRms = 0.145;
+          const ceiling = 0.42;
+          const limitPass = () => {
+            // Look-ahead peak limiter (pure gain envelope, no waveshaping).
+            const look = Math.max(8, Math.round(0.004 * sr));
+            const target = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+              const pk = Math.max(Math.abs(L[i]), Math.abs(R[i]));
+              target[i] = pk > ceiling ? ceiling / pk : 1;
+            }
+            // sliding minimum over [i, i + look] using a monotonic deque
+            const minNext = new Float32Array(n);
+            const dq = new Int32Array(n);
+            let head = 0, tail = 0;
+            for (let i = n - 1; i >= 0; i--) {
+              while (tail > head && target[dq[tail - 1]] >= target[i]) tail--;
+              dq[tail++] = i;
+              while (dq[head] > i + look) head++;
+              minNext[i] = target[dq[head]];
+            }
+            let genv = 1;
+            const att = 1 - Math.exp(-1 / (0.0008 * sr));
+            const rel = 1 - Math.exp(-1 / (0.14 * sr));
+            let touched = false;
+            for (let i = 0; i < n; i++) {
+              const desired = Math.min(minNext[i], 1);
+              genv += (desired < genv ? att : rel) * (desired - genv);
+              if (genv < 0.99995) { L[i] *= genv; R[i] *= genv; touched = true; }
+            }
+            // ensure no residual overshoot from the attack smoothing
+            const m = measure();
+            if (m.peak > ceiling) {
+              const sc = ceiling / m.peak;
+              for (let i = 0; i < n; i++) { L[i] *= sc; R[i] *= sc; }
+            }
+            return touched;
+          };
+          const pre = measure();
+          if (pre.rms > 1e-7) {
+            const g = targetRms / pre.rms;
+            for (let i = 0; i < n; i++) { L[i] *= g; R[i] *= g; }
+            limitPass();
+          }
+        }
+        const m1 = measure();
+        let peak = m1.peak;
+        let rms = m1.rms;
+        if (peak > 0.97) {
+          const scale = 0.97 / peak;
+          for (let i = 0; i < n; i++) { L[i] *= scale; R[i] *= scale; }
+          peak *= scale; rms *= scale;
+        }
+        return { sampleRate: sr, channels: 2, frameCount: n, L, R, durationSec: duration, peak, rms };
+      }
+
+      function writeWav(filePath, mixed) {
+        const n = mixed.frameCount;
+        const channels = 2;
+        const bytesPerSample = 2;
+        const dataSize = n * channels * bytesPerSample;
+        const buf = Buffer.alloc(44 + dataSize);
+        buf.write('RIFF', 0); buf.writeUInt32LE(36 + dataSize, 4); buf.write('WAVE', 8);
+        buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(channels, 22);
+        buf.writeUInt32LE(mixed.sampleRate, 24); buf.writeUInt32LE(mixed.sampleRate * channels * bytesPerSample, 28);
+        buf.writeUInt16LE(channels * bytesPerSample, 32); buf.writeUInt16LE(16, 34);
+        buf.write('data', 36); buf.writeUInt32LE(dataSize, 40);
+        let off = 44;
+        for (let i = 0; i < n; i++) {
+          let l = mixed.L[i], r = mixed.R[i];
+          l = l > 1 ? 1 : (l < -1 ? -1 : l);
+          r = r > 1 ? 1 : (r < -1 ? -1 : r);
+          buf.writeInt16LE(Math.round(l * 32767), off);
+          buf.writeInt16LE(Math.round(r * 32767), off + 2);
+          off += 4;
+        }
+        require('fs').writeFileSync(filePath, buf);
+        return filePath;
+      }
+
+      module.exports = { SR, makeSfx, makeMusic, makeAmbience, mixPlan, writeWav, hashSeed, mulberry32 };
+    },
+
     "src/video/bidi": function (module, exports, require) {
       'use strict';
 
@@ -1597,11 +3356,15 @@
       const util = require('./util');
       const i18n = require('./i18n');
       const questions = require('./wizard/questions');
+      const format = require('./format');
 
       function createBrief(input, options) {
         const opts = options || {};
         const prompt = typeof input === 'string' ? input : (input && input.prompt) || opts.prompt || '';
         const info = questions.parsePrompt(prompt);
+        const fmt = format.formatFrom(opts.format || opts.ratio || opts.orientation || opts.resolution || null);
+        const audioOn = !(opts.audio === false || opts.noAudio === true || opts.silent === true);
+        const sound = Object.assign({ enabled: audioOn, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, opts.sound || {});
         const brief = {
           schemaVersion: 1,
           id: opts.id || null,
@@ -1613,15 +3376,16 @@
           logline: opts.logline || (info.locale === 'fa' ? 'یک مقاله تصویری بی‌صدا درباره ' + info.topic + '.' : 'A silent visual essay about ' + info.topic + '.'),
           topic: info.topic,
           durationSec: opts.durationSec || info.durationSec || 720,
-          ratio: '16:9',
-          resolution: { width: 1920, height: 1080 },
+          ratio: fmt.ratio,
+          resolution: { width: fmt.width, height: fmt.height },
           fps: opts.fps === 60 ? 60 : 30,
           audience: opts.audience || 'Curious general audience',
           purpose: opts.purpose || 'Explain the idea through a visual story with a clear takeaway.',
           tone: opts.tone || 'calm, explanatory',
           stylePack: opts.stylePack || opts.theme || 'midnight-glass',
           theme: opts.theme || opts.stylePack || 'midnight-glass',
-          audio: false,
+          audio: audioOn,
+          sound,
           voice_over: false,
           mustInclude: [], mustAvoid: [], keyTakeaways: [],
           wizard: { answers: {}, openQuestions: [], questionsAsked: 0 },
@@ -1641,7 +3405,7 @@
         return {
           title: brief.title, logline: brief.logline, language: brief.locale + (brief.secondaryLocale ? ' + ' + brief.secondaryLocale : ''),
           durationSec: brief.durationSec, duration: util.formatClock(brief.durationSec), audience: brief.audience, tone: brief.tone,
-          style: brief.stylePack, theme: brief.theme, ratio: brief.ratio, fps: brief.fps, audio: false, silent: true,
+          style: brief.stylePack, theme: brief.theme, ratio: brief.ratio, resolution: brief.resolution, fps: brief.fps, audio: brief.audio !== false, silent: brief.audio === false, sound: brief.sound || null,
           assumptions: brief.assumptions || [], approved: brief.approved, fromContextGuide: Boolean(brief.fromContextGuide)
         };
       }
@@ -1789,11 +3553,14 @@
         if (!Array.isArray(shots) || !shots.length) return [];
         const out = shots.map((s, i) => (s && s.normalized ? s : normalizeShot(s, i, duration)));
         out.sort((a, b) => a.at - b.at || String(a.id).localeCompare(String(b.id)));
-        // Clamp transition duration so it doesn't run past the next shot start.
+        // Clamp transition duration to the remaining scene time. A shot's move is
+        // the transition INTO that shot starting at shot.at, so it must not be
+        // shortened by the gap to the following shot.
+        const end = duration && duration > 0 ? duration : Infinity;
         for (let i = 0; i < out.length; i++) {
-          if (i + 1 < out.length) {
-            const gap = out[i + 1].at - out[i].at;
-            if (gap > 0.05 && out[i + 1].move > gap) out[i + 1].move = Math.max(0.28, Math.round((gap - 0.02) * 1000) / 1000);
+          const remaining = end - out[i].at;
+          if (Number.isFinite(remaining) && remaining > 0 && out[i].move > remaining) {
+            out[i].move = Math.max(0.28, Math.round((remaining - 0.02) * 1000) / 1000);
           }
         }
         return out;
@@ -1834,29 +3601,32 @@
         const pick = (arr) => arr.length ? arr : pool.slice(0, 2);
         let fr = { x: W / 2, y: H / 2, zoom: 1 };
 
+        const portrait = H > W * 1.05;
+        // Goals are expressed as fractions of the frame height so vertical framing is
+        // composed for a phone (larger heads/figures) instead of being a crop.
         const single = (st, mode) => {
           const info = actorInfo(st);
           if (mode === 'medium') {
-            const zoom = util.clamp(600 / (1.015 * info.h), 1.18, 1.9);
+            const zoom = util.clamp((H * 0.5556) / (1.015 * info.h), 1.18, portrait ? 2.1 : 1.9);
             return { x: info.x, y: info.y - info.h * 0.34, zoom };
           }
           if (mode === 'mediumCloseUp') {
-            const zoom = util.clamp(700 / (1.015 * info.h), 1.6, 2.9);
+            const zoom = util.clamp((H * 0.648) / (1.015 * info.h), 1.6, 2.9);
             return { x: info.x, y: info.head.y + info.h * 0.1, zoom };
           }
           if (mode === 'closeUp') {
-            const zoom = util.clamp(200 / (0.21 * info.h), 2.0, 3.4);
-            const targetScreenY = 430;
+            const zoom = util.clamp((H * 0.1852) / (0.21 * info.h), 2.0, 3.4);
+            const targetScreenY = H * 0.40;
             return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
           }
           if (mode === 'face') {
-            const zoom = util.clamp(300 / (0.21 * info.h), 3.0, 4.6);
-            const targetScreenY = 500;
+            const zoom = util.clamp((H * 0.2778) / (0.21 * info.h), 2.4, 4.6);
+            const targetScreenY = H * 0.44;
             return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
           }
           if (mode === 'extremeCloseUp') {
-            const zoom = util.clamp(380 / (0.21 * info.h), 3.6, 5.2);
-            const targetScreenY = 510;
+            const zoom = util.clamp((H * 0.352) / (0.21 * info.h), 3.2, 5.2);
+            const targetScreenY = H * 0.45;
             return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
           }
           if (mode === 'overShoulder') {
@@ -1875,7 +3645,7 @@
             const i1 = actorInfo(arr[0]); const i2 = actorInfo(arr[1]);
             const avgH = (i1.h + i2.h) / 2;
             const span = Math.abs(i1.x - i2.x) + avgH * 0.96;
-            const zoom = util.clamp((W * 0.72) / Math.max(1, span), 1.0, 1.85);
+            const zoom = util.clamp((W * (portrait ? 0.86 : 0.72)) / Math.max(1, span), 1.0, 1.85);
             fr = { x: (i1.x + i2.x) / 2, y: (i1.y + i2.y) / 2 - avgH * 0.40, zoom };
           }
         } else if (shot.shot === 'group') {
@@ -1887,7 +3657,7 @@
             const ys = infos.map((i) => i.y);
             const avgH = infos.reduce((n, i) => n + i.h, 0) / infos.length;
             const span = Math.max(...xs) - Math.min(...xs) + avgH * 1.0;
-            const zoom = util.clamp((W * 0.74) / Math.max(1, span), 1.0, 1.55);
+            const zoom = util.clamp((W * (portrait ? 0.86 : 0.74)) / Math.max(1, span), 1.0, 1.55);
             fr = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - avgH * 0.40, zoom };
           }
         } else if (targetPoint) {
@@ -2043,10 +3813,7 @@
       const movement = require('./movement');
       const cameraPlan = require('./camera-plan');
       const dsl = require('./scene/dsl');
-
-      const W = 1920;
-      const H = 1080;
-      const GROUND = 760;
+      const format = require('./format');
 
       const ACTION_ALIASES = {
         walk: 'walkTo', run: 'runTo', sneak: 'sneakTo', look: 'lookAt', lookat: 'lookAt', turn: 'turn',
@@ -2138,6 +3905,11 @@
           this.chrome = o.chrome;
           this.textless = o.textless;
           this.font = o.font || null;
+          this.format = format.formatFrom(o.format || o.resolution || (o.width && o.height ? { width: o.width, height: o.height } : (o.ratio || null)));
+          this.noEnvironment = o.environment === false;
+          this.fillMotion = o.fillMotion !== false;
+          this.stage = format.stageDefaults(this.format);
+          this.audioSpec = o.audio && typeof o.audio === 'object' ? util.clone(o.audio) : null;
           this.actors = [];
           this.props = [];
           this.beats = [];
@@ -2180,7 +3952,10 @@
           const id = cleanId(s.id || s.name || ('actor-' + (idx + 1)), 'a', idx);
           if (this.actors.some((a) => a.id === id)) return this.actors.find((a) => a.id === id);
           const fa = this.locale === 'fa';
-          const defaultX = idx === 0 ? (fa ? 1380 : 540) : (fa ? 1000 : 920);
+          const st = this.stage;
+          const pair = this.actors.length > 0 || idx > 0;
+          const nonFaX = pair ? (idx === 0 ? st.pairLeadX : st.pairSupportX) : st.leadX;
+          const defaultX = fa ? Math.round(st.width - nonFaX) : nonFaX;
           const defaultFacing = idx === 0 ? (fa ? -1 : 1) : (fa ? 1 : -1);
           const actor = {
             id,
@@ -2189,17 +3964,18 @@
             role: s.role || (idx === 0 ? 'lead' : 'support'),
             start: {
               x: asNumber(s.x, defaultX),
-              y: asNumber(s.y, GROUND),
+              y: asNumber(s.y, st.groundY),
               facing: s.facing === -1 || s.facing === 'left' ? -1 : (s.facing === 1 || s.facing === 'right' ? 1 : defaultFacing),
               pose: s.pose || 'stand',
               expression: s.expression || s.emotion || 'calm',
-              height: asNumber(s.height, idx === 0 ? 360 : 350),
+              height: asNumber(s.height, idx === 0 ? st.actorHeight : st.supportHeight),
               scale: asNumber(s.scale, 1),
               z: asNumber(s.z, idx === 0 ? 5 : 4),
               visible: s.visible === undefined ? (s.enter === false) : s.visible
             },
             accessories: Object.assign({ scarf: false, hair: true, bag: false }, s.accessories || {})
           };
+          if (s.variant || s.kind === 'zombie' || s.zombie) actor.variant = 'zombie';
           if (s.color && /^#[0-9a-fA-F]{6}$/.test(s.color)) actor.color = s.color;
           this.actors.push(actor);
           return actor;
@@ -2221,8 +3997,8 @@
           const pos = s.x === undefined || s.y === undefined ? this._freePropSlot(def, s) : null;
           const prop = {
             id, kind,
-            x: asNumber(s.x, pos ? pos.x : 960),
-            y: asNumber(s.y, pos ? pos.y : 640),
+            x: asNumber(s.x, pos ? pos.x : this.stage.propX),
+            y: asNumber(s.y, pos ? pos.y : this.stage.propY),
             scale: asNumber(s.scale, 1),
             z: asNumber(s.z, 4),
             at: s.at === undefined ? undefined : asNumber(s.at, 0)
@@ -2231,21 +4007,36 @@
           if (s.vector) prop.vector = s.vector;
           if (s.rotate !== undefined) prop.rotate = asNumber(s.rotate, 0);
           if (s.allowOverlap) prop.allowOverlap = true;
+          if (s.allowFloat) prop.allowFloat = true;
           if (s.environment) prop.environment = true;
           if (s.background) prop.background = true;
           if (s.lit !== undefined) prop.lit = Boolean(s.lit);
           if (s.w !== undefined || s.h !== undefined) { prop.w = asNumber(s.w, def.w); prop.h = asNumber(s.h, def.h); }
           if (s.label) prop.label = String(s.label);
+          if (Array.isArray(s.actions)) prop.actions = util.clone(s.actions);
+          for (const key of ['text', 'lines', 'title', 'subtitle', 'pages', 'day', 'icon', 'source', 'license', 'attribution', 'creator', 'variant', 'opacity', 'glow', 'press', 'closed', 'screen', 'handprint', 'flicker', 'locked', 'open', 'openAmount', 'shadow', 'labelColor', 'headerColor', 'paper', 'crossed', 'locale', 'litColor', 'shadowAt', 'handAt', 'handprint', 'fade', 'lean', 'size', 'colorRole', 'tint', 'allowFloat', 'heldBy', 'heldFrom', 'heldTo', 'holdHand', 'grip', 'forward', 'holdUpright', 'holdTilt', 'holdOffset', 'holdRotate', 'aim', 'row', 'col', 'on', 'support', 'supportOn', 'mount', 'ui', 'overlay', 'hideAfterHold', 'handleAt', 'floating', 'attachedTo', 'restOn', 'dropAt', 'dropX', 'dropY', 'rollToX', 'dropDur', 'rollDur', 'rollSpin']) if (s[key] !== undefined) prop[key] = util.clone(s[key]);
           this.props.push(prop);
           return prop;
         }
 
         _freePropSlot(def, spec) {
           const fa = this.locale === 'fa';
-          const baseY = spec && spec.onGround === false ? 300 : 640;
-          const cands = fa
-            ? [{ x: 760, y: 650 }, { x: 300, y: 640 }, { x: 1600, y: 640 }, { x: 1100, y: 650 }, { x: 1640, y: 320 }]
-            : [{ x: 1160, y: 650 }, { x: 1620, y: 640 }, { x: 300, y: 640 }, { x: 820, y: 650 }, { x: 280, y: 320 }];
+          const st = this.stage;
+          const W = st.width, H = st.height;
+          const ground = st.groundY;
+          const baseY = spec && spec.onGround === false ? Math.round(H * (H > W ? 0.34 : 0.28)) : ground - Math.round(H * (H > W ? 0.07 : 0.11));
+          let cands;
+          if (H > W * 1.05) {
+            cands = [
+              { x: Math.round(W * 0.68), y: ground - 110 }, { x: Math.round(W * 0.30), y: ground - 110 },
+              { x: Math.round(W * 0.5), y: ground - 150 }, { x: Math.round(W * 0.5), y: Math.round(H * 0.5) },
+              { x: Math.round(W * 0.72), y: Math.round(H * 0.36) }
+            ];
+          } else {
+            cands = fa
+              ? [{ x: 760, y: 650 }, { x: 300, y: 640 }, { x: 1600, y: 640 }, { x: 1100, y: 650 }, { x: 1640, y: 320 }]
+              : [{ x: 1160, y: 650 }, { x: 1620, y: 640 }, { x: 300, y: 640 }, { x: 820, y: 650 }, { x: 280, y: 320 }];
+          }
           const layout = require('./layout');
           const actors = (this.actors || []).map((a) => layout.actorBox(a));
           const existing = (this.props || []).map((p) => layout.propBox(p));
@@ -2254,7 +4045,7 @@
             const box = { x: c.x - w / 2, y: c.y - h / 2, w, h };
             if (!actors.some((a) => layout.overlap(box, a, 18)) && !existing.some((p) => layout.overlap(box, p, 18))) return { x: c.x, y: c.y };
           }
-          return { x: fa ? 760 : 1160, y: baseY };
+          return { x: fa ? Math.round(W * 0.62) : Math.round(W * 0.68), y: baseY };
         }
 
         addAsset(spec) {
@@ -2456,6 +4247,12 @@
           return fx;
         }
 
+        audio(spec) {
+          if (!spec) { this.audioSpec = null; return this; }
+          this.audioSpec = Object.assign({}, this.audioSpec || {}, typeof spec === 'object' ? spec : { mood: String(spec) });
+          return this;
+        }
+
         camera(spec, fields) {
           this.cameraSpec = typeof spec === 'string' ? Object.assign({ preset: spec }, fields || {}) : Object.assign({}, spec || {});
           return this;
@@ -2522,7 +4319,7 @@
         _addEnvironmentProps() {
           if (!this.environment || this.environment === false) return;
           const lead = this.actors[0] || null;
-          const envs = locations.environmentProps(this.setting, { lead: lead ? { x: lead.start.x, y: lead.start.y, facing: lead.start.facing } : null });
+          const envs = this.noEnvironment ? [] : locations.environmentProps(this.setting, { lead: lead ? { x: lead.start.x, y: lead.start.y, facing: lead.start.facing } : null });
           const existingKinds = new Set(this.props.map((p) => p.kind));
           const existingIds = new Set(this.props.map((p) => p.id));
           for (const item of envs) {
@@ -2537,6 +4334,7 @@
         }
 
         _fillMotion(duration) {
+          if (this.fillMotion === false) return;
           const actors = this.actors;
           if (!actors.length) return;
           const lead = actors[0].id;
@@ -2565,14 +4363,14 @@
           if (duration - cursor > 2.15) gaps.push({ from: cursor, to: duration });
           const cycle = ['lookAt', 'gesture', 'nod', 'react', 'smile', 'reflect', 'shrug', 'frown', 'gesture', 'cheer', 'think', 'clap'];
           const styles = ['explain', 'open', 'consider', 'offer'];
-          const exprs = ['curious', 'focused', 'happy', 'thinking', 'determined', 'relieved'];
+          const exprs = ['curious', 'focused', 'thinking', 'determined', 'calm', 'relieved'];
           let ci = 0;
           let last = '';
           let run = 0;
           for (const gap of gaps) {
             const times = [];
             let t = gap.from + 0.5;
-            while (t < gap.to - 0.6) { times.push(t); t += 2.0; }
+            while (t < gap.to - 0.6) { times.push(t); t += 3.2; }
             if (!times.length) times.push((gap.from + gap.to) / 2);
             for (const at of times) {
               let action = cycle[ci % cycle.length];
@@ -2598,6 +4396,8 @@
 
         _buildCamera(duration) {
           const spec = this.cameraSpec || {};
+          const W = this.stage.width;
+          const H = this.stage.height;
           if (Array.isArray(spec.shots) && spec.shots.length) {
             const out = { start: Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, spec.start || {}), shots: cameraPlan.normalizeShots(spec.shots, duration) };
             if (spec.shake) out.shake = { amount: asNumber(spec.shake, 4) || 4, seed: this.seed };
@@ -2704,6 +4504,7 @@
             continuity: {},
             motif: null
           };
+          if (this.audioSpec) scene.audio = this.audioSpec;
           return scene;
         }
       }
@@ -2714,6 +4515,7 @@
         const locale = i18n.normalizeLocale(s.locale || o.locale || 'en');
         const mode = modes.normalizeMode(s.mode || o.mode || 'explainer');
         const features = modes.resolveFeatures(mode, Object.assign({}, o.features || {}, s.features || {}));
+        const sceneFormat = format.formatFrom(s.format || s.resolution || (s.width && s.height ? { width: s.width, height: s.height } : null) || s.ratio || o.format || null);
         const builder = new SceneBuilder({
           id: s.id || ('s' + String((o.index || 0) + 1).padStart(2, '0')),
           index: o.index || 0,
@@ -2738,8 +4540,15 @@
           camera: s.camera || o.camera,
           transitionIn: s.transitionIn,
           transitionOut: s.transitionOut,
+          environment: s.environment !== false && s.noEnvironment !== true,
+          fillMotion: s.fillMotion !== false,
+          format: sceneFormat,
+          audio: s.audio && typeof s.audio === 'object' ? s.audio : (o.audio && typeof o.audio === 'object' ? null : null),
           isFirst: o.isFirst
         });
+        if (s.environment === false || s.noEnvironment === true) builder.noEnvironment = true;
+        if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
+        if (s.sound && typeof s.sound === 'object') builder.audioSpec = Object.assign({}, builder.audioSpec || {}, util.clone(s.sound));
         if (s.mood) builder.mood = s.mood;
         if (s.archetype) builder.archetype = s.archetype;
         if (s.title) builder.title = s.title;
@@ -2835,6 +4644,7 @@
         }
         for (const img of s.images || []) builder.addImage(img);
 
+        if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
         if (s.camera) builder.camera(s.camera);
         if (s.shots && !(s.camera && s.camera.shots)) builder.shots(s.shots);
         if (s.focus) {
@@ -2898,6 +4708,7 @@
       function compileDirector(input, options) {
         const opts = options || {};
         const script = typeof input === 'string' ? JSON.parse(input) : util.clone(input || {});
+        const scriptFormat = format.formatFrom(script.format || script.resolution || script.ratio || opts.format || null, format.FORMATS['16:9']);
         const locale = i18n.normalizeLocale(script.locale || opts.locale || 'en');
         const mode = modes.normalizeMode(script.mode || opts.mode || 'explainer');
         const features = modes.resolveFeatures(mode, Object.assign({}, opts.features || {}, script.features || {}));
@@ -2916,6 +4727,8 @@
             chapterNumber: rs.chapterNumber || (i + 1),
             chapterTitle: rs.chapterTitle || script.title || '',
             isFirst: i === 0,
+            format: rs.format || rs.resolution || (rs.width && rs.height ? { width: rs.width, height: rs.height } : null) || scriptFormat,
+            audio: script.audio && typeof script.audio === 'object' && !rs.audio ? script.audio : undefined,
             script
           });
           if (Array.isArray(script.assets)) {
@@ -2945,6 +4758,8 @@
           mode,
           features,
           theme: script.theme || script.style || script.stylePack || opts.theme || null,
+          format: scriptFormat,
+          audio: script.audio && typeof script.audio === 'object' ? script.audio : null,
           scenes,
           story,
           warnings
@@ -2952,7 +4767,7 @@
       }
 
       const TOOLS = {
-        actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color}) — place a character; cartesian stage 1920x1080 with ground y=760.',
+        actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236).',
         setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, room, stage. Adds readable background props.',
         prop: 'SceneBuilder.addProp({kind,x,y,scale,color}) — bench, lampPost, monitor, laptop, keyboard, chair, table, sofa, bed, whiteboard, cup, ball, mountain, sun, moon, building, sign, guitar, microphone, trophy, flag, umbrella, backpack, tree, box, lightbulb, heart, clock, target, chart, book, phone, plant, car, house, door, window, etc.',
         act: 'SceneBuilder.act(actorId, action, {at,dur,params,expression,description}) — locomotion/acting/emotion actions: enter, exit, walkTo, runTo, jump, sit, stand, lookAt, point, gesture, reach, grab, push, pull, press, open, close, react, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, dance, read, eat, drink, listen, whisper, give, take, celebrate, think, reflect, facepalm, cry, laugh, type, write, draw, etc.',
@@ -3834,6 +5649,7 @@
       const captions = require('./captions');
       const primitives = require('./primitives');
       const cameraPlan = require('../camera-plan');
+      const format = require('../format');
 
       function idOf(item) { return item.id || ''; }
 
@@ -3853,8 +5669,10 @@
       }
 
       function fitBubbleText(ctx, text, bubble, theme, locale) {
-        const size = typeof bubble.size === 'number' ? bubble.size : 32;
-        const maxWidth = typeof bubble.maxWidth === 'number' ? bubble.maxWidth : Math.min(520, (theme.layout && theme.layout.width || 1920) * 0.28);
+        const L = theme.layout || {};
+        const portrait = (L.height || 1080) > (L.width || 1920);
+        const size = typeof bubble.size === 'number' ? bubble.size : (portrait ? 40 : 32);
+        const maxWidth = typeof bubble.maxWidth === 'number' ? bubble.maxWidth : Math.min(portrait ? 520 : 520, (L.width || 1920) * (portrait ? 0.54 : 0.28));
         return textLib.fitText(ctx, text, {
           theme, locale, role: 'explanation', fontSize: size, maxWidth, maxLines: bubble.maxLines || 4,
           minSize: Math.round(size * 0.68), lineHeight: 1.3, font: bubble.font || null
@@ -3874,16 +5692,17 @@
 
       function activeObstacles(compiled, t, theme, locale, dims, cache) {
         const obstacles = [];
+        const dimsUse = dims || { width: compiled.width || 1920, height: compiled.height || 1080 };
         for (const item of compiled.presentation || []) {
           const timing = presentation.itemTiming(item, compiled.duration);
           if (t < timing.at || t > timing.end + 1e-6) continue;
-          const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration);
+          const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration, dimsUse);
           obstacles.push({ kind: 'presentation', id: item.id, x: rect.x, y: rect.y, w: rect.w, h: rect.h });
         }
         for (const cue of compiled.text || []) {
           if (cue.lang && cue.lang !== locale && cue.lang !== 'both') continue;
           if (t < cue.start || t > cue.end) continue;
-          const layout = captions.layoutCue(null, cue, theme, locale, dims, null);
+          const layout = captions.layoutCue(null, cue, theme, locale, dimsUse, null);
           obstacles.push({ kind: 'caption', id: cue.id, x: layout.box.x, y: layout.box.y, w: layout.box.w, h: layout.box.h });
         }
         return obstacles;
@@ -3937,12 +5756,14 @@
         return 'above';
       }
 
-      function layoutBubbles(ctx, compiled, t, theme, locale, dims, cache, actorStates, camera) {
+      function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorStates, camera) {
         const active = activeDialogue(compiled, t, locale);
         if (!active.length) return [];
         const W = dims.width || 1920;
         const H = dims.height || 1080;
+        const theme = format.themeFor(themeInput, { width: W, height: H });
         const L = theme.layout || {};
+        const portrait = H > W;
         const safeX = L.safeX || 60;
         const safeTop = Math.max(96, (L.safeTop || 72) + 24);
         const captionTop = L.captionTop || 780;
@@ -4342,8 +6163,10 @@
       const bidi = require('../bidi');
       const primitives = require('./primitives');
       const sanitize = require('../review/sanitize-text');
+      const format = require('../format');
 
-      function boxForCue(cue, theme, locale, dims) {
+      function boxForCue(cue, themeInput, locale, dims) {
+        const theme = format.themeFor(themeInput, dims);
         const W = dims.width;
         const H = dims.height;
         const L = theme.layout || {};
@@ -4364,22 +6187,22 @@
         }
         if (layout === 'pop' || cue.style === 'pop' || role === 'pop') {
           const width = Math.min(cue.w || 1250, W - 2 * safeX);
-          return { x: (W - width) / 2, y: cue.y !== undefined ? cue.y : 150, w: width, h: 260, align: cue.align || 'center', card: false, accent: true, role, pop: true };
+          return { x: (W - width) / 2, y: cue.y !== undefined ? cue.y : (safeTop + Math.round(H * 0.025)), w: width, h: Math.round(Math.min(260, H * 0.16)), align: cue.align || 'center', card: false, accent: true, role, pop: true };
         }
         if (role === 'title' || layout === 'title') {
           return { x: safeX, y: safeTop + 28, w: W - 2 * safeX, h: 240, align: 'center', card: false, accent: true, role };
         }
         if (role === 'keyword' || layout === 'keyword') {
-          return { x: 160, y: 170, w: W - 320, h: 220, align: 'center', card: false, accent: true, role };
+          return { x: safeX + 40, y: safeTop + 40, w: W - 2 * (safeX + 40), h: Math.round(Math.min(220, H * 0.15)), align: 'center', card: false, accent: true, role };
         }
         if (role === 'quote' || layout === 'quote') {
-          return { x: (W - 1280) / 2, y: 196, w: 1280, h: 380, align: rtl ? 'right' : 'left', card: true, accent: true, role };
+          return { x: Math.max(safeX, (W - Math.min(1280, W - 2 * safeX)) / 2), y: safeTop + 60, w: Math.min(1280, W - 2 * safeX), h: Math.round(Math.min(380, H * 0.24)), align: rtl ? 'right' : 'left', card: true, accent: true, role };
         }
         if (role === 'takeaway' || layout === 'takeaway') {
           return { x: safeX, y: H - safeBottom - 168, w: W - 2 * safeX, h: 140, align: rtl ? 'right' : 'left', card: true, accent: true, role, takeaway: true };
         }
         if (role === 'chapter' || layout === 'chapter') {
-          return { x: safeX + 80, y: 300, w: W - 2 * safeX - 160, h: 300, align: rtl ? 'right' : 'left', card: false, accent: true, role };
+          return { x: safeX + Math.round((W - 2 * safeX) * 0.06), y: Math.round(H * 0.23), w: W - 2 * safeX - Math.round((W - 2 * safeX) * 0.12), h: Math.round(Math.min(300, H * 0.19)), align: rtl ? 'right' : 'left', card: false, accent: true, role };
         }
         if (layout === 'center') {
           const width = Math.min(L.captionWidth || 1420, W - 2 * safeX);
@@ -4400,11 +6223,12 @@
         };
       }
 
-      function layoutCue(ctx, cue, theme, locale, dims, cache) {
+      function layoutCue(ctx, cue, themeInput, locale, dims, cache) {
         const W = dims.width;
         const H = dims.height;
         const role = cue.role || 'explanation';
         const layoutName = cue.layout || 'auto';
+        const theme = format.themeFor(themeInput, dims);
         const key = ['cue', locale, theme.id, role, layoutName, cue.style || '', cue.x || '', cue.y || '', cue.w || '', cue.h || '', cue.text, W, H].join('|');
         if (cache && cache.textLayouts && cache.textLayouts[key]) return cache.textLayouts[key];
         const base = boxForCue(cue, theme, locale, dims);
@@ -4757,7 +6581,198 @@
         primitives.glowCircle(ctx, x, y, r * (alpha > 0.2 ? 0.9 : 0.5), color, 0.1);
       }
 
-      module.exports = { drawGrain, drawVignette, drawScanlines, drawParticles, drawSpeedLines, drawImpact, drawGlow, drawSoftSpotlight };
+
+      function drawFlicker(ctx, fx, t, width, height, theme) {
+        const start = fx.at || 0;
+        const dur = fx.dur || 2;
+        if (t < start || t > start + dur) return;
+        const r = util.rng((fx.seed || 7) + Math.floor(t * 24) * 131);
+        const strength = fx.strength === undefined ? 0.72 : fx.strength;
+        // deterministic occasional blackouts/dim frames like failing fluorescent tubes
+        const bucket = Math.floor((t - start) * (fx.rate || 11));
+        const rr = util.rng((fx.seed || 7) + bucket * 7919);
+        const dip = rr() < (fx.probability === undefined ? 0.42 : fx.probability);
+        if (!dip) return;
+        const fade = Math.min(1, (t - start) / 0.15) * Math.min(1, (start + dur - t) / 0.25);
+        ctx.save();
+        ctx.globalAlpha = strength * fade * (0.55 + r() * 0.45);
+        ctx.fillStyle = (theme && theme.palette && theme.palette.bg) || '#05070e';
+        ctx.fillRect(0, 0, width, height);
+        // brief pale electrical flash
+        if (r() > 0.6) {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.08 * fade;
+          ctx.fillStyle = '#dff6ff';
+          ctx.fillRect(0, 0, width, height);
+        }
+        ctx.restore();
+      }
+
+      function drawBlackout(ctx, fx, t, width, height, theme) {
+        const start = fx.at || 0;
+        const dur = fx.dur || 0.6;
+        const p = util.clamp01((t - start) / Math.max(0.001, dur));
+        if (p <= 0) return;
+        const alpha = fx.to === undefined ? p : util.lerp(fx.from === undefined ? 0 : fx.from, fx.to, util.ease(fx.ease || 'easeInOutCubic', p));
+        ctx.save();
+        ctx.globalAlpha = util.clamp01(alpha);
+        ctx.fillStyle = fx.color || ((theme && theme.palette && theme.palette.bg) || '#03050a');
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+
+      function drawDarkness(ctx, fx, t, width, height, theme) {
+        const start = fx.at || 0;
+        const end = fx.end === undefined ? start + (fx.dur === undefined ? 9999 : fx.dur) : fx.end;
+        if (t < start || t > end) return;
+        const p = Math.min(1, (t - start) / Math.max(0.05, fx.fade || 0.4));
+        ctx.save();
+        ctx.globalAlpha = (fx.alpha === undefined ? 0.55 : fx.alpha) * p;
+        ctx.fillStyle = fx.color || '#050914';
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+        if (fx.spot && t >= start) {
+          const s = fx.spot;
+          const sx = (s.x === undefined ? 0.5 : s.x) * width, sy = (s.y === undefined ? 0.5 : s.y) * height;
+          const rad = (s.r === undefined ? 0.3 : s.r) * Math.min(width, height);
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+          g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.7, 'rgba(0,0,0,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          // destination-out on whole canvas would erase backdrop; draw overlay into temp approach skipped; instead place a soft light glow above darkness
+          ctx.restore();
+          ctx.save();
+          ctx.globalAlpha = 0.12;
+          const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+          glow.addColorStop(0, s.color || '#bfe8ff'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawFlash(ctx, fx, t, width, height) {
+        const start = fx.at || 0;
+        const dur = fx.dur || 0.25;
+        const p = util.clamp01((t - start) / dur);
+        if (p <= 0 || p >= 1) return;
+        ctx.save();
+        ctx.globalAlpha = (1 - p) * (fx.alpha === undefined ? 0.65 : fx.alpha);
+        ctx.fillStyle = fx.color || '#f4fbff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+
+      function drawLightBeam(ctx, fx, t, width, height) {
+        const start = fx.at || 0;
+        const dur = fx.dur || 3;
+        if (t < start || t > start + dur) return;
+        const p = util.clamp01((t - start) / Math.max(0.05, fx.fade || 0.6)) * util.clamp01((start + dur - t) / 0.5);
+        const x1 = (fx.x === undefined ? 0.5 : fx.x) * width;
+        const y1 = (fx.y === undefined ? 0 : fx.y) * height;
+        const x2 = (fx.toX === undefined ? fx.x === undefined ? 0.5 : fx.x : fx.toX) * width;
+        const y2 = (fx.toY === undefined ? 0.75 : fx.toY) * height;
+        const spread = (fx.spread === undefined ? 0.18 : fx.spread) * Math.min(width, height);
+        const color = fx.color || '#cfe9ff';
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = p * (fx.alpha === undefined ? 0.45 : fx.alpha);
+        const g = ctx.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, util.rgba(color, 0.85)); g.addColorStop(0.6, util.rgba(color, 0.35)); g.addColorStop(1, util.rgba(color, 0));
+        ctx.fillStyle = g;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * spread * 0.2, y1 + ny * spread * 0.2);
+        ctx.lineTo(x2 + nx * spread, y2 + ny * spread);
+        ctx.lineTo(x2 - nx * spread, y2 - ny * spread);
+        ctx.lineTo(x1 - nx * spread * 0.2, y1 - ny * spread * 0.2);
+        ctx.closePath(); ctx.fill();
+        // source bloom
+        const bloom = ctx.createRadialGradient(x1, y1, 0, x1, y1, spread * 2.2);
+        bloom.addColorStop(0, util.rgba(color, 0.9)); bloom.addColorStop(1, util.rgba(color, 0));
+        ctx.fillStyle = bloom;
+        ctx.beginPath(); ctx.arc(x1, y1, spread * 2.2, 0, Math.PI * 2); ctx.fill();
+        // drifting motes
+        const r = util.rng(fx.seed || 61);
+        for (let i = 0; i < 14; i++) {
+          const u = (r() + (t - start) * 0.06) % 1;
+          const bx = util.lerp(x1, x2, u) + (r() - 0.5) * spread * 1.4;
+          const by = util.lerp(y1, y2, u) + (r() - 0.5) * spread;
+          ctx.globalAlpha = p * 0.5;
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(bx, by, 1 + r() * 2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+
+
+      function drawVignettePulse(ctx, fx, t, width, height) {
+        const start = fx.at || 0;
+        const dur = fx.dur || 3;
+        if (t < start || t > start + dur) return;
+        const p = util.clamp01((t - start) / Math.max(0.05, dur));
+        const env = Math.sin(Math.PI * p);
+        const amount = (fx.amount === undefined ? 0.22 : fx.amount) * (0.65 + 0.35 * Math.sin(t * 3.2));
+        const g = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.32, width / 2, height / 2, Math.max(width, height) * 0.72);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.7, 'rgba(0,0,0,' + Math.max(0, amount * 0.5 * env).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(0,0,0,' + Math.max(0, amount * env).toFixed(3) + ')');
+        ctx.save();
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+
+      function drawCityBlackout(ctx, fx, t, width, height, compiled) {
+        const start = fx.at || 0;
+        const dur = fx.dur || 2.5;
+        if (t < start) return;
+        const p = util.clamp01((t - start) / Math.max(0.05, dur));
+        const horizon = height * 0.644;
+        ctx.save();
+        for (let i = 0; i < 9; i++) {
+          const threshold = (i / 9) * 0.85;
+          const local = util.clamp01((p - threshold) * 7);
+          if (local <= 0) continue;
+          const bw = 130 + ((i * 47) % 100), bh = 200 + ((i * 71) % 320);
+          ctx.globalAlpha = local;
+          ctx.fillStyle = '#04070e';
+          ctx.fillRect(i * width / 9 - 30, horizon - bh - 6, bw + 16, bh + 10);
+        }
+        // windows going dark, deterministic specks
+        const r = util.rng((fx.seed || 71) + 5);
+        for (let i = 0; i < 9; i++) {
+          const local = util.clamp01((p - (i / 9) * 0.85) * 7);
+          if (local < 0.5) continue;
+          const bw = 130 + ((i * 47) % 100), bh = 200 + ((i * 71) % 320);
+          for (let k = 0; k < 8; k++) {
+            const wx = i * width / 9 + 6 + (r() * (bw - 20)), wy = horizon - bh + 20 + r() * (bh - 40);
+            ctx.globalAlpha = local * 0.5;
+            ctx.fillStyle = '#04070e';
+            ctx.fillRect(wx, wy, 20, 26);
+          }
+        }
+        ctx.restore();
+        void compiled;
+      }
+
+      function drawScreenEffects(ctx, compiled, t, theme, dims) {
+        for (const fx of compiled.effects || []) {
+          if (!fx) continue;
+          if (fx.type === 'flicker') drawFlicker(ctx, fx, t, dims.width, dims.height, theme);
+          else if (fx.type === 'blackout') drawBlackout(ctx, fx, t, dims.width, dims.height, theme);
+          else if (fx.type === 'darkness') drawDarkness(ctx, fx, t, dims.width, dims.height, theme);
+          else if (fx.type === 'flash') drawFlash(ctx, fx, t, dims.width, dims.height);
+          else if (fx.type === 'lightBeam') drawLightBeam(ctx, fx, t, dims.width, dims.height);
+          else if (fx.type === 'cityBlackout') { /* removed: city lights are handled cleanly in drawDynamicBackdrop */ }
+          else if (fx.type === 'vignettePulse') drawVignettePulse(ctx, fx, t, dims.width, dims.height);
+        }
+      }
+
+      module.exports = { drawGrain, drawVignette, drawScanlines, drawParticles, drawSpeedLines, drawImpact, drawGlow, drawSoftSpotlight, drawScreenEffects, drawFlicker, drawBlackout, drawDarkness, drawFlash, drawLightBeam, drawVignettePulse };
     },
 
     "src/video/draw/emblem": function (module, exports, require) {
@@ -4851,18 +6866,21 @@
         },
         box(ctx, b, c, h, opts) {
           const lit = opts && opts.lit;
+          // Plain cardboard box: body, open top flaps and a tape strip (no chest/lock look)
           ctx.fillStyle = c.accent2;
-          h.rr(0.14, 0.38, 0.72, 0.46, 0.06); ctx.fill();
+          h.rr(0.12, 0.36, 0.76, 0.5, 0.035); ctx.fill();
           ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.018); ctx.stroke();
-          ctx.fillStyle = util.mixHex(c.accent2, c.ink, 0.2);
-          h.rr(0.12, 0.28, 0.76, 0.16, 0.05); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = lit ? c.highlight : c.accent3;
-          if (lit) { ctx.shadowColor = c.highlight; ctx.shadowBlur = h.lw(0.12); }
-          h.circle(0.5, 0.5, 0.1, 0.1); ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = lit ? c.highlight : c.accent;
-          h.circle(0.5, 0.5, 0.055, 0.055); ctx.fill();
-          ctx.strokeStyle = c.ink; ctx.lineWidth = h.lw(0.014); ctx.stroke();
+          ctx.fillStyle = util.mixHex(c.accent2, c.ink, 0.12);
+          h.rr(0.12, 0.28, 0.34, 0.16, 0.02); ctx.fill(); ctx.stroke();
+          h.rr(0.54, 0.28, 0.34, 0.16, 0.02); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = util.rgba(c.ink, 0.16);
+          h.rr(0.44, 0.36, 0.12, 0.2, 0.01); ctx.fill();
+          ctx.strokeStyle = util.rgba(c.ink, 0.22); ctx.lineWidth = h.lw(0.01);
+          h.line(0.12, 0.62, 0.88, 0.62);
+          if (lit) {
+            ctx.fillStyle = c.highlight;
+            h.circle(0.78, 0.78, 0.045, 0.045); ctx.fill();
+          }
         },
         button(ctx, b, c, h) {
           ctx.fillStyle = c.accent;
@@ -5779,13 +7797,48 @@
       const primitives = require('./primitives');
       const emblem = require('./emblem');
       const effects = require('./effects');
+      const format = require('../format');
 
-      function resolveRect(item, theme, type, sceneDuration) {
+      function resolveRect(item, themeInput, type, sceneDuration, dims) {
+        const baseL = themeInput.layout || {};
+        const dimsUse = dims || { width: baseL.width || 1920, height: baseL.height || 1080 };
+        const theme = format.themeFor(themeInput, dimsUse);
         const L = theme.layout || {};
-        const W = L.width || 1920;
-        const H = L.height || 1080;
+        const W = dimsUse.width || L.width || 1920;
+        const H = dimsUse.height || L.height || 1080;
         if (item.x !== undefined || item.y !== undefined) {
-          return { x: item.x || 0, y: item.y || 0, w: item.w || 620, h: item.h || 300 };
+          return { x: item.x || 0, y: item.y || 0, w: item.w || Math.round(Math.min(620, W * 0.8)), h: item.h || Math.round(Math.min(300, H * 0.24)) };
+        }
+        if (H > W * 1.05) {
+          const sx = L.safeX || Math.round(W * 0.07);
+          const sy = L.safeTop || 160;
+          const cw = W - 2 * sx;
+          const capTop = L.captionTop || (H - 450);
+          const hMax = Math.max(260, capTop - sy - 80);
+          switch (type) {
+            case 'chapterCard': return { x: sx, y: Math.round(H * 0.19), w: cw, h: Math.round(Math.min(520, H * 0.27)) };
+            case 'quote': return { x: sx, y: sy + 90, w: cw, h: Math.round(Math.min(520, H * 0.27)) };
+            case 'timeline': return { x: sx, y: sy + 110, w: cw, h: Math.round(Math.min(520, H * 0.28)) };
+            case 'puzzle': case 'split': case 'stairs': case 'domino': case 'bridge': case 'orbit': case 'iceberg': return { x: sx, y: sy + 120, w: cw, h: Math.round(Math.min(680, H * 0.34)) };
+            case 'takeawayStrip': return { x: sx, y: capTop - 150, w: cw, h: 128 };
+            case 'callout': return { x: sx, y: Math.round(H * 0.64), w: cw, h: 150 };
+            case 'popText': {
+              const size = Number(item.size) || 96;
+              const txt = String(item.text || item.title || '').replace(/\s+/g, ' ').trim();
+              const est = textLib.estimateTextWidth(txt || ' ', size, 'en');
+              const maxW = cw;
+              const lines = Math.max(1, Math.min(4, Math.ceil(est / maxW)));
+              const w = Math.max(260, Math.min(maxW, Math.ceil(est / lines) + Math.round(size * 1.1)));
+              const h = Math.max(120, Math.round(lines * size * 1.12 + size * 0.9));
+              return { x: Math.round((W - w) / 2), y: sy + 60, w, h };
+            }
+            case 'progress': return { x: sx, y: 86, w: cw, h: 12 };
+            default: {
+              const side = ['brain', 'hippocampus', 'library', 'mirror', 'photoStrip', 'image', 'icon', 'diagram', 'memoryBar', 'counter', 'bar', 'connector'].includes(type);
+              const h = side ? Math.round(Math.min(600, hMax * 0.58)) : Math.round(Math.min(420, H * 0.24));
+              return { x: sx, y: sy + (side ? 120 : 150), w: cw, h };
+            }
+          }
         }
         switch (type) {
           case 'card': return { x: 1090, y: 168, w: 700, h: 356 };
@@ -6573,10 +8626,17 @@
         if (!text) return;
         const rtl = i18n.isRtl(locale);
         const size = item.size || 96;
-        const fitted = textLib.fitText(ctx, text, {
+        let fitted = textLib.fitText(ctx, text, {
           theme, locale, role: 'display', fontSize: size, maxWidth: rect.w, maxLines: item.maxLines || 2,
           minSize: Math.round(size * 0.5), lineHeight: item.lineHeight || 1.08
         });
+        if (rect.h > 30 && fitted.height > rect.h) {
+          const reduced = Math.max(20, Math.floor(size * (rect.h / fitted.height) * 0.96));
+          fitted = textLib.fitText(ctx, text, {
+            theme, locale, role: 'display', fontSize: reduced, maxWidth: rect.w, maxLines: item.maxLines || 2,
+            minSize: Math.min(reduced, Math.round(size * 0.4)), lineHeight: item.lineHeight || 1.08
+          });
+        }
         const lines = fitted.bidiLines || fitted.lines.map((line) => textLib.layoutBidiLine(ctx, line, { font: fitted.font, locale }));
         const align = item.align || 'center';
         const totalH = fitted.height;
@@ -6588,7 +8648,10 @@
         ctx.translate(cx, cy);
         ctx.scale(scale, scale);
         ctx.translate(-cx, -cy);
-        const ink = item.color ? (theme.resolveAccent ? theme.resolveAccent(theme, item.color) : theme.palette[item.color] || item.color) : util.bestInk(theme.palette.bg, theme.palette.ink, 7);
+        let ink = item.color ? (theme.resolveAccent ? theme.resolveAccent(theme, item.color) : theme.palette[item.color] || item.color) : util.bestInk(theme.palette.bg, theme.palette.ink, 7);
+        if (theme.palette && theme.palette.bg && /^#[0-9a-fA-F]{6}$/.test(String(ink)) && util.contrastRatio(ink, theme.palette.bg) < 3.0) {
+          ink = util.contrastRatio(theme.palette.ink, theme.palette.bg) >= 4.0 ? theme.palette.ink : '#ffffff';
+        }
         const accent = item.accent || theme.palette.accent2;
         const stroke = item.stroke || theme.palette.bg || '#000000';
         const strokeW = item.strokeWidth || Math.max(10, Math.round(fitted.fontSize * 0.14));
@@ -6642,13 +8705,15 @@
         ctx.fill();
       }
 
-      function drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, callbacks) {
+      function drawItem(ctx, item, themeInput, locale, t, sceneDuration, cache, dims, callbacks) {
+        const dimsUse = dims || { width: 1920, height: 1080 };
+        let theme = format.themeFor(themeInput, dimsUse);
         if (item && item.font) theme = textLib.themeWithFont(theme, item.font);
         const type = item.type || 'card';
         const timing = itemTiming(item, sceneDuration);
         const env = itemEnvelope(t, timing);
         if (!env.active || env.alpha <= 0.001) return null;
-        const rect = resolveRect(item, theme, type, sceneDuration);
+        const rect = resolveRect(item, theme, type, sceneDuration, dimsUse);
         const scaled = { x: rect.x, y: rect.y + (1 - env.reveal) * 24, w: rect.w, h: rect.h };
         ctx.save();
         ctx.globalAlpha *= env.alpha;
@@ -6700,10 +8765,11 @@
       }
 
       function drawPresentation(ctx, scene, theme, locale, t, sceneDuration, cache, dims) {
+        const dimsUse = dims || { width: 1920, height: 1080 };
         const items = (scene.presentation || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
         const drawn = [];
         for (const item of items) {
-          const r = drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, {});
+          const r = drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dimsUse, {});
           if (r) drawn.push(r);
         }
         return drawn;
@@ -6944,6 +9010,745 @@
       }
 
       module.exports = { hex, withAlpha, panelPath, panel, card, pill, arrow, checkMark, crossMark, glowCircle, roundedPath, applyShadow, resetShadow };
+    },
+
+    "src/video/draw/scene-props": function (module, exports, require) {
+      'use strict';
+
+      const util = require('../util');
+      const textLib = require('../text');
+
+      function colors(theme) {
+        const p = (theme && theme.palette) || {};
+        return {
+          ink: p.ink || '#f4f7ff', body: p.body || '#dbe4f5', muted: p.muted || '#9aa8c4',
+          accent: p.accent1 || '#5eead4', accent2: p.accent2 || '#fbbf24', accent3: p.accent3 || '#818cf8',
+          surface: p.surface || '#16223c', bg: p.bg || '#070b16', danger: p.danger || '#fb7185', success: p.success || '#34d399'
+        };
+      }
+
+      function rr(ctx, x, y, w, h, r) { util.roundedRect(ctx, x, y, w, h, r || 0); }
+      function propOf(opts) { return (opts && opts.prop) || {}; }
+
+      function drawTextBlock(ctx, text, box, theme, locale, settings) {
+        const s = settings || {};
+        const fitted = textLib.fitText(ctx, String(text || ''), {
+          theme, locale: locale || 'en', role: s.role || 'body', fontSize: s.fontSize || 34,
+          maxWidth: box.w, maxLines: s.maxLines || 2, minSize: s.minSize || Math.max(18, Math.round((s.fontSize || 34) * 0.62)),
+          lineHeight: s.lineHeight || 1.3, font: s.font || null
+        });
+        const lines = fitted.bidiLines || fitted.lines.map((line) => textLib.layoutBidiLine(ctx, line, { font: fitted.font, locale: locale || 'en' }));
+        const align = s.align || 'center';
+        let y = box.y + (s.valign === 'middle' ? Math.max(0, (box.h - fitted.height) / 2) : 0);
+        for (const line of lines) {
+          let x;
+          if (align === 'left') x = box.x;
+          else if (align === 'right') x = box.x + box.w - line.width;
+          else x = box.x + (box.w - line.width) / 2;
+          textLib.drawBidiLine(ctx, line, x, y, { ink: s.ink || '#ffffff', accent: s.accent, baseline: 'top', font: fitted.font });
+          y += fitted.lineHeight;
+        }
+        return fitted;
+      }
+
+      function shadow(ctx, b, alpha) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,' + (alpha === undefined ? 0.22 : alpha) + ')';
+        ctx.beginPath();
+        ctx.ellipse(b.x + b.w * 0.5, b.y + b.h * 0.965, b.w * 0.42, b.h * 0.035, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const DRAWERS = {
+        freezer(ctx, b, theme, time, opts) {
+          const prop = propOf(opts);
+          const open = Boolean(opts && opts.lit);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          const t = time || 0;
+          shadow(ctx, b, 0.24);
+          // Cabinet
+          ctx.fillStyle = '#243247';
+          rr(ctx, X(0.06), Y(0.03), W * 0.88, H * 0.92, Math.min(20, W * 0.035)); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = Math.max(2, W * 0.006); ctx.stroke();
+          // Header strip with vent lines
+          ctx.fillStyle = '#1a2436';
+          rr(ctx, X(0.1), Y(0.06), W * 0.8, H * 0.085, 8); ctx.fill();
+          ctx.fillStyle = 'rgba(143,185,232,0.55)';
+          for (let i = 0; i < 4; i++) rr(ctx, X(0.15), Y(0.078 + i * 0.012), W * 0.2, H * 0.005, 2), ctx.fill();
+          // Frosted glass door
+          const gx = X(0.13), gy = Y(0.19), gw = W * 0.74, gh = H * 0.69;
+          const glass = ctx.createLinearGradient(gx, gy, gx + gw * 0.4, gy + gh);
+          glass.addColorStop(0, '#cfeaf5'); glass.addColorStop(0.5, '#8dc7de'); glass.addColorStop(1, '#4d97b8');
+          ctx.fillStyle = glass;
+          rr(ctx, gx, gy, gw, gh, Math.min(14, W * 0.028)); ctx.fill();
+          ctx.save();
+          rr(ctx, gx, gy, gw, gh, Math.min(14, W * 0.028)); ctx.clip();
+          // Soft frost haze
+          const frost = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+          frost.addColorStop(0, 'rgba(255,255,255,0.62)'); frost.addColorStop(0.4, 'rgba(255,255,255,0.12)'); frost.addColorStop(1, 'rgba(255,255,255,0.34)');
+          ctx.fillStyle = frost; ctx.fillRect(gx, gy, gw, gh);
+          // Simple interior shelves with muted packages
+          const shelfYs = [0.30, 0.52, 0.74];
+          for (const syv of shelfYs) {
+            const sy = gy + gh * syv;
+            ctx.fillStyle = 'rgba(25,70,100,0.20)';
+            ctx.fillRect(gx + gw * 0.04, sy, gw * 0.92, Math.max(2, gh * 0.012));
+            for (let i = 0; i < 4; i++) {
+              const ix = gx + gw * (0.09 + i * 0.22);
+              ctx.fillStyle = 'rgba(22,58,84,0.16)';
+              rr(ctx, ix, sy - gh * 0.115, gw * 0.15, gh * 0.1, 4); ctx.fill();
+            }
+          }
+          // Clean soft silhouette behind frosted glass (optional)
+          if (prop.shadow && (prop.shadowAt === undefined || t >= Number(prop.shadowAt))) {
+            const sway = Math.sin(t * 1.1) * gw * 0.012;
+            const age = prop.shadowAt === undefined ? 1 : util.clamp((t - Number(prop.shadowAt)) / 1.4, 0, 1);
+            const sx = gx + gw * 0.5 + sway, sy = gy + gh * 0.38;
+            ctx.save();
+            ctx.globalAlpha = 0.34 * age;
+            ctx.fillStyle = '#0e2a44';
+            ctx.beginPath(); ctx.arc(sx, sy - gh * 0.17, gw * 0.085, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(sx - gw * 0.12, sy - gh * 0.04);
+            ctx.quadraticCurveTo(sx - gw * 0.16, sy + gh * 0.14, sx - gw * 0.1, sy + gh * 0.3);
+            ctx.lineTo(sx + gw * 0.1, sy + gh * 0.3);
+            ctx.quadraticCurveTo(sx + gw * 0.16, sy + gh * 0.14, sx + gw * 0.12, sy - gh * 0.04);
+            ctx.quadraticCurveTo(sx + gw * 0.07, sy - gh * 0.11, sx, sy - gh * 0.11);
+            ctx.quadraticCurveTo(sx - gw * 0.07, sy - gh * 0.11, sx - gw * 0.12, sy - gh * 0.04);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+          // Clean hand press from inside frosted glass (optional)
+          if (prop.handprint && (prop.handAt === undefined || t >= Number(prop.handAt))) {
+            const age = prop.handAt === undefined ? 1 : util.clamp((t - Number(prop.handAt)) / 0.45, 0, 1);
+            const press = 1 - Math.pow(1 - age, 3);
+            const hx = gx + gw * (0.66 - (1 - press) * 0.06), hy = gy + gh * 0.47;
+            ctx.save();
+            ctx.globalAlpha = 0.32 + press * 0.42;
+            ctx.fillStyle = '#eaf8ff';
+            // palm
+            util.roundedRect(ctx, hx - gw * 0.055, hy - gh * 0.035, gw * 0.115, gh * 0.115, gw * 0.045); ctx.fill();
+            // four fingers
+            for (let f = 0; f < 4; f++) {
+              const fx = hx - gw * 0.062 + f * gw * 0.035;
+              const fh = gh * (0.085 + (f === 1 || f === 2 ? 0.02 : 0));
+              util.roundedRect(ctx, fx - gw * 0.013, hy - gh * 0.035 - fh, gw * 0.028, fh + gh * 0.02, gw * 0.014); ctx.fill();
+            }
+            // thumb
+            ctx.save();
+            ctx.translate(hx + gw * 0.062, hy + gh * 0.015);
+            ctx.rotate(0.62);
+            util.roundedRect(ctx, -gw * 0.014, -gh * 0.065, gw * 0.03, gh * 0.085, gw * 0.015); ctx.fill();
+            ctx.restore();
+            ctx.restore();
+          }
+          ctx.restore();
+          // Door outline
+          ctx.strokeStyle = '#0f1725'; ctx.lineWidth = Math.max(3, W * 0.013);
+          rr(ctx, gx, gy, gw, gh, Math.min(14, W * 0.028)); ctx.stroke();
+          // Handle (can wiggle when handleAt is set)
+          let angle = 0;
+          if (prop.handleAt !== undefined && t >= Number(prop.handleAt)) {
+            const k = t - Number(prop.handleAt);
+            angle = Math.sin(k * 7.5) * 0.22 * Math.exp(-k * 0.45) + Math.sin(k * 3.1) * 0.04;
+          }
+          const hcx = X(0.795), hcy = gy + gh * 0.44;
+          ctx.save();
+          ctx.translate(hcx, hcy); ctx.rotate(angle);
+          ctx.fillStyle = '#cbd5e1';
+          rr(ctx, -W * 0.017, -gh * 0.17, W * 0.034, gh * 0.34, W * 0.014); ctx.fill();
+          ctx.strokeStyle = 'rgba(15,23,37,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.restore();
+          if (open) {
+            const spill = ctx.createRadialGradient(X(0.5), Y(0.88), 4, X(0.5), Y(0.88), W * 0.55);
+            spill.addColorStop(0, 'rgba(125,211,252,0.42)'); spill.addColorStop(1, 'rgba(125,211,252,0)');
+            ctx.fillStyle = spill;
+            ctx.beginPath(); ctx.ellipse(X(0.5), Y(0.9), W * 0.55, H * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+
+        slidingDoor(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const prop = propOf(opts);
+          const openAmt = prop.open ? (opts && opts.lit ? 1 : 0.02) : 0;
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.2);
+          ctx.fillStyle = '#1d283b';
+          rr(ctx, X(0.02), Y(0.02), W * 0.96, H * 0.94, 14); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = Math.max(2, W * 0.008); ctx.stroke();
+          // sensor bar
+          ctx.fillStyle = '#0d1421';
+          rr(ctx, X(0.32), Y(0.045), W * 0.36, H * 0.055, 8); ctx.fill();
+          ctx.fillStyle = '#5eead4';
+          ctx.beginPath(); ctx.arc(X(0.5), Y(0.072), Math.max(3, W * 0.012), 0, Math.PI * 2); ctx.fill();
+          // glass panels sliding apart
+          const gap = W * 0.26 * openAmt;
+          for (const side of [-1, 1]) {
+            const pw = W * 0.44;
+            const px = side < 0 ? X(0.04) - gap : X(0.52) + gap;
+            const py = Y(0.12), ph = H * 0.81;
+            const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
+            g.addColorStop(0, 'rgba(150,210,235,0.75)'); g.addColorStop(0.5, 'rgba(80,150,190,0.78)'); g.addColorStop(1, 'rgba(35,90,130,0.8)');
+            ctx.fillStyle = g;
+            rr(ctx, px, py, pw, ph, 6); ctx.fill();
+            // reflection stripes
+            ctx.save(); rr(ctx, px, py, pw, ph, 6); ctx.clip();
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.beginPath(); ctx.moveTo(px + pw * 0.18, py); ctx.lineTo(px + pw * 0.36, py); ctx.lineTo(px + pw * 0.18, py + ph); ctx.lineTo(px, py + ph); ctx.closePath(); ctx.fill();
+            ctx.restore();
+            ctx.strokeStyle = '#8ea4c0'; ctx.lineWidth = Math.max(3, W * 0.014);
+            rr(ctx, px, py, pw, ph, 6); ctx.stroke();
+            // center push bar / handle
+            ctx.fillStyle = '#cbd5e1';
+            const hx = side < 0 ? px + pw - W * 0.05 : px + W * 0.035;
+            rr(ctx, hx, py + ph * 0.42, W * 0.018, ph * 0.16, 6); ctx.fill();
+          }
+          // floor mat / threshold
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(X(0.08), Y(0.91), W * 0.84, H * 0.025);
+        },
+
+        shoppingCart(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.22);
+          // basket
+          ctx.fillStyle = '#9fb3cc';
+          ctx.beginPath();
+          ctx.moveTo(X(0.18), Y(0.2)); ctx.lineTo(X(0.84), Y(0.2)); ctx.lineTo(X(0.78), Y(0.68)); ctx.lineTo(X(0.26), Y(0.68)); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#e8eff8'; ctx.lineWidth = Math.max(2, W * 0.012); ctx.stroke();
+          // basket grid
+          ctx.strokeStyle = 'rgba(20,32,54,0.55)'; ctx.lineWidth = Math.max(2, W * 0.007);
+          for (let i = 1; i < 5; i++) {
+            const u = 0.18 + (0.84 - 0.18) * i / 5;
+            ctx.beginPath(); ctx.moveTo(X(u), Y(0.2)); ctx.lineTo(X(0.26 + (0.78 - 0.26) * i / 5), Y(0.68)); ctx.stroke();
+          }
+          for (let j = 1; j < 4; j++) {
+            const v = 0.2 + 0.48 * j / 4;
+            ctx.beginPath(); ctx.moveTo(X(0.18 + 0.02 * j), Y(v)); ctx.lineTo(X(0.84 - 0.02 * j), Y(v)); ctx.stroke();
+          }
+          // cart items inside (generic groceries)
+          ctx.fillStyle = '#fbbf24'; rr(ctx, X(0.34), Y(0.3), W * 0.13, H * 0.16, 5); ctx.fill();
+          ctx.fillStyle = '#fb7185'; rr(ctx, X(0.52), Y(0.34), W * 0.11, H * 0.12, 5); ctx.fill();
+          ctx.fillStyle = '#34d399'; rr(ctx, X(0.64), Y(0.3), W * 0.09, H * 0.17, 5); ctx.fill();
+          // handle
+          ctx.strokeStyle = '#dbe6f5'; ctx.lineWidth = Math.max(4, W * 0.028); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(X(0.84), Y(0.2)); ctx.lineTo(X(0.92), Y(0.12)); ctx.lineTo(X(0.96), Y(0.14)); ctx.stroke();
+          // wheels / frame
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(3, W * 0.016);
+          ctx.beginPath(); ctx.moveTo(X(0.3), Y(0.68)); ctx.lineTo(X(0.24), Y(0.82)); ctx.lineTo(X(0.8), Y(0.82)); ctx.lineTo(X(0.75), Y(0.68)); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          for (const u of [0.27, 0.77]) {
+            ctx.beginPath(); ctx.arc(X(u), Y(0.9), Math.max(4, W * 0.035), 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(X(u), Y(0.9), Math.max(2, W * 0.016), 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e2e8f0';
+          }
+        },
+
+        can(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const prop = propOf(opts);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.18);
+          const g = ctx.createLinearGradient(b.x, 0, b.x + W, 0);
+          g.addColorStop(0, '#7f8ea6'); g.addColorStop(0.22, '#e6eefb'); g.addColorStop(0.55, '#aebcd1'); g.addColorStop(0.8, '#dfe8f5'); g.addColorStop(1, '#75849b');
+          ctx.fillStyle = g;
+          rr(ctx, X(0.22), Y(0.12), W * 0.56, H * 0.76, W * 0.06); ctx.fill();
+          // label band
+          ctx.fillStyle = prop.labelColor || c.accent2;
+          rr(ctx, X(0.22), Y(0.34), W * 0.56, H * 0.3, 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.78)';
+          rr(ctx, X(0.32), Y(0.42), W * 0.36, H * 0.05, 3); ctx.fill();
+          rr(ctx, X(0.36), Y(0.51), W * 0.28, H * 0.035, 3); ctx.fill();
+          // top/bottom rims
+          ctx.fillStyle = '#d7e2f0';
+          ctx.beginPath(); ctx.ellipse(X(0.5), Y(0.13), W * 0.28, H * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(2, W * 0.02); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.4)';
+          rr(ctx, X(0.3), Y(0.19), W * 0.07, H * 0.6, 4); ctx.fill();
+        },
+
+        shelf(ctx, b, theme, time, opts) {
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          // Clean shelving unit body
+          ctx.fillStyle = '#1c2a42';
+          rr(ctx, X(0.03), Y(0.04), W * 0.94, H * 0.93, 8); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 2; ctx.stroke();
+          const r = util.rng(429);
+          const palette = ['#e8b04b', '#e0707f', '#58c79a', '#5f93d8', '#9a86d8', '#e08a4f', '#e8eef5'];
+          const rows = [0.24, 0.44, 0.64, 0.84];
+          for (let rI = 0; rI < rows.length; rI++) {
+            const sy = Y(rows[rI]);
+            // back shadow
+            ctx.fillStyle = 'rgba(8,15,28,0.35)';
+            ctx.fillRect(X(0.06), sy - H * 0.17, W * 0.88, H * 0.17);
+            // products rest exactly on the board
+            for (let i = 0; i < 5; i++) {
+              const ix = X(0.09 + i * 0.17);
+              const ih = H * (0.105 + r() * 0.045);
+              ctx.fillStyle = palette[Math.floor(r() * palette.length)];
+              rr(ctx, ix, sy - ih, W * 0.12, ih, 3); ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,0.32)';
+              ctx.fillRect(ix + W * 0.018, sy - ih + ih * 0.2, W * 0.084, ih * 0.1);
+            }
+            // board
+            ctx.fillStyle = '#334562';
+            ctx.fillRect(X(0.05), sy, W * 0.9, H * 0.016);
+            // price rail
+            ctx.fillStyle = 'rgba(232,238,245,0.72)';
+            for (let i = 0; i < 5; i++) ctx.fillRect(X(0.1 + i * 0.17), sy + H * 0.02, W * 0.07, H * 0.008);
+          }
+        },
+
+        checkoutCounter(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.24);
+          // counter body
+          ctx.fillStyle = '#2a3b58';
+          rr(ctx, X(0.04), Y(0.42), W * 0.92, H * 0.48, 10); ctx.fill();
+          ctx.fillStyle = '#3a5078';
+          rr(ctx, X(0.04), Y(0.42), W * 0.92, H * 0.1, 10); ctx.fill();
+          // conveyor belt
+          ctx.fillStyle = '#111a2a';
+          rr(ctx, X(0.12), Y(0.38), W * 0.46, H * 0.055, 6); ctx.fill();
+          // register screen
+          ctx.fillStyle = '#0f1725';
+          rr(ctx, X(0.64), Y(0.16), W * 0.24, H * 0.28, 8); ctx.fill();
+          ctx.fillStyle = '#5eead4';
+          rr(ctx, X(0.67), Y(0.2), W * 0.18, H * 0.12, 4); ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          rr(ctx, X(0.74), Y(0.44), W * 0.04, H * 0.1, 4); ctx.fill();
+          // card reader
+          ctx.fillStyle = '#cbd5e1';
+          rr(ctx, X(0.56), Y(0.34), W * 0.06, H * 0.08, 4); ctx.fill();
+          // items on belt
+          ctx.fillStyle = '#fbbf24'; rr(ctx, X(0.18), Y(0.28), W * 0.08, H * 0.1, 4); ctx.fill();
+          ctx.fillStyle = '#34d399'; rr(ctx, X(0.29), Y(0.24), W * 0.07, H * 0.14, 4); ctx.fill();
+          ctx.fillStyle = '#fb7185'; rr(ctx, X(0.38), Y(0.31), W * 0.08, H * 0.07, 4); ctx.fill();
+        },
+
+        phoneMessage(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const prop = propOf(opts);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.28);
+          // body
+          ctx.fillStyle = '#0a101b';
+          rr(ctx, X(0.12), Y(0.04), W * 0.76, H * 0.92, Math.min(34, W * 0.08)); ctx.fill();
+          ctx.strokeStyle = '#485a78'; ctx.lineWidth = Math.max(3, W * 0.012); ctx.stroke();
+          // screen
+          const sx = X(0.16), sy = Y(0.09), sw = W * 0.68, sh = H * 0.82;
+          const g = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+          g.addColorStop(0, '#15233d'); g.addColorStop(1, '#0d1729');
+          ctx.fillStyle = g;
+          rr(ctx, sx, sy, sw, sh, Math.min(22, W * 0.05)); ctx.fill();
+          // notch / time
+          ctx.fillStyle = '#0a101b';
+          rr(ctx, sx + sw * 0.34, sy + 2, sw * 0.32, sh * 0.035, 10); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          const locale = prop.locale || 'en';
+          const title = prop.title || prop.label || '';
+          if (title) drawTextBlock(ctx, title, { x: sx + sw * 0.08, y: sy + sh * 0.06, w: sw * 0.84, h: sh * 0.12 }, theme, locale, { role: 'body', fontSize: 30, maxLines: 1, ink: '#dbe8ff', align: 'center' });
+          const lines = Array.isArray(prop.lines) ? prop.lines.slice(0, 4) : (prop.text ? [String(prop.text)] : ['']);
+          let y = sy + sh * 0.2;
+          const bubbleW = sw * 0.82;
+          const bubbleX = sx + sw * 0.09;
+          for (const line of lines) {
+            const fitted = textLib.fitText(ctx, String(line), { theme, locale, role: 'body', fontSize: 36, maxWidth: bubbleW - 36, maxLines: 2, minSize: 22, lineHeight: 1.3 });
+            const bh = fitted.height + 34;
+            ctx.fillStyle = prop.bubbleColor || c.accent;
+            util.roundedRect(ctx, bubbleX, y, bubbleW, bh, 18); ctx.fill();
+            const bidiLines = fitted.bidiLines || fitted.lines.map((l) => textLib.layoutBidiLine(ctx, l, { font: fitted.font, locale }));
+            let ly = y + 16;
+            for (const bl of bidiLines) {
+              const lx = bubbleX + (bubbleW - bl.width) / 2;
+              textLib.drawBidiLine(ctx, bl, lx, ly, { ink: '#08111f', baseline: 'top', font: fitted.font });
+              ly += fitted.lineHeight;
+            }
+            y += bh + 18;
+            if (y > sy + sh * 0.86) break;
+          }
+          // home bar
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          rr(ctx, sx + sw * 0.32, sy + sh * 0.965, sw * 0.36, 4, 2); ctx.fill();
+        },
+
+        calendar(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const prop = propOf(opts);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.22);
+          ctx.fillStyle = prop.paper || '#f4f1e8';
+          rr(ctx, X(0.08), Y(0.1), W * 0.84, H * 0.82, 8); ctx.fill();
+          ctx.strokeStyle = 'rgba(20,30,50,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+          // binding rings
+          ctx.strokeStyle = '#8b96aa'; ctx.lineWidth = Math.max(3, W * 0.014);
+          for (let i = 0; i < 6; i++) {
+            const rx = X(0.18 + i * 0.128);
+            ctx.beginPath(); ctx.arc(rx, Y(0.09), W * 0.018, 0, Math.PI * 2); ctx.stroke();
+          }
+          // header
+          ctx.fillStyle = prop.headerColor || c.danger;
+          rr(ctx, X(0.08), Y(0.17), W * 0.84, H * 0.16, 4); ctx.fill();
+          const locale = prop.locale || 'en';
+          const title = prop.title !== undefined ? String(prop.title) : '';
+          if (title) drawTextBlock(ctx, title, { x: X(0.12), y: Y(0.19), w: W * 0.76, h: H * 0.12 }, theme, locale, { role: 'body', fontSize: 34, maxLines: 1, ink: '#ffffff', align: 'center', valign: 'middle' });
+          // day grid
+          const cols = 7, rows = 5;
+          const gx = X(0.13), gy = Y(0.37), gw = W * 0.74, gh = H * 0.48;
+          const day = prop.day === undefined ? null : Number(prop.day);
+          const crossed = Array.isArray(prop.crossed) ? prop.crossed.map(Number) : [];
+          let n = 1;
+          ctx.font = 'bold ' + Math.round(W * 0.045) + 'px "SS-Body", sans-serif';
+          for (let r = 0; r < rows; r++) {
+            for (let cix = 0; cix < cols; cix++) {
+              const cw = gw / cols, ch = gh / rows;
+              const cx = gx + cix * cw, cy = gy + r * ch;
+              ctx.strokeStyle = 'rgba(20,30,50,0.13)'; ctx.lineWidth = 1;
+              ctx.strokeRect(cx, cy, cw, ch);
+              const num = n;
+              if (num <= 31) {
+                const isTarget = day === num;
+                if (isTarget) { ctx.fillStyle = c.danger; rr(ctx, cx + 3, cy + 3, cw - 6, ch - 6, 5); ctx.fill(); }
+                ctx.fillStyle = isTarget ? '#ffffff' : 'rgba(20,30,50,0.72)';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(String(num), cx + cw / 2, cy + ch / 2 + 1);
+                if (crossed.includes(num) && !isTarget) {
+                  ctx.strokeStyle = c.danger; ctx.lineWidth = 2;
+                  ctx.beginPath(); ctx.moveTo(cx + 4, cy + 4); ctx.lineTo(cx + cw - 4, cy + ch - 4); ctx.stroke();
+                }
+              }
+              n++;
+            }
+          }
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        },
+
+        baseballBat(ctx, b, theme, time, opts) {
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          // Vertical bat with grip at the bottom centre (the hold system rotates it)
+          const barrelW = W * 0.16;
+          const g = ctx.createLinearGradient(X(0.5) - barrelW / 2, 0, X(0.5) + barrelW / 2, 0);
+          g.addColorStop(0, '#8794a8'); g.addColorStop(0.35, '#edf3fb'); g.addColorStop(0.72, '#b3c0d2'); g.addColorStop(1, '#7a879c');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(X(0.5) - barrelW * 0.62, Y(0.08));
+          ctx.quadraticCurveTo(X(0.5), Y(0.04), X(0.5) + barrelW * 0.62, Y(0.08));
+          ctx.lineTo(X(0.5) + barrelW * 0.36, Y(0.7));
+          ctx.lineTo(X(0.5) + barrelW * 0.32, Y(0.74));
+          ctx.lineTo(X(0.5) + barrelW * 0.32, Y(0.9));
+          ctx.lineTo(X(0.5) - barrelW * 0.32, Y(0.9));
+          ctx.lineTo(X(0.5) - barrelW * 0.32, Y(0.74));
+          ctx.lineTo(X(0.5) - barrelW * 0.36, Y(0.7));
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(16,26,42,0.75)'; ctx.lineWidth = Math.max(2, W * 0.018); ctx.stroke();
+          // grip wraps
+          ctx.fillStyle = '#1c2637';
+          util.roundedRect(ctx, X(0.5) - barrelW * 0.36, Y(0.74), barrelW * 0.72, H * 0.17, 8); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2;
+          for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(X(0.5) - barrelW * 0.32, Y(0.76 + i * 0.03)); ctx.lineTo(X(0.5) + barrelW * 0.32, Y(0.76 + i * 0.03)); ctx.stroke(); }
+        },
+
+        trafficLight(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const prop = propOf(opts);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => v = b.y + v * H;
+          shadow(ctx, b, 0.2);
+          // pole
+          ctx.fillStyle = '#6b7a90';
+          rr(ctx, X(0.45), Y(0.46), W * 0.1, H * 0.52, 5); ctx.fill();
+          ctx.fillStyle = '#334155';
+          rr(ctx, X(0.3), Y(0.93), W * 0.4, H * 0.045, 6); ctx.fill();
+          // housing
+          ctx.fillStyle = '#101827';
+          rr(ctx, X(0.28), Y(0.04), W * 0.44, H * 0.44, 12); ctx.fill();
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+          const lit = String(prop.litColor || 'red');
+          const lamps = [['red', '#ef4444'], ['yellow', '#f59e0b'], ['green', '#22c55e']];
+          lamps.forEach(([name, col], i) => {
+            const cy = Y(0.12 + i * 0.112);
+            ctx.fillStyle = name === lit ? col : 'rgba(255,255,255,0.08)';
+            ctx.beginPath(); ctx.arc(X(0.5), cy, W * 0.13, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+            if (name === lit) {
+              ctx.save(); ctx.globalAlpha = 0.28 + Math.sin((time || 0) * 2.5) * 0.05;
+              ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(0.5), cy, W * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+          });
+        },
+
+        tv(ctx, b, theme, time, opts) {
+          const c = colors(theme);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          shadow(ctx, b, 0.2);
+          ctx.fillStyle = '#0c1220';
+          rr(ctx, X(0.05), Y(0.1), W * 0.9, H * 0.68, 10); ctx.fill();
+          ctx.strokeStyle = '#3b4a63'; ctx.lineWidth = Math.max(2, W * 0.012); ctx.stroke();
+          const lit = opts && opts.lit;
+          ctx.fillStyle = lit ? '#9fd8ff' : '#060b14';
+          rr(ctx, X(0.09), Y(0.15), W * 0.82, H * 0.56, 5); ctx.fill();
+          if (lit) {
+            const r = util.rng(55);
+            for (let i = 0; i < 20; i++) {
+              ctx.fillStyle = 'rgba(255,255,255,' + (0.08 + r() * 0.2) + ')';
+              ctx.fillRect(X(0.09 + r() * 0.8), Y(0.15 + r() * 0.54), W * 0.05, 2);
+            }
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.beginPath(); ctx.arc(X(0.5), Y(0.43), W * 0.07, 0, Math.PI * 2); ctx.fill();
+          }
+          // stand
+          ctx.fillStyle = '#1e293b';
+          rr(ctx, X(0.42), Y(0.78), W * 0.16, H * 0.08, 4); ctx.fill();
+          ctx.fillStyle = '#334155';
+          rr(ctx, X(0.28), Y(0.84), W * 0.44, H * 0.045, 6); ctx.fill();
+        },
+
+        glassPanel(ctx, b, theme, time, opts) {
+          const prop = propOf(opts);
+          const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+          const g = ctx.createLinearGradient(b.x, b.y, b.x + W, b.y + H);
+          g.addColorStop(0, 'rgba(178,224,243,0.78)'); g.addColorStop(0.5, 'rgba(98,168,205,0.78)'); g.addColorStop(1, 'rgba(48,112,154,0.82)');
+          ctx.fillStyle = g;
+          rr(ctx, X(0.03), Y(0.03), W * 0.94, H * 0.94, 18); ctx.fill();
+          ctx.strokeStyle = '#16243b'; ctx.lineWidth = Math.max(5, W * 0.022);
+          rr(ctx, X(0.03), Y(0.03), W * 0.94, H * 0.94, 18); ctx.stroke();
+          ctx.save();
+          rr(ctx, X(0.03), Y(0.03), W * 0.94, H * 0.94, 18); ctx.clip();
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.moveTo(X(0.18), Y(0.03)); ctx.lineTo(X(0.34), Y(0.03)); ctx.lineTo(X(0.14), Y(0.97)); ctx.lineTo(X(0.03), Y(0.97)); ctx.lineTo(X(0.03), Y(0.55)); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          for (let i = 0; i < 16; i++) { const fx = X(0.05 + ((i * 37) % 90) / 100), fy = Y(0.05 + ((i * 53) % 80) / 100); ctx.beginPath(); ctx.arc(fx, fy, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+          if (prop.handprint) {
+            ctx.fillStyle = 'rgba(245,252,255,0.8)';
+            const hx = X(0.68), hy = Y(0.45);
+            ctx.beginPath(); ctx.ellipse(hx, hy + H * 0.06, W * 0.08, H * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+            for (let f = 0; f < 5; f++) { const a = -0.7 + f * 0.35; ctx.beginPath(); ctx.ellipse(hx + Math.sin(a) * W * 0.075, hy - Math.cos(a) * H * 0.06, W * 0.018, H * 0.045, a, 0, Math.PI * 2); ctx.fill(); }
+          }
+          ctx.restore();
+        }
+      };
+
+
+      DRAWERS.shadowFigure = function (ctx, b, theme, time, opts) {
+        const prop = propOf(opts);
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        const fadeStart = prop.at === undefined ? 0 : Number(prop.at);
+        const p = util.clamp01(((time || 0) - fadeStart) / (prop.fade === undefined ? 1.1 : Number(prop.fade)));
+        if (p <= 0) return;
+        const color = prop.color || '#04070e';
+        ctx.save();
+        ctx.globalAlpha = (prop.opacity === undefined ? 0.82 : Number(prop.opacity)) * p;
+        ctx.fillStyle = color;
+        // elongated shadow on the floor, projected from a standing figure
+        const headR = H * 0.075;
+        const hx = X(0.5 + (prop.lean || 0) * 0.2), hy = Y(0.26);
+        ctx.beginPath(); ctx.arc(hx, hy, headR * 1.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(hx - W * 0.09, Y(0.36));
+        ctx.quadraticCurveTo(hx - W * 0.16, Y(0.52), hx - W * 0.06, Y(0.62));
+        ctx.lineTo(hx - W * 0.26, Y(0.93));
+        ctx.lineTo(hx - W * 0.1, Y(0.95));
+        ctx.lineTo(hx, Y(0.68));
+        ctx.lineTo(hx + W * 0.12, Y(0.95));
+        ctx.lineTo(hx + W * 0.3, Y(0.93));
+        ctx.lineTo(hx + W * 0.08, Y(0.6));
+        ctx.quadraticCurveTo(hx + W * 0.17, Y(0.5), hx + W * 0.1, Y(0.36));
+        ctx.closePath(); ctx.fill();
+        // long arms
+        ctx.strokeStyle = color; ctx.lineCap = 'round'; ctx.lineWidth = W * 0.075;
+        ctx.beginPath(); ctx.moveTo(hx - W * 0.08, Y(0.4)); ctx.lineTo(hx - W * 0.26, Y(0.62)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx + W * 0.08, Y(0.4)); ctx.lineTo(hx + W * 0.26 + Math.sin((time || 0) * 1.4) * W * 0.01, Y(0.66)); ctx.stroke();
+        // faint red glint
+        ctx.fillStyle = 'rgba(228,72,72,0.65)';
+        ctx.beginPath(); ctx.arc(hx - headR * 0.28, hy - headR * 0.05, headR * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + headR * 0.28, hy - headR * 0.05, headR * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      };
+
+
+      DRAWERS.roomDoor = function (ctx, b, theme, time, opts) {
+        const prop = propOf(opts);
+        const open = Boolean(prop.open || (opts && opts.lit));
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        shadow(ctx, b, 0.2);
+        // frame
+        ctx.fillStyle = '#162033';
+        rr(ctx, X(0.06), Y(0.03), W * 0.88, H * 0.94, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = Math.max(2, W * 0.012); ctx.stroke();
+        // doorway opening
+        const ox = X(0.12), oy = Y(0.07), ow = W * 0.76, oh = H * 0.86;
+        if (open) {
+          const g = ctx.createLinearGradient(ox, oy, ox, oy + oh);
+          g.addColorStop(0, '#f4e3b4'); g.addColorStop(0.6, '#c9a76a'); g.addColorStop(1, '#5b4a33');
+          ctx.fillStyle = g; rr(ctx, ox, oy, ow, oh, 6); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath(); ctx.moveTo(ox, oy + oh * 0.78); ctx.lineTo(ox + ow, oy + oh * 0.66); ctx.lineTo(ox + ow, oy + oh); ctx.lineTo(ox, oy + oh); ctx.closePath(); ctx.fill();
+          // open door leaf angled on the left
+          ctx.fillStyle = 'rgba(24,36,56,0.88)';
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + ow * 0.2, oy + oh * 0.02); ctx.lineTo(ox + ow * 0.2, oy + oh * 0.98); ctx.lineTo(ox, oy + oh); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = '#243350'; rr(ctx, ox, oy, ow, oh, 6); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
+          ctx.strokeRect(ox + ow * 0.12, oy + oh * 0.08, ow * 0.76, oh * 0.38);
+          ctx.strokeRect(ox + ow * 0.12, oy + oh * 0.52, ow * 0.76, oh * 0.4);
+        }
+        // handle
+        ctx.fillStyle = '#d8c28e';
+        const hx = open ? ox + ow * 0.23 : ox + ow * 0.84;
+        rr(ctx, hx, oy + oh * 0.44, W * 0.055, H * 0.075, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(20,30,50,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+      };
+
+      DRAWERS.shoppingBag = function (ctx, b, theme, time, opts) {
+        const c = colors(theme);
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        shadow(ctx, b, 0.18);
+        // handles
+        ctx.strokeStyle = '#c9ad7e'; ctx.lineWidth = Math.max(3, W * 0.045); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(X(0.34), Y(0.28)); ctx.quadraticCurveTo(X(0.5), Y(0.02), X(0.66), Y(0.28)); ctx.stroke();
+        // groceries poking out
+        ctx.fillStyle = '#fbbf24'; rr(ctx, X(0.24), Y(0.16), W * 0.16, H * 0.2, 5); ctx.fill();
+        ctx.fillStyle = '#34d399'; rr(ctx, X(0.58), Y(0.14), W * 0.14, H * 0.22, 5); ctx.fill();
+        // paper bag
+        const g = ctx.createLinearGradient(b.x, b.y, b.x + W, b.y + H);
+        g.addColorStop(0, '#dfc08c'); g.addColorStop(1, '#b78f58');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(X(0.18), Y(0.28)); ctx.lineTo(X(0.82), Y(0.28)); ctx.lineTo(X(0.9), Y(0.94)); ctx.lineTo(X(0.1), Y(0.94)); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(60,40,20,0.5)'; ctx.lineWidth = Math.max(2, W * 0.02); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(X(0.28), Y(0.36), W * 0.06, H * 0.48);
+        void c;
+      };
+
+      DRAWERS.remote = function (ctx, b, theme, time, opts) {
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        ctx.save();
+        ctx.translate(X(0.5), Y(0.5)); ctx.rotate(-0.35); ctx.translate(-X(0.5), -Y(0.5));
+        ctx.fillStyle = '#121a2b';
+        rr(ctx, X(0.2), Y(0.08), W * 0.6, H * 0.84, 10); ctx.fill();
+        ctx.strokeStyle = '#4c5d7d'; ctx.lineWidth = 2; ctx.stroke();
+        const cols = ['#fb7185', '#5eead4', '#fbbf24'];
+        for (let r = 0; r < 4; r++) for (let cix = 0; cix < 2; cix++) {
+          ctx.fillStyle = (r === 0 && cix === 0) ? cols[0] : (r === 1 ? cols[1] : 'rgba(255,255,255,0.55)');
+          ctx.beginPath(); ctx.arc(X(0.36 + cix * 0.28), Y(0.24 + r * 0.16), W * 0.075, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      };
+
+
+      DRAWERS.car = function (ctx, b, theme, time, opts) {
+        const c = colors(theme);
+        const prop = propOf(opts);
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        const bodyColor = prop.color && /^#[0-9a-fA-F]{6}$/.test(prop.color) ? prop.color : (opts && opts.accent && /^#[0-9a-fA-F]{6}$/.test(opts.accent) ? opts.accent : c.accent1);
+        shadow(ctx, b, 0.24);
+        // Wheels first (behind body)
+        const wr = H * 0.135;
+        for (const u of [0.24, 0.76]) {
+          ctx.fillStyle = '#0c1320';
+          ctx.beginPath(); ctx.arc(X(u), Y(0.82), wr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#9aa9bd';
+          ctx.beginPath(); ctx.arc(X(u), Y(0.82), wr * 0.52, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.arc(X(u), Y(0.82), wr * 0.2, 0, Math.PI * 2); ctx.fill();
+        }
+        // Lower body
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.moveTo(X(0.05), Y(0.68));
+        ctx.quadraticCurveTo(X(0.04), Y(0.54), X(0.12), Y(0.5));
+        ctx.lineTo(X(0.26), Y(0.47));
+        ctx.lineTo(X(0.34), Y(0.3));
+        ctx.quadraticCurveTo(X(0.38), Y(0.24), X(0.46), Y(0.23));
+        ctx.lineTo(X(0.68), Y(0.23));
+        ctx.quadraticCurveTo(X(0.76), Y(0.24), X(0.8), Y(0.33));
+        ctx.lineTo(X(0.87), Y(0.48));
+        ctx.quadraticCurveTo(X(0.96), Y(0.52), X(0.95), Y(0.68));
+        ctx.lineTo(X(0.92), Y(0.75));
+        ctx.lineTo(X(0.08), Y(0.75));
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(10,18,30,0.78)'; ctx.lineWidth = Math.max(3, W * 0.006); ctx.stroke();
+        // Cabin windows
+        const glass = ctx.createLinearGradient(0, Y(0.26), 0, Y(0.47));
+        glass.addColorStop(0, '#bfe3f5'); glass.addColorStop(1, '#5b8fb3');
+        ctx.fillStyle = glass;
+        ctx.beginPath();
+        ctx.moveTo(X(0.335), Y(0.45)); ctx.lineTo(X(0.39), Y(0.3)); ctx.quadraticCurveTo(X(0.41), Y(0.275), X(0.46), Y(0.27));
+        ctx.lineTo(X(0.67), Y(0.27)); ctx.quadraticCurveTo(X(0.72), Y(0.28), X(0.75), Y(0.35)); ctx.lineTo(X(0.79), Y(0.45));
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(10,18,30,0.55)'; ctx.lineWidth = Math.max(2, W * 0.004); ctx.stroke();
+        // Window divider + door seam
+        ctx.strokeStyle = 'rgba(10,18,30,0.5)'; ctx.lineWidth = Math.max(2, W * 0.0045);
+        ctx.beginPath(); ctx.moveTo(X(0.545), Y(0.27)); ctx.lineTo(X(0.53), Y(0.45)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(0.535), Y(0.47)); ctx.lineTo(X(0.53), Y(0.73)); ctx.stroke();
+        // Highlights, lights, bumpers, handle
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        util.roundedRect(ctx, X(0.12), Y(0.53), W * 0.72, H * 0.035, 8); ctx.fill();
+        ctx.fillStyle = '#fff3b0';
+        util.roundedRect(ctx, X(0.895), Y(0.56), W * 0.045, H * 0.055, 6); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        util.roundedRect(ctx, X(0.06), Y(0.57), W * 0.035, H * 0.05, 5); ctx.fill();
+        ctx.fillStyle = '#1a2334';
+        util.roundedRect(ctx, X(0.045), Y(0.7), W * 0.08, H * 0.05, 6); ctx.fill();
+        util.roundedRect(ctx, X(0.875), Y(0.7), W * 0.08, H * 0.05, 6); ctx.fill();
+        ctx.fillStyle = 'rgba(15,23,38,0.75)';
+        util.roundedRect(ctx, X(0.585), Y(0.5), W * 0.04, H * 0.022, 3); ctx.fill();
+      };
+
+      DRAWERS.flashlight = function (ctx, b, theme, time, opts) {
+        const c = colors(theme);
+        const prop = propOf(opts);
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        // Body: handle at left, head/lens at right (+x is forward)
+        ctx.fillStyle = prop.color || '#39465c';
+        util.roundedRect(ctx, X(0.08), Y(0.34), W * 0.56, H * 0.32, 8); ctx.fill();
+        ctx.strokeStyle = 'rgba(8,14,24,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        util.roundedRect(ctx, X(0.58), Y(0.2), W * 0.3, H * 0.6, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(8,14,24,0.8)'; ctx.stroke();
+        ctx.fillStyle = '#fff6cf';
+        ctx.beginPath(); ctx.ellipse(X(0.86), Y(0.5), W * 0.035, H * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        util.roundedRect(ctx, X(0.14), Y(0.4), W * 0.42, H * 0.06, 4); ctx.fill();
+        ctx.fillStyle = c.danger || '#fb7185';
+        util.roundedRect(ctx, X(0.3), Y(0.43), W * 0.07, H * 0.1, 3); ctx.fill();
+        if (opts && opts.lit) {
+          const beam = ctx.createLinearGradient(X(0.9), 0, X(1.6), 0);
+          beam.addColorStop(0, 'rgba(255,246,207,0.32)'); beam.addColorStop(1, 'rgba(255,246,207,0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath(); ctx.moveTo(X(0.9), Y(0.32)); ctx.lineTo(X(1.6), Y(0.1)); ctx.lineTo(X(1.6), Y(0.9)); ctx.lineTo(X(0.9), Y(0.68)); ctx.closePath(); ctx.fill();
+        }
+      };
+
+
+      DRAWERS.shoppingBasket = function (ctx, b, theme, time, opts) {
+        const W = b.w, H = b.h, X = (u) => b.x + u * W, Y = (v) => b.y + v * H;
+        // wire handles
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(4, W * 0.035); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(X(0.26), Y(0.36)); ctx.quadraticCurveTo(X(0.5), Y(0.02), X(0.74), Y(0.36)); ctx.stroke();
+        // basket body (trapezoid)
+        ctx.fillStyle = '#3b4f6d';
+        ctx.beginPath(); ctx.moveTo(X(0.1), Y(0.38)); ctx.lineTo(X(0.9), Y(0.38)); ctx.lineTo(X(0.8), Y(0.94)); ctx.lineTo(X(0.2), Y(0.94)); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(3, W * 0.025); ctx.stroke();
+        // wire grid
+        ctx.strokeStyle = 'rgba(203,213,225,0.55)'; ctx.lineWidth = Math.max(2, W * 0.012);
+        for (let i = 1; i < 4; i++) {
+          const u = i / 4;
+          ctx.beginPath(); ctx.moveTo(X(0.1 + 0.8 * u), Y(0.38)); ctx.lineTo(X(0.2 + 0.6 * u), Y(0.94)); ctx.stroke();
+        }
+        for (let j = 1; j < 3; j++) {
+          const v = 0.38 + (0.94 - 0.38) * j / 3;
+          ctx.beginPath(); ctx.moveTo(X(0.13 + (v - 0.38) * 0.1), Y(v)); ctx.lineTo(X(0.87 - (v - 0.38) * 0.1), Y(v)); ctx.stroke();
+        }
+      };
+
+      DRAWERS.freezerDoor = DRAWERS.freezer;
+      DRAWERS.cart = DRAWERS.shoppingCart;
+      DRAWERS.couch = null;
+
+      module.exports = { DRAWERS, drawTextBlock };
     },
 
     "src/video/draw/vector": function (module, exports, require) {
@@ -7211,6 +10016,533 @@
       module.exports = { KINDS, LIMITS, validateVector, drawVector, svgToVector, applyKeys };
     },
 
+    "src/video/elements": function (module, exports, require) {
+      'use strict';
+
+      const util = require('./util');
+
+      // One-of-a-kind elements that must come from exactly one source per scene.
+      // The backdrop owns the sky (sun/moon/clouds/stars) so scenes never also spawn
+      // a second sky object; repeated environment elements (trees, clouds) are allowed.
+      const SINGLETON_KINDS = new Set(['sun', 'moon']);
+      const GROUNDED_KINDS = new Set([
+        'tree', 'bench', 'lampPost', 'streetLamp', 'table', 'chair', 'sofa', 'bed', 'desk', 'car', 'house', 'door',
+        'shoppingCart', 'cart', 'freezer', 'freezerDoor', 'checkoutCounter', 'shelf', 'tv', 'boxStack', 'boxes',
+        'trafficLight', 'can', 'basket', 'calendar', 'slidingDoor', 'glassDoor', 'streetLamp', 'building',
+        'shelf', 'checkoutCounter', 'tv', 'shoppingCart', 'freezerDoor'
+      ]);
+      const OUTDOOR_DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
+      const OUTDOOR_NIGHT_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street', 'field', 'city']);
+      const SKY_SUN_SETTINGS = new Set(['park', 'beach', 'mountain', 'forest', 'street']);
+
+      function normalizeKind(kind) {
+        const k = String(kind || '').toLowerCase();
+        if (k === 'sun' || k === 'sunlight') return 'sun';
+        if (k === 'moon' || k === 'moonlight' || k === 'crescent') return 'moon';
+        return k;
+      }
+
+      function backdropSupplies(setting, timeOfDay) {
+        const loc = String(setting || 'stage');
+        const night = timeOfDay === 'night';
+        const out = [];
+        if (loc === 'space') { out.push('moon'); out.push('stars'); }
+        else if (SKY_SUN_SETTINGS.has(loc)) {
+          if (night) { out.push('moon'); out.push('stars'); }
+          else out.push('sun');
+        }
+        return out;
+      }
+
+      function isPropVisibleAt(prop, t) {
+        if (!prop) return false;
+        if (prop.visible === false) return false;
+        if (prop.at !== undefined && t < prop.at) return false;
+        if (prop.end !== undefined && t > prop.end) return false;
+        for (const a of prop.actions || []) {
+          if (t < a.at) continue;
+          const u = util.clamp01((t - a.at) / Math.max(0.001, a.dur || 1));
+          if (a.action === 'hide' && u >= 1) return false;
+          if (a.action === 'show') return true;
+        }
+        return true;
+      }
+
+      function resolveSceneElements(scene, options) {
+        const opts = options || {};
+        const s = util.clone(scene);
+        const fixes = [];
+        const supplied = new Set(backdropSupplies(s.setting, s.timeOfDay));
+        const seen = new Set();
+        const kept = [];
+        for (const prop of s.props || []) {
+          const kind = normalizeKind(prop.kind);
+          const singleton = SINGLETON_KINDS.has(kind) || (prop.environment === true && kind === 'sun' || prop.environment === true && kind === 'moon');
+          if (singleton) {
+            const key = SINGLETON_KINDS.has(kind) ? kind : kind;
+            if (supplied.has(key) || seen.has(key)) {
+              fixes.push({ code: 'duplicate_element_removed', kind, propId: prop.id, reason: supplied.has(key) ? 'backdrop already supplies ' + key : 'one-of-a-kind element already present' });
+              // Drop related beats targeting only this prop so timeline stays valid.
+              s.beats = (s.beats || []).filter((b) => !((b.target === prop.id || (b.params && b.params.target === prop.id)) && (b.kind === 'prop' || b.kind === 'action')));
+              continue;
+            }
+            seen.add(key);
+          }
+          kept.push(prop);
+        }
+        s.props = kept;
+        if (fixes.length && opts.warnings) opts.warnings.push(...fixes);
+        return { scene: s, fixes };
+      }
+
+      function propScreenRect(prop, state, cam, dims) {
+        const propsReg = require('./registry/props');
+        const def = propsReg.get(prop.kind);
+        const scale = state.scale === undefined ? 1 : state.scale;
+        const w = ((prop.w || def.w) * scale) * (cam.zoom || 1);
+        const h = ((prop.h || def.h) * scale) * (cam.zoom || 1);
+        const x = ((state.x - cam.x) * (cam.zoom || 1)) + dims.width / 2 - w / 2;
+        const y = ((state.y - cam.y) * (cam.zoom || 1)) + dims.height / 2 - h / 2;
+        return { x, y, w, h };
+      }
+
+      function boxOverlap(a, b, pad) {
+        const p = pad || 0;
+        return a.x < b.x + b.w + p && a.x + a.w + p > b.x && a.y < b.y + b.h + p && a.y + a.h + p > b.y;
+      }
+
+      function overlapRatio(a, b) {
+        const x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+        const y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+        const inter = x * y;
+        return inter / Math.max(1, Math.min(a.w * a.h, b.w * b.h));
+      }
+
+      function sampleTimes(compiled) {
+        const dur = compiled.duration || 1;
+        const times = new Set([0, dur]);
+        const step = Math.max(0.2, Math.min(1.0, dur / 24));
+        for (let t = 0; t <= dur + 1e-6; t += step) times.add(Math.round(Math.min(dur, t) * 100) / 100);
+        for (const p of compiled.props || []) {
+          if (p.at !== undefined) times.add(util.clamp(p.at, 0, dur));
+          for (const a of p.actions || []) {
+            times.add(util.clamp(a.at, 0, dur));
+            times.add(util.clamp(a.at + (a.dur || 1), 0, dur));
+            times.add(util.clamp(a.at + (a.dur || 1) / 2, 0, dur));
+          }
+        }
+        for (const item of compiled.presentation || []) {
+          if (item.at !== undefined) times.add(util.clamp(item.at + 0.3, 0, dur));
+          if (item.end !== undefined) times.add(util.clamp(item.end - 0.1, 0, dur));
+        }
+        return Array.from(times).sort((a, b) => a - b);
+      }
+
+      // Whole-timeline composition audit: duplicates, stacks, out-of-frame elements,
+      // elements hidden under platform UI controls and unexplained floating props.
+      function compositionIssues(compiled, options) {
+        const opts = options || {};
+        const themeLib = require('./theme');
+        const format = require('./format');
+        const camPlan = require('./camera-plan');
+        const camLib = require('./draw/camera');
+        const actorLib = require('./rig/actor');
+        const frame = require('./render/frame');
+        const layout = require('./layout');
+        const propsReg = require('./registry/props');
+        const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
+        const theme = format.themeFor(themeLib.get(opts.theme || 'midnight-glass'), dims);
+        const L = theme.layout || {};
+        const portrait = dims.height > dims.width * 1.05;
+        const issues = [];
+        const seen = new Set();
+        const add = (code, severity, detail) => {
+          const key = code + '|' + (detail.kind || '') + '|' + (detail.a || '') + '|' + (detail.b || '');
+          if (seen.has(key)) return;
+          seen.add(key);
+          issues.push(Object.assign({ code, severity: severity || 'error' }, detail));
+        };
+        const supplied = backdropSupplies(compiled.setting, compiled.timeOfDay);
+        if (supplied.length) {
+          for (const kind of supplied) {
+            const matching = (compiled.props || []).filter((p) => normalizeKind(p.kind) === kind);
+            if (matching.length) add('duplicate_element', 'error', { kind, a: kind, b: matching.map((p) => p.id).join(','), message: 'one-of-a-kind ' + kind + ' is supplied by both backdrop and props' });
+          }
+        }
+        for (const kind of SINGLETON_KINDS) {
+          const matching = (compiled.props || []).filter((p) => normalizeKind(p.kind) === kind);
+          if (matching.length > 1) add('duplicate_element', 'error', { kind, a: kind, b: matching.map((p) => p.id).join(','), message: 'duplicate one-of-a-kind element: ' + kind });
+        }
+        // ground reference (world y of the stage floor)
+        const groundY = (compiled.camera && compiled.camera.start && compiled.camera.start.groundY) || L.groundY || (portrait ? Math.round(dims.height * 0.65) : 760);
+        const contactProps = new Set();
+        for (const b of compiled.beats || []) {
+          if (b.kind === 'prop' && (b.target || b.propId)) contactProps.add(b.target || b.propId);
+          if (b.params && b.params.target) contactProps.add(b.params.target);
+        }
+        const propActions = (p) => p.actions || [];
+        const hasHeldOrMoved = (p) => propActions(p).some((a) => ['moveTo', 'fall', 'drop', 'attachTo', 'show', 'hide'].includes(a.action)) || contactProps.has(p.id) || p.attachedTo;
+        const times = sampleTimes(compiled);
+        const camCache = new Map();
+        const actorCache = new Map();
+        for (const t of times) {
+          const actorStates = (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+          const key = Math.round(t * 1000);
+          actorCache.set(key, actorStates);
+          const actorsAt = (time) => {
+            const k = Math.round(time * 1000);
+            if (!actorCache.has(k)) actorCache.set(k, (compiled.actors || []).map((a) => actorLib.evaluateActor(a, time)));
+            return actorCache.get(k);
+          };
+          const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates, actorsAt });
+          const identity = Math.abs(cam.zoom - 1) < 0.02;
+          const live = [];
+          const att = require('./attachments');
+          for (const prop of compiled.props || []) {
+            if (!isPropVisibleAt(prop, t)) continue;
+            if (att.isHeldAt(prop, t)) continue;
+            let st;
+            try { st = frame.evaluateProp(prop, t); } catch (e) { continue; }
+            if (!st.visible) continue;
+            const rect = propScreenRect(prop, st, cam, dims);
+            live.push({ prop, st, rect });
+          }
+          // Stacked / overlapping one-of-a-kind or identical grounded elements.
+          for (let i = 0; i < live.length; i++) {
+            for (let j = i + 1; j < live.length; j++) {
+              const A = live[i], B = live[j];
+              if (A.prop.environment && B.prop.environment) continue;
+              const kindA = normalizeKind(A.prop.kind), kindB = normalizeKind(B.prop.kind);
+              if (!boxOverlap(A.rect, B.rect, 4)) continue;
+              const ratio = overlapRatio(A.rect, B.rect);
+              if ((SINGLETON_KINDS.has(kindA) && kindA === kindB) || (kindA === kindB && ratio > 0.6 && !A.prop.allowOverlap && !B.prop.allowOverlap)) {
+                add('element_overlap', 'error', { t, kind: kindA, a: A.prop.id, b: B.prop.id, ratio: Math.round(ratio * 100) / 100 });
+              }
+            }
+          }
+          // Props completely outside the frame at identity camera (excluding background cutouts / hidden items).
+          if (identity) {
+            for (const item of live) {
+              const p = item.prop;
+              if (p.environment || p.background || p.allowOverlap || ['particles', 'lightBeam', 'skyGlow'].includes(p.kind)) continue;
+              const r = item.rect;
+              const off = r.x + r.w < -6 || r.x > dims.width + 6 || r.y + r.h < -6 || r.y > dims.height + 6;
+              if (off && p.at !== undefined) add('element_out_of_frame', 'error', { t, kind: p.kind, a: p.id });
+            }
+          }
+          // Support check: every visible prop rests on the floor, a shelf, a wall, a
+          // hand or another prop. Held props are attached to the hand, not floating.
+          {
+            const att = require('./attachments');
+            const tol = Math.max(26, (dims.height > dims.width ? 70 : 36));
+            for (const item of live) {
+              const p = item.prop;
+              if (att.isHeldAt(p, t)) continue;
+              const def = propsReg.get(p.kind);
+              const issue = att.supportIssue(p, def, groundY, tol);
+              if (issue) add(issue.code, issue.severity || 'error', { t, kind: p.kind, a: p.id, bottom: issue.bottom, groundY: issue.groundY, message: issue.message });
+            }
+          }
+        }
+        // Text / pop-ups inside platform UI safe bands (portrait especially).
+        if (portrait && L.safeTop) {
+          for (const item of compiled.presentation || []) {
+            const rect = require('./draw/presentation').resolveRect(item, theme, item.type || 'card', compiled.duration, dims);
+            if (item.type === 'progress' || item.type === 'spotlight' || item.type === 'connector') continue;
+            const top = rect.y, bottom = rect.y + rect.h;
+            if (top < L.safeTop - 1 || bottom > dims.height - L.safeBottom + 1) {
+              add('element_under_controls', 'warning', { kind: 'presentation', a: item.id, top: Math.round(top), bottom: Math.round(bottom) });
+            }
+          }
+        }
+        return issues;
+      }
+
+      module.exports = { SINGLETON_KINDS, GROUNDED_KINDS, backdropSupplies, resolveSceneElements, compositionIssues, normalizeKind };
+    },
+
+    "src/video/format": function (module, exports, require) {
+      'use strict';
+
+      const util = require('./util');
+
+      // First-class output formats. A project is composed for its own frame: every
+      // coordinate, safe area, caption band, camera framing goal and default stage
+      // position adapts to the chosen dimensions rather than cropping a 16:9 film.
+      const FORMATS = {
+        '16:9': { ratio: '16:9', width: 1920, height: 1080, orientation: 'landscape', label: 'Horizontal 16:9' },
+        '9:16': { ratio: '9:16', width: 1080, height: 1920, orientation: 'portrait', label: 'Vertical 9:16' },
+        '1:1': { ratio: '1:1', width: 1080, height: 1080, orientation: 'square', label: 'Square 1:1' },
+        '4:5': { ratio: '4:5', width: 1080, height: 1350, orientation: 'portrait', label: 'Portrait 4:5' }
+      };
+
+      const ALIASES = {
+        '16:9': '16:9', '16x9': '16:9', '1.78': '16:9', landscape: '16:9', horizontal: '16:9', wide: '16:9', youtube: '16:9', film: '16:9',
+        '9:16': '9:16', '9x16': '9:16', '0.5625': '9:16', vertical: '9:16', portrait: '9:16', shorts: '9:16', short: '9:16', reels: '9:16', tiktok: '9:16', phone: '9:16',
+        '1:1': '1:1', '1x1': '1:1', square: '1:1',
+        '4:5': '4:5', '4x5': '4:5'
+      };
+
+      function isVerticalDims(width, height) {
+        return (height || 0) > (width || 0) * 1.05;
+      }
+
+      function orientationOf(width, height) {
+        const w = width || 1920;
+        const h = height || 1080;
+        if (Math.abs(w - h) < 2) return 'square';
+        return h > w ? 'portrait' : 'landscape';
+      }
+
+      function ratioForDims(width, height) {
+        const w = Number(width) || 1920;
+        const h = Number(height) || 1080;
+        const g = (function gcd(a, b) { return b ? gcd(b, a % b) : a; })(Math.round(w), Math.round(h));
+        return Math.round(w / g) + ':' + Math.round(h / g);
+      }
+
+      function normalizeFormat(input, fallback) {
+        const base = fallback || FORMATS['16:9'];
+        if (input === undefined || input === null || input === '') return Object.assign({}, base);
+        if (typeof input === 'string') {
+          const key = ALIASES[input.trim().toLowerCase()];
+          if (key) return Object.assign({}, FORMATS[key]);
+          return Object.assign({}, base);
+        }
+        if (typeof input === 'object') {
+          let width = Number(input.width || (input.resolution && input.resolution.width));
+          let height = Number(input.height || (input.resolution && input.resolution.height));
+          const raw = input.ratio || input.format || input.aspect || input.orientation;
+          if ((!width || !height) && raw && typeof raw === 'string') {
+            const key = ALIASES[raw.trim().toLowerCase()];
+            const preset = key ? FORMATS[key] : null;
+            if (preset) { width = preset.width; height = preset.height; }
+          }
+          if (width && !height) height = Math.round(width * 9 / 16);
+          if (height && !width) width = Math.round(height * 16 / 9);
+          if (width && height) {
+            const orientation = orientationOf(width, height);
+            return {
+              ratio: input.ratio && /^\d+:\d+$/.test(String(input.ratio)) ? String(input.ratio) : ratioForDims(width, height),
+              width: Math.round(width), height: Math.round(height), orientation, label: input.label || (orientation === 'portrait' ? 'Vertical ' : orientation === 'square' ? 'Square ' : 'Horizontal ') + ratioForDims(width, height)
+            };
+          }
+        }
+        return Object.assign({}, base);
+      }
+
+      function formatFrom(value, fallback) {
+        if (value && typeof value === 'object' && value.ratio && value.width && value.height) return normalizeFormat(value, fallback);
+        return normalizeFormat(value, fallback);
+      }
+
+      function dimsFor(input) {
+        const f = formatFrom(input);
+        return { width: f.width, height: f.height, ratio: f.ratio, orientation: f.orientation };
+      }
+
+      const PORTRAIT = {
+        safeX: 72, safeTop: 160, safeBottom: 250,
+        captionTop: 1440, captionWidth: 936,
+        groundY: 1236, fontScale: 1.22, titleOffset: 40
+      };
+
+      const DEFAULT_LAYOUT = { width: 1920, height: 1080, safeX: 96, safeTop: 72, safeBottom: 72, groundY: 760, captionTop: 780, captionWidth: 1420, gridColumns: 12, chapterCard: { x: 160, y: 270, w: 1600, h: 520 } };
+
+      function layoutFor(theme, dims) {
+        const t = theme || {};
+        const base = Object.assign({}, DEFAULT_LAYOUT, t.layout || {});
+        const W = (dims && dims.width) || base.width || 1920;
+        const H = (dims && dims.height) || base.height || 1080;
+        const orientation = orientationOf(W, H);
+        if (orientation === 'landscape' && W === 1920 && H === 1080) return Object.assign({}, base, { width: W, height: H });
+        if (orientation === 'portrait') {
+          const sx = Math.round(W * PORTRAIT.safeX / 1080);
+          const widthRatio = W / 1080;
+          const safeTop = Math.round(PORTRAIT.safeTop * Math.min(1.15, Math.max(0.85, widthRatio)));
+          const safeBottom = Math.round(PORTRAIT.safeBottom * Math.min(1.2, Math.max(0.85, widthRatio)));
+          const captionWidth = W - 2 * sx;
+          return Object.assign({}, base, {
+            width: W, height: H,
+            safeX: sx, safeTop, safeBottom,
+            groundY: Math.round(H * (PORTRAIT.groundY / 1920)),
+            captionTop: H - safeBottom - Math.round(Math.min(260, Math.max(180, W * 0.2))),
+            captionWidth,
+            gridColumns: 6,
+            chapterCard: { x: sx, y: Math.round(H * 0.2), w: W - 2 * sx, h: Math.round(H * 0.26) }
+          });
+        }
+        const scale = Math.min(W / 1920, H / 1080);
+        const sx = Math.round((base.safeX || 96) * scale);
+        return Object.assign({}, base, {
+          width: W, height: H, safeX: sx,
+          safeTop: Math.round((base.safeTop || 72) * scale),
+          safeBottom: Math.round((base.safeBottom || 72) * scale),
+          groundY: Math.round((base.groundY || 760) * Math.max(H / 1080, 0.75)),
+          captionTop: H - Math.round(Math.min(340, Math.max(220, H * 0.28))),
+          captionWidth: Math.min(base.captionWidth || 1420, W - 2 * sx)
+        });
+      }
+
+      function scaleSizes(sizes, factor) {
+        if (!sizes) return sizes;
+        const out = {};
+        for (const key of Object.keys(sizes)) {
+          const v = sizes[key];
+          if (typeof v === 'number') out[key] = Math.round(v * factor);
+          else if (v && typeof v === 'object') {
+            out[key] = {};
+            for (const lang of Object.keys(v)) out[key][lang] = typeof v[lang] === 'number' ? Math.round(v[lang] * factor) : v[lang];
+          } else out[key] = v;
+        }
+        return out;
+      }
+
+      // Effective theme for a target frame: themes own palette/character/style, but
+      // safe areas and layout tokens must match the actual frame (and phone-readable
+      // typography in portrait).
+      function themeFor(theme, dims) {
+        const t = theme;
+        if (!t || !dims) return t;
+        const W = dims.width || t.layout && t.layout.width || 1920;
+        const H = dims.height || t.layout && t.layout.height || 1080;
+        if (t._formatW === W && t._formatH === H) return t;
+        const orientation = orientationOf(W, H);
+        const layout = layoutFor(t, { width: W, height: H });
+        let typography = t.typography;
+        if (orientation === 'portrait' && typography && typography.sizes) {
+          typography = Object.assign({}, typography, { sizes: scaleSizes(typography.sizes, PORTRAIT.fontScale) });
+        }
+        if (orientation === 'landscape' && W === 1920 && H === 1080) return t;
+        return Object.assign({}, t, { layout, typography, _formatW: W, _formatH: H });
+      }
+
+      function stageDefaults(input) {
+        const f = formatFrom(input);
+        const W = f.width;
+        const H = f.height;
+        if (f.orientation === 'portrait') {
+          const L = layoutFor(FORMATS['9:16'], { width: W, height: H });
+          const actorHeight = Math.round(Math.min(H * 0.29, W * 0.52));
+          return {
+            format: f, width: W, height: H, groundY: L.groundY,
+            actorHeight, supportHeight: Math.round(actorHeight * 0.96),
+            leadX: Math.round(W * 0.5), supportX: Math.round(W * 0.72),
+            pairLeadX: Math.round(W * 0.34), pairSupportX: Math.round(W * 0.66),
+            centerX: W / 2, centerY: H / 2,
+            propX: Math.round(W * 0.62), propY: Math.round(H * 0.6),
+            offLeft: -Math.max(160, Math.round(actorHeight * 0.62)),
+            offRight: W + Math.max(160, Math.round(actorHeight * 0.62)),
+            captionTop: L.captionTop, safeTop: L.safeTop
+          };
+        }
+        const L = layoutFor(FORMATS['16:9'], { width: W, height: H });
+        const scale = Math.min(W / 1920, H / 1080);
+        const actorHeight = Math.round(360 * Math.max(0.7, H / 1080));
+        return {
+          format: f, width: W, height: H, groundY: L.groundY,
+          actorHeight, supportHeight: Math.round(actorHeight * 0.96),
+          leadX: Math.round(540 * W / 1920), supportX: Math.round(940 * W / 1920),
+          pairLeadX: Math.round(540 * W / 1920), pairSupportX: Math.round(940 * W / 1920),
+          centerX: W / 2, centerY: H / 2,
+          propX: Math.round(1160 * W / 1920), propY: Math.round(650 * H / 1080),
+          offLeft: -Math.max(120, Math.round(actorHeight * 0.62)),
+          offRight: W + Math.max(120, Math.round(actorHeight * 0.62)),
+          captionTop: L.captionTop, safeTop: L.safeTop
+        };
+      }
+
+      // Re-frame a scene authored for one frame size so the same project can render
+      // a different format without cropping. Captions, pop-ups and actors re-layout
+      // in the target frame; the scene graph (ids, beats, timing) is preserved.
+      function reframeScene(scene, fromDims, toDims) {
+        if (!scene || !fromDims || !toDims) return scene;
+        const sw = fromDims.width || 1920, sh = fromDims.height || 1080;
+        const tw = toDims.width || 1920, th = toDims.height || 1080;
+        if (sw === tw && sh === th) return scene;
+        const sx = tw / sw;
+        const sy = th / sh;
+        const s = util.clone(scene);
+        const fromStage = stageDefaults({ width: sw, height: sh });
+        const toStage = stageDefaults({ width: tw, height: th });
+        const mapX = (x) => Math.round((x * sx) * 100) / 100;
+        const mapY = (y) => Math.round((y * sy) * 100) / 100;
+        const heightScale = toStage.actorHeight / fromStage.actorHeight;
+        for (const actor of s.actors || []) {
+          const st = actor.start || (actor.start = {});
+          if (typeof st.x === 'number') st.x = mapX(st.x);
+          if (typeof st.y === 'number') st.y = mapY(st.y);
+          if (typeof st.height === 'number') st.height = Math.round(st.height * heightScale);
+          for (const a of actor.actions || []) {
+            const p = a.params || {};
+            if (typeof p.x === 'number') p.x = mapX(p.x);
+            if (typeof p.y === 'number') p.y = mapY(p.y);
+            if (typeof p.dx === 'number') p.dx = Math.round(p.dx * sx * 100) / 100;
+            if (typeof p.height === 'number' && a.action === 'jump') p.height = Math.round(p.height * heightScale);
+          }
+        }
+        for (const prop of s.props || []) {
+          if (typeof prop.x === 'number') prop.x = mapX(prop.x);
+          if (typeof prop.y === 'number') prop.y = mapY(prop.y);
+          if (typeof prop.scale === 'number') prop.scale = Math.round(prop.scale * heightScale * 100) / 100;
+          if (prop.x === undefined && prop.y !== undefined) prop.y = mapY(prop.y);
+          for (const a of prop.actions || []) {
+            const p = a.params || {};
+            if (typeof p.x === 'number') p.x = mapX(p.x);
+            if (typeof p.y === 'number') p.y = mapY(p.y);
+            if (typeof p.toY === 'number') p.toY = mapY(p.toY);
+          }
+        }
+        for (const beat of s.beats || []) {
+          const p = beat.params || {};
+          if (typeof p.x === 'number') p.x = mapX(p.x);
+          if (typeof p.y === 'number') p.y = mapY(p.y);
+          if (typeof p.dx === 'number' && (beat.action === 'push' || beat.action === 'pull')) p.dx = Math.round(p.dx * sx * 100) / 100;
+        }
+        for (const cue of s.text || []) {
+          if (typeof cue.x === 'number') cue.x = mapX(cue.x);
+          if (typeof cue.y === 'number') cue.y = mapY(cue.y);
+          if (typeof cue.w === 'number') cue.w = Math.round(cue.w * sx);
+          if (typeof cue.h === 'number') cue.h = Math.round(cue.h * sy);
+          if (cue.lockedLayout === undefined) cue.lockedLayout = false;
+        }
+        for (const d of s.dialogue || []) {
+          if (typeof d.x === 'number') d.x = mapX(d.x);
+          if (typeof d.y === 'number') d.y = mapY(d.y);
+        }
+        for (const item of s.presentation || []) {
+          if (typeof item.x === 'number') item.x = mapX(item.x);
+          if (typeof item.y === 'number') item.y = mapY(item.y);
+          if (typeof item.w === 'number') item.w = Math.round(item.w * sx);
+          if (typeof item.h === 'number') item.h = Math.round(item.h * sy);
+        }
+        if (s.camera) {
+          const cam = util.clone(s.camera);
+          if (cam.start) {
+            cam.start.x = mapX(cam.start.x === undefined ? sw / 2 : cam.start.x);
+            cam.start.y = mapY(cam.start.y === undefined ? sh / 2 : cam.start.y);
+          }
+          if (Array.isArray(cam.keyframes)) for (const k of cam.keyframes) {
+            if (typeof k.x === 'number') k.x = mapX(k.x);
+            if (typeof k.y === 'number') k.y = mapY(k.y);
+          }
+          if (Array.isArray(cam.shots)) for (const sh2 of cam.shots) {
+            if (sh2.shot === 'custom' || typeof sh2.x === 'number' || typeof sh2.y === 'number') {
+              if (typeof sh2.x === 'number') sh2.x = mapX(sh2.x);
+              if (typeof sh2.y === 'number') sh2.y = mapY(sh2.y);
+            }
+          }
+          s.camera = cam;
+        }
+        if (s.layout && typeof s.layout === 'object') {
+          if (typeof s.layout.groundY === 'number') s.layout.groundY = toStage.groundY;
+        }
+        return s;
+      }
+
+      module.exports = { FORMATS, ALIASES, normalizeFormat, formatFrom, dimsFor, isVerticalDims, orientationOf, ratioForDims, layoutFor, themeFor, stageDefaults, reframeScene };
+    },
+
     "src/video/i18n": function (module, exports, require) {
       'use strict';
 
@@ -7336,6 +10668,387 @@
       };
     },
 
+    "src/video/icons": function (module, exports, require) {
+      'use strict';
+
+      // Open-source icon library resolver (Node-only, expanded at plan time into
+      // bounded vector props so previews/renders stay offline and dependency-free).
+      // Bundled library: Font Awesome Free 6.7.2 (Icons: CC BY 4.0).
+
+      const fs = require('fs');
+      const path = require('path');
+      const util = require('./util');
+
+      const ROOT = path.resolve(__dirname, '..', '..');
+      const LIB_DIR = path.join(ROOT, 'assets', 'icons', 'fontawesome');
+      const FA_VERSION = '6.7.2';
+      const FA_ATTRIBUTION = 'Font Awesome Free ' + FA_VERSION + ' by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.';
+
+      const KEYWORDS = {
+        'cart-shopping': 'cart trolley shopping buy groceries', 'basket-shopping': 'basket shopping groceries',
+        store: 'store shop supermarket market', shop: 'shop store supermarket', warehouse: 'warehouse storage stock',
+        snowflake: 'snow cold freeze ice freezer', 'temperature-low': 'cold temperature cool frozen',
+        'temperature-arrow-down': 'cold cool freeze temperature', 'door-closed': 'door closed entrance lock',
+        'door-open': 'door open exit entrance', box: 'box cardboard package', 'boxes-stacked': 'boxes stack storage crates',
+        cube: 'cube block', 'bottle-water': 'water bottle drink', 'wine-bottle': 'bottle wine', jar: 'jar container can',
+        'mobile-screen': 'phone mobile screen', 'mobile-screen-button': 'phone mobile tap', phone: 'phone call',
+        'comment-dots': 'message chat text comment', message: 'message text chat', 'calendar-days': 'calendar days date',
+        calendar: 'calendar date month', 'baseball-bat-ball': 'bat baseball swing weapon', baseball: 'ball baseball',
+        tv: 'tv television screen static', couch: 'couch sofa living room', 'window-maximize': 'window room outside',
+        house: 'house home outside', car: 'car road vehicle', 'traffic-light': 'traffic light signal road crossing',
+        moon: 'moon night', sun: 'sun day light', cloud: 'cloud sky', 'cloud-rain': 'rain cloud weather',
+        wind: 'wind air breeze', lightbulb: 'idea light lamp bulb', clock: 'clock time', 'heart-pulse': 'heartbeat pulse fear',
+        'triangle-exclamation': 'warning danger alert', skull: 'death skull danger zombie', ghost: 'ghost spooky shadow',
+        biohazard: 'biohazard zombie infection', 'person-walking': 'walk person zombie', 'person-running': 'run running chase',
+        hand: 'hand palm stop', 'magnifying-glass': 'search inspect look', lock: 'lock locked security', key: 'key unlock',
+        fire: 'fire flame burn', eye: 'eye look see watch', 'ear-listen': 'listen hear sound', bolt: 'power electricity energy',
+        plug: 'plug power', 'toggle-off': 'off switch', 'arrows-rotate': 'reload rotate cycle', music: 'music notes',
+        star: 'star', 'trash-can': 'trash bin', receipt: 'receipt list rules note', 'bottle-droplet': 'bottle liquid',
+        'signs-post': 'sign road direction rules', 'baseball-bat-ball': 'bat swing hit weapon'
+      };
+
+      function listIcons() {
+        if (!fs.existsSync(LIB_DIR)) return [];
+        return fs.readdirSync(LIB_DIR).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/\.svg$/, '')).sort();
+      }
+
+      function searchIcons(query, limit) {
+        const q = String(query || '').toLowerCase().trim();
+        const all = listIcons();
+        if (!q) return all.slice(0, limit || 50);
+        return all.filter((name) => name.includes(q) || (KEYWORDS[name] || '').includes(q)).slice(0, limit || 20);
+      }
+
+      function resolveIconSpec(spec) {
+        if (!spec) return null;
+        if (typeof spec === 'string') {
+          const raw = spec.replace(/^icon:/i, '');
+          if (raw.includes(':')) {
+            const parts = raw.split(':');
+            return { library: parts[0].toLowerCase(), name: parts.slice(1).join(':').toLowerCase() };
+          }
+          return { library: 'fontawesome', name: raw.toLowerCase() };
+        }
+        if (typeof spec === 'object') {
+          const raw = spec.icon || spec.name || (typeof spec.kind === 'string' && /^icon:/.test(spec.kind) ? spec.kind : null);
+          if (!raw) return null;
+          return resolveIconSpec(raw);
+        }
+        return null;
+      }
+
+      // ---------- SVG path flattening (subset used by solid icon sets) ----------
+
+      function tokenizePath(d) {
+        const tokens = [];
+        const re = /([MmLlHhVvCcSsQqTtAaZz])|(-?\d*\.?\d+(?:e[-+]?\d+)?)/gi;
+        let m;
+        while ((m = re.exec(d))) {
+          if (m[1]) tokens.push({ cmd: m[1] });
+          else tokens.push({ num: parseFloat(m[2]) });
+        }
+        return tokens;
+      }
+
+      function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+      function simplify(points, maxPoints, epsilon) {
+        if (points.length <= maxPoints) return points;
+        // Ramer-Douglas-Peucker on open polyline; callers split closed loops.
+        const keep = new Uint8Array(points.length);
+        keep[0] = 1; keep[points.length - 1] = 1;
+        const stack = [[0, points.length - 1]];
+        const eps = epsilon || 0.35;
+        while (stack.length) {
+          const [a, b] = stack.pop();
+          let maxD = -1, idx = -1;
+          const ax = points[a][0], ay = points[a][1], bx = points[b][0], by = points[b][1];
+          const dx = bx - ax, dy = by - ay;
+          const len2 = dx * dx + dy * dy || 1e-9;
+          for (let i = a + 1; i < b; i++) {
+            const t = Math.max(0, Math.min(1, ((points[i][0] - ax) * dx + (points[i][1] - ay) * dy) / len2));
+            const px = ax + t * dx, py = ay + t * dy;
+            const dd = Math.hypot(points[i][0] - px, points[i][1] - py);
+            if (dd > maxD) { maxD = dd; idx = i; }
+          }
+          if (maxD > eps && idx > a && idx < b) {
+            keep[idx] = 1;
+            stack.push([a, idx]); stack.push([idx, b]);
+          }
+        }
+        const out = [];
+        for (let i = 0; i < points.length; i++) if (keep[i]) out.push(points[i]);
+        if (out.length > maxPoints) {
+          // uniform downsample preserving shape
+          const thin = [];
+          for (let i = 0; i < maxPoints; i++) thin.push(out[Math.round(i * (out.length - 1) / (maxPoints - 1))]);
+          return thin;
+        }
+        return out;
+      }
+
+      function flattenPath(d, vw, vh) {
+        const tokens = tokenizePath(d);
+        const contours = [];
+        let cur = null;
+        let pos = [0, 0];
+        let start = [0, 0];
+        let prevCtrl = null;
+        let prevCmd = '';
+        let i = 0;
+        const num = () => (tokens[i] && tokens[i].num !== undefined ? tokens[i++].num : 0);
+        const ensure = () => { if (!cur) { cur = []; contours.push(cur); } };
+        const lineTo = (x, y) => { ensure(); cur.push([x, y]); pos = [x, y]; prevCtrl = null; };
+        while (i < tokens.length) {
+          let cmd = prevCmd;
+          if (tokens[i].cmd) cmd = tokens[i++].cmd;
+          const rel = cmd === cmd.toLowerCase();
+          const C = cmd.toUpperCase();
+          if (C === 'M') {
+            let x = num(), y = num();
+            if (rel) { x += pos[0]; y += pos[1]; }
+            cur = [];
+            contours.push(cur);
+            cur.push([x, y]); pos = [x, y]; start = [x, y]; prevCtrl = null;
+            prevCmd = rel ? 'l' : 'L';
+          } else if (C === 'L') {
+            let x = num(), y = num(); if (rel) { x += pos[0]; y += pos[1]; }
+            lineTo(x, y);
+            prevCmd = cmd;
+          } else if (C === 'H') {
+            let x = num(); if (rel) x += pos[0];
+            lineTo(x, pos[1]);
+            prevCmd = cmd;
+          } else if (C === 'V') {
+            let y = num(); if (rel) y += pos[1];
+            lineTo(pos[0], y);
+            prevCmd = cmd;
+          } else if (C === 'C') {
+            let x1 = num(), y1 = num(), x2 = num(), y2 = num(), x = num(), y = num();
+            if (rel) { x1 += pos[0]; y1 += pos[1]; x2 += pos[0]; y2 += pos[1]; x += pos[0]; y += pos[1]; }
+            const p0 = pos;
+            for (let k = 1; k <= 8; k++) {
+              const t = k / 8, mt = 1 - t;
+              const bx = mt * mt * mt * p0[0] + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t * x;
+              const by = mt * mt * mt * p0[1] + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y;
+              ensure(); cur.push([bx, by]);
+            }
+            pos = [x, y]; prevCtrl = [x2, y2]; prevCmd = cmd;
+          } else if (C === 'S') {
+            let x2 = num(), y2 = num(), x = num(), y = num();
+            if (rel) { x2 += pos[0]; y2 += pos[1]; x += pos[0]; y += pos[1]; }
+            const x1 = prevCtrl ? 2 * pos[0] - prevCtrl[0] : pos[0];
+            const y1 = prevCtrl ? 2 * pos[1] - prevCtrl[1] : pos[1];
+            const p0 = pos;
+            for (let k = 1; k <= 8; k++) {
+              const t = k / 8, mt = 1 - t;
+              const bx = mt * mt * mt * p0[0] + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t * x;
+              const by = mt * mt * mt * p0[1] + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y;
+              ensure(); cur.push([bx, by]);
+            }
+            pos = [x, y]; prevCtrl = [x2, y2]; prevCmd = cmd;
+          } else if (C === 'Q') {
+            let x1 = num(), y1 = num(), x = num(), y = num();
+            if (rel) { x1 += pos[0]; y1 += pos[1]; x += pos[0]; y += pos[1]; }
+            const p0 = pos;
+            for (let k = 1; k <= 6; k++) {
+              const t = k / 6, mt = 1 - t;
+              ensure(); cur.push([mt * mt * p0[0] + 2 * mt * t * x1 + t * t * x, mt * mt * p0[1] + 2 * mt * t * y1 + t * t * y]);
+            }
+            pos = [x, y]; prevCtrl = [x1, y1]; prevCmd = cmd;
+          } else if (C === 'T') {
+            let x = num(), y = num(); if (rel) { x += pos[0]; y += pos[1]; }
+            const x1 = prevCtrl ? 2 * pos[0] - prevCtrl[0] : pos[0];
+            const y1 = prevCtrl ? 2 * pos[1] - prevCtrl[1] : pos[1];
+            const p0 = pos;
+            for (let k = 1; k <= 6; k++) {
+              const t = k / 6, mt = 1 - t;
+              ensure(); cur.push([mt * mt * p0[0] + 2 * mt * t * x1 + t * t * x, mt * mt * p0[1] + 2 * mt * t * y1 + t * t * y]);
+            }
+            pos = [x, y]; prevCtrl = [x1, y1]; prevCmd = cmd;
+          } else if (C === 'A') {
+            let rx = Math.abs(num()), ry = Math.abs(num()), rot = num(), large = num(), sweep = num(), x = num(), y = num();
+            if (rel) { x += pos[0]; y += pos[1]; }
+            const p0 = pos;
+            // endpoint to center parameterization (SVG spec)
+            if (rx < 1e-6 || ry < 1e-6) { lineTo(x, y); }
+            else {
+              const phi = rot * Math.PI / 180;
+              const cos = Math.cos(phi), sin = Math.sin(phi);
+              const dx2 = (p0[0] - x) / 2, dy2 = (p0[1] - y) / 2;
+              const x1p = cos * dx2 + sin * dy2, y1p = -sin * dx2 + cos * dy2;
+              const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+              if (lam > 1) { const s = Math.sqrt(lam); rx *= s; ry *= s; }
+              const sign = large !== sweep ? 1 : -1;
+              const numr = Math.max(0, rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p);
+              const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p || 1e-9;
+              const coef = sign * Math.sqrt(numr / den);
+              const cxp = coef * (rx * y1p / ry), cyp = coef * (-ry * x1p / rx);
+              const cx = cos * cxp - sin * cyp + (p0[0] + x) / 2;
+              const cy = sin * cxp + cos * cyp + (p0[1] + y) / 2;
+              const ang = (ux, uy, vx, vy) => {
+                const dot = ux * vx + uy * vy;
+                const len = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1e-9;
+                let a = Math.acos(Math.max(-1, Math.min(1, dot / len)));
+                if (ux * vy - uy * vx < 0) a = -a;
+                return a;
+              };
+              const th1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+              let dth = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+              if (!sweep && dth > 0) dth -= 2 * Math.PI;
+              if (sweep && dth < 0) dth += 2 * Math.PI;
+              const steps = Math.max(4, Math.min(16, Math.ceil(Math.abs(dth) / (Math.PI / 8))));
+              for (let k = 1; k <= steps; k++) {
+                const th = th1 + dth * k / steps;
+                const px = cx + cos * rx * Math.cos(th) - sin * ry * Math.sin(th);
+                const py = cy + sin * rx * Math.cos(th) + cos * ry * Math.sin(th);
+                ensure(); cur.push([px, py]);
+              }
+            }
+            pos = [x, y]; prevCtrl = null; prevCmd = cmd;
+          } else if (C === 'Z') {
+            if (cur && cur.length > 1) {
+              // close to start point; start a fresh contour on next M/L
+              cur.push([start[0], start[1]]);
+            }
+            pos = start; cur = null; prevCtrl = null; prevCmd = cmd;
+          } else {
+            // unknown command: skip one token to guarantee progress
+            if (tokens[i] && tokens[i].num !== undefined) i++;
+          }
+        }
+        return contours.filter((c) => c.length >= 3);
+      }
+
+      function iconSvgToVector(svg, color, opts) {
+        const o = opts || {};
+        const raw = String(svg || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\sxmlns(?::\w+)?\s*=\s*["'][^"']*["']/gi, '');
+        if (/<script\b|on\w+\s*=|javascript:|https?:\/\/|xlink:href|href\s*=|<!\[CDATA\[|<foreignObject|<image|<use\b/i.test(raw)) {
+          return { ok: false, error: 'unsafe_svg' };
+        }
+        const vb = raw.match(/viewBox\s*=\s*["']\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/i) || raw.match(/viewBox\s*=\s*["']\s*0\s+0\s+(\d+)\s+(\d+)\s*["']/i);
+        let vw = 512, vh = 512;
+        if (vb) {
+          if (vb.length === 5) { vw = parseFloat(vb[3]); vh = parseFloat(vb[4]); }
+          else { vw = parseFloat(vb[1]); vh = parseFloat(vb[2]); }
+        }
+        const paths = [];
+        const re = /<path\b([^>]*)\/?>/gi;
+        let m;
+        while ((m = re.exec(raw))) {
+          const dm = m[1].match(/\bd\s*=\s*["']([^"']+)["']/i);
+          if (dm) paths.push(dm[1]);
+        }
+        if (!paths.length) return { ok: false, error: 'no_path' };
+        const nodes = [];
+        const maxContours = 20;
+        let contourCount = 0;
+        for (const d of paths) {
+          const contours = flattenPath(d, vw, vh);
+          for (const contour of contours) {
+            if (contourCount >= maxContours || nodes.length >= 44) break;
+            // normalize
+            const norm = contour.map(([x, y]) => [util.clamp01(x / vw), util.clamp01(y / vh)]);
+            const closed = norm.length > 4 && dist(norm[0], norm[norm.length - 1]) < 0.02;
+            const pts = simplify(norm, 56, 0.004);
+            if (pts.length < 3) continue;
+            nodes.push({ kind: 'path', color, stroke: o.stroke === undefined ? 0.012 : o.stroke, fill: true, closed, points: pts.map((p) => [Math.round(p[0] * 10000) / 10000, Math.round(p[1] * 10000) / 10000]) });
+            contourCount++;
+          }
+        }
+        if (!nodes.length) return { ok: false, error: 'empty_path' };
+        const drawing = { width: 512, height: 512, layers: nodes, anchors: { center: [0.5, 0.5] } };
+        const check = require('./draw/vector').validateVector(drawing);
+        if (!check.ok) return { ok: false, error: check.errors[0].message };
+        return { ok: true, vector: drawing, width: vw, height: vh, contours: nodes.length };
+      }
+
+      function paletteColor(theme, role) {
+        const p = (theme && theme.palette) || {};
+        const map = {
+          accent: p.accent1 || '#5eead4', accent1: p.accent1 || '#5eead4', accent2: p.accent2 || '#fbbf24', accent3: p.accent3 || '#818cf8',
+          ink: p.ink || '#ffffff', body: p.body || '#e5e7eb', muted: p.muted || '#94a3b8', surface: p.surface || '#121c31',
+          danger: p.danger || '#fb7185', success: p.success || '#34d399', highlight: p.highlight || '#fde68a'
+        };
+        if (!role) return map.accent;
+        if (/^#[0-9a-fA-F]{6}$/.test(String(role))) return role;
+        return map[String(role)] || map.accent;
+      }
+
+      function resolveIconProp(spec, options) {
+        const opts = options || {};
+        const parsed = resolveIconSpec(spec);
+        if (!parsed) return { ok: false, error: 'icon_spec_missing' };
+        if (parsed.library !== 'fontawesome' && parsed.library !== 'fa') return { ok: false, error: 'unknown_icon_library:' + parsed.library };
+        const file = path.join(LIB_DIR, parsed.name + '.svg');
+        if (!file.startsWith(LIB_DIR) || !fs.existsSync(file)) return { ok: false, error: 'icon_not_found:' + parsed.name, suggestions: searchIcons(parsed.name.split('-')[0], 6) };
+        const svg = fs.readFileSync(file, 'utf8');
+        const color = paletteColor(opts.theme, opts.colorRole || 'accent');
+        const conv = iconSvgToVector(svg, color, { stroke: opts.stroke });
+        if (!conv.ok) return { ok: false, error: 'icon_convert_failed:' + conv.error };
+        const size = opts.size || 200;
+        const ratio = conv.width && conv.height ? conv.width / conv.height : 1;
+        let w = size, h = size;
+        if (ratio > 1) h = Math.round(size / ratio); else if (ratio < 1) w = Math.round(size * ratio);
+        return {
+          ok: true,
+          vector: conv.vector, w, h,
+          meta: {
+            icon: parsed.name, iconLibrary: 'fontawesome', source: 'Font Awesome Free ' + FA_VERSION + ' (solid)',
+            sourceUrl: 'https://fontawesome.com/icons/' + parsed.name + '?s=solid&f=classic',
+            license: 'CC BY 4.0 (icons)',
+            attribution: FA_ATTRIBUTION,
+            creator: 'Fonticons, Inc.'
+          }
+        };
+      }
+
+      function expandPropIcons(prop, options) {
+        if (!prop || typeof prop !== 'object') return { prop, resolved: false };
+        const spec = prop.icon || (typeof prop.kind === 'string' && /^(fa:|icon:)/i.test(prop.kind) ? prop.kind : null);
+        if (!spec) return { prop, resolved: false };
+        const res = resolveIconProp(spec, Object.assign({}, options, { colorRole: prop.colorRole || prop.tint || prop.color || 'accent', size: prop.size }));
+        if (!res.ok) return { prop, resolved: false, error: res.error, suggestions: res.suggestions };
+        const out = Object.assign({}, prop, res.meta, {
+          kind: prop.kind && !/^(fa:|icon:)/i.test(prop.kind) ? prop.kind : 'customIcon',
+          vector: res.vector,
+          w: prop.w || res.w,
+          h: prop.h || res.h,
+          anchors: prop.anchors || { center: [0.5, 0.5] }
+        });
+        delete out.icon;
+        return { prop: out, resolved: true };
+      }
+
+      function expandScriptIcons(script, options) {
+        const out = util.clone(script || {});
+        const attributions = [];
+        const errors = [];
+        for (const scene of out.scenes || []) {
+          scene.props = (scene.props || []).map((p) => {
+            const r = expandPropIcons(p, options);
+            if (r.error) errors.push({ sceneId: scene.id, propId: p.id, error: r.error, suggestions: r.suggestions });
+            if (r.resolved) {
+              const key = r.prop.attribution || r.prop.source;
+              if (!attributions.some((a) => a.source === r.prop.source && a.license === r.prop.license)) {
+                attributions.push({ source: r.prop.source, sourceUrl: r.prop.sourceUrl, license: r.prop.license, attribution: r.prop.attribution, icon: r.prop.icon, library: r.prop.iconLibrary });
+              }
+            }
+            return r.prop;
+          });
+        }
+        return { script: out, attributions, errors };
+      }
+
+      function metadata() {
+        return {
+          libraries: [{ id: 'fontawesome', name: 'Font Awesome Free', version: FA_VERSION, license: 'CC BY 4.0 (icons), SIL OFL 1.1 (fonts), MIT (code)', attribution: FA_ATTRIBUTION, dir: 'assets/icons/fontawesome', count: listIcons().length }]
+        };
+      }
+
+      module.exports = { listIcons, searchIcons, resolveIconSpec, resolveIconProp, expandPropIcons, expandScriptIcons, iconSvgToVector, metadata, FA_ATTRIBUTION, FA_VERSION, LIB_DIR };
+    },
+
     "src/video/index": function (module, exports, require) {
       'use strict';
 
@@ -7363,6 +11076,7 @@
       'use strict';
 
       const util = require('./util');
+      const format = require('./format');
 
       function overlap(a, b, pad) {
         const p = pad || 0;
@@ -7381,18 +11095,18 @@
         const propsReg = require('./registry/props');
         const def = propsReg.get(prop.kind);
         const scale = prop.scale === undefined ? 1 : prop.scale;
-        const w = (prop.w || def.w * scale);
-        const h = (prop.h || def.h * scale);
+        const w = ((prop.w || def.w) * scale);
+        const h = ((prop.h || def.h) * scale);
         const x = (prop.x === undefined ? 960 : prop.x) - w / 2;
         const y = (prop.y === undefined ? 620 : prop.y) - h / 2;
         return { x, y, w, h };
       }
 
-      function actorBox(actor) {
+      function actorBox(actor, groundY) {
         const start = actor.start || actor;
         const h = start.height || actor.height || 360;
         const x = start.x === undefined ? 640 : start.x;
-        const y = start.y === undefined ? 760 : start.y;
+        const y = start.y === undefined ? (groundY || 760) : start.y;
         const w = h * 0.42;
         return { x: x - w / 2, y: y - h * 0.98, w, h: h * 0.98 };
       }
@@ -7405,8 +11119,11 @@
 
       function sceneActorTrack(scene, actor) {
         const start = actor.start || {};
+        const stage = scene.stage || {};
+        const stageW = stage.width || scene.width || 1920;
+        const groundY = stage.groundY || scene.groundY || 760;
         const x0 = start.x === undefined ? 640 : start.x;
-        const y0 = start.y === undefined ? 760 : start.y;
+        const y0 = start.y === undefined ? groundY : start.y;
         const h = start.height || actor.height || 360;
         const points = [{ x: x0, y: y0, h, at: 0, end: scene.duration }];
         const beats = (scene.beats || []).filter((b) => b.kind === 'action' && (b.actor === actor.id || b.actorId === actor.id));
@@ -7417,12 +11134,12 @@
             if (b.action === 'enter') {
               if (x === undefined) x = x0;
               const from = p.from || 'left';
-              points.push({ x: from === 'left' ? -220 : 2140, y: p.y === undefined ? y0 : p.y, h, at: b.at, end: b.at + (b.dur || 1.4) });
+              points.push({ x: maintainOff('enter', from, stageW, h), y: p.y === undefined ? y0 : p.y, h, at: b.at, end: b.at + (b.dur || 1.4) });
               x = p.x === undefined ? x0 : p.x;
             }
             if (b.action === 'exit') {
               const to = p.to || (p.x !== undefined && p.x > x0 ? 'right' : 'left');
-              x = to === 'left' ? -240 : 2160;
+              x = maintainOff('exit', to, stageW, h);
             }
             if (x !== undefined) points.push({ x, y: p.y === undefined ? y0 : p.y, h, at: b.at + (b.dur || 1), end: scene.duration });
           }
@@ -7430,8 +11147,14 @@
         return points;
       }
 
+      function maintainOff(kind, dir, width, h) {
+        try { return require('./movement').offscreenX(kind, dir, { width, actorHeight: h }); }
+        catch (e) { return dir === 'left' ? -220 : (width || 1920) + 220; }
+      }
+
       function actorBoxesAt(scene, t) {
         const boxes = [];
+        const groundY = (scene.stage && scene.stage.groundY) || scene.groundY || 760;
         for (const actor of scene.actors || []) {
           const track = sceneActorTrack(scene, actor);
           let pos = track[0];
@@ -7449,7 +11172,7 @@
             if (b.action === 'enter' && t >= b.at && t <= b.at + (b.dur || 1.4)) visible = true;
           }
           if (!visible) continue;
-          boxes.push(Object.assign({ id: actor.id }, actorBox({ start: { x: pos.x, y: pos.y, height: pos.h } })));
+          boxes.push(Object.assign({ id: actor.id }, actorBox({ start: { x: pos.x, y: pos.y, height: pos.h } }, groundY)));
         }
         return boxes;
       }
@@ -7494,10 +11217,10 @@
         return { x: sx, y: L.safeTop || 72, w: W - 2 * sx, h: H - (L.safeTop || 72) - (L.safeBottom || 72) };
       }
 
-      function presentationItems(scene, theme, duration) {
+      function presentationItems(scene, theme, duration, dims) {
         const presentation = require('./draw/presentation');
         return (scene.presentation || []).map((item) => {
-          const rect = presentation.resolveRect(item, theme, item.type || 'card', duration);
+          const rect = presentation.resolveRect(item, theme, item.type || 'card', duration, dims);
           const at = item.at === undefined ? 0 : item.at;
           let end = item.end;
           if (end === undefined) end = item.dur !== undefined ? at + item.dur : duration;
@@ -7612,16 +11335,19 @@
 
       function resolveSceneLayout(inputScene, options) {
         const opts = options || {};
-        const theme = require('./theme').get(opts.theme || 'midnight-glass');
+        const rawTheme = require('./theme').get(opts.theme || 'midnight-glass');
         const dims = { width: opts.width || 1920, height: opts.height || 1080 };
+        const theme = format.themeFor(rawTheme, dims);
         const scene = util.clone(inputScene);
         const duration = scene.duration || 20;
         const moves = [];
         const L = theme.layout || {};
         const captionTop = L.captionTop || (dims.height - 304);
+        scene.stage = scene.stage || { width: dims.width, height: dims.height, groundY: L.groundY };
+        if (scene.stage.groundY === undefined) scene.stage.groundY = L.groundY;
 
         // --- presentation items: resolve overlaps with each other, actors, caption band
-        const items = presentationItems(scene, theme, duration);
+        const items = presentationItems(scene, theme, duration, dims);
         const placed = [];
         for (let i = 0; i < items.length; i++) {
           const cur = items[i];
@@ -7704,14 +11430,15 @@
         return { scene, moves, theme, dims };
       }
 
-      function activePresentationAt(compiled, theme, t) {
+      function activePresentationAt(compiled, theme, t, dims) {
+        dims = dims || { width: compiled.width || 1920, height: compiled.height || 1080 };
         const presentation = require('./draw/presentation');
         const out = [];
         for (const item of compiled.presentation || []) {
           if (['connector', 'spotlight', 'progress'].includes(item.type)) continue;
           const timing = presentation.itemTiming(item, compiled.duration);
           if (t < timing.at - 0.015 || t > timing.end + 0.015) continue;
-          const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration);
+          const rect = presentation.resolveRect(item, theme, item.type || 'card', compiled.duration, dims);
           out.push({ id: item.id, type: item.type, rect: { x: rect.x, y: rect.y, w: rect.w, h: rect.h } });
         }
         return out;
@@ -7719,8 +11446,8 @@
 
       function locateIssues(compiled, options) {
         const opts = options || {};
-        const theme = require('./theme').get(opts.theme || 'midnight-glass');
         const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
+        const theme = format.themeFor(require('./theme').get(opts.theme || 'midnight-glass'), dims);
         const locale = opts.locale || 'en';
         const actorLib = require('./rig/actor');
         const bubbles = require('./draw/bubbles');
@@ -7761,7 +11488,7 @@
           const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates, actorsAt });
           const projectedStates = actorStates.map((st) => camPlan.projectActorState(st, cam, dims.width, dims.height));
           const actors = projectedStates.filter((s) => s.visible).map((s) => ({ id: s.id, rect: actorStateBox(s) }));
-          const pres = activePresentationAt(compiled, theme, t);
+          const pres = activePresentationAt(compiled, theme, t, dims);
           const cues = (compiled.text || []).filter((c) => (c.lang === locale || c.lang === 'both') && t >= c.start && t <= c.end).map((c) => {
             const lay = captions.layoutCue(null, c, theme, locale, dims, null);
             return { id: c.id, rect: lay.box };
@@ -7866,7 +11593,9 @@
         gym: 'gym', beach: 'beach', sea: 'beach', forest: 'forest', woods: 'forest',
         mountain: 'mountain', hills: 'mountain', space: 'space', studio: 'studio',
         mirror: 'mirror', hospital: 'hospital', clinic: 'hospital', train: 'transit', bus: 'transit', airport: 'transit',
-        night: 'street', parkNight: 'park'
+        night: 'street', parkNight: 'park',
+        supermarket: 'supermarket', grocery: 'supermarket', groceryStore: 'supermarket', market: 'supermarket', store: 'supermarket', shop: 'supermarket', mall: 'supermarket',
+        freezer: 'freezer', coldRoom: 'freezer', coldStorage: 'freezer', walkInFreezer: 'freezer', walkin: 'freezer'
       };
 
       const CATALOG = {
@@ -7890,7 +11619,9 @@
         mirror: { backdrop: 'mirror', ground: 'mirror' },
         kitchen: { backdrop: 'kitchen', ground: 'wood' },
         hospital: { backdrop: 'hospital', ground: 'pavement' },
-        transit: { backdrop: 'transit', ground: 'pavement' }
+        transit: { backdrop: 'transit', ground: 'pavement' },
+        supermarket: { backdrop: 'supermarket', ground: 'tile' },
+        freezer: { backdrop: 'freezer', ground: 'tile' }
       };
 
       const GROUND_Y = 760;
@@ -7941,9 +11672,6 @@
             add('tree-r', 'tree', 1710, base - 40, { scale: 0.78, z: 1, background: true });
             add('bench', 'bench', 1560, base - 34, { scale: 0.9, z: 2 });
             add('lamp', 'lampPost', 360, base - 60, { scale: 0.8, z: 2 });
-            add('cloud-1', 'cloud', 620, 190, { scale: 1.1, z: 0, background: true });
-            add('cloud-2', 'cloud', 1380, 150, { scale: 0.85, z: 0, background: true });
-            add('sun', 'sun', 1640, 150, { scale: 0.55, z: 0, background: true });
             break;
           case 'office':
             add('window', 'window', 1660, 300, { scale: 1.15, z: 0, background: true });
@@ -7990,8 +11718,6 @@
             add('lamp', 'lampPost', 520, base - 56, { scale: 0.52, z: 2 });
             break;
           case 'street':
-            add('building-l', 'building', 230, base - 180, { scale: 1.15, z: 0, background: true });
-            add('building-r', 'building', 1680, base - 180, { scale: 1.05, z: 0, background: true });
             add('lamp-l', 'lampPost', 470, base - 60, { scale: 0.78, z: 2 });
             add('lamp-r', 'lampPost', 1460, base - 60, { scale: 0.78, z: 2 });
             add('bench', 'bench', 1180, base - 34, { scale: 0.8, z: 2 });
@@ -8003,10 +11729,8 @@
             add('bottle', 'cup', 1720, base - 60, { scale: 0.56, z: 2 });
             break;
           case 'beach':
-            add('sun', 'sun', 1580, 180, { scale: 0.95, z: 0, background: true });
             add('umbrella', 'umbrella', 1520, base - 80, { scale: 0.9, z: 2 });
             add('ball', 'ball', 1560, base - 36, { scale: 0.78, z: 2 });
-            add('cloud', 'cloud', 520, 190, { scale: 1.0, z: 0, background: true });
             break;
           case 'forest':
             add('tree-l', 'tree', 220, base - 44, { scale: 1.0, z: 1, background: true });
@@ -8015,16 +11739,10 @@
             add('bird', 'bird', 760, 220, { scale: 0.7, z: 1, background: true });
             break;
           case 'mountain':
-            add('mountain-l', 'mountain', 400, base - 160, { scale: 1.2, z: 0, background: true });
-            add('mountain-r', 'mountain', 1520, base - 150, { scale: 1.05, z: 0, background: true });
             add('flag', 'flag', 1520, base - 280, { scale: 0.7, z: 2 });
-            add('sun', 'sun', 300, 180, { scale: 0.8, z: 0, background: true });
             break;
           case 'space':
-            add('moon', 'moon', 1560, 220, { scale: 0.9, z: 0, background: true });
-            add('star-1', 'star', 320, 190, { scale: 0.5, z: 0, background: true });
-            add('star-2', 'star', 720, 140, { scale: 0.4, z: 0, background: true });
-            add('star-3', 'star', 1320, 300, { scale: 0.45, z: 0, background: true });
+            break;
             break;
           default:
             break;
@@ -8036,12 +11754,14 @@
         const fa = {
           park: 'پارک', office: 'دفتر کار', cafe: 'کافه', home: 'خانه', bedroom: 'اتاق خواب', classroom: 'کلاس درس',
           library: 'کتابخانه', street: 'خیابان', gym: 'باشگاه', beach: 'ساحل', forest: 'جنگل', mountain: 'کوه',
-          space: 'فضا', stage: 'صحنه', studio: 'استودیو', room: 'اتاق', kitchen: 'آشپزخانه', hospital: 'بیمارستان', transit: 'ایستگاه'
+          space: 'فضا', stage: 'صحنه', studio: 'استودیو', room: 'اتاق', kitchen: 'آشپزخانه', hospital: 'بیمارستان', transit: 'ایستگاه',
+          supermarket: 'سوپرمارکت', freezer: 'فریزر'
         };
         const en = {
           park: 'Park', office: 'Office', cafe: 'Cafe', home: 'Home', bedroom: 'Bedroom', classroom: 'Classroom',
           library: 'Library', street: 'Street', gym: 'Gym', beach: 'Beach', forest: 'Forest', mountain: 'Mountain',
-          space: 'Space', stage: 'Stage', studio: 'Studio', room: 'Room', kitchen: 'Kitchen', hospital: 'Hospital', transit: 'Transit'
+          space: 'Space', stage: 'Stage', studio: 'Studio', room: 'Room', kitchen: 'Kitchen', hospital: 'Hospital', transit: 'Transit',
+          supermarket: 'Supermarket', freezer: 'Freezer'
         };
         const id = normalizeLocation(name);
         return locale === 'fa' ? (fa[id] || id) : (en[id] || id);
@@ -8152,18 +11872,36 @@
         return (max ? def.maxSpeed : def.speed) * scaleFor(height);
       }
 
-      function travelDistance(action, params, height, stateX) {
+      function stageBounds(options) {
+        const o = options || {};
+        const height = o.actorHeight || 360;
+        const width = o.width || 1920;
+        const margin = Math.max(o.actorHeight ? Math.min(170, Math.max(120, Math.round(height * 0.42))) : 0, Math.round(height * 0.62));
+        return { left: -margin, right: width + margin };
+      }
+
+      function offscreenX(kind, dir, options) {
+        const b = stageBounds(options);
+        if (kind === 'exit') {
+          const extra = Math.max(16, Math.round((options && options.actorHeight || 360) * 0.05));
+          return dir === 'left' ? b.left - extra : b.right + extra;
+        }
+        return dir === 'left' ? b.left : b.right;
+      }
+
+      function travelDistance(action, params, height, stateX, options) {
         const p = params || {};
+        const bounds = stageBounds(Object.assign({ actorHeight: height || 360 }, options || {}));
         if (action === 'enter') {
           const from = p.from || 'left';
-          const startX = from === 'left' ? -220 : 2140;
+          const startX = from === 'left' ? bounds.left : bounds.right;
           const targetX = p.x === undefined ? (stateX === undefined ? 640 : stateX) : p.x;
           return Math.abs(targetX - startX);
         }
         if (action === 'exit') {
           const to = p.to || 'right';
           const startX = p.fromX === undefined ? (stateX === undefined ? 640 : stateX) : p.fromX;
-          const targetX = to === 'left' ? -240 : 2160;
+          const targetX = to === 'left' ? bounds.left - 20 : bounds.right + 20;
           return Math.abs(targetX - startX);
         }
         if (action === 'stepBack') {
@@ -8178,7 +11916,7 @@
       function travelDuration(action, params, height, stateX, options) {
         const o = options || {};
         const mode = o.mode || modeOf(action);
-        const dist = travelDistance(action, params, height, stateX);
+        const dist = travelDistance(action, params, height, stateX, { width: o.width });
         const speed = speedFor(mode, height, false);
         const min = o.min !== false ? 0.4 : 0.25;
         return Math.max(min, Math.round((dist / Math.max(1, speed)) * 1000) / 1000);
@@ -8187,7 +11925,7 @@
       function minTravelDuration(action, params, height, stateX, options) {
         const o = options || {};
         const mode = o.mode || modeOf(action);
-        const dist = travelDistance(action, params, height, stateX);
+        const dist = travelDistance(action, params, height, stateX, { width: o.width });
         const speed = speedFor(mode, height, true);
         return Math.max(0.22, Math.round((dist / Math.max(1, speed)) * 1000) / 1000);
       }
@@ -8200,7 +11938,7 @@
         return speedFor(mode || 'walk', height, Boolean(max));
       }
 
-      module.exports = { MODES, isTravel, modeOf, scaleFor, speedFor, effectiveSpeed, travelDistance, travelDuration, minTravelDuration };
+      module.exports = { MODES, isTravel, modeOf, scaleFor, speedFor, effectiveSpeed, travelDistance, travelDuration, minTravelDuration, stageBounds, offscreenX };
     },
 
     "src/video/narration": function (module, exports, require) {
@@ -10356,10 +14094,13 @@
 
       function planDirectorProject(brief, script, options) {
         const opts = options || {};
-        const result = composer.compileDirector(script, { locale: brief.locale, mode: brief.mode || (script && script.mode), features: brief.features, theme: brief.theme || opts.theme });
+        const result = composer.compileDirector(script, { locale: brief.locale, mode: brief.mode || (script && script.mode), features: brief.features, theme: brief.theme || opts.theme, format: script.format || script.ratio || script.resolution || (brief.resolution && brief.resolution.width && brief.resolution.height ? brief.resolution : null) });
         const duration = result.scenes.reduce((n, s) => n + s.duration, 0);
+        const sceneFormat = result.format || (brief.resolution && brief.resolution.width && brief.resolution.height ? brief.resolution : null);
         const nextBrief = Object.assign({}, brief, {
           durationSec: Math.max(1, Math.round(duration)),
+          ratio: sceneFormat ? (sceneFormat.ratio || brief.ratio) : brief.ratio,
+          resolution: sceneFormat ? { width: sceneFormat.width, height: sceneFormat.height } : brief.resolution,
           title: brief.title || result.title,
           topic: brief.topic || result.topic,
           locale: result.locale,
@@ -10501,14 +14242,16 @@
             height: (brief.resolution && brief.resolution.height) || 1080,
             fps: brief.fps || 30,
             ratio: brief.ratio || '16:9',
-            audio: false,
+            audio: brief.audio !== false,
+            sound: brief.sound || { enabled: brief.audio !== false, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 },
             voice_over: false,
             codec: 'h264',
+            codec_audio: 'aac',
             pix_fmt: 'yuv420p',
             crf: 19,
             preset: 'medium',
             movflags: '+faststart',
-            ffmpeg_audio_flag: '-an'
+            ffmpeg_audio_flag: brief.audio === false ? '-an' : '-c:a aac'
           },
           pipeline: {
             stage: 'brief',
@@ -10630,7 +14373,7 @@
         sneakTo: { category: 'locomotion', duration: 2.4, protected: false, params: { x: 'number', y: 'number' } },
         turn: { category: 'locomotion', duration: 0.5, protected: false, params: { facing: [-1, 1] } },
         stepBack: { category: 'locomotion', duration: 0.9, protected: false, params: { dx: 'number' } },
-        jump: { category: 'locomotion', duration: 0.9, protected: false, params: { height: 'number', x: 'number' } },
+        jump: { category: 'locomotion', duration: 0.9, protected: false, params: { height: 'number', x: 'number' , toY: 'number', height: 'number', x: 'number' } },
         fall: { category: 'locomotion', duration: 1.0, protected: true, params: { toY: 'number', x: 'number' } },
         land: { category: 'locomotion', duration: 0.5, protected: true, params: {} },
         sit: { category: 'locomotion', duration: 0.9, protected: true, params: { y: 'number' } },
@@ -10671,6 +14414,8 @@
         yawn: { category: 'acting', duration: 1.4, protected: false, params: {} },
         dance: { category: 'acting', duration: 2.0, protected: false, params: { style: ['sway', 'spin', 'bounce'] } },
         kick: { category: 'acting', duration: 0.8, protected: false, params: { target: 'string' } },
+        bang: { category: 'acting', duration: 1.4, protected: false, params: { target: 'string', times: 'number' }, alternatives: ['push', 'press', 'gesture'] },
+        swing: { category: 'acting', duration: 0.9, protected: false, params: { target: 'string' }, alternatives: ['push', 'kick'] },
         read: { category: 'acting', duration: 2.0, protected: false, params: { target: 'string' } },
         eat: { category: 'acting', duration: 1.4, protected: false, params: { target: 'string' } },
         drink: { category: 'acting', duration: 1.4, protected: false, params: { target: 'string' } },
@@ -10908,12 +14653,13 @@
       const util = require('../util');
       const vector = require('../draw/vector');
       const emblem = require('../draw/emblem');
+      const sceneProps = require('../draw/scene-props');
 
       const DEFAULT_PROPS = {
         cake: { emblem: 'cake', w: 240, h: 240, anchors: { hand: [0.5, 0.35] } },
         photo: { emblem: 'photo', w: 220, h: 190, anchors: { hand: [0.5, 0.5] } },
         photos: { emblem: 'photos', w: 260, h: 220, anchors: { hand: [0.5, 0.5] } },
-        box: { emblem: 'box', w: 230, h: 210, anchors: { button: [0.5, 0.5], hand: [0.5, 0.35] } },
+        box: { emblem: 'box', w: 230, h: 210, anchors: { button: [0.5, 0.5], hand: [0.5, 0.3] } },
         button: { emblem: 'button', w: 120, h: 120, anchors: { press: [0.5, 0.5] } },
         brain: { emblem: 'brain', w: 300, h: 260, anchors: { center: [0.5, 0.5] } },
         hippocampus: { emblem: 'hippocampus', w: 300, h: 260, anchors: { center: [0.5, 0.5] } },
@@ -10936,13 +14682,13 @@
         target: { emblem: 'target', w: 190, h: 190, anchors: { center: [0.5, 0.5] } },
         chart: { emblem: 'chart', w: 230, h: 200, anchors: { center: [0.5, 0.5] } },
         plant: { emblem: 'plant', w: 200, h: 250, anchors: { center: [0.5, 0.5] } },
-        phone: { emblem: 'phone', w: 130, h: 220, anchors: { center: [0.5, 0.5] } },
+        phone: { emblem: 'phone', w: 130, h: 220, anchors: { center: [0.5, 0.5], hand: [0.5, 0.82] }, grip: [0.5, 0.82], holdUpright: true, holdTilt: -0.08 },
         door: { emblem: 'door', w: 180, h: 280, anchors: { handle: [0.64, 0.52] } },
         window: { emblem: 'window', w: 260, h: 240, anchors: { center: [0.5, 0.5] } },
         lamp: { emblem: 'lamp', w: 180, h: 260, anchors: { center: [0.5, 0.5] } },
         desk: { emblem: 'desk', w: 320, h: 200, anchors: { center: [0.5, 0.4] } },
         paper: { emblem: 'paper', w: 150, h: 190, anchors: { center: [0.5, 0.5] } },
-        car: { emblem: 'car', w: 320, h: 180, anchors: { center: [0.5, 0.55] } },
+        car: { draw: sceneProps.DRAWERS.car, w: 520, h: 250, anchors: { center: [0.5, 0.55], roof: [0.5, 0.22], top: [0.5, 0.22], hand: [0.55, 0.5] } },
         house: { emblem: 'house', w: 260, h: 260, anchors: { center: [0.5, 0.5] } },
         cloud: { emblem: 'cloud', w: 260, h: 170, anchors: { center: [0.5, 0.5] } },
         arrow: { emblem: 'arrow', w: 150, h: 100, anchors: { center: [0.5, 0.5] } },
@@ -10972,21 +14718,48 @@
         trophy: { emblem: 'trophy', w: 170, h: 220, anchors: { center: [0.5, 0.5] } },
         flag: { emblem: 'flag', w: 200, h: 240, anchors: { center: [0.5, 0.5] } },
         umbrella: { emblem: 'umbrella', w: 240, h: 240, anchors: { hand: [0.5, 0.7] } },
-        backpack: { emblem: 'backpack', w: 160, h: 200, anchors: { hand: [0.5, 0.4] } }
+        backpack: { emblem: 'backpack', w: 160, h: 200, anchors: { hand: [0.5, 0.4] } },
+        freezer: { draw: sceneProps.DRAWERS.freezer, w: 430, h: 540, anchors: { door: [0.5, 0.5], handle: [0.78, 0.48], hand: [0.6, 0.42], center: [0.5, 0.5] } },
+        freezerDoor: { draw: sceneProps.DRAWERS.freezer, w: 430, h: 540, anchors: { door: [0.5, 0.5], handle: [0.78, 0.48], hand: [0.6, 0.42], center: [0.5, 0.5] } },
+        slidingDoor: { draw: sceneProps.DRAWERS.slidingDoor, w: 380, h: 400, anchors: { hand: [0.5, 0.42], center: [0.5, 0.5] } },
+        shoppingCart: { draw: sceneProps.DRAWERS.shoppingCart, w: 340, h: 300, anchors: { handle: [0.92, 0.14], hand: [0.08, 0.28], center: [0.5, 0.5] } },
+        cart: { draw: sceneProps.DRAWERS.shoppingCart, w: 340, h: 300, anchors: { handle: [0.92, 0.14], hand: [0.08, 0.28], center: [0.5, 0.5] } },
+        can: { draw: sceneProps.DRAWERS.can, w: 110, h: 145, anchors: { center: [0.5, 0.5] }, grip: [0.5, 0.5], holdUpright: true, holdTilt: 0 },
+        shelf: { draw: sceneProps.DRAWERS.shelf, w: 360, h: 520, anchors: { center: [0.5, 0.5] }, surfaces: { rows: [0.24, 0.44, 0.64, 0.84], cols: 5, colStart: 0.15, colStep: 0.17 } },
+        checkoutCounter: { draw: sceneProps.DRAWERS.checkoutCounter, w: 480, h: 230, anchors: { hand: [0.5, 0.35], center: [0.5, 0.45] } },
+        phoneMessage: { draw: sceneProps.DRAWERS.phoneMessage, w: 320, h: 520, anchors: { center: [0.5, 0.5] } },
+        calendar: { draw: sceneProps.DRAWERS.calendar, w: 300, h: 380, anchors: { center: [0.5, 0.5] } },
+        baseballBat: { draw: sceneProps.DRAWERS.baseballBat, w: 140, h: 340, anchors: { hand: [0.5, 0.86], center: [0.5, 0.5] }, grip: [0.5, 0.86], forward: [0, -1], aim: 'forearm' },
+        trafficLight: { draw: sceneProps.DRAWERS.trafficLight, w: 200, h: 430, anchors: { center: [0.5, 0.5] } },
+        tv: { draw: sceneProps.DRAWERS.tv, w: 360, h: 250, anchors: { center: [0.5, 0.45] } },
+        glassPanel: { draw: sceneProps.DRAWERS.glassPanel, w: 400, h: 480, anchors: { center: [0.5, 0.5] } },
+        shadowFigure: { draw: sceneProps.DRAWERS.shadowFigure, w: 460, h: 560, anchors: { center: [0.5, 0.5] } },
+        roomDoor: { draw: sceneProps.DRAWERS.roomDoor, w: 200, h: 320, anchors: { hand: [0.78, 0.48], center: [0.5, 0.5] } },
+        shoppingBag: { draw: sceneProps.DRAWERS.shoppingBag, w: 170, h: 230, anchors: { center: [0.5, 0.5], hand: [0.5, 0.18] }, grip: [0.5, 0.18], holdUpright: true, holdTilt: 0 },
+        remote: { draw: sceneProps.DRAWERS.remote, w: 96, h: 210, anchors: { center: [0.5, 0.5], hand: [0.5, 0.62] }, grip: [0.5, 0.62], holdUpright: true, holdTilt: -0.08 },
+        flashlight: { draw: sceneProps.DRAWERS.flashlight, w: 230, h: 90, anchors: { center: [0.5, 0.5], hand: [0.28, 0.5] }, grip: [0.28, 0.5], forward: [1, 0], aim: 'forearm' },
+        shoppingBasket: { draw: sceneProps.DRAWERS.shoppingBasket, w: 170, h: 135, anchors: { center: [0.5, 0.5], hand: [0.5, 0.08] }, grip: [0.5, 0.08], holdUpright: true, holdTilt: 0 }
       };
 
       const ALIASES = {
         birthdayCake: 'cake', birthday: 'cake', photographs: 'photos', familyPhotos: 'photos', cake3: 'cake',
         memoryBox: 'box', toy: 'box', roomBox: 'box', hippocampusRegion: 'hippocampus', books: 'book',
-        shelf: 'library', shelves: 'library', park: 'tree', fatherHand: 'hand', puzzlePieces: 'puzzle',
+        shelves: 'library', bookshelf: 'library', park: 'tree', fatherHand: 'hand', puzzlePieces: 'puzzle',
         puzzlePiece: 'puzzle', memory: 'brain', harddrive: 'hardDrive', drive: 'hardDrive',
         light: 'lightbulb', idea: 'lightbulb', success: 'check', failure: 'cross', person: 'orb',
         houseHome: 'house', home: 'house', papers: 'paper', photoStack: 'photos',
         parkBench: 'bench', lamp: 'lampPost', lamp_post: 'lampPost', streetlamp: 'streetLamp',
         computer: 'monitor', screen: 'monitor', pc: 'monitor', desk: 'table', computerDesk: 'table',
         coffee: 'cup', mug: 'cup', tea: 'cup', sofaCouch: 'sofa', couch: 'sofa', board: 'whiteboard',
-        chalkboard: 'whiteboard', mic: 'microphone', bag: 'backpack', schoolBag: 'backpack', buildings: 'building',
-        city: 'building', streetSign: 'sign', guitarAcoustic: 'guitar', football: 'ball', soccer: 'ball'
+        chalkboard: 'whiteboard', mic: 'microphone', schoolBag: 'backpack', buildings: 'building',
+        streetSign: 'sign', guitarAcoustic: 'guitar', football: 'ball', soccer: 'ball',
+        storeShelf: 'shelf', shelfUnit: 'shelf', displayShelf: 'shelf', message: 'phoneMessage', phoneScreen: 'phoneMessage', phoneText: 'phoneMessage',
+        textPhone: 'phoneMessage', bat: 'baseballBat', metalBat: 'baseballBat', freezerUnit: 'freezer', iceFreezer: 'freezer',
+        automaticDoor: 'slidingDoor', glassDoor: 'slidingDoor', entranceDoor: 'slidingDoor', glass: 'glassPanel',
+        checkout: 'checkoutCounter', till: 'checkoutCounter', calendarWall: 'calendar', wallCalendar: 'calendar',
+        television: 'tv', telly: 'tv', signalLight: 'trafficLight', stoplight: 'trafficLight', groceryCart: 'cart', shoppingBasket: 'cart',
+        silhouette: 'shadowFigure', shadowman: 'shadowFigure', darkShadow: 'shadowFigure',
+        apartmentDoor: 'roomDoor', frontDoor: 'roomDoor', houseDoor: 'roomDoor', bag: 'shoppingBag', groceryBag: 'shoppingBag', tvRemote: 'remote', controller: 'remote', torch: 'flashlight', basket: 'shoppingBasket', handBasket: 'shoppingBasket'
       };
 
       const defs = {};
@@ -11033,8 +14806,8 @@
         const def = get(prop && prop.kind);
         const local = (def.anchors && def.anchors[name]) || (def.anchors && def.anchors.center) || [0.5, 0.5];
         const scale = (prop && prop.scale) || 1;
-        const w = (prop && prop.w) || def.w * scale;
-        const h = (prop && prop.h) || def.h * scale;
+        const w = ((prop && prop.w) || def.w) * scale;
+        const h = ((prop && prop.h) || def.h) * scale;
         return {
           x: (prop ? prop.x : 0) - w / 2 + local[0] * w,
           y: (prop ? prop.y : 0) - h / 2 + local[1] * h
@@ -11091,7 +14864,13 @@
           ['building', ['building', 'city', 'street', 'office']], ['sign', ['sign', 'signpost', 'direction']],
           ['guitar', ['guitar', 'music']], ['microphone', ['microphone', 'sing', 'podcast']],
           ['trophy', ['trophy', 'win', 'award']], ['flag', ['flag', 'goal', 'finish']], ['umbrella', ['umbrella', 'rain']],
-          ['backpack', ['backpack', 'bag', 'school']], ['phone', ['phone', 'call', 'mobile']]
+          ['backpack', ['backpack', 'bag', 'school']], ['phone', ['phone', 'call', 'mobile']],
+          ['freezer', ['freezer', 'frozen', 'frost']], ['shoppingCart', ['shopping cart', 'cart', 'trolley']],
+          ['shelf', ['shelf', 'aisle', 'supermarket']], ['calendar', ['calendar', 'days', 'date']],
+          ['baseballBat', ['bat', 'baseball']], ['checkoutCounter', ['checkout', 'counter', 'register']],
+          ['slidingDoor', ['automatic door', 'sliding door', 'entrance']], ['trafficLight', ['traffic light', 'signal', 'crosswalk']],
+          ['tv', ['tv', 'television', 'screen']], ['can', ['can', 'tin', 'soup']], ['phoneMessage', ['message', 'text', 'phone screen']],
+          ['car', ['car', 'vehicle', 'sedan']], ['flashlight', ['flashlight', 'torch', 'beam']], ['remote', ['remote', 'controller']], ['shoppingBasket', ['basket', 'shopping basket']]
         ];
         for (const [kind, terms] of map) if (terms.some((t) => text.includes(t))) return kind;
         return 'orb';
@@ -11392,7 +15171,7 @@
       }
 
       async function probe(file) {
-        const args = ['-v', 'error', '-count_packets', '-show_entries', 'format=duration,start_time,size,format_name:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_read_packets,duration,start_time', '-of', 'json', file];
+        const args = ['-v', 'error', '-count_packets', '-show_entries', 'format=duration,start_time,size,format_name:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_read_packets,duration,start_time,sample_rate,channels,bit_rate', '-of', 'json', file];
         const res = await run(binary('ffprobe', 'FFPROBE'), args);
         let data;
         try { data = JSON.parse(res.stdout); } catch (error) { throw new Error('ffprobe_invalid_json: ' + res.stdout.slice(0, 200)); }
@@ -11560,6 +15339,8 @@
       const textLib = require('../text');
       const locations = require('../locations');
       const bubbles = require('../draw/bubbles');
+      const format = require('../format');
+      const attachments = require('../attachments');
 
 
       const DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
@@ -11577,16 +15358,115 @@
       }
 
       function dayEnvironmentTheme(theme) {
+        if (theme && theme._day) return theme;
         const t = Object.assign({}, theme);
         t.palette = Object.assign({}, theme.palette, {
-          bg: DAY_PAL.skyMid, bgAlt: DAY_PAL.grassLight,
+          bg: '#d9eef9', bgAlt: '#b9e2f3',
           surface: '#fff8e8', surfaceAlt: '#eef6ea',
-          ink: DAY_PAL.ink, body: '#283847', muted: '#506274', line: '#41525a',
-          accent1: '#1f8f86', accent2: '#3f8e54', accent3: '#c7912f', highlight: '#ffd97a',
-          textOnAccent: '#ffffff'
+          ink: '#132235', body: '#243649', muted: '#445a70', line: '#33495e',
+          accent1: '#136f6b', accent2: '#2f7a45', accent3: '#9a6a16', highlight: '#b57a00',
+          danger: '#a82c2c', success: '#1f7a4a', textOnAccent: '#ffffff', chromeInk: '#132235'
+        });
+        t.caption = Object.assign({}, theme.caption || {}, {
+          background: '#fffaf0', backgroundAlpha: 0.94, ink: '#132235', muted: '#3f5266',
+          accent: '#136f6b', border: '#33495e', borderAlpha: 0.32, pillBackground: '#d6efec', pillInk: '#0d4f4c'
+        });
+        t.bubble = Object.assign({}, theme.bubble || {}, { background: '#fffaf0', ink: '#132235', border: '#33495e' });
+        t.character = Object.assign({}, theme.character || {}, {
+          body: '#fffdf6', bodyShade: '#e3dccd', limbShade: '#d2cbbd', head: '#fffdf6', headShade: '#e7e0d1',
+          outline: '#122033', eye: '#122033', brow: '#122033', mouth: '#122033', hair: '#2c3a4b', rim: '#ffffff', shadow: '#24364a'
         });
         t.id = (theme.id || 'theme') + '-day';
+        t._day = true;
         return t;
+      }
+
+      function isBrightDayScene(compiled) {
+        if (!compiled) return false;
+        const norm = locations.normalizeLocation(compiled.setting || 'stage');
+        if (isDaySetting(norm, compiled.timeOfDay)) return true;
+        if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen', 'supermarket', 'office', 'studio'].includes(norm)) return true;
+        return false;
+      }
+
+      function resolveRenderTheme(themeInput, compiled, dims) {
+        const baseObj = typeof themeInput === 'string' ? themeLib.get(themeInput) : (themeInput && themeInput.layout ? themeInput : themeLib.get((themeInput && themeInput.id) || 'midnight-glass'));
+        const base = format.themeFor(baseObj, dims || { width: (compiled && compiled.width) || 1920, height: (compiled && compiled.height) || 1080 });
+        if (base._day) return base;
+        if (isBrightDayScene(compiled)) return dayEnvironmentTheme(base);
+        return base;
+      }
+
+      const NIGHT_PAL = {
+        skyTop: '#081226', skyMid: '#12213d', skyWarm: '#24365c', moon: '#f6f1df', moonGlow: 'rgba(246,241,223,0.16)',
+        star: '#dbe8ff', grass: '#1f4a38', grassDark: '#123126', grassLight: '#2d6b4f',
+        sand: '#6d6455', sandDark: '#4a4438', water: '#143a5a', waterDeep: '#0b263d',
+        pavement: '#2e3644', pavementDark: '#1b212b', road: '#202733', building: '#1b2740', building2: '#141e33', window: '#f4d278'
+      };
+
+      function drawNightBackdrop(ctx, setting, W, H, horizon, seed) {
+        const D = NIGHT_PAL;
+        const sky = ctx.createLinearGradient(0, 0, 0, horizon + 40);
+        sky.addColorStop(0, D.skyTop); sky.addColorStop(0.62, D.skyMid); sky.addColorStop(1, D.skyWarm);
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        const rnd = util.rng((seed || 11) + 919);
+        // stars
+        ctx.save();
+        for (let i = 0; i < 90; i++) {
+          ctx.globalAlpha = 0.35 + rnd() * 0.55;
+          ctx.fillStyle = D.star;
+          const sx = rnd() * W, sy = rnd() * horizon * 0.85, r = 1 + rnd() * 2.2;
+          ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        // moon (single source for night outdoor scenes)
+        const mx = W * 0.76, my = H * 0.14, mr = Math.min(W, H) * 0.06;
+        ctx.save();
+        const glow = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 4);
+        glow.addColorStop(0, D.moonGlow); glow.addColorStop(1, 'rgba(246,241,223,0)');
+        ctx.fillStyle = glow; ctx.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
+        ctx.fillStyle = D.moon;
+        ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = util.rgba(D.skyMid, 0.85);
+        ctx.beginPath(); ctx.arc(mx + mr * 0.42, my - mr * 0.18, mr * 0.86, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (setting === 'street') {
+          for (let i = 0; i < 9; i++) {
+            const bw = 130 + ((i * 47) % 100), bh = 200 + ((i * 71) % 320);
+            ctx.fillStyle = i % 2 ? D.building : D.building2;
+            ctx.fillRect(i * W / 9 - 30, horizon - bh, bw, bh);
+            // unlit window recesses; lit windows are painted dynamically so they can switch off individually
+            ctx.fillStyle = 'rgba(120,150,190,0.13)';
+            for (let r = 0; r < Math.floor(bh / 80); r++) for (let c = 0; c < 2; c++) {
+              ctx.fillRect(i * W / 9 + 12 + c * 42, horizon - bh + 26 + r * 66, 20, 26);
+            }
+          }
+          ctx.fillStyle = D.road; ctx.fillRect(0, horizon, W, H - horizon);
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 6; ctx.setLineDash([44, 34]);
+          ctx.beginPath(); ctx.moveTo(0, horizon + (H - horizon) * 0.42); ctx.lineTo(W, horizon + (H - horizon) * 0.42); ctx.stroke(); ctx.setLineDash([]);
+        } else if (setting === 'beach') {
+          ctx.fillStyle = D.waterDeep; ctx.fillRect(0, horizon - 70, W, 70);
+          ctx.fillStyle = D.sandDark; ctx.fillStyle = D.sand; ctx.fillRect(0, horizon, W, H - horizon);
+        } else {
+          const lawn = ctx.createLinearGradient(0, horizon, 0, H);
+          lawn.addColorStop(0, D.grass); lawn.addColorStop(1, D.grassDark);
+          ctx.fillStyle = lawn; ctx.fillRect(0, horizon, W, H - horizon);
+          if (setting === 'park') {
+            ctx.fillStyle = D.grassLight;
+            ctx.beginPath(); ctx.moveTo(0, horizon + 10); ctx.quadraticCurveTo(W * 0.3, horizon - 120, W * 0.55, horizon - 10); ctx.quadraticCurveTo(W * 0.78, horizon - 80, W, horizon + 10); ctx.closePath(); ctx.fill();
+          } else if (setting === 'mountain') {
+            ctx.fillStyle = '#1c2b47';
+            ctx.beginPath(); ctx.moveTo(-80, horizon); ctx.lineTo(W * 0.26, horizon - 360); ctx.lineTo(W * 0.56, horizon); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#24375a';
+            ctx.beginPath(); ctx.moveTo(W * 0.34, horizon); ctx.lineTo(W * 0.7, horizon - 430); ctx.lineTo(W, horizon); ctx.closePath(); ctx.fill();
+          } else if (setting === 'forest') {
+            ctx.fillStyle = '#0d241f';
+            for (let i = 0; i < 12; i++) {
+              const x = W * (0.02 + i * 0.09), bh = 230 + (i % 4) * 80;
+              ctx.beginPath(); ctx.moveTo(x - 130, horizon); ctx.lineTo(x, horizon - bh); ctx.lineTo(x + 130, horizon); ctx.closePath(); ctx.fill();
+            }
+          }
+        }
       }
 
       function drawDayBackdrop(ctx, setting, W, H, horizon, seed) {
@@ -11714,9 +15594,242 @@
         }
       }
 
-      function drawStaticBackdrop(ctx, theme, setting, dims, seed, timeOfDay) {
+      function drawSupermarketBackdrop(ctx, W, H, horizon, seed, night) {
+        const rnd = util.rng((seed || 17) + 501);
+        const wallTop = night ? '#20303d' : '#e9f4f0';
+        const wallBot = night ? '#172530' : '#cfe0df';
+        const bg = ctx.createLinearGradient(0, 0, 0, horizon);
+        bg.addColorStop(0, wallTop); bg.addColorStop(1, wallBot);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, horizon);
+        // ceiling band + fluorescent strips
+        const ceilH = horizon * (W > H ? 0.34 : 0.32);
+        ctx.fillStyle = night ? '#101b24' : '#f6fbfa';
+        ctx.fillRect(0, 0, W, ceilH);
+        const strips = W > H ? 5 : 4;
+        for (let i = 0; i < strips; i++) {
+          const x = W * (0.08 + i * (0.84 / Math.max(1, strips - 1)));
+          const sw = W > H ? W * 0.1 : W * 0.07, sh = night ? 12 : 16;
+          const glow = ctx.createRadialGradient(x, ceilH * 0.55, 0, x, ceilH * 0.55, sw * 2.4);
+          glow.addColorStop(0, night ? 'rgba(180,230,255,0.30)' : 'rgba(255,255,255,0.75)');
+          glow.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(x - sw * 2.4, 0, sw * 4.8, ceilH * 1.25);
+          ctx.fillStyle = night ? '#c7e6f7' : '#ffffff';
+          util.roundedRect(ctx, x - sw / 2, ceilH * 0.5, sw, sh, 6); ctx.fill();
+        }
+        // floor tiles in perspective
+        const floor = ctx.createLinearGradient(0, horizon, 0, H);
+        floor.addColorStop(0, night ? '#263541' : '#c6d5d6'); floor.addColorStop(1, night ? '#182430' : '#eef4f3');
+        ctx.fillStyle = floor; ctx.fillRect(0, horizon, W, H - horizon);
+        ctx.save();
+        ctx.strokeStyle = night ? 'rgba(180,220,255,0.12)' : 'rgba(40,70,80,0.16)';
+        ctx.lineWidth = Math.max(1.5, W * 0.0025);
+        for (let i = 0; i <= 8; i++) {
+          const u = i / 8;
+          const bx = W * (u - 0.5) * 1.1 + W * 0.5;
+          ctx.beginPath(); ctx.moveTo(W * 0.5 + (bx - W * 0.5) * 0.38, horizon); ctx.lineTo(W * (u * 1.6 - 0.3), H); ctx.stroke();
+        }
+        for (let j = 1; j <= 4; j++) {
+          const v = j / 5, y = horizon + (H - horizon) * v * v;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        ctx.restore();
+        // back wall with glass freezer doors & cold glow
+        const backW = W * 0.44, backH = horizon * 0.5;
+        const bx = (W - backW) / 2, by = horizon - backH;
+        ctx.fillStyle = night ? '#132130' : '#dfeeed';
+        ctx.fillRect(bx - W * 0.04, by - horizon * 0.08, backW + W * 0.08, backH + horizon * 0.08);
+        const cold = ctx.createLinearGradient(bx, by, bx, by + backH);
+        cold.addColorStop(0, '#aee7f5'); cold.addColorStop(1, '#3e8fb5');
+        ctx.fillStyle = cold;
+        ctx.fillRect(bx, by, backW, backH);
+        ctx.strokeStyle = '#263c52'; ctx.lineWidth = Math.max(4, W * 0.008);
+        ctx.strokeRect(bx, by, backW, backH);
+        ctx.beginPath(); ctx.moveTo(bx + backW / 2, by); ctx.lineTo(bx + backW / 2, by + backH); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        for (let k = 0; k < 3; k++) ctx.fillRect(bx + backW * (0.1 + k * 0.3), by + backH * (0.18 + (k % 2) * 0.36), backW * 0.16, backH * 0.05);
+        ctx.fillStyle = 'rgba(160,235,255,0.16)';
+        ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 8, W * 0.3, horizon * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+        // side shelving running toward camera
+        const palette = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#e2e8f0', '#14b8a6'];
+        const sides = W > H ? 2 : 2;
+        for (let side = 0; side < sides; side++) {
+          const dir = side === 0 ? 1 : -1;
+          const innerTop = side === 0 ? W * 0.05 : W * 0.95;
+          const innerBot = side === 0 ? W * 0.25 : W * 0.75;
+          const outerTop = side === 0 ? 0 : W;
+          const outerBot = side === 0 ? -W * 0.08 : W * 1.08;
+          // shelf body side panel
+          ctx.fillStyle = night ? '#293a4b' : '#9fb2b4';
+          ctx.beginPath();
+          ctx.moveTo(outerTop, horizon * 0.32); ctx.lineTo(innerTop, horizon * 0.4);
+          ctx.lineTo(innerBot, horizon); ctx.lineTo(outerBot, H * 0.92); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = night ? 'rgba(200,225,255,0.18)' : 'rgba(30,55,65,0.25)';
+          ctx.lineWidth = 2; ctx.stroke();
+          // product rows in perspective
+          for (let row = 0; row < 4; row++) {
+            const t0 = (row + 0.25) / 4, t1 = (row + 0.78) / 4;
+            const yT = util.lerp(horizon * 0.38, horizon * 0.96, t0);
+            const yB = util.lerp(horizon * 0.38, horizon * 0.96, t1);
+            const xT = util.lerp(outerTop + dir * W * 0.02, innerTop, 0.85);
+            const xB = util.lerp(outerBot + dir * W * 0.02, innerBot, 0.85);
+            const xT2 = util.lerp(xT, innerTop, 0.35);
+            const xB2 = util.lerp(xB, innerBot, 0.35);
+            const items = W > H ? 7 : 5;
+            for (let i = 0; i < items; i++) {
+              const u0 = i / items, u1 = (i + 0.72) / items;
+              const tA = row / 4 + 0.04 / 4;
+              const ax = util.lerp(util.lerp(xT, innerTop, tA), util.lerp(xB, innerBot, tA), 0.5);
+              const ay = util.lerp(yT, yB, 0.5);
+              ctx.fillStyle = palette[Math.floor(rnd() * palette.length)];
+              const ix = util.lerp(xT2, xB2, (u0 + u1) / 2);
+              const iy = util.lerp(yT, yB, 0.55);
+              const w = Math.max(4, Math.abs(xB2 - xT2) * (u1 - u0) * 0.8);
+              const h = (yB - yT) * 0.72;
+              ctx.globalAlpha = night ? 0.72 : 0.9;
+              util.roundedRect(ctx, ix - w / 2, iy - h / 2, w, h, Math.min(4, w * 0.15)); ctx.fill();
+              ctx.globalAlpha = 1;
+              void ax; void ay;
+            }
+          }
+        }
+      }
+
+
+      function drawFreezerBackdrop(ctx, W, H, horizon, seed) {
+        const rnd = util.rng((seed || 23) + 733);
+        const wall = ctx.createLinearGradient(0, 0, W, H);
+        wall.addColorStop(0, '#bfe3ee'); wall.addColorStop(0.55, '#8fc3d6'); wall.addColorStop(1, '#5f97b4');
+        ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
+        // ice ceiling panels
+        ctx.fillStyle = 'rgba(240,252,255,0.78)';
+        ctx.fillRect(0, 0, W, horizon * 0.16);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        const panels = W > H ? 4 : 2;
+        for (let i = 0; i < panels; i++) {
+          const pw = W * (0.16 / panels * 2), px = W * (0.16 + i * (0.56 / panels));
+          util.roundedRect(ctx, px, horizon * 0.05, pw, 18, 9); ctx.fill();
+        }
+        // back wall frosted panel
+        ctx.fillStyle = 'rgba(224,246,252,0.6)';
+        util.roundedRect(ctx, W * 0.12, horizon * 0.14, W * 0.76, horizon * 0.74, 18); ctx.fill();
+        ctx.strokeStyle = 'rgba(30,70,95,0.45)'; ctx.lineWidth = Math.max(3, W * 0.008); ctx.stroke();
+        // frost crystals
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        for (let i = 0; i < 40; i++) {
+          const fx = rnd() * W, fy = rnd() * horizon;
+          ctx.beginPath(); ctx.arc(fx, fy, 1 + rnd() * 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+        // side ice shelves
+        for (const side of [0, 1]) {
+          const ex = side === 0 ? W * 0.1 : W * 0.9;
+          for (let s = 0; s < 3; s++) {
+            const y = horizon * (0.32 + s * 0.2);
+            ctx.fillStyle = 'rgba(235,250,255,0.65)';
+            util.roundedRect(ctx, ex - W * 0.08, y, W * 0.16, 12, 5); ctx.fill();
+            for (let i = 0; i < 2; i++) {
+              ctx.fillStyle = 'rgba(70,120,150,0.45)';
+              util.roundedRect(ctx, ex - W * 0.06 + i * W * 0.065, y - 46, W * 0.05, 44, 5); ctx.fill();
+            }
+          }
+        }
+        // icy floor
+        const floor = ctx.createLinearGradient(0, horizon, 0, H);
+        floor.addColorStop(0, '#d7eff6'); floor.addColorStop(1, '#7fb2c8');
+        ctx.fillStyle = floor; ctx.fillRect(0, horizon, W, H - horizon);
+        ctx.strokeStyle = 'rgba(30,80,110,0.18)'; ctx.lineWidth = 2;
+        for (let i = 1; i < 5; i++) { const y = horizon + (H - horizon) * (i / 5); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        // cold haze
+        const haze = ctx.createLinearGradient(0, horizon * 0.5, 0, H);
+        haze.addColorStop(0, 'rgba(230,250,255,0)'); haze.addColorStop(1, 'rgba(230,250,255,0.25)');
+        ctx.fillStyle = haze; ctx.fillRect(0, 0, W, H);
+        // frost edges
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillRect(0, 0, W * 0.03, H); ctx.fillRect(W * 0.97, 0, W * 0.03, H);
+      }
+
+      function drawInteriorBackdrop(ctx, setting, W, H, horizon, seed, night) {
+        const rnd = util.rng((seed || 31) + 811);
+        const wallTop = night ? '#101a30' : '#fff4e0';
+        const wallBot = night ? '#1a2740' : '#f3dfc0';
+        const wall = ctx.createLinearGradient(0, 0, W, horizon);
+        wall.addColorStop(0, wallTop); wall.addColorStop(1, wallBot);
+        ctx.fillStyle = wall; ctx.fillRect(0, 0, W, horizon);
+        // floor
+        const floor = ctx.createLinearGradient(0, horizon, 0, H);
+        floor.addColorStop(0, night ? '#2a2438' : '#c99662'); floor.addColorStop(1, night ? '#171426' : '#a67345');
+        ctx.fillStyle = floor; ctx.fillRect(0, horizon, W, H - horizon);
+        ctx.save();
+        ctx.strokeStyle = night ? 'rgba(255,255,255,0.07)' : 'rgba(80,45,20,0.16)';
+        ctx.lineWidth = 2;
+        for (let i = 1; i < 6; i++) { const y = horizon + (H - horizon) * (i / 6); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        ctx.restore();
+        // baseboard
+        ctx.fillStyle = night ? '#0c1424' : '#e7cfae';
+        ctx.fillRect(0, horizon - 16, W, 16);
+        // large window at upper-right with sky
+        const wx = W * (W > H ? 0.62 : 0.55), wy = H * (W > H ? 0.12 : 0.17), ww = W * (W > H ? 0.25 : 0.36), wh = H * (W > H ? 0.42 : 0.26);
+        ctx.fillStyle = night ? '#0b1a35' : '#9fdcff';
+        util.roundedRect(ctx, wx, wy, ww, wh, 10); ctx.fill();
+        if (night) {
+          ctx.fillStyle = '#f6f1df';
+          ctx.beginPath(); ctx.arc(wx + ww * 0.68, wy + wh * 0.3, ww * 0.16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(11,26,53,0.9)';
+          ctx.beginPath(); ctx.arc(wx + ww * 0.74, wy + wh * 0.26, ww * 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#dbe8ff';
+          for (let i = 0; i < 18; i++) {
+            ctx.globalAlpha = 0.4 + rnd() * 0.5;
+            ctx.beginPath(); ctx.arc(wx + rnd() * ww, wy + rnd() * wh * 0.8, 1 + rnd() * 1.3, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          // moonlight beam into the room
+          ctx.save();
+          ctx.globalAlpha = 0.14;
+          ctx.fillStyle = '#cfe4ff';
+          ctx.beginPath();
+          ctx.moveTo(wx + ww * 0.2, wy + wh * 0.4); ctx.lineTo(wx + ww * 0.95, wy + wh * 0.55);
+          ctx.lineTo(wx + ww * 0.2, H * 0.94); ctx.lineTo(wx - ww * 0.55, H * 0.86); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#ffe08a';
+          ctx.beginPath(); ctx.arc(wx + ww * 0.68, wy + wh * 0.3, ww * 0.13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          for (const [u, v] of [[0.22, 0.32], [0.4, 0.2], [0.86, 0.55]]) {
+            ctx.beginPath(); ctx.ellipse(wx + ww * u, wy + wh * v, ww * 0.1, wh * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.strokeStyle = night ? '#3a4a66' : '#fffaf0'; ctx.lineWidth = Math.max(6, W * 0.012);
+        util.roundedRect(ctx, wx, wy, ww, wh, 10); ctx.stroke();
+        ctx.lineWidth = Math.max(4, W * 0.007);
+        ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+        // curtains
+        ctx.fillStyle = night ? 'rgba(70,90,130,0.55)' : 'rgba(255,255,255,0.65)';
+        util.roundedRect(ctx, wx - W * 0.03, wy - H * 0.02, W * 0.045, wh + H * 0.04, 8); ctx.fill();
+        util.roundedRect(ctx, wx + ww - W * 0.015, wy - H * 0.02, W * 0.045, wh + H * 0.04, 8); ctx.fill();
+        // subtle wall art / picture frame
+        ctx.fillStyle = night ? 'rgba(60,80,120,0.45)' : 'rgba(255,255,255,0.6)';
+        util.roundedRect(ctx, W * 0.12, H * 0.2, W * 0.14, H * 0.12, 8); ctx.fill();
+        ctx.strokeStyle = night ? '#4a5c7e' : '#c99b63'; ctx.lineWidth = 4; ctx.stroke();
+        if (setting === 'kitchen') {
+          ctx.fillStyle = night ? '#22314c' : '#fffaf0';
+          ctx.fillRect(W * 0.06, horizon - H * 0.22, W * 0.34, H * 0.05);
+          ctx.fillStyle = night ? '#162238' : '#d8c2a0';
+          ctx.fillRect(W * 0.06, horizon - H * 0.17, W * 0.34, H * 0.17);
+        }
+        // warm floor lamp glow in night/day corner
+        ctx.save();
+        const gx = W * 0.12, gy = horizon - H * 0.25;
+        const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.3);
+        glow.addColorStop(0, night ? 'rgba(255,214,140,0.22)' : 'rgba(255,245,220,0.35)'); glow.addColorStop(1, 'rgba(255,214,140,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      function drawStaticBackdrop(ctx, themeInput, setting, dims, seed, timeOfDay) {
         const W = dims.width;
         const H = dims.height;
+        const theme = format.themeFor(themeInput, dims);
         const pal = theme.palette;
         const fx = theme.effects || {};
         const rnd = util.rng(seed || 11);
@@ -11733,6 +15846,17 @@
             for (let i = 0; i < n; i++) ctx.fillRect(rg() * W, rg() * H, rg() < 0.86 ? 1 : 2, 1);
             ctx.restore();
           }
+          return;
+        }
+        const normSetting = locations.normalizeLocation(setting);
+        if (timeOfDay === 'night' && ['park', 'beach', 'forest', 'mountain', 'street'].includes(normSetting)) {
+          drawNightBackdrop(ctx, normSetting, W, H, horizon, seed);
+          return;
+        }
+        if (normSetting === 'supermarket') { drawSupermarketBackdrop(ctx, W, H, horizon, seed, timeOfDay === 'night'); return; }
+        if (normSetting === 'freezer') { drawFreezerBackdrop(ctx, W, H, horizon, seed); return; }
+        if (['home', 'bedroom', 'kitchen'].includes(normSetting) && (timeOfDay === 'day' || timeOfDay === 'night')) {
+          drawInteriorBackdrop(ctx, normSetting, W, H, horizon, seed, timeOfDay === 'night');
           return;
         }
         ctx.fillStyle = pal.bg;
@@ -11986,6 +16110,13 @@
           }
           ctx.fillStyle = util.rgba(pal.accent3, 0.16);
           ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 20, W * 0.55, 60, 0, 0, Math.PI * 2); ctx.fill();
+          const mx = W * 0.76, my = H * 0.16, mr = Math.min(W, H) * 0.065;
+          ctx.fillStyle = util.rgba(pal.accent3, 0.16);
+          ctx.beginPath(); ctx.arc(mx, my, mr * 1.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f3edd8';
+          ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = util.rgba('#0b1020', 0.55);
+          ctx.beginPath(); ctx.arc(mx + mr * 0.42, my - mr * 0.16, mr * 0.86, 0, Math.PI * 2); ctx.fill();
         } else {
           ctx.fillStyle = util.rgba(pal.bgAlt, 0.6);
           ctx.fillRect(0, horizon, W, H - horizon);
@@ -12038,6 +16169,32 @@
         }
         const norm = locations.normalizeLocation(setting);
         const day = compiled ? isDaySetting(norm, compiled.timeOfDay) : false;
+        if (norm === 'street' && compiled && compiled.timeOfDay === 'night') {
+          const horizon = (compiled.stage && compiled.stage.groundY) || ((theme.layout && theme.layout.groundY) || H * 0.644);
+          const lightsFx = (compiled.effects || []).find((f) => f && f.type === 'lightsOut');
+          let p = -1;
+          if (lightsFx) p = util.clamp01((t - (lightsFx.at || 0)) / Math.max(0.05, lightsFx.dur || 2.5));
+          ctx.save();
+          for (let i = 0; i < 9; i++) {
+            const bw = 130 + ((i * 47) % 100), bh = 200 + ((i * 71) % 320);
+            // buildings shut off left-to-right in small groups with a soft fade
+            let local = 1;
+            if (lightsFx) {
+              const threshold = (i / 9) * 0.86;
+              local = util.clamp01(1 - (p - threshold) / 0.14);
+            }
+            if (local <= 0.01) continue;
+            const rows = Math.floor(bh / 80);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < 2; c++) {
+              if ((i + r + c) % 6 === 0) continue;
+              const flick = Math.sin(t * 2.2 + i * 1.3 + r * 0.7 + c) * 0.12 + 0.88;
+              ctx.globalAlpha = local * flick;
+              ctx.fillStyle = NIGHT_PAL.window;
+              ctx.fillRect(i * W / 9 + 13 + c * 42, horizon - bh + 27 + r * 66, 18, 24);
+            }
+          }
+          ctx.restore();
+        }
         if (['park', 'forest', 'beach', 'mountain'].includes(norm)) {
           ctx.save();
           ctx.globalAlpha = day ? 0.5 : 0.18;
@@ -12087,7 +16244,7 @@
         let lit = Boolean(prop.lit);
         let crossed = Boolean(prop.crossed);
         let highlight = Boolean(prop.highlight);
-        let rotate = 0;
+        let rotate = prop.rotate === undefined ? 0 : Number(prop.rotate) || 0;
         const baseX = x;
         const baseY = y;
         const baseScale = scale;
@@ -12119,6 +16276,14 @@
             y = util.lerp(baseY, params.toY === undefined ? baseY + 140 : params.toY, util.ease('easeInQuad', u));
           } else if (a.action === 'open' || a.action === 'close') {
             lit = a.action === 'open';
+          } else if (a.action === 'rotate') {
+            const fromR = params.from === undefined ? (prop.rotate || 0) : Number(params.from);
+            const toR = params.to === undefined ? fromR + 360 : Number(params.to);
+            rotate = util.lerp(fromR, toR, util.ease(params.ease || 'easeInOutCubic', u));
+          } else if (a.action === 'scaleTo') {
+            scale = util.lerp(baseScale, params.scale === undefined ? baseScale : Number(params.scale), util.ease('easeInOutCubic', u));
+          } else if (a.action === 'setLit') {
+            lit = params.lit === undefined ? true : Boolean(params.lit);
           }
         }
         if (prop.attach && prop.attach.actor) {
@@ -12159,6 +16324,15 @@
         });
       }
 
+      function resolvePropAccent(theme, color) {
+        if (!color) return undefined;
+        const c = String(color);
+        if (/^#[0-9a-fA-F]{6}$/.test(c)) return c;
+        const pal = (theme && theme.palette) || {};
+        const map = { accent: pal.accent1, accent1: pal.accent1, accent2: pal.accent2, accent3: pal.accent3, ink: pal.ink, body: pal.body, muted: pal.muted, surface: pal.surface, danger: pal.danger, success: pal.success, highlight: pal.highlight };
+        return map[c] || pal.accent1;
+      }
+
       function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
         const o = options || {};
         const W = compiled.width;
@@ -12168,12 +16342,56 @@
 
         const worldItems = [];
         const propStates = {};
+        const actorById = {};
+        for (const st of actorStates) actorById[st.id] = st;
         for (const prop of compiled.props || []) {
-          const st = evaluateProp(prop, t);
+          const def = propsReg.get(prop.kind);
+          let st = evaluateProp(prop, t);
+          let z = prop.z === undefined ? 3 : prop.z;
+          const held = attachments.isHeldAt(prop, t);
+          if (held) {
+            const holder = actorById[attachments.holderId(prop)];
+            const tr = holder && holder.visible !== false ? attachments.heldPropTransform(prop, holder, def, t) : null;
+            if (tr) {
+              st = Object.assign({}, st, { x: tr.x, y: tr.y, rotate: tr.rotate, visible: true });
+              z = Math.max(9, (holder.z === undefined ? 5 : holder.z) + 1);
+            } else {
+              st.visible = false;
+            }
+          } else if ((prop.heldBy || prop.held) && prop.dropAt !== undefined && t >= prop.dropAt) {
+            // Released prop: drops from the hand to the floor and rolls/settles.
+            const holderId = attachments.holderId(prop);
+            const holderActor = (compiled.actors || []).find((a) => a.id === holderId);
+            let rel = null;
+            if (holderActor) {
+              const relState = actorLib.evaluateActor(holderActor, prop.dropAt);
+              rel = attachments.heldPropTransform(prop, relState, def, prop.dropAt);
+            }
+            const dropDur = prop.dropDur === undefined ? 0.35 : Number(prop.dropDur);
+            const dY = prop.dropY === undefined ? st.y : Number(prop.dropY);
+            const dX = prop.dropX === undefined ? (rel ? rel.x : st.x) : Number(prop.dropX);
+            const rx = rel ? rel.x : st.x, ry = rel ? rel.y : st.y, rr0 = rel ? rel.rotate : st.rotate;
+            const rollToX = prop.rollToX === undefined ? null : Number(prop.rollToX);
+            const rollDur = prop.rollDur === undefined ? 1.6 : Number(prop.rollDur);
+            const spin = prop.rollSpin === undefined ? 0 : Number(prop.rollSpin);
+            if (t <= prop.dropAt + dropDur) {
+              const u = util.clamp01((t - prop.dropAt) / Math.max(0.001, dropDur));
+              st = Object.assign({}, st, { x: util.lerp(rx, dX, util.ease('easeInQuad', u)), y: util.lerp(ry, dY, util.ease('easeInQuad', u)), rotate: rr0 + spin * 0.3 * u, visible: true });
+            } else if (rollToX !== null) {
+              const u = util.clamp01((t - prop.dropAt - dropDur) / Math.max(0.001, rollDur));
+              const e = 1 - (1 - u) * (1 - u);
+              const bounce = Math.max(0, Math.sin(Math.min(1, u * 4) * Math.PI)) * 10 * (1 - u);
+              st = Object.assign({}, st, { x: util.lerp(dX, rollToX, e), y: dY - bounce, rotate: rr0 + spin * (0.3 + 0.1 * u) + spin * e * 0.6 * (1 - u * 0.35), visible: true });
+            } else {
+              st = Object.assign({}, st, { x: dX, y: dY, rotate: rr0 + spin * 0.3, visible: true });
+            }
+          } else if ((prop.heldBy || prop.held) && prop.heldTo !== undefined && t > prop.heldTo && prop.hideAfterHold !== false) {
+            st.visible = false;
+          }
           propStates[prop.id] = st;
           if (!st.visible || st.opacity <= 0.001) continue;
           worldItems.push({
-            kind: 'prop', z: prop.z === undefined ? 3 : prop.z, prop, state: st
+            kind: 'prop', z, prop, state: st
           });
         }
         for (const st of actorStates) {
@@ -12199,13 +16417,15 @@
             }
             ctx.globalAlpha *= state.opacity;
             ctx.translate(state.x, state.y);
+            if (state.rotate) ctx.rotate(state.rotate * Math.PI / 180);
             ctx.scale(state.scale, state.scale);
             ctx.translate(-state.x, -state.y);
-            const propTheme = isDaySetting(locations.normalizeLocation(compiled.setting || 'stage'), compiled.timeOfDay) ? dayEnvironmentTheme(theme) : theme;
+            const propTheme = theme;
             propsReg.drawProp(ctx, Object.assign({}, prop, { x: state.x, y: state.y }), propTheme, t, {
               t: util.clamp01((t - (prop.at || 0)) / Math.max(0.3, prop.revealDur || 0.7)),
               lit: state.lit, crossed: state.crossed, highlight: state.highlight,
-              values: prop.values, labels: prop.labels, nodes: prop.nodes, accent: prop.color ? theme.resolveAccent(theme, prop.color) : undefined
+              values: prop.values, labels: prop.labels, nodes: prop.nodes, accent: resolvePropAccent(theme, prop.color),
+              prop, time: t, rotate: state.rotate
             });
             ctx.restore();
           } else {
@@ -12231,17 +16451,20 @@
         const W = dims.width;
         const H = dims.height;
         const L = theme.layout || {};
-        const safeX = L.safeX || 96;
+        const portrait = H > W;
+        const safeX = L.safeX || (portrait ? 72 : 96);
+        const barY = portrait ? Math.round(H * 0.042) : 26;
+        const labelY = portrait ? Math.round(H * 0.062) : 54;
         const chrome = compiled.chrome || {};
         const p = util.clamp01(t / Math.max(1, compiled.duration));
         const globalP = chrome.progressStart !== undefined ? util.clamp01((chrome.progressStart + p * (chrome.duration || compiled.duration)) / Math.max(1, chrome.progressTotal || 1)) : p;
         ctx.save();
         ctx.globalAlpha = 0.55;
-        util.roundedRect(ctx, safeX, 26, W - 2 * safeX, 4, 2);
+        util.roundedRect(ctx, safeX, barY, W - 2 * safeX, portrait ? 5 : 4, 2);
         ctx.fillStyle = util.rgba(theme.palette.ink, 0.16);
         ctx.fill();
         const fillW = (W - 2 * safeX) * globalP;
-        util.roundedRect(ctx, safeX, 26, Math.max(4, fillW), 4, 2);
+        util.roundedRect(ctx, safeX, barY, Math.max(4, fillW), portrait ? 5 : 4, 2);
         ctx.fillStyle = theme.palette.accent1;
         ctx.fill();
         ctx.restore();
@@ -12250,8 +16473,8 @@
           ctx.globalAlpha = 1;
           const rtl = i18n.isRtl(locale);
           const label = i18n.localizeSceneName(chrome.label, locale);
-          textLib.drawBidiText(ctx, label, rtl ? safeX : W - safeX, 54, {
-            font: textLib.fontString(theme, 'label', 26, locale, compiled.font || null), locale,
+          textLib.drawBidiText(ctx, label, rtl ? safeX : W - safeX, labelY, {
+            font: textLib.fontString(theme, 'label', portrait ? 34 : 26, locale, compiled.font || null), locale,
             align: rtl ? 'left' : 'right', baseline: 'middle',
             ink: (theme.palette && (theme.palette.chromeInk || (isDarkBg(theme) ? '#ffffff' : theme.palette.ink))) || '#ffffff'
           });
@@ -12295,8 +16518,8 @@
 
       function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
         const opts = options || {};
-        const theme = themeLib.get(themeInput);
         const dims = { width: opts.width || compiled.width || 1920, height: opts.height || compiled.height || 1080 };
+        const theme = resolveRenderTheme(themeInput, compiled, dims);
         const cache = opts.cache || {};
         const localT = util.clamp(t, 0, compiled.duration);
         ctx.save();
@@ -12324,6 +16547,15 @@
         drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
         camLib.resetCamera(ctx);
         const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
+        // World-space mood overlays (night dimming, darkness, flicker, light beams,
+        // blackout) stay under UI text so captions and pop-ups remain readable.
+        if (compiled.timeOfDay === 'night') {
+          ctx.save();
+          ctx.fillStyle = util.rgba(theme.palette.bg, 0.18);
+          ctx.fillRect(0, 0, dims.width, dims.height);
+          ctx.restore();
+        }
+        effects.drawScreenEffects(ctx, compiled, localT, theme, dims);
         presentation.drawPresentation(ctx, compiled, theme, locale, localT, compiled.duration, cache, dims);
         bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates, camera);
         const cues = (compiled.text || []).slice().sort((a, b) => a.start - b.start);
@@ -12332,12 +16564,6 @@
           captions.drawCue(ctx, cue, theme, locale, localT, cache, dims);
         }
         drawChrome(ctx, compiled, theme, locale, localT, dims);
-        if (compiled.timeOfDay === 'night') {
-          ctx.save();
-          ctx.fillStyle = util.rgba(theme.palette.bg, 0.22);
-          ctx.fillRect(0, 0, dims.width, dims.height);
-          ctx.restore();
-        }
         effects.drawScanlines(ctx, dims.width, dims.height, theme);
         effects.drawGrain(ctx, dims.width, dims.height, theme, localT, compiled.seed || 1);
         drawTransitionOverlay(ctx, compiled, localT, theme, dims);
@@ -12345,7 +16571,7 @@
         return { world, camera: world.camera };
       }
 
-      module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay };
+      module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay, resolveRenderTheme, dayEnvironmentTheme, isBrightDayScene };
     },
 
     "src/video/render/node": function (module, exports, require) {
@@ -12360,6 +16586,7 @@
       const verify = require('./verify');
       const cacheLib = require('./cache');
       const fonts = require('./fonts');
+      const format = require('../format');
 
       function createRenderer(options) {
         const opts = options || {};
@@ -12424,7 +16651,8 @@
 
       function prepareSceneCache(compiled, themeInput, width, height, images) {
         fonts.ensureFonts();
-        const theme = themeLib.get(themeInput);
+        const baseTheme = format.themeFor(themeLib.get(themeInput), { width, height });
+        const theme = frame.resolveRenderTheme(baseTheme, compiled, { width, height });
         const bgCanvas = getCanvas(width, height);
         const bgCtx = bgCanvas.getContext('2d');
         frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, compiled.timeOfDay || null);
@@ -12609,29 +16837,55 @@
         const totalFrames = tasks.reduce((s, t) => s + t.frameCount, 0);
         const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, reuseCache: a.reuseCache !== false, onProgress: a.onProgress });
         const segmentPaths = results.map((r, i) => r.outPath || tasks[i].cachePath);
-        const tmpPath = outPath + '.tmp-' + process.pid + '-' + Date.now() + '.mp4';
+        const tmpVideo = outPath + '.video-' + process.pid + '-' + Date.now() + '.mp4';
         fs.mkdirSync(path.dirname(outPath), { recursive: true });
-        await ffmpeg.concatWithFallback(segmentPaths, tmpPath, { fps, crf: a.crf, preset: a.preset });
-        const expected = { width, height, fps, frameCount: totalFrames };
+        await ffmpeg.concatWithFallback(segmentPaths, tmpVideo, { fps, crf: a.crf, preset: a.preset });
+        const durationSec = Math.round((totalFrames / fps) * 1000) / 1000;
+        let tmpPath = tmpVideo;
+        let audioResult = null;
+        const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75 }, a.sound || {});
+        const wantedAudio = a.audio !== false && (a.audio === true || (a.audioPlan && a.audioPlan.enabled !== false && (a.audioPlan.cues || []).length > 0));
+        if (wantedAudio) {
+          const audioPlanLib = require('../audio/plan');
+          const mix = require('../audio/mix');
+          let plan = a.audioPlan;
+          if (!plan) plan = audioPlanLib.buildAudioPlan(a.compiledScenes, { sound, previewSeconds: a.previewSeconds, enabled: sound.enabled !== false, globalAudio: a.globalAudio });
+          if (plan.enabled !== false && (plan.cues || []).length > 0) {
+            const workDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'stickstudio-audio-'));
+            try {
+              const built = await mix.buildAudioTrack(plan, { workDir, targetLufs: a.targetLufs, truePeak: a.truePeak });
+              const muxed = await mix.muxAudio(tmpVideo, built.wavPath, outPath + '.mux-' + process.pid + '-' + Date.now() + '.mp4');
+              tmpPath = muxed;
+              audioResult = { enabled: true, lufs: built.integratedLufs, truePeakDb: built.truePeakDbfs, wavBytes: built.bytes, planSummary: plan.summary || null };
+            } finally {
+              try { fs.rmSync(workDir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+            }
+          }
+        }
+        const expected = { width, height, fps, frameCount: totalFrames, audio: Boolean(audioResult), sampleRate: 48000, channels: 2 };
+        if (audioResult) expected.loudness = { targetLufs: a.targetLufs === undefined ? -14 : a.targetLufs, truePeak: a.truePeak === undefined ? -1 : a.truePeak, lufsTolerance: a.lufsTolerance === undefined ? 1.6 : a.lufsTolerance };
         const verification = await verify.verifyAndReplace(tmpPath, outPath, expected);
         if (!verification.ok) {
-          try { fs.unlinkSync(tmpPath); } catch (e) { /* ignore */ }
+          try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (e) { /* ignore */ }
+          try { if (fs.existsSync(tmpVideo) && tmpVideo !== tmpPath) fs.unlinkSync(tmpVideo); } catch (e) { /* ignore */ }
           const err = new Error('final verification failed: ' + verification.errors.map((e) => e.code + ':' + e.message).join('; '));
           err.verification = verification;
           throw err;
         }
+        if (tmpVideo !== tmpPath && tmpVideo !== outPath) { try { if (fs.existsSync(tmpVideo)) fs.unlinkSync(tmpVideo); } catch (e) { /* ignore */ } }
         return {
           ok: true,
           output: outPath,
           expected,
           verification,
+          audio: audioResult,
           tasks: tasks.map((t, i) => ({ sceneId: t.sceneId, frameCount: t.frameCount, hash: t.hash, cached: Boolean(results[i] && results[i].cached), cachePath: t.cachePath })),
           segments: segmentPaths,
           renderer: 'node-canvas',
           theme: themeId,
           locale,
           previewSeconds: a.previewSeconds || null,
-          durationSec: Math.round((totalFrames / fps) * 1000) / 1000
+          durationSec
         };
       }
 
@@ -12683,8 +16937,17 @@
         const streams = info.streams || [];
         const videoStreams = streams.filter((s) => s.codec_type === 'video');
         const audioStreams = streams.filter((s) => s.codec_type === 'audio');
+        const wantAudio = exp.audio === true;
         if (videoStreams.length !== 1) errors.push({ code: 'video_stream_count', message: 'expected exactly 1 video stream, got ' + videoStreams.length, actual: videoStreams.length });
-        if (audioStreams.length !== 0) errors.push({ code: 'audio_stream_present', message: 'silent film must have no audio stream', actual: audioStreams.length });
+        if (wantAudio) {
+          if (audioStreams.length !== 1) errors.push({ code: 'audio_stream_count', message: 'expected exactly 1 audio stream, got ' + audioStreams.length, actual: audioStreams.length });
+        } else if (audioStreams.length !== 0) {
+          errors.push({ code: 'audio_stream_present', message: 'project is set to silent; expected no audio stream', actual: audioStreams.length });
+        }
+        const a = audioStreams[0] || {};
+        if (wantAudio && a.codec_name && a.codec_name !== 'aac') errors.push({ code: 'audio_codec', message: 'expected AAC audio, got ' + a.codec_name, actual: a.codec_name });
+        if (wantAudio && a.sample_rate && Number(a.sample_rate) !== Number(exp.sampleRate || 48000)) errors.push({ code: 'audio_sample_rate', message: 'expected 48 kHz audio', actual: a.sample_rate });
+        if (wantAudio && a.channels && Number(a.channels) !== Number(exp.channels || 2)) errors.push({ code: 'audio_channels', message: 'expected stereo audio', actual: a.channels });
         const v = videoStreams[0] || {};
         if (v.codec_name && v.codec_name !== 'h264') errors.push({ code: 'codec', message: 'expected h264, got ' + v.codec_name, actual: v.codec_name });
         if (exp.width && Number(v.width) !== Number(exp.width)) errors.push({ code: 'width', message: 'width mismatch', expected: exp.width, actual: v.width });
@@ -12695,7 +16958,9 @@
           if (packets === null) errors.push({ code: 'packet_count_missing', message: 'ffprobe did not return packet count' });
           else if (packets !== Number(exp.frameCount)) errors.push({ code: 'packet_count', message: 'packet count mismatch', expected: exp.frameCount, actual: packets });
         }
-        const fps = parseRate(v.avg_frame_rate) || parseRate(v.r_frame_rate);
+        // Trust the nominal stream rate for CFR output; avg_frame_rate can drift
+        // slightly when an AAC track and container edit list are muxed.
+        const fps = parseRate(v.r_frame_rate) || parseRate(v.avg_frame_rate);
         if (exp.fps && Math.abs(fps - exp.fps) > 0.05) errors.push({ code: 'fps', message: 'frame rate mismatch', expected: exp.fps, actual: Math.round(fps * 1000) / 1000 });
         const duration = Number(info.format && info.format.duration) || Number(v.duration) || 0;
         if (exp.frameCount !== undefined && exp.fps) {
@@ -12705,6 +16970,31 @@
           }
         } else if (exp.duration !== undefined && Math.abs(duration - exp.duration) > 0.6) {
           errors.push({ code: 'duration', message: 'duration mismatch', expected: exp.duration, actual: Math.round(duration * 1000) / 1000 });
+        }
+        const audioDuration = Number(a.duration) || 0;
+        if (wantAudio && audioDuration > 0) {
+          const expectedAud = exp.frameCount !== undefined && exp.fps ? exp.frameCount / exp.fps : duration;
+          if (Math.abs(audioDuration - expectedAud) > Math.max(0.22, 2.5 / (exp.fps || 30))) {
+            errors.push({ code: 'audio_duration', message: 'audio duration is out of sync with video', expected: Math.round(expectedAud * 1000) / 1000, actual: Math.round(audioDuration * 1000) / 1000 });
+          }
+        }
+        let loudness = null;
+        if (exp.loudness) {
+          try {
+            const mix = require('../audio/mix');
+            loudness = await mix.measureLoudness(file);
+            const targetLufs = (exp.loudness && exp.loudness.targetLufs !== undefined) ? exp.loudness.targetLufs : -14;
+            const targetTp = (exp.loudness && exp.loudness.truePeak !== undefined) ? exp.loudness.truePeak : -1;
+            const tol = (exp.loudness && exp.loudness.lufsTolerance !== undefined) ? exp.loudness.lufsTolerance : 1.6;
+            if (loudness.integratedLufs === null || Math.abs(loudness.integratedLufs - targetLufs) > tol) {
+              errors.push({ code: 'loudness_out_of_range', message: 'integrated loudness outside target range', expected: targetLufs, actual: loudness.integratedLufs, tolerance: tol });
+            }
+            if (loudness.truePeakDbfs === null || loudness.truePeakDbfs > targetTp + 0.1) {
+              errors.push({ code: 'true_peak_exceeded', message: 'true peak exceeds limit', limit: targetTp, actual: loudness.truePeakDbfs });
+            }
+          } catch (error) {
+            errors.push({ code: 'loudness_measure_failed', message: String(error.message || error).slice(0, 200) });
+          }
         }
         const startTime = Number(info.format && info.format.start_time);
         if (isFinite(startTime) && Math.abs(startTime) > 0.25) errors.push({ code: 'start_time', message: 'unexpected start_time', actual: startTime });
@@ -12718,6 +17008,11 @@
             format: info.format || {},
             video: v,
             audioStreams: audioStreams.length,
+            audioCodec: a.codec_name || null,
+            audioSampleRate: a.sample_rate ? Number(a.sample_rate) : null,
+            audioChannels: a.channels ? Number(a.channels) : null,
+            audioDuration: audioDuration || null,
+            loudness,
             packetCount: packets,
             fps: Math.round(fps * 1000) / 1000,
             duration: Math.round(duration * 1000) / 1000,
@@ -13587,7 +17882,9 @@
           accessories: Object.assign({ scarf: false, hair: true, bag: false }, actor.accessories || s.accessories || {}),
           z: s.z === undefined ? (actor.z === undefined ? 5 : actor.z) : s.z,
           castId: actor.castId || actor.id,
-          color: actor.color || null
+          color: actor.color || null,
+          variant: actor.variant || s.variant || null,
+          stage: actor.stage || null
         };
       }
 
@@ -13619,7 +17916,7 @@
           case 'enter': {
             const from = params.from || (facing === 1 ? 'left' : 'right');
             const targetX = params.x === undefined ? state.x : params.x;
-            const startX = from === 'left' ? -220 : 2140;
+            const startX = movement.offscreenX('enter', from, { width: state.stage && state.stage.width, actorHeight: H });
             const dir = targetX >= startX ? 1 : -1;
             const x = util.lerp(startX, targetX, u);
             const y = params.y === undefined ? state.y : util.lerp(state.y, params.y, u);
@@ -13635,7 +17932,7 @@
           }
           case 'exit': {
             const to = params.to || (facing === 1 ? 'right' : 'left');
-            const targetX = to === 'left' ? -240 : 2160;
+            const targetX = movement.offscreenX('exit', to, { width: state.stage && state.stage.width, actorHeight: H });
             const startX = state.x;
             out.x = util.lerp(startX, targetX, u);
             out.y = state.y;
@@ -13678,8 +17975,10 @@
           case 'jump': {
             const fromX = params.fromX !== undefined ? params.fromX : state.x;
             const toX = params.x === undefined ? fromX : params.x;
+            const fromY = state.y;
+            const toY = params.toY === undefined ? fromY : params.toY;
             out.x = util.lerp(fromX, toX, u);
-            out.y = state.y - Math.sin(Math.PI * u) * (params.height || H * 0.26);
+            out.y = util.lerp(fromY, toY, u) - Math.sin(Math.PI * u) * (params.height || H * 0.26);
             out.pose = poseLib.blendPose(basePose, poseLib.getPose(u < 0.5 ? 'jump' : 'land'), Math.sin(Math.PI * Math.min(1, u * 1.4)));
             return out;
           }
@@ -13759,6 +18058,45 @@
             blendInto(targetPose, env);
             out.expression = 'focused';
             out.handTarget = { x: tgt.x, y: tgt.y };
+            return out;
+          }
+          case 'bang': {
+            // Repeated one/two-handed pounding on glass/door target
+            const tgt = target || { x: state.x + facing * H * 0.3, y: state.y - H * 0.5 };
+            const times = params.times || 3;
+            const swing = Math.abs(Math.sin(u * Math.PI * times));
+            const altPose = poseLib.poseReachToward(state, basePose, tgt, { both: true });
+            const pulled = poseLib.clonePose(altPose);
+            pulled.armF = { x: altPose.armF.x * 0.62, y: altPose.armF.y * 0.62 };
+            pulled.armB = { x: altPose.armB.x * 0.7, y: altPose.armB.y * 0.7 };
+            pulled.lean = basePose.lean + 0.04;
+            out.pose = poseLib.blendPose(pulled, altPose, swing);
+            out.expression = 'determined';
+            out.handTarget = { x: tgt.x, y: tgt.y };
+            return out;
+          }
+          case 'swing': {
+            // Wind-up then a fast horizontal swing (bat, tool, arm)
+            const env = envPulse(u, 0.12, 0.88);
+            const k = util.clamp01((u - 0.34) / 0.34);
+            const windup = util.clamp01(u / 0.34);
+            const targetPose = poseLib.clonePose(basePose);
+            if (u < 0.34) {
+              targetPose.armF = { x: 0.05, y: 0.12 + 0.1 * windup };
+              targetPose.armB = { x: -0.12, y: -0.1 };
+              targetPose.lean = basePose.lean - 0.08 * windup;
+              targetPose.headTilt = basePose.headTilt - 0.08 * windup;
+            } else {
+              const sw = Math.sin(Math.PI * k);
+              targetPose.armF = { x: 0.18 + 0.16 * sw, y: 0.16 * sw - 0.02 };
+              targetPose.armB = { x: -0.16, y: 0.02 };
+              targetPose.lean = basePose.lean + 0.16 * sw;
+              targetPose.footF = { x: 0.1, y: 0 };
+              targetPose.footB = { x: -0.12, y: 0 };
+            }
+            out.pose = poseLib.blendPose(basePose, targetPose, env);
+            out.expression = 'determined';
+            if (u >= 0.34 && u <= 0.72) out.handTarget = { x: state.x + facing * H * 0.42, y: state.y - H * 0.58 };
             return out;
           }
           case 'push':
@@ -14105,8 +18443,14 @@
             const env = envPulse(u, 0.24, 0.84);
             const targetPose = poseLib.clonePose(basePose);
             if (a === 'listen') {
-              targetPose.headTilt = basePose.headTilt + 0.12;
+              // attentive head over + small acknowledging nod part-way through
+              const nod = Math.sin(u * Math.PI * 3) * 0.05 * (u > 0.4 ? 1 : 0.3);
+              targetPose.headTilt = basePose.headTilt + 0.12 + nod;
               targetPose.armF = { x: 0.14, y: -0.12 };
+              if (target) {
+                const delta = (target.x - (state.x + facing * H * 0.02)) * facing;
+                targetPose.headTilt = util.clamp(delta / (H * 1.1), -0.28, 0.28) + nod;
+              }
             } else {
               targetPose.lean = basePose.lean + 0.1;
               targetPose.armF = { x: 0.16, y: -0.06 };
@@ -14202,6 +18546,7 @@
               break;
             case 'jump':
               st.x = params.x === undefined ? st.x : params.x;
+              if (params.toY !== undefined) st.y = params.toY;
               break;
             case 'fall':
               if (params.x !== undefined) st.x = params.x;
@@ -14254,7 +18599,7 @@
           pose: finalPose, poseName: active ? active.action.action : basePoseName,
           expression, visible: st.visible, accessories: st.accessories, z: st.z,
           moving: Boolean(motion && motion.moving), motion, rotate, handTarget, color: st.color,
-          activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t
+          variant: st.variant, activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t
         };
         stateOut.solved = opts.noSolve ? null : skeleton.solveSkeleton(stateOut);
         return stateOut;
@@ -14343,7 +18688,19 @@
       }
 
       function drawFace(ctx, solved, expressionName, theme, state, time) {
-        const tc = colors(theme);
+        let tc = colors(theme);
+        const isZombie = state.variant === 'zombie';
+        if (isZombie) {
+          tc = Object.assign({}, tc, {
+            body: '#c8d8cc', bodyShade: '#93aa9c', limbShade: '#7f998b', head: '#d4e2d1', headShade: '#a9c0b2',
+            outline: '#17231f', eye: '#d64242', brow: '#17231f', mouth: '#17231f', hair: '#4b5c50', rim: '#e6f5e8'
+          });
+        }
+        if (state && state.variant === 'shadow') {
+          tc = Object.assign({}, tc, { eye: '#9b2626', brow: '#050810', mouth: '#050810' });
+        }
+        const customColor = state && state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
+        if (customColor && !isZombie && !(state && state.variant === 'shadow')) tc.body = customColor;
         const H = solved.H;
         const head = solved.head;
         const expr = expressions.getExpression(expressionName);
@@ -14460,7 +18817,31 @@
       function drawCharacter(ctx, state, theme, options) {
         const opts = options || {};
         const solved = opts.solved || skeleton.solveSkeleton(state);
-        const tc = colors(theme);
+        let tc = colors(theme);
+        const isZombie = state.variant === 'zombie';
+        if (isZombie) {
+          tc = Object.assign({}, tc, {
+            body: '#c8d8cc', bodyShade: '#93aa9c', limbShade: '#7f998b', head: '#d4e2d1', headShade: '#a9c0b2',
+            outline: '#17231f', eye: '#d64242', brow: '#17231f', mouth: '#17231f', hair: '#4b5c50', rim: '#e6f5e8'
+          });
+        }
+        const isShadow = state.variant === 'shadow';
+        if (isShadow) {
+          tc = Object.assign({}, tc, {
+            body: '#050810', bodyShade: '#03050a', limbShade: '#03050a', head: '#050810', headShade: '#03050a',
+            outline: '#0d1626', eye: '#9b2626', brow: '#050810', mouth: '#050810', hair: '#050810', rim: '#1b2942', shadow: '#000000'
+          });
+        }
+        const customColor = state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
+        if (customColor) {
+          if (!isZombie) {
+            tc.body = customColor;
+            tc.bodyShade = util.mixHex(customColor, '#000000', 0.28);
+            tc.limbShade = util.mixHex(customColor, '#000000', 0.18);
+          } else {
+            tc.body = customColor;
+          }
+        }
         const H = solved.H;
         const line = theme.line || {};
         const wScale = (line.width || 10) / 10;
@@ -14494,12 +18875,15 @@
           drawJoint(ctx, ankle, limbW * 0.39, color, tc.outline, outlineW);
         };
 
+        const darkCustom = customColor && (function (hex) { const v = parseInt(hex.slice(1), 16); const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.3; })(customColor);
         // Back arm
         strokeChain(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.limbShade, tc.outline, outlineW, wobble, seed + 1);
+        if (darkCustom) drawHighlight(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.rim, 0.22);
         drawHand(j.handB, tc.limbShade);
 
         // Back leg
         strokeChain(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.limbShade, tc.outline, outlineW, wobble, seed + 2);
+        if (darkCustom) drawHighlight(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.rim, 0.22);
         footChain(j.ankleB, j.toeB, tc.limbShade);
 
         // Torso
@@ -14516,6 +18900,29 @@
         ctx.strokeStyle = grad;
         ctx.stroke();
         drawHighlight(ctx, [j.pelvis, j.chest], torsoW, tc.rim, 0.28);
+        if (isZombie) {
+          // torn clothing marks on the plain body (no cape/scarf/tail)
+          ctx.save();
+          ctx.strokeStyle = util.rgba(tc.outline, 0.75);
+          ctx.lineWidth = Math.max(1.5, torsoW * 0.12);
+          ctx.lineCap = 'round';
+          for (let k = 0; k < 3; k++) {
+            const u = 0.3 + k * 0.2;
+            const cx = util.lerp(j.pelvis.x, j.chest.x, u);
+            const cy = util.lerp(j.pelvis.y, j.chest.y, u);
+            const off = facing * torsoW * (k % 2 ? 0.16 : -0.12);
+            ctx.beginPath();
+            ctx.moveTo(cx + off, cy - torsoW * 0.2);
+            ctx.lineTo(cx + off + facing * torsoW * 0.12, cy);
+            ctx.lineTo(cx + off - facing * torsoW * 0.06, cy + torsoW * 0.18);
+            ctx.stroke();
+          }
+          // torn notch on front arm
+          const ua = 0.45;
+          const ax = util.lerp(j.shoulderF.x, j.elbowF.x, ua), ay = util.lerp(j.shoulderF.y, j.elbowF.y, ua);
+          ctx.beginPath(); ctx.moveTo(ax - limbW * 0.4, ay - limbW * 0.2); ctx.lineTo(ax + limbW * 0.25, ay + limbW * 0.25); ctx.stroke();
+          ctx.restore();
+        }
 
         // Front leg
         strokeChain(ctx, [j.hipF, j.kneeF, j.ankleF], limbW, tc.body, tc.outline, outlineW, wobble, seed + 4);
@@ -14593,6 +19000,17 @@
 
         // Face
         drawFace(ctx, solved, state.expression || 'neutral', theme, state, time);
+        if (isZombie) {
+          // menacing red eye glow over the pale face
+          ctx.save();
+          ctx.translate(head.x, head.y);
+          ctx.scale(facing, 1);
+          ctx.fillStyle = 'rgba(235,70,70,0.32)';
+          for (const cx of [r * 0.26, r * 0.68]) {
+            ctx.beginPath(); ctx.arc(cx, -r * 0.12, r * 0.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
 
         ctx.restore();
         return solved;
@@ -15180,11 +19598,22 @@
         const p = clonePose(pose);
         const name = o.poseName || '';
         const seed = o.seed || 0;
-        const phase = (t * 1.4 + seed * 0.137) * Math.PI * 2;
-        const breath = Math.sin(t * 1.35 + seed) * 0.0025;
+        const ph = (seed % 97) * 0.173;
+        const breath = Math.sin(t * 1.35 + ph) * 0.0025;
         p.armF.y += breath;
         p.armB.y += breath;
-        p.headTilt += Math.sin(t * 0.8 + seed * 0.3) * 0.008;
+        // Seeded, incommensurate idle layers: weight shift, soft side sway, slow
+        // glances and micro arm drift so long holds never look frozen or identical.
+        const standing = !name || ['stand', 'idle', 'neutral', ''].includes(name);
+        const sway = Math.sin(t * 0.43 + ph) * (standing ? 0.0075 : 0.004);
+        p.lean += sway;
+        p.hipsShift += Math.sin(t * 0.37 + ph * 1.7) * (standing ? 0.014 : 0.006);
+        p.headTilt += Math.sin(t * 0.8 + ph * 0.6) * 0.009 + Math.sin(t * 0.29 + ph * 2.1) * (standing ? 0.03 : 0.008);
+        if (standing) {
+          p.armF.x += Math.sin(t * 0.52 + ph * 0.8) * 0.007;
+          p.armB.x += Math.sin(t * 0.47 + ph * 1.3) * 0.006;
+          p.pelvisDrop += Math.max(0, Math.sin(t * 1.35 + ph)) * 0.002;
+        }
         if (name === 'wave' || o.wave) {
           p.armF.x += Math.sin(t * 8.2) * 0.035;
           p.armF.y += Math.cos(t * 8.2) * 0.02;
@@ -15463,6 +19892,7 @@
       const layoutLib = require('../layout');
       const movement = require('../movement');
       const cameraPlan = require('../camera-plan');
+      const format = require('../format');
 
       class SceneCompileError extends Error {
         constructor(sceneId, errors) {
@@ -15489,7 +19919,7 @@
             return { x: s.x + 40, y: (s.y || 760) - (other.height || 360) * 0.7 };
           }
         }
-        if (typeof p.x === 'number') return { x: p.x, y: actor ? (actor.start.y - (actor.height || 360) * 0.6) : 540 };
+        if (typeof p.x === 'number') return { x: p.x, y: actor ? (actor.start.y - (actor.height || 360) * 0.6) : ((scene.stage && scene.stage.width / 2) || 540) };
         return null;
       }
 
@@ -15516,6 +19946,7 @@
           }
         }
 
+        const stageW = options && options.width ? options.width : ((scene.stage && scene.stage.width) || 1920);
         const sortedBeats = scene.beats.slice().sort((a, b) => a.at - b.at);
         for (const beat of sortedBeats) {
           if (beat.kind === 'action' || beat.kind === 'contact') {
@@ -15550,7 +19981,7 @@
               if (p.x === undefined) p.x = sx;
               if (p.y === undefined) p.y = sy;
               if (p.from === undefined) p.from = facing === 1 ? 'left' : 'right';
-              facing = p.x >= (p.from === 'left' ? -220 : 2140) ? 1 : -1;
+              facing = p.x >= movement.offscreenX('enter', p.from, { width: stageW, actorHeight: height }) ? 1 : -1;
               sx = p.x;
             } else if (a.action === 'walkTo' || a.action === 'runTo' || a.action === 'sneakTo') {
               if (p.x === undefined) {
@@ -15567,7 +19998,7 @@
               sx = sx + p.dx;
             } else if (a.action === 'exit') {
               if (p.to === undefined) p.to = facing === 1 ? 'right' : 'left';
-              sx = p.to === 'left' ? -240 : 2160;
+              sx = movement.offscreenX('exit', p.to, { width: stageW, actorHeight: height });
             } else if (a.action === 'turn') {
               p.fromFacing = facing;
               facing = -facing;
@@ -15583,7 +20014,7 @@
             } else if (a.action === 'stand') {
               pose = 'stand';
             } else {
-              const tgtActions = ['point', 'reach', 'lookAt', 'grab', 'place', 'press', 'open', 'close', 'push', 'pull', 'throw', 'write', 'draw', 'gesture'];
+              const tgtActions = ['point', 'reach', 'lookAt', 'grab', 'place', 'press', 'open', 'close', 'push', 'pull', 'throw', 'write', 'draw', 'gesture', 'bang', 'swing', 'kick', 'hug'];
               const tgt = targetPoint(scene, p, actor, anchors);
               if (tgt) { p.x = tgt.x; p.y = tgt.y; }
               if (a.action === 'gesture' && p.style === 'offer' && tgt) { p.x = tgt.x; p.y = tgt.y; }
@@ -15610,7 +20041,9 @@
                   const shoulder = { x: sx + facing * height * 0.07, y: sy - height * (0.72 + (pose === 'sit' ? -0.23 : 0)) };
                   const maxReach = (0.16 + 0.15) * height * 0.98;
                   const dist = Math.hypot(anchor.x - shoulder.x, anchor.y - shoulder.y);
-                  if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && dist > maxReach + 8) {
+                  const tgtProp = (scene.props || []).find((pr) => pr.id === propId);
+                  const heldTarget = tgtProp && (tgtProp.heldBy || tgtProp.held);
+                  if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && !heldTarget && dist > maxReach + 8) {
                     reachIssues.push({
                       code: 'contact_unreachable', sceneId: scene.id, beatId: a.beatId, actorId: actor.id, propId,
                       action: a.action, distance: Math.round(dist), maxReach: Math.round(maxReach)
@@ -15622,7 +20055,7 @@
             }
             if (movement.isTravel(a.action)) {
               const mode = movement.modeOf(a.action);
-              const dist = movement.travelDistance(a.action, p, height, p.fromX);
+              const dist = movement.travelDistance(a.action, p, height, p.fromX, { width: stageW });
               const nominal = Math.max(0.3, dist / Math.max(1, movement.speedFor(mode, height, false)));
               const minDur = Math.max(0.22, dist / Math.max(1, movement.speedFor(mode, height, true)));
               const roundedNominal = Math.round(nominal * 1000) / 1000;
@@ -15702,9 +20135,9 @@
         return result;
       }
 
-      function buildCamera(scene, cameraBeats, anchors, props) {
-        const W = 1920;
-        const H = 1080;
+      function buildCamera(scene, cameraBeats, anchors, props, width, height) {
+        const W = width || 1920;
+        const H = height || 1080;
         const cam = scene.camera || {};
         const start = Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, cam.start || {});
         const keys = [];
@@ -15776,7 +20209,7 @@
               if (p.y !== undefined) y = p.y;
               if (!p.keepFacing && p.x !== undefined) facing = p.x >= (p.fromX === undefined ? x : p.fromX) ? 1 : -1;
             } else if (a.action === 'exit') {
-              x = p.to === 'left' ? -240 : 2160;
+              x = movement.offscreenX('exit', p.to || 'right', { width: compiled.width, actorHeight: actor.start.height || 360 });
             } else if (a.action === 'sit') pose = 'sit';
             else if (a.action === 'stand') pose = 'stand';
             else if (a.action === 'jump' && p.x !== undefined) x = p.x;
@@ -15811,6 +20244,8 @@
         const width = opts.width || 1920;
         const height = opts.height || 1080;
         let scene = dsl.normalizeScene(input);
+        const elementPass = require('../elements').resolveSceneElements(scene, {});
+        scene = elementPass.scene;
         let check = dsl.validateScene(scene);
         if (!check.ok) {
           const onlyRepetition = check.errors.every((e) => e.code === 'repeated_gesture');
@@ -15824,6 +20259,9 @@
           if (!check.ok) throw new SceneCompileError(scene.id, check.errors);
         }
 
+        scene.stage = { width, height, groundY: format.layoutFor(require('../theme').get(opts.theme || 'midnight-glass'), { width, height }).groundY };
+        const supportPass = require('../attachments').resolveSupports(scene, { groundY: scene.stage.groundY });
+        scene = supportPass.scene;
         let layoutMoves = [];
         try {
           const laid = layoutLib.resolveSceneLayout(scene, { theme: opts.theme, width, height });
@@ -15836,7 +20274,7 @@
         const resolved = resolveActions(scene, opts);
         const props = resolvePropActions(scene, resolved.extraPropActions);
         const cameraBeats = scene.beats.filter((b) => b.kind === 'camera' || (b.kind === 'stage' && ['cameraTo', 'focusOn'].includes(b.action)));
-        const camera = buildCamera(scene, cameraBeats, anchors, props);
+        const camera = buildCamera(scene, cameraBeats, anchors, props, width, height);
         const effects = buildEffects(scene);
         const actors = scene.actors.map((actor) => {
           const start = Object.assign({ facing: 1, pose: 'stand', expression: 'neutral', height: 360, scale: 1, z: 5, visible: true }, actor.start || {});
@@ -15847,6 +20285,8 @@
             accessories: actor.accessories || start.accessories || { scarf: false, hair: true, bag: false },
             z: start.z,
             color: actor.color || null,
+            variant: actor.variant || actor.start.variant || null,
+            stage: { width, height },
             seed: actor.seed === undefined ? (util.hashString(actor.id) % 1000) : actor.seed
           };
         });
@@ -15910,6 +20350,8 @@
           features: scene.features || null,
           environment: scene.environment === undefined ? true : scene.environment,
           layoutMoves,
+          elementFixes: (elementPass.fixes || []).concat((require('../attachments').resolveSupports(scene, { groundY: scene.stage.groundY }).fixes) || []),
+          audio: scene.audio || null,
           reachIssues: resolved.reachIssues,
           targets: resolved.compiledTargets,
           warnings: check.warnings,
@@ -15967,7 +20409,7 @@
       const IMAGE_EXT = /^[a-zA-Z0-9._\-/]+\.(png|jpe?g|webp|gif|bmp|svg)$/i;
       const SAFE_ASSET_PATH = /^[a-zA-Z0-9._\-/]+$/;
       const SAFE_FONT_NAME = /^[a-zA-Z0-9 _\.\-]{1,64}$/;
-      const FORBIDDEN_KEYS = new Set(['music', 'sfx', 'voice', 'voiceover', 'voice_over', 'narration', 'tts', 'soundtrack', 'song', 'speech', 'lipSync', 'lip_sync', 'audioTrack', 'ambience', 'musicPrompt', 'voicePrompt', 'narrationScript']);
+      const FORBIDDEN_KEYS = new Set(['voice', 'voiceover', 'voice_over', 'voiceTrack', 'narration', 'tts', 'speech', 'lipSync', 'lip_sync', 'voicePrompt', 'narrationScript', 'vocal', 'vocals', 'singing', 'humming', 'chatter', 'laughAudio', 'voiceSample', 'speechAudio']);
       const CODE_KEYS = new Set(['code', 'script', 'eval', 'js', 'javascript', 'python', 'shell', 'command', 'exec', 'imagePrompt', 'videoPrompt', 'generatedImage', 'videoClip', 'svgRaw', 'rawSvg']);
 
       function scanForbidden(value, path, errors, seen) {
@@ -15978,20 +20420,21 @@
           value.forEach((v, i) => scanForbidden(v, path + '[' + i + ']', errors, seen));
           return;
         }
+        const ROOT_LEGACY_AUDIO = new Set(['music', 'sfx', 'soundtrack', 'song', 'audioTrack', 'ambience']);
         for (const key of Object.keys(value)) {
           const lower = key.toLowerCase();
+          if (path === 'scene' && ROOT_LEGACY_AUDIO.has(key) && value[key] !== false && value[key] !== null && value[key] !== undefined) {
+            errors.push({ code: 'audio_shape_invalid', path: 'scene.' + key, message: 'scene audio must live under scene.audio: ' + key });
+          }
           if (FORBIDDEN_KEYS.has(key) || FORBIDDEN_KEYS.has(lower)) {
             if (value[key] !== false && value[key] !== null && value[key] !== undefined) {
-              errors.push({ code: 'forbidden_audio_field', path: path + '.' + key, message: 'audio/narration field is not allowed in a silent film: ' + key });
+              errors.push({ code: 'forbidden_voice_field', path: path + '.' + key, message: 'human voice/narration audio fields are not allowed: ' + key });
             }
           }
           if (CODE_KEYS.has(key) || CODE_KEYS.has(lower)) {
             if (value[key] !== null && value[key] !== undefined && value[key] !== '') {
               errors.push({ code: 'forbidden_code_field', path: path + '.' + key, message: 'executable/generated-media field is not allowed: ' + key });
             }
-          }
-          if (key === 'audio' && value[key] !== false) {
-            errors.push({ code: 'audio_not_allowed', path: path + '.audio', message: 'audio must be false' });
           }
           scanForbidden(value[key], path + '.' + key, errors, seen);
         }
@@ -16034,6 +20477,10 @@
         if (!Array.isArray(scene.text)) push('text_missing', 'text array required', { sceneId: scene.id });
         if (!Array.isArray(scene.presentation)) push('presentation_missing', 'presentation array required', { sceneId: scene.id });
         errors.push(...scanAudioFields(scene));
+        if (scene.audio !== undefined && scene.audio !== null) {
+          const audioCheck = require('../audio/registry').normalizeAudioSpec(scene.audio, scene.duration);
+          if (!audioCheck.ok) for (const e of audioCheck.errors) errors.push({ code: e.code, message: e.message, path: e.path || ('scene.audio.' + (e.layer || '')) });
+        }
         if (!scene.actors || !scene.props || !scene.text || !scene.beats || !scene.presentation) return { ok: errors.length === 0, errors, warnings };
 
         const actorIds = new Set();
@@ -16899,6 +21346,8 @@
       const dsl = require('./scene/dsl');
       const sanitizeLib = require('./review/sanitize-text');
       const actionsReg = require('./registry/actions');
+      const formatLib = require('./format');
+      const iconsLib = require('./icons');
 
       function nowIso() { return new Date().toISOString(); }
 
@@ -17047,6 +21496,11 @@
           directorRaw = util.clone(opts.script);
         }
         let directorScript = directorRaw && Array.isArray(directorRaw.scenes) ? directorRaw : null;
+        const scriptFmtInput = directorScript ? (directorScript.format || directorScript.ratio || directorScript.resolution || (directorScript.width && directorScript.height ? { width: directorScript.width, height: directorScript.height } : null)) : null;
+        const requestedFormat = formatLib.formatFrom(opts.format || opts.ratio || opts.orientation || (opts.width && opts.height ? { width: opts.width, height: opts.height } : null) || scriptFmtInput || null);
+        const audioRequested = !(opts.audio === false || opts.audio === 'false' || opts.noAudio === true || opts.noAudio === 'true' || opts.silent === true || opts.silent === 'true');
+        const soundConfig = Object.assign({ enabled: audioRequested, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, opts.sound || {});
+        soundConfig.enabled = audioRequested && soundConfig.enabled !== false;
         let narrationText = null;
         if (opts.narrationPath) narrationText = fs.readFileSync(opts.narrationPath, 'utf8');
         else if (opts.narration && typeof opts.narration === 'string') narrationText = opts.narration;
@@ -17282,6 +21736,11 @@
           if (!brief.durationSec) brief.durationSec = 720;
         }
 
+        brief.ratio = requestedFormat.ratio;
+        brief.resolution = { width: requestedFormat.width, height: requestedFormat.height };
+        brief.audio = audioRequested;
+        brief.voice_over = false;
+        brief.sound = soundConfig;
         if (!brief.id) {
           brief.id = opts.id || projectLib.newProjectId(brief.title || brief.topic || 'film');
         }
@@ -17297,10 +21756,26 @@
         if (!brief.durationSec) brief.durationSec = 720;
 
         const project = projectLib.buildProject({ id: brief.id, brief, autoMode: auto, contextGuide: guide });
+        project.render.width = requestedFormat.width;
+        project.render.height = requestedFormat.height;
+        project.render.ratio = requestedFormat.ratio;
+        project.render.audio = brief.audio !== false;
+        project.render.sound = soundConfig;
+        project.render.voice_over = false;
+        project.render.ffmpeg_audio_flag = project.render.audio ? '-c:a aac' : '-an';
+        project.format = requestedFormat;
         const projectDir = projectLib.projectPaths(project.id).root;
         if (directorScript) {
           const prepared = await prepareDirectorAssets(projectDir, directorScript, { allowNetwork: opts.allowNetwork, timeoutMs: opts.timeoutMs });
           directorScript = prepared.script;
+          const iconPass = iconsLib.expandScriptIcons(directorScript, { theme: require('./theme').get(project.theme || brief.theme) });
+          if (iconPass.errors && iconPass.errors.length) {
+            const first = iconPass.errors[0];
+            const hint = first.suggestions && first.suggestions.length ? ' — try: ' + first.suggestions.join(', ') : '';
+            throw new Error('Icon resolution failed for ' + (first.propId || 'prop') + ' on scene ' + (first.sceneId || '?') + ': ' + first.error + hint);
+          }
+          directorScript = iconPass.script;
+          project.attributions = iconPass.attributions || [];
           project.directorScript = directorScript;
           project.directorWarnings = prepared.warnings || [];
           project.assets = prepared.assets || [];
@@ -17416,6 +21891,28 @@
           brief.theme = brief.stylePack;
           if (!themeLib.has(brief.stylePack)) throw new Error('Unknown theme: ' + brief.stylePack);
         }
+        if (e.audio !== undefined || e.silent !== undefined || e.noAudio !== undefined) {
+          const on = e.silent === true || e.noAudio === true || e.audio === false || e.audio === 'false' ? false : true;
+          brief.audio = on;
+          brief.sound = Object.assign({ enabled: on }, brief.sound || {}, { enabled: on });
+          project.render.audio = on;
+          project.render.sound = brief.sound;
+          project.render.ffmpeg_audio_flag = on ? '-c:a aac' : '-an';
+        }
+        if (e.sound && typeof e.sound === 'object') {
+          brief.sound = Object.assign({}, brief.sound || {}, e.sound);
+          if (brief.sound.enabled === false) brief.audio = false;
+          project.render.audio = brief.audio !== false;
+          project.render.sound = brief.sound;
+          project.render.ffmpeg_audio_flag = project.render.audio ? '-c:a aac' : '-an';
+        }
+        if (e.format || e.ratio || e.orientation || e.resolution || (e.width && e.height)) {
+          const f = formatLib.formatFrom(e.format || e.ratio || e.orientation || e.resolution || { width: e.width, height: e.height });
+          brief.ratio = f.ratio;
+          brief.resolution = { width: f.width, height: f.height };
+          project.render.width = f.width; project.render.height = f.height; project.render.ratio = f.ratio;
+          project.format = f;
+        }
         if (e.keyTakeaways) brief.keyTakeaways = e.keyTakeaways;
         if (e.mustInclude) brief.mustInclude = e.mustInclude;
         if (e.mustAvoid) brief.mustAvoid = e.mustAvoid;
@@ -17442,9 +21939,12 @@
           style: brief.stylePack,
           theme: brief.theme,
           ratio: brief.ratio,
+          resolution: brief.resolution || null,
           fps: brief.fps,
-          audio: false,
-          silent: true,
+          audio: brief.audio !== false,
+          silent: brief.audio === false,
+          sound: brief.sound || null,
+          voice_over: false,
           assumptions: brief.assumptions || [],
           approved: brief.approved,
           fromContextGuide: Boolean(brief.fromContextGuide),
@@ -17544,6 +22044,35 @@
         return allTextless;
       }
 
+      function projectAudioSettings(project, brief, opts) {
+        const o = opts || {};
+        const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, brief.sound || {}, (project.render && project.render.sound) || {}, o.sound || {});
+        const enabled = o.audio !== false && o.noAudio !== true && o.silent !== true && brief.audio !== false && project.render.audio !== false && sound.enabled !== false;
+        sound.enabled = enabled;
+        return {
+          audio: enabled,
+          sound,
+          targetLufs: o.targetLufs !== undefined ? Number(o.targetLufs) : (sound.targetLufs === undefined ? -14 : Number(sound.targetLufs)),
+          truePeak: o.truePeak !== undefined ? Number(o.truePeak) : -1,
+          globalAudio: (project.directorScript && project.directorScript.audio) || null
+        };
+      }
+
+      function renderFormatFor(project, brief, opts) {
+        const o = opts || {};
+        const primary = formatLib.formatFrom({ width: project.render.width || 1920, height: project.render.height || 1080, ratio: project.render.ratio || project.render.ratio });
+        if (!o.format && !o.ratio && !o.orientation) return { format: primary, reframed: false };
+        const target = formatLib.formatFrom(o.format || o.ratio || o.orientation);
+        const reframed = target.width !== primary.width || target.height !== primary.height;
+        return { format: target, primary, reframed };
+      }
+
+      function scenesForFormat(scenes, project, formatInfo) {
+        if (!formatInfo.reframed) return scenes;
+        const from = { width: project.render.width || 1920, height: project.render.height || 1080 };
+        return scenes.map((sc) => formatLib.reframeScene(sc, from, formatInfo.format));
+      }
+
       async function preview(id, options) {
         const opts = options || {};
         const bundle = projectLib.loadBundle(id);
@@ -17563,9 +22092,11 @@
         }
         const theme = project.theme || brief.theme || 'midnight-glass';
         const fps = project.render.fps || 30;
-        const width = project.render.width || 1920;
-        const height = project.render.height || 1080;
-        const compiled = compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root });
+        const fmtInfo = renderFormatFor(project, brief, opts);
+        const width = fmtInfo.format.width;
+        const height = fmtInfo.format.height;
+        const renderScenes = scenesForFormat(scenes, project, fmtInfo);
+        const compiled = compile.compileScenes(renderScenes, { fps, width, height, assetsBase: bundle.paths.root });
         const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [locale], strictCoverage: false });
         if (!validation.ok && opts.force !== true) {
           project.pipeline.lastError = 'validation_failed';
@@ -17573,18 +22104,21 @@
           return { ok: false, stage: 'validation', errors: validation.errors, warnings: validation.warnings, validation };
         }
         const previewSeconds = Math.max(1, Number(opts.seconds || opts.previewSeconds || 20));
-        const outName = locale === brief.locale ? 'preview.mp4' : 'preview-' + locale + '.mp4';
+        const fmtSuffix = fmtInfo.reframed ? '-' + fmtInfo.format.ratio.replace(':', 'x') : '';
+        const outName = (locale === brief.locale ? 'preview' : 'preview-' + locale) + fmtSuffix + '.mp4';
         const outPath = opts.outputPath || path.join(bundle.paths.outputDir, outName);
         const workers = opts.workers === undefined ? 1 : opts.workers;
+        const audioArgs = projectAudioSettings(project, brief, opts);
         const render = await nodeRenderer.renderProject({
           compiledScenes: compiled, theme, locale, outPath, previewSeconds,
           projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
           fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium',
-          reuseCache: opts.reuseCache !== false
+          reuseCache: opts.reuseCache !== false,
+          audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak, globalAudio: audioArgs.globalAudio
         });
         const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
         const review = artifacts.buildReviewPacket({
-          project, brief, story: bundle.story, scenes, compiledScenes: compiled,
+          project, brief, story: bundle.story, scenes: renderScenes, compiledScenes: compiled,
           locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, previewSeconds, mode: 'preview',
           artifactPrefix: locale === brief.locale ? 'preview' : 'preview-' + locale, renderResult: render, validation, images: imagesMap
         });
@@ -17605,7 +22139,7 @@
         cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
         return {
           ok: true, stage: 'previewed', projectId: id, output: outPath, durationSec: render.durationSec, frames: render.expected.frameCount,
-          verification: render.verification, review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
+          verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
           validation, preview: project.pipeline.preview
         };
       }
@@ -17645,23 +22179,28 @@
         if (!checkLocaleReady(scenes, locale)) return { ok: false, stage: 'locale', code: 'missing_locale_text', message: 'No text cues for locale ' + locale + '.', locale };
         const theme = project.theme || brief.theme;
         const fps = project.render.fps || 30;
-        const width = project.render.width || 1920;
-        const height = project.render.height || 1080;
-        const compiled = compile.compileScenes(scenes, { fps, width, height, assetsBase: bundle.paths.root });
+        const fmtInfo = renderFormatFor(project, brief, opts);
+        const width = fmtInfo.format.width;
+        const height = fmtInfo.format.height;
+        const renderScenes = scenesForFormat(scenes, project, fmtInfo);
+        const compiled = compile.compileScenes(renderScenes, { fps, width, height, assetsBase: bundle.paths.root });
         const validation = validate.validateProject({ brief, theme, story: bundle.story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme, locales: [locale], strictCoverage: false });
         if (!validation.ok && opts.force !== true) {
           project.pipeline.lastError = 'validation_failed';
           projectLib.saveBundle({ project, brief, story: bundle.story, scenes, questions: bundle.questions, guide: bundle.guide }, { validation, cleanScenes: false });
           return { ok: false, stage: 'validation', errors: validation.errors, warnings: validation.warnings, validation };
         }
-        const outName = opts.outputName || (locale === brief.locale ? 'film.mp4' : 'film-' + locale + '.mp4');
+        const fmtSuffix = fmtInfo.reframed ? '-' + fmtInfo.format.ratio.replace(':', 'x') : '';
+        const outName = opts.outputName || ((locale === brief.locale ? 'film' : 'film-' + locale) + fmtSuffix + '.mp4');
         const outPath = opts.outputPath || path.join(bundle.paths.outputDir, outName);
         const workers = opts.workers === undefined ? Math.min(4, Math.max(1, os.cpus().length)) : Math.max(1, opts.workers);
         const renderStart = Date.now();
+        const audioArgs = projectAudioSettings(project, brief, opts);
         const renderResult = await nodeRenderer.renderProject({
           compiledScenes: compiled, theme, locale, outPath,
           projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
-          fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false
+          fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false,
+          audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak, globalAudio: audioArgs.globalAudio
         });
         const renderMs = Date.now() - renderStart;
         validation.checks.ffprobe = {
@@ -17674,13 +22213,16 @@
           fps: renderResult.verification.info.fps,
           codec: renderResult.verification.info.codec,
           pixFmt: renderResult.verification.info.pixFmt,
-          audioStreams: renderResult.verification.info.audioStreams
+          audioStreams: renderResult.verification.info.audioStreams,
+          audioCodec: renderResult.verification.info.audioCodec || null,
+          loudness: renderResult.verification.info.loudness || null,
+          audioSync: renderResult.verification.info.audioDuration || null
         };
         validation.checks.hashes = { ok: true, fileHash: cacheLib.fileHash(outPath) };
         validation.checks.evaluation_mode = 'metadata_and_frames';
         const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
         const review = artifacts.buildReviewPacket({
-          project, brief, story: bundle.story, scenes, compiledScenes: compiled,
+          project, brief, story: bundle.story, scenes: renderScenes, compiledScenes: compiled,
           locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, mode: 'film',
           artifactPrefix: locale === brief.locale ? 'film' : 'film-' + locale, renderResult, validation, images: imagesMap
         });
@@ -17704,7 +22246,7 @@
         cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
         return {
           ok: true, stage: 'rendered', projectId: id, output: outPath, durationSec: renderResult.durationSec, frames: renderResult.expected.frameCount,
-          bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification,
+          bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification, audio: renderResult.audio || null,
           review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
           validation, film: project.pipeline.film
         };
@@ -17721,10 +22263,12 @@
         const local = validate.validateCompiledScene(compiled, { theme, locales: [locale] });
         if (!local.ok && !opts.force) return { ok: false, stage: 'validation', errors: local.errors };
         const outPath = opts.outputPath || path.join(bundle.paths.outputDir, 'scene-' + sceneId + '-' + locale + '.mp4');
+        const audioArgs = projectAudioSettings(bundle.project, bundle.brief, opts);
         const res = await nodeRenderer.renderProject({
           compiledScenes: [compiled], theme, locale, outPath, projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
           fps: bundle.project.render.fps, width: bundle.project.render.width, height: bundle.project.render.height,
-          workers: 1, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false
+          workers: 1, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false,
+          audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak
         });
         return { ok: true, sceneId, output: outPath, verification: res.verification, durationSec: res.durationSec, frames: res.expected.frameCount };
       }
@@ -17974,6 +22518,10 @@
           durationSec: (scenes || []).reduce((s, x) => s + x.duration, 0),
           validation: project.validation,
           theme: project.theme,
+          ratio: project.render.ratio || brief.ratio,
+          resolution: { width: project.render.width, height: project.render.height },
+          audio: project.render.audio !== false && brief.audio !== false,
+          sound: project.render.sound || brief.sound || null,
           provider: project.provider,
           preview: project.pipeline.preview ? Object.assign({}, project.pipeline.preview, { file: fileInfo(project.pipeline.preview.output) }) : null,
           film: project.pipeline.film ? Object.assign({}, project.pipeline.film, { file: fileInfo(project.pipeline.film.output) }) : null,
@@ -19002,6 +23550,7 @@
       const movement = require('./movement');
       const camPlan = require('./camera-plan');
       const camLib = require('./draw/camera');
+      const elements = require('./elements');
 
       function activeLocales(compiled, locales) {
         if (locales && locales.length) return locales;
@@ -19115,7 +23664,9 @@
               }
             }
             states.push({ id: actor.id, x: st.x, y: st.y, height: st.height, visible: st.visible, contactWith: contactWith[actor.id] });
-            if (st.handTarget && st.activeAction && ['grab', 'place', 'press'].includes(st.activeAction.action)) {
+            const heldIds = new Set((compiled.props || []).filter((pr) => pr.heldBy || pr.held).map((pr) => pr.id));
+            const contactTarget = st.activeAction && st.activeAction.params && st.activeAction.params.target;
+            if (contactTarget && st.handTarget && st.activeAction && ['grab', 'place', 'press'].includes(st.activeAction.action) && !heldIds.has(contactTarget)) {
               const act = st.activeAction;
               const u = (t - act.at) / Math.max(0.001, act.dur || 1);
               if (u >= 0.25 && u <= 0.85) {
@@ -19316,8 +23867,13 @@
         checks.vector = { ok: vectorErrors === 0, errors: vectorErrors };
 
         // Motion / static gate
-        const maxStatic = opts.maxStaticGap === undefined ? 2.5 : opts.maxStaticGap;
+        const maxStatic = opts.maxStaticGap === undefined ? 4.5 : opts.maxStaticGap;
         const intervals = principalActivityIntervals(compiled);
+        // Camera moves are intentional visual progress during quiet establishing holds.
+        for (const sh of (compiled.camera && compiled.camera.shots) || []) {
+          if (sh && sh.at !== undefined && sh.move > 0.3) intervals.push({ start: sh.at, end: Math.min(compiled.duration, sh.at + sh.move) });
+          if (sh && sh.follow) intervals.push({ start: sh.at === undefined ? 0 : sh.at, end: compiled.duration });
+        }
         const gaps = intervalCoverage(intervals, compiled.duration, maxStatic);
         const hasPrincipalAction = (compiled.beats || []).some((b) => ['action', 'contact'].includes(b.kind) && b.action !== 'pause') || (compiled.presentation || []).length > 0 || (compiled.props || []).length > 0 || (compiled.dialogue || []).length > 0;
         if (!hasPrincipalAction) pushErr('no_motion_source', 'scene has no action, prop, or presentation motion source');
@@ -19390,6 +23946,24 @@
         }
         checks.layout = { ok: layoutErrors === 0, errors: layoutErrors, warnings: layoutWarnings, issues: layoutIssues.length };
 
+        // Audio spec validation (sound on by default; no human voice)
+        let audioErrors = 0;
+        if (compiled.audio !== undefined && compiled.audio !== null) {
+          const ac = require('./audio/registry').normalizeAudioSpec(compiled.audio, compiled.duration);
+          if (!ac.ok) for (const e of ac.errors) { pushErr(e.code, e.message, { layer: e.layer }); audioErrors++; }
+        }
+        checks.audio = { ok: audioErrors === 0, errors: audioErrors };
+
+        // Composition: one-of-a-kind single source, stacking, frame bounds, controls, floating props (whole timeline)
+        const compIssues = elements.compositionIssues(compiled, { theme: theme.id });
+        let compErrors = 0;
+        let compWarnings = 0;
+        for (const issue of compIssues) {
+          if (issue.severity === 'warning') { pushWarn(issue.code, issue.message || 'composition issue', issue); compWarnings++; }
+          else { pushErr(issue.code, issue.message || 'composition issue', issue); compErrors++; }
+        }
+        checks.composition = { ok: compErrors === 0, errors: compErrors, warnings: compWarnings, issues: compIssues.length, elementFixes: (compiled.elementFixes || []).length };
+
         checks.schema = { ok: true };
         checks.contextCoverage = compiled.context && compiled.context.coverage ? { ok: compiled.context.coverage.unmapped === 0 || !opts.strictCoverage, covered: compiled.context.coverage.covered, unmapped: compiled.context.coverage.unmapped } : { ok: true, not_applicable: !compiled.context };
 
@@ -19447,7 +24021,7 @@
         }
         const checks = {};
         const merge = (name) => { checks[name] = { ok: sceneReports.every((r) => !r.checks[name] || r.checks[name].ok), scenes: sceneReports.length }; };
-        ['schema', 'ik', 'contact', 'gait', 'movement', 'camera', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue'].forEach(merge);
+        ['schema', 'ik', 'contact', 'gait', 'movement', 'camera', 'text', 'readingTime', 'contrast', 'motion', 'vector', 'sanitize', 'antiRepetition', 'story', 'timeline', 'layout', 'dialogue', 'composition', 'audio'].forEach(merge);
         checks.continuity = { ok: cont.ok, errors: cont.errors.length, warnings: cont.warnings.length };
         checks.contextCoverage = { ok: sceneReports.every((r) => !r.checks.contextCoverage || r.checks.contextCoverage.ok), scenes: sceneReports.length };
         checks.duration = { ok: durationOk, actual: Math.round(totalDuration * 100) / 100, target };

@@ -108,7 +108,9 @@ async function main() {
     assert.ok(schema.validateAgainst({ $ref: '#/defs/x', defs: { x: { type: 'string' } } }, 3, { root: { $ref: '#/defs/x', defs: { x: { type: 'string' } } } }).some((e) => e.code === 'type'));
     const brief = { id: 'x1', rawPrompt: 'p', locale: 'en', title: 't', logline: 'l', durationSec: 60, ratio: '16:9', resolution: { width: 1920, height: 1080 }, fps: 30, stylePack: 'midnight-glass', theme: 'midnight-glass', assumptions: [], approved: true };
     assert.strictEqual(schema.validateSchema('brief', brief).ok, true);
-    assert.strictEqual(schema.validateSchema('brief', Object.assign({}, brief, { audio: true })).ok, false);
+    assert.strictEqual(schema.validateSchema('brief', Object.assign({}, brief, { audio: true })).ok, true);
+    assert.strictEqual(schema.validateSchema('brief', Object.assign({}, brief, { voice_over: true })).ok, false);
+    assert.strictEqual(schema.validateSchema('brief', Object.assign({}, brief, { ratio: '9:16', resolution: { width: 1080, height: 1920 } })).ok, true);
   });
 
   await test('text: fit/wrap for English + Persian in 2 caption lines, glyph coverage', () => {
@@ -259,7 +261,9 @@ async function main() {
     const scene = sampleScene();
     assert.strictEqual(dsl.validateScene(scene).ok, true);
     const withAudio = util.clone(scene); withAudio.music = { track: 'x' };
-    assert.ok(dsl.validateScene(withAudio).errors.some((e) => e.code === 'forbidden_audio_field' || e.code === 'forbidden_audio_field'));
+    assert.ok(dsl.validateScene(withAudio).errors.some((e) => e.code === 'audio_shape_invalid'));
+    assert.strictEqual(dsl.validateScene(Object.assign({}, scene, { audio: { music: [{ name: 'tension', at: 0, dur: 2 }], sfx: [{ name: 'glassKnockThree', at: 1 }], ambience: ['room'] } })).ok, true);
+    assert.ok(dsl.validateScene(Object.assign({}, scene, { audio: { sfx: [{ name: 'voiceLine' }] } })).errors.some((e) => e.code === 'voice_not_allowed'));
     const withVoice = util.clone(scene); withVoice.beats[0].params.voice = 'hello';
     assert.ok(dsl.validateScene(withVoice).errors.length > 0);
     const withCode = util.clone(scene); withCode.code = 'console.log(1)';
@@ -496,7 +500,10 @@ async function main() {
     const pv = await core.preview('auto-test', { seconds: 1, workers: 1, accept: true });
     assert.strictEqual(pv.ok, true, JSON.stringify(pv.errors || pv));
     assert.strictEqual(pv.verification.ok, true);
-    assert.strictEqual(pv.verification.info.audioStreams, 0);
+    assert.strictEqual(pv.verification.info.audioStreams, 1);
+    assert.strictEqual(pv.verification.info.audioCodec, 'aac');
+    assert.ok(pv.verification.info.loudness && Math.abs(pv.verification.info.loudness.integratedLufs + 14) <= 1.7, 'preview loudness near -14 LUFS: ' + JSON.stringify(pv.verification.info.loudness));
+    assert.ok(pv.verification.info.loudness.truePeakDbfs <= -0.9);
     assert.strictEqual(pv.verification.info.codec, 'h264');
     assert.strictEqual(pv.verification.info.width, 1920);
     assert.strictEqual(pv.verification.info.height, 1080);
@@ -741,6 +748,123 @@ async function main() {
     assert.strictEqual(report.ok, true, JSON.stringify(report.errors));
     assert.strictEqual(report.checks.ffprobe.not_checked, true);
     assert.strictEqual(report.checks.evaluation_mode, 'metadata_only');
+  });
+
+
+  await test('props: held items follow the hand, directional assets aim by facing, shelf items rest on shelves, floating props are rejected', () => {
+    const composer = require(path.join(root, 'src/video/composer'));
+    const attach = require(path.join(root, 'src/video/attachments'));
+    const actorLib = require(path.join(root, 'src/video/rig/actor'));
+    const propsReg = require(path.join(root, 'src/video/registry/props'));
+    const makeScene = (facing) => ({
+      locale: 'en', theme: 'midnight-glass', scenes: [{
+        id: 's01', duration: 3, setting: 'stage', fillMotion: false,
+        cast: [{ id: 'alex', name: 'Alex', x: 500, y: 1236, height: 560, visible: true, facing }],
+        props: [
+          { id: 'torch', kind: 'flashlight', x: 500, y: 900, scale: 0.6, heldBy: 'alex', heldFrom: 0, holdHand: 'handF' },
+          { id: 'shelf', kind: 'shelf', x: 180, y: 1015, scale: 0.85, z: 2, support: 'ground' },
+          { id: 'snack', kind: 'can', x: 200, y: 900, scale: 0.38, z: 4, on: 'shelf', row: 1, col: 2 }
+        ],
+        beats: [{ actor: 'alex', action: 'walkTo', at: 0.2, dur: 1.2, params: { x: facing > 0 ? 620 : 380 }, description: 'Alex walks while holding the torch.' }]
+      }]
+    });
+    const compiledRight = compile.compileScene(composer.compileDirector(makeScene(1), {}).scenes[0], { fps: 30, width: 1080, height: 1920, theme: 'midnight-glass' });
+    const alex = compiledRight.actors[0];
+    const torch = compiledRight.props.find((p) => p.id === 'torch');
+    const torchDef = propsReg.get('flashlight');
+    const t0 = 0.35, t1 = 1.1;
+    const s0 = actorLib.evaluateActor(alex, t0), s1 = actorLib.evaluateActor(alex, t1);
+    const p0 = attach.heldPropTransform(torch, s0, torchDef, t0), p1 = attach.heldPropTransform(torch, s1, torchDef, t1);
+    assert.ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 20, 'held prop must move with the hand');
+    const grip = torch.grip || torchDef.grip;
+    const dims = attach.propDims(torch, torchDef);
+    const handAt = (tr, h) => {
+      const ang = tr.rotate * Math.PI / 180;
+      const lx = (grip[0] - 0.5) * dims.w, ly = (grip[1] - 0.5) * dims.h;
+      return { x: tr.x + lx * Math.cos(ang) - ly * Math.sin(ang), y: tr.y + lx * Math.sin(ang) + ly * Math.cos(ang) };
+    };
+    const gripPt = handAt(p1, s1);
+    assert.ok(Math.hypot(gripPt.x - s1.solved.joints.handF.x, gripPt.y - s1.solved.joints.handF.y) < 0.5, 'grip point stays in the hand');
+    const fwdOf = (tr) => { const a = tr.rotate * Math.PI / 180; return { x: Math.cos(a), y: Math.sin(a) }; };
+    assert.ok(fwdOf(p1).x > 0.5, 'right-facing torch aims right');
+    const compiledLeft = compile.compileScene(composer.compileDirector(makeScene(-1), {}).scenes[0], { fps: 30, width: 1080, height: 1920, theme: 'midnight-glass' });
+    const alexL = compiledLeft.actors[0];
+    const torchL = compiledLeft.props.find((p) => p.id === 'torch');
+    const sL = actorLib.evaluateActor(alexL, 0.4);
+    const pL = attach.heldPropTransform(torchL, sL, torchDef, 0.4);
+    assert.ok(fwdOf(pL).x < -0.2, 'left-facing torch aims left, not backwards');
+    // Shelf support: bottom of the item rests on the shelf board line.
+    const snack = compiledRight.props.find((p) => p.id === 'snack');
+    const shelf = compiledRight.props.find((p) => p.id === 'shelf');
+    assert.strictEqual(snack.resolvedSupport && snack.resolvedSupport.type, 'shelf');
+    const shelfDef = propsReg.get('shelf');
+    const shelfDims = attach.propDims(shelf, shelfDef);
+    const boardY = shelf.y - shelfDims.h / 2 + shelfDef.surfaces.rows[1] * shelfDims.h;
+    const snackDims = attach.propDims(snack, propsReg.get('can'));
+    assert.ok(Math.abs((snack.y + snackDims.h / 2) - boardY) < 0.5, 'shelf item sits on the board');
+    // Car proportions are natural and sized relative to the character.
+    const car = propsReg.get('car');
+    assert.ok(car.w / car.h > 1.8 && car.w / car.h < 2.4, 'car aspect ratio');
+    assert.ok(car.h >= 240, 'car is large enough relative to the stickman');
+    // Unsupported floating prop is rejected by validation.
+    const floating = {
+      id: 's02', duration: 3, setting: 'stage', textless: true,
+      actors: [{ id: 'alex', castId: 'alex', name: 'Alex', start: { x: 500, y: 760, facing: 1, pose: 'stand', expression: 'calm', height: 360, scale: 1, z: 5, visible: true }, accessories: {}, actions: [{ at: 0.2, dur: 1, action: 'walkTo', params: { x: 560 } }] }],
+      props: [{ id: 'can', kind: 'can', x: 500, y: 500, scale: 1, z: 4 }],
+      beats: [{ id: 'b1', kind: 'action', at: 0.2, dur: 1, action: 'walkTo', actor: 'alex', params: { x: 560 }, description: 'Alex walks.' }],
+      duration: 3, setting: 'stage'
+    };
+    const fc = compile.compileScene(floating, { fps: 30, width: 1920, height: 1080, theme: 'midnight-glass' });
+    const fv = validate.validateCompiledScene(fc, { theme: 'midnight-glass', locales: ['en'] });
+    assert.ok(fv.errors.some((e) => e.code === 'unsupported_prop' || e.code === 'floating_prop'), 'floating prop must be rejected');
+  });
+
+  await test('audio: clean master (no clipping, linear loudness, true peak <= -1 dBTP)', async () => {
+    const synth = require(path.join(root, 'src/video/audio/synth'));
+    const mix = require(path.join(root, 'src/video/audio/mix'));
+    const plan = {
+      durationSec: 6,
+      cues: [
+        { layer: 'music', name: 'tension', at: 0, dur: 6, gain: 0.5, params: { intensity: 1 } },
+        { layer: 'ambience', name: 'supermarket', at: 0, dur: 6, gain: 0.6 },
+        { layer: 'sfx', name: 'glassKnockThree', at: 1.2, gain: 0.8 },
+        { layer: 'sfx', name: 'doorSlam', at: 3.1, gain: 0.8 },
+        { layer: 'sfx', name: 'impact', at: 4.6, gain: 0.75 }
+      ]
+    };
+    const raw = synth.mixPlan(plan);
+    assert.ok(raw.peak <= 0.55, 'raw master peak kept below 0.55: ' + raw.peak);
+    assert.ok(raw.rms > 0.06, 'raw master loudness is not crushed: ' + raw.rms);
+    const built = await mix.buildAudioTrack(plan, { workDir: path.join(tmpProjects, 'audio-test-work'), rawPath: path.join(tmpProjects, 'audio-raw.wav'), wavPath: path.join(tmpProjects, 'audio-final.wav') });
+    assert.ok(built.integratedLufs !== null && Math.abs(built.integratedLufs + 14) <= 1.2, 'integrated near -14 LUFS: ' + built.integratedLufs);
+    assert.ok(built.truePeakDbfs !== null && built.truePeakDbfs <= -0.95, 'true peak <= -1 dBTP: ' + built.truePeakDbfs);
+    const pcm = spawnSync('ffmpeg', ['-v', 'error', '-i', built.wavPath, '-f', 's16le', '-acodec', 'pcm_s16le', '-ac', '2', '-ar', '48000', '-'], { maxBuffer: 1024 * 1024 * 60 });
+    assert.strictEqual(pcm.status, 0);
+    const buf = pcm.stdout;
+    let clipped = 0;
+    for (let i = 0; i + 1 < buf.length; i += 2) if (Math.abs(buf.readInt16LE(i)) >= 32767) clipped++;
+    assert.strictEqual(clipped, 0, 'no clipped samples in rendered audio');
+  });
+
+  await test('scripts: four localized scenario scripts validate (EN/FA) and keep readable pacing', () => {
+    const composer = require(path.join(root, 'src/video/composer'));
+    const files = ['zombie-supermarket-en', 'zombie-supermarket-fa', 'last-human-en', 'last-human-fa'];
+    for (const f of files) {
+      const script = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/directors', f + '.json'), 'utf8'));
+      const result = composer.compileDirector(script, { theme: 'midnight-glass', format: '9:16' });
+      assert.ok(result.scenes && result.scenes.length >= 6, f + ' scenes');
+      const total = result.scenes.reduce((n, s) => n + s.duration, 0);
+      assert.ok(total > 40 && total < 170, f + ' fits Shorts length: ' + total);
+      for (const sc of script.scenes) {
+        for (const cue of sc.text || []) {
+          const d = cue.end - cue.start;
+          assert.ok(d >= 1.15, f + ' cue hold too short: ' + cue.text);
+          const words = i18n.wordCount(cue.text);
+          const maxWps = (i18n.getLocale(script.locale).wordsPerMinute / 60) * 1.55;
+          assert.ok(words / d <= maxWps + 0.05, f + ' cue too fast: ' + cue.text);
+        }
+      }
+    }
   });
 
   const failed = results.filter((r) => !r.ok);

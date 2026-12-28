@@ -24,7 +24,7 @@ Context guide (.md) ─┤→ context/parse → context/normalize → wizard/que
          ↓
      full render (scene segments, worker pool, content-hash cache) → ffmpeg concat
          ↓
-     verify.js (ffprobe packet counts, codec, yuv420p, 30 fps, zero audio) → atomic replace
+     verify.js (ffprobe packet counts, codec, yuv420p, 30 fps, AAC/loudness/true-peak when audio is on, zero audio when disabled) → atomic replace
 ```
 
 ## Module map

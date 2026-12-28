@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "evaluation_mode": "metadata_and_frames",
+  "projectId": "example-zombie-supermarket",
+  "projectTitle": "I Survived 3 Days in a Zombie Supermarket... Then THIS Happened",
+  "mode": "preview",
+  "locale": "en",
+  "theme": "midnight-glass",
+  "generatedAt": "2026-12-28T00:30:30.262Z",
+  "output": {
+    "path": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/output/preview.mp4",
+    "durationSec": 20,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "packetCount": 600,
+    "verification": {
+      "ok": true,
+      "errors": [],
+      "info": {
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "start_time": "0.000000",
+          "duration": "20.000000",
+          "size": "14010074"
+        },
+        "video": {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "9000/301",
+          "start_time": "0.000000",
+          "duration": "20.000000",
+          "bit_rate": "5402899",
+          "nb_read_packets": "600"
+        },
+        "audioStreams": 1,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "audioDuration": 20,
+        "loudness": {
+          "integratedLufs": -14.1,
+          "truePeakDbfs": -1.7,
+          "lra": 2.2
+        },
+        "packetCount": 600,
+        "fps": 30,
+        "duration": 20,
+        "startTime": 0,
+        "width": 1080,
+        "height": 1920,
+        "codec": "h264",
+        "pixFmt": "yuv420p"
+      }
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 7,
+      "durationSec": 64.5,
+      "targetSec": 65,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-28T00:30:08.774Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 7
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 7
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 7
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 7
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 7
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 7
+      },
+      "text": {
+        "ok": true,
+        "scenes": 7
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 7
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 7
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 7
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 7
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 7
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 7
+      },
+      "story": {
+        "ok": true,
+        "scenes": 7
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 7
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 7
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 7
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 7
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 7
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 7
+      },
+      "duration": {
+        "ok": true,
+        "actual": 64.5,
+        "target": 65
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.6,
+        "sceneId": "s01",
+        "localT": 0.6,
+        "meanLuma": 55.44,
+        "contrastStd": 44.39,
+        "centerStd": 60.09,
+        "activityRatio": 0.41,
+        "bottomSafeRatio": 0.027,
+        "edgeRatio": 0.363,
+        "issues": [],
+        "fingerprint": "0010010000011100001111001011111100110011000000000001100000000000",
+        "frameHash": "91c98f3d241c3cbf33001800",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 2.4,
+        "sceneId": "s01",
+        "localT": 2.4,
+        "meanLuma": 69.88,
+        "contrastStd": 53.59,
+        "centerStd": 44.3,
+        "activityRatio": 0.614,
+        "bottomSafeRatio": 0.225,
+        "edgeRatio": 0.478,
+        "issues": [],
+        "fingerprint": "0100010011111100111100001111000011110010111000000000000000000000",
+        "frameHash": "e16cfde844fcf0f0f2e00000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 5.2,
+        "sceneId": "s01",
+        "localT": 5.2,
+        "meanLuma": 73.55,
+        "contrastStd": 54.03,
+        "centerStd": 69.25,
+        "activityRatio": 0.526,
+        "bottomSafeRatio": 0.743,
+        "edgeRatio": 0.471,
+        "issues": [],
+        "fingerprint": "0000000011000000111010001111100011000000111000111110000011001011",
+        "frameHash": "38d616f900c0e8f8c0e3e0cb",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 8.4,
+        "sceneId": "s02a",
+        "localT": 1.4,
+        "meanLuma": 66.26,
+        "contrastStd": 53.5,
+        "centerStd": 54.17,
+        "activityRatio": 0.813,
+        "bottomSafeRatio": 0.959,
+        "edgeRatio": 0.572,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0001001000011000011111100011111001111110001100000000000000000000",
+        "frameHash": "d5b0c22212187e3e7e300000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-04-s02a.png"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "localT": 4.6,
+        "meanLuma": 64.2,
+        "contrastStd": 48.67,
+        "centerStd": 57.45,
+        "activityRatio": 0.906,
+        "bottomSafeRatio": 0.969,
+        "edgeRatio": 0.813,
+        "issues": [
+          "bottom_safe_area_crowding",
+          "edge_crowding"
+        ],
+        "fingerprint": "0000000000000000001111100001111011011110111011100000000000000000",
+        "frameHash": "d0353bee00003e1edeee0000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-05-s02a.png"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02b",
+        "localT": 0.8,
+        "meanLuma": 61.86,
+        "contrastStd": 49.02,
+        "centerStd": 59.88,
+        "activityRatio": 0.835,
+        "bottomSafeRatio": 0.967,
+        "edgeRatio": 0.636,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0000000000000000001111100011111000101111001001000000000000000000",
+        "frameHash": "4e96717f00003e3e2f240000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-06-s02b.png"
+      },
+      {
+        "t": 18,
+        "sceneId": "s02b",
+        "localT": 4,
+        "meanLuma": 89.8,
+        "contrastStd": 67.65,
+        "centerStd": 74.57,
+        "activityRatio": 0.59,
+        "bottomSafeRatio": 0.772,
+        "edgeRatio": 0.373,
+        "issues": [],
+        "fingerprint": "0000000000000000011111110111111101110111011001110010000101110011",
+        "frameHash": "54676d2b00007f7f77672173",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-07-s02b.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 8.4,
+        "sceneId": "s02a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "issue": "edge_crowding"
+      },
+      {
+        "t": 14.8,
+        "sceneId": "s02b",
+        "issue": "bottom_safe_area_crowding"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 68.71,
+      "meanContrast": 52.98,
+      "meanActivity": 0.67,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "actor_start_off_stage",
+            "actorId": "zombie"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 1,
+          "text": 4,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 5,
+          "text": 2,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 4,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 4,
+          "text": 4,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 3,
+          "text": 3,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 2,
+          "text": 2,
+          "presentation": 1
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [
+      {
+        "code": "actor_start_off_stage",
+        "actorId": "zombie"
+      }
+    ],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "contextCoverage": null,
+  "directionChoices": [],
+  "honest_limits": [
+    "Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.",
+    "The implementation agent could not view images directly; human review of the contact sheet, keyframes, and encoded video is required for visual acceptance.",
+    "ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality."
+  ],
+  "artifacts": {
+    "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-contact-sheet.png",
+    "keyframes": [
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-01-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-02-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-03-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-04-s02a.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-05-s02a.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-06-s02b.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-07-s02b.png"
+    ],
+    "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-review.json",
+    "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-review.html",
+    "metrics": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-metrics.json"
+  },
+  "jsonPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-review.json"
+}

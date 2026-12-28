@@ -6,13 +6,48 @@ const textLib = require('../text');
 const primitives = require('./primitives');
 const emblem = require('./emblem');
 const effects = require('./effects');
+const format = require('../format');
 
-function resolveRect(item, theme, type, sceneDuration) {
+function resolveRect(item, themeInput, type, sceneDuration, dims) {
+  const baseL = themeInput.layout || {};
+  const dimsUse = dims || { width: baseL.width || 1920, height: baseL.height || 1080 };
+  const theme = format.themeFor(themeInput, dimsUse);
   const L = theme.layout || {};
-  const W = L.width || 1920;
-  const H = L.height || 1080;
+  const W = dimsUse.width || L.width || 1920;
+  const H = dimsUse.height || L.height || 1080;
   if (item.x !== undefined || item.y !== undefined) {
-    return { x: item.x || 0, y: item.y || 0, w: item.w || 620, h: item.h || 300 };
+    return { x: item.x || 0, y: item.y || 0, w: item.w || Math.round(Math.min(620, W * 0.8)), h: item.h || Math.round(Math.min(300, H * 0.24)) };
+  }
+  if (H > W * 1.05) {
+    const sx = L.safeX || Math.round(W * 0.07);
+    const sy = L.safeTop || 160;
+    const cw = W - 2 * sx;
+    const capTop = L.captionTop || (H - 450);
+    const hMax = Math.max(260, capTop - sy - 80);
+    switch (type) {
+      case 'chapterCard': return { x: sx, y: Math.round(H * 0.19), w: cw, h: Math.round(Math.min(520, H * 0.27)) };
+      case 'quote': return { x: sx, y: sy + 90, w: cw, h: Math.round(Math.min(520, H * 0.27)) };
+      case 'timeline': return { x: sx, y: sy + 110, w: cw, h: Math.round(Math.min(520, H * 0.28)) };
+      case 'puzzle': case 'split': case 'stairs': case 'domino': case 'bridge': case 'orbit': case 'iceberg': return { x: sx, y: sy + 120, w: cw, h: Math.round(Math.min(680, H * 0.34)) };
+      case 'takeawayStrip': return { x: sx, y: capTop - 150, w: cw, h: 128 };
+      case 'callout': return { x: sx, y: Math.round(H * 0.64), w: cw, h: 150 };
+      case 'popText': {
+        const size = Number(item.size) || 96;
+        const txt = String(item.text || item.title || '').replace(/\s+/g, ' ').trim();
+        const est = textLib.estimateTextWidth(txt || ' ', size, 'en');
+        const maxW = cw;
+        const lines = Math.max(1, Math.min(4, Math.ceil(est / maxW)));
+        const w = Math.max(260, Math.min(maxW, Math.ceil(est / lines) + Math.round(size * 1.1)));
+        const h = Math.max(120, Math.round(lines * size * 1.12 + size * 0.9));
+        return { x: Math.round((W - w) / 2), y: sy + 60, w, h };
+      }
+      case 'progress': return { x: sx, y: 86, w: cw, h: 12 };
+      default: {
+        const side = ['brain', 'hippocampus', 'library', 'mirror', 'photoStrip', 'image', 'icon', 'diagram', 'memoryBar', 'counter', 'bar', 'connector'].includes(type);
+        const h = side ? Math.round(Math.min(600, hMax * 0.58)) : Math.round(Math.min(420, H * 0.24));
+        return { x: sx, y: sy + (side ? 120 : 150), w: cw, h };
+      }
+    }
   }
   switch (type) {
     case 'card': return { x: 1090, y: 168, w: 700, h: 356 };
@@ -800,10 +835,17 @@ function drawPopText(ctx, item, rect, theme, locale, env, t) {
   if (!text) return;
   const rtl = i18n.isRtl(locale);
   const size = item.size || 96;
-  const fitted = textLib.fitText(ctx, text, {
+  let fitted = textLib.fitText(ctx, text, {
     theme, locale, role: 'display', fontSize: size, maxWidth: rect.w, maxLines: item.maxLines || 2,
     minSize: Math.round(size * 0.5), lineHeight: item.lineHeight || 1.08
   });
+  if (rect.h > 30 && fitted.height > rect.h) {
+    const reduced = Math.max(20, Math.floor(size * (rect.h / fitted.height) * 0.96));
+    fitted = textLib.fitText(ctx, text, {
+      theme, locale, role: 'display', fontSize: reduced, maxWidth: rect.w, maxLines: item.maxLines || 2,
+      minSize: Math.min(reduced, Math.round(size * 0.4)), lineHeight: item.lineHeight || 1.08
+    });
+  }
   const lines = fitted.bidiLines || fitted.lines.map((line) => textLib.layoutBidiLine(ctx, line, { font: fitted.font, locale }));
   const align = item.align || 'center';
   const totalH = fitted.height;
@@ -815,7 +857,10 @@ function drawPopText(ctx, item, rect, theme, locale, env, t) {
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
   ctx.translate(-cx, -cy);
-  const ink = item.color ? (theme.resolveAccent ? theme.resolveAccent(theme, item.color) : theme.palette[item.color] || item.color) : util.bestInk(theme.palette.bg, theme.palette.ink, 7);
+  let ink = item.color ? (theme.resolveAccent ? theme.resolveAccent(theme, item.color) : theme.palette[item.color] || item.color) : util.bestInk(theme.palette.bg, theme.palette.ink, 7);
+  if (theme.palette && theme.palette.bg && /^#[0-9a-fA-F]{6}$/.test(String(ink)) && util.contrastRatio(ink, theme.palette.bg) < 3.0) {
+    ink = util.contrastRatio(theme.palette.ink, theme.palette.bg) >= 4.0 ? theme.palette.ink : '#ffffff';
+  }
   const accent = item.accent || theme.palette.accent2;
   const stroke = item.stroke || theme.palette.bg || '#000000';
   const strokeW = item.strokeWidth || Math.max(10, Math.round(fitted.fontSize * 0.14));
@@ -869,13 +914,15 @@ function drawProgress(ctx, item, rect, theme, locale, env, t, timing, sceneDurat
   ctx.fill();
 }
 
-function drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, callbacks) {
+function drawItem(ctx, item, themeInput, locale, t, sceneDuration, cache, dims, callbacks) {
+  const dimsUse = dims || { width: 1920, height: 1080 };
+  let theme = format.themeFor(themeInput, dimsUse);
   if (item && item.font) theme = textLib.themeWithFont(theme, item.font);
   const type = item.type || 'card';
   const timing = itemTiming(item, sceneDuration);
   const env = itemEnvelope(t, timing);
   if (!env.active || env.alpha <= 0.001) return null;
-  const rect = resolveRect(item, theme, type, sceneDuration);
+  const rect = resolveRect(item, theme, type, sceneDuration, dimsUse);
   const scaled = { x: rect.x, y: rect.y + (1 - env.reveal) * 24, w: rect.w, h: rect.h };
   ctx.save();
   ctx.globalAlpha *= env.alpha;
@@ -927,10 +974,11 @@ function drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, callb
 }
 
 function drawPresentation(ctx, scene, theme, locale, t, sceneDuration, cache, dims) {
+  const dimsUse = dims || { width: 1920, height: 1080 };
   const items = (scene.presentation || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
   const drawn = [];
   for (const item of items) {
-    const r = drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dims, {});
+    const r = drawItem(ctx, item, theme, locale, t, sceneDuration, cache, dimsUse, {});
     if (r) drawn.push(r);
   }
   return drawn;

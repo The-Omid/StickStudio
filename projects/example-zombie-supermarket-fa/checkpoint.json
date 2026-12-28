@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-27T22:37:02.768Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-27T22:37:03.223Z",
+      "scenes": 7,
+      "durationSec": 64.5,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 0
+    },
+    "preview": {
+      "completedAt": "2026-12-28T00:30:54.147Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket-fa/output/preview.mp4",
+      "locale": "fa",
+      "frames": 600,
+      "verified": true,
+      "accepted": true
+    },
+    "render": {
+      "completedAt": "2026-12-28T00:46:21.808Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket-fa/output/film.mp4",
+      "frames": 1935,
+      "verified": true,
+      "renderMs": 387134,
+      "workers": 4,
+      "locale": "fa"
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-28T00:46:21.808Z"
+}

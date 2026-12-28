@@ -43,7 +43,7 @@ function run(bin, args, options) {
 }
 
 async function probe(file) {
-  const args = ['-v', 'error', '-count_packets', '-show_entries', 'format=duration,start_time,size,format_name:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_read_packets,duration,start_time', '-of', 'json', file];
+  const args = ['-v', 'error', '-count_packets', '-show_entries', 'format=duration,start_time,size,format_name:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_read_packets,duration,start_time,sample_rate,channels,bit_rate', '-of', 'json', file];
   const res = await run(binary('ffprobe', 'FFPROBE'), args);
   let data;
   try { data = JSON.parse(res.stdout); } catch (error) { throw new Error('ffprobe_invalid_json: ' + res.stdout.slice(0, 200)); }

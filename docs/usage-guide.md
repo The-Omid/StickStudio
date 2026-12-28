@@ -1,6 +1,6 @@
 # Usage Guide — From Simplest to Most Advanced
 
-Everything StickStudio produces is a **silent 1920×1080, 30 fps film**. Nothing appears on screen unless requested: no invented pop-ups, captions, facts or quotes.
+Everything StickStudio produces is a **16:9 or vertical 9:16, 30 fps film with sound on by default (synthesized effects, ambience and instrumental music — no human voice)**. Nothing appears on screen unless requested: no invented pop-ups, captions, facts or quotes.
 
 ## 0. Install & verify
 
@@ -191,7 +191,7 @@ npm run verify:done                       # tests + docs + sample preview ffprob
 npm run posters                           # regenerate README posters from samples
 ```
 
-Every preview/film gets keyframes, contact sheet, metrics, validation JSON and HTML review under `projects/<id>/review/`. Full film output is ffprobe-verified silent H.264 1920×1080 30 fps `yuv420p` with 0 audio streams.
+Every preview/film gets keyframes, contact sheet, metrics, validation JSON and HTML review under `projects/<id>/review/`. Full film output is ffprobe-verified H.264 at the project resolution (portrait or landscape), 30 fps `yuv420p`, with AAC 48 kHz stereo audio when sound is on (≈ -14 LUFS, true peak ≤ -1 dBTP); `--no-audio` produces 0 audio streams.
 
 ## Troubleshooting
 

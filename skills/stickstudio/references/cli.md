@@ -10,7 +10,7 @@ Run `npm run studio -- <command> ...` (or `node scripts/studio.js ...`). `--json
 - `create --director <file>` / `compose <script.json>` — agent-composed DirectorScript. `compose` plans automatically; `--preview --seconds 20 --preset ultrafast` renders a preview in the same command.
 - `plan <id>` — regenerate story/scenes/validation/storyboard from the saved brief/script/narration.
 - `preview <id>` — render first N seconds (`--seconds 20`, `--workers 1`, `--preset ultrafast|veryfast|fast|medium`, `--lang`, `--accept`).
-- `render <id>` — render the full film; requires accepted preview or `--auto`. Options: `--workers N`, `--preset`, `--output <file>`. Output is verified with ffprobe (zero audio).
+- `render <id>` — render the full film; requires accepted preview or `--auto`. Options: `--workers N`, `--preset`, `--output <file>`, `--format 9:16|16:9`, `--no-audio`. Output is verified with ffprobe (H.264; AAC 48 kHz stereo with ≈ -14 LUFS and true peak ≤ -1 dBTP when sound is on; `--no-audio` gives zero audio streams).
 - `render-scene <id> <sceneId>` — one scene clip.
 - `revise-scene <id> <sceneId>` — regenerate a scene (alternate direction, guide rebuild, or `--scene` JSON via API).
 - `scene-edit <id> <sceneId>` — human edits without the UI:

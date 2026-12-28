@@ -20,7 +20,9 @@ function startState(actor) {
     accessories: Object.assign({ scarf: false, hair: true, bag: false }, actor.accessories || s.accessories || {}),
     z: s.z === undefined ? (actor.z === undefined ? 5 : actor.z) : s.z,
     castId: actor.castId || actor.id,
-    color: actor.color || null
+    color: actor.color || null,
+    variant: actor.variant || s.variant || null,
+    stage: actor.stage || null
   };
 }
 
@@ -52,7 +54,7 @@ function actionPose(active, state, basePose, time) {
     case 'enter': {
       const from = params.from || (facing === 1 ? 'left' : 'right');
       const targetX = params.x === undefined ? state.x : params.x;
-      const startX = from === 'left' ? -220 : 2140;
+      const startX = movement.offscreenX('enter', from, { width: state.stage && state.stage.width, actorHeight: H });
       const dir = targetX >= startX ? 1 : -1;
       const x = util.lerp(startX, targetX, u);
       const y = params.y === undefined ? state.y : util.lerp(state.y, params.y, u);
@@ -68,7 +70,7 @@ function actionPose(active, state, basePose, time) {
     }
     case 'exit': {
       const to = params.to || (facing === 1 ? 'right' : 'left');
-      const targetX = to === 'left' ? -240 : 2160;
+      const targetX = movement.offscreenX('exit', to, { width: state.stage && state.stage.width, actorHeight: H });
       const startX = state.x;
       out.x = util.lerp(startX, targetX, u);
       out.y = state.y;
@@ -111,8 +113,10 @@ function actionPose(active, state, basePose, time) {
     case 'jump': {
       const fromX = params.fromX !== undefined ? params.fromX : state.x;
       const toX = params.x === undefined ? fromX : params.x;
+      const fromY = state.y;
+      const toY = params.toY === undefined ? fromY : params.toY;
       out.x = util.lerp(fromX, toX, u);
-      out.y = state.y - Math.sin(Math.PI * u) * (params.height || H * 0.26);
+      out.y = util.lerp(fromY, toY, u) - Math.sin(Math.PI * u) * (params.height || H * 0.26);
       out.pose = poseLib.blendPose(basePose, poseLib.getPose(u < 0.5 ? 'jump' : 'land'), Math.sin(Math.PI * Math.min(1, u * 1.4)));
       return out;
     }
@@ -192,6 +196,45 @@ function actionPose(active, state, basePose, time) {
       blendInto(targetPose, env);
       out.expression = 'focused';
       out.handTarget = { x: tgt.x, y: tgt.y };
+      return out;
+    }
+    case 'bang': {
+      // Repeated one/two-handed pounding on glass/door target
+      const tgt = target || { x: state.x + facing * H * 0.3, y: state.y - H * 0.5 };
+      const times = params.times || 3;
+      const swing = Math.abs(Math.sin(u * Math.PI * times));
+      const altPose = poseLib.poseReachToward(state, basePose, tgt, { both: true });
+      const pulled = poseLib.clonePose(altPose);
+      pulled.armF = { x: altPose.armF.x * 0.62, y: altPose.armF.y * 0.62 };
+      pulled.armB = { x: altPose.armB.x * 0.7, y: altPose.armB.y * 0.7 };
+      pulled.lean = basePose.lean + 0.04;
+      out.pose = poseLib.blendPose(pulled, altPose, swing);
+      out.expression = 'determined';
+      out.handTarget = { x: tgt.x, y: tgt.y };
+      return out;
+    }
+    case 'swing': {
+      // Wind-up then a fast horizontal swing (bat, tool, arm)
+      const env = envPulse(u, 0.12, 0.88);
+      const k = util.clamp01((u - 0.34) / 0.34);
+      const windup = util.clamp01(u / 0.34);
+      const targetPose = poseLib.clonePose(basePose);
+      if (u < 0.34) {
+        targetPose.armF = { x: 0.05, y: 0.12 + 0.1 * windup };
+        targetPose.armB = { x: -0.12, y: -0.1 };
+        targetPose.lean = basePose.lean - 0.08 * windup;
+        targetPose.headTilt = basePose.headTilt - 0.08 * windup;
+      } else {
+        const sw = Math.sin(Math.PI * k);
+        targetPose.armF = { x: 0.18 + 0.16 * sw, y: 0.16 * sw - 0.02 };
+        targetPose.armB = { x: -0.16, y: 0.02 };
+        targetPose.lean = basePose.lean + 0.16 * sw;
+        targetPose.footF = { x: 0.1, y: 0 };
+        targetPose.footB = { x: -0.12, y: 0 };
+      }
+      out.pose = poseLib.blendPose(basePose, targetPose, env);
+      out.expression = 'determined';
+      if (u >= 0.34 && u <= 0.72) out.handTarget = { x: state.x + facing * H * 0.42, y: state.y - H * 0.58 };
       return out;
     }
     case 'push':
@@ -538,8 +581,14 @@ function actionPose(active, state, basePose, time) {
       const env = envPulse(u, 0.24, 0.84);
       const targetPose = poseLib.clonePose(basePose);
       if (a === 'listen') {
-        targetPose.headTilt = basePose.headTilt + 0.12;
+        // attentive head over + small acknowledging nod part-way through
+        const nod = Math.sin(u * Math.PI * 3) * 0.05 * (u > 0.4 ? 1 : 0.3);
+        targetPose.headTilt = basePose.headTilt + 0.12 + nod;
         targetPose.armF = { x: 0.14, y: -0.12 };
+        if (target) {
+          const delta = (target.x - (state.x + facing * H * 0.02)) * facing;
+          targetPose.headTilt = util.clamp(delta / (H * 1.1), -0.28, 0.28) + nod;
+        }
       } else {
         targetPose.lean = basePose.lean + 0.1;
         targetPose.armF = { x: 0.16, y: -0.06 };
@@ -635,6 +684,7 @@ function evaluateActor(actor, t, options) {
         break;
       case 'jump':
         st.x = params.x === undefined ? st.x : params.x;
+        if (params.toY !== undefined) st.y = params.toY;
         break;
       case 'fall':
         if (params.x !== undefined) st.x = params.x;
@@ -687,7 +737,7 @@ function evaluateActor(actor, t, options) {
     pose: finalPose, poseName: active ? active.action.action : basePoseName,
     expression, visible: st.visible, accessories: st.accessories, z: st.z,
     moving: Boolean(motion && motion.moving), motion, rotate, handTarget, color: st.color,
-    activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t
+    variant: st.variant, activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t
   };
   stateOut.solved = opts.noSolve ? null : skeleton.solveSkeleton(stateOut);
   return stateOut;

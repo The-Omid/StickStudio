@@ -11,9 +11,9 @@ const parse = StickStudio.video.context.parse;
 
 const VALUE_FLAGS = new Set(['context', 'lang', 'locale', 'duration', 'style', 'theme', 'audience', 'tone', 'title', 'id', 'set', 'seconds', 'workers', 'preset', 'crf', 'output', 'frames', 'mock', 'logline', 'prompt', 'owner',
   'mode', 'narration', 'source', 'director', 'script', 'query', 'limit', 'scene', 'item-id', 'name', 'url', 'file', 'alt', 'license', 'creator', 'fit', 'frame', 'shape', 'reveal', 'filter', 'duotone', 'tint', 'caption', 'label', 'top-text', 'bottom-text',
-  'x', 'y', 'w', 'h', 'at', 'dur', 'rotate', 'op', 'edit', 'nudge', 'delete', 'scene-json', 'source-url', 'timeout', 'project']);
+  'x', 'y', 'w', 'h', 'at', 'dur', 'rotate', 'op', 'edit', 'nudge', 'delete', 'scene-json', 'source-url', 'timeout', 'project', 'format', 'ratio', 'resolution']);
 const BOOL_FLAGS = new Set(['auto', 'json', 'yes', 'accept', 'preview', 'force', 'help', 'version', 'no-cache', 'render-preview', 'render', 'mock',
-  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns']);
+  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns', 'no-audio', 'audio', 'silent', 'vertical', 'horizontal', 'no-music', 'no-sfx', 'no-ambience']);
 
 function parseArgs(argv) {
   const flags = {};
@@ -60,7 +60,7 @@ function printBrief(brief) {
   const b = core.briefSummary(brief);
   console.log('Brief — ' + b.title);
   console.log('  Logline: ' + b.logline);
-  console.log('  Language: ' + b.language + ' · Duration: ' + b.duration + ' (' + b.durationSec + 's) · ' + b.fps + ' fps · ' + b.ratio + ' · silent');
+  console.log('  Language: ' + b.language + ' · Duration: ' + b.duration + ' (' + b.durationSec + 's) · ' + b.fps + ' fps · ' + b.ratio + ' · audio ' + (b.audio === false ? 'off' : 'on') + ' (voice over: off)');
   console.log('  Audience: ' + b.audience + ' · Tone: ' + b.tone + ' · Style: ' + b.style);
   if (b.assumptions && b.assumptions.length) {
     console.log('  Assumptions:');
@@ -79,7 +79,7 @@ function printQuestions(qs) {
 }
 
 function printHelp() {
-  console.log(`StickStudio — silent procedural stickman animation studio
+  console.log(`StickStudio — procedural stickman animation studio (offline, no human voice)
 
 Usage:
   npm run studio -- <command> [options]
@@ -90,6 +90,7 @@ Commands:
   create --narration <file>     Narration-first: captions follow the source verbatim; duration estimated.
   create --director <file>      Compose scenes from a DirectorScript JSON (agent tools).
   compose <script.json>         Create + plan from a DirectorScript JSON (auto by default).
+  icons [query]                 List/search bundled open-source icons (Font Awesome Free, CC BY 4.0) + attribution.
   asset search <query>          Search Openverse for optional internet images (offline-safe).
   asset add <id> --url|--file   Download/import an image and place it in a scene (--scene, --at, --x...).
   scene-edit <id> <sceneId>     Human edit: --edit kind:id:field=value | --nudge kind:id:dx:dy | --delete kind:id
@@ -99,7 +100,7 @@ Commands:
   plan <id>                     Generate story, scenes, validation, storyboard.
   preview <id>                  Render first ~20s at 1080p + review packet.
   accept-preview <id>           Mark the preview as accepted (auto projects accept automatically).
-  render <id>                   Render the full silent film, verify with ffprobe, build review packet.
+  render <id>                   Render the full film (H.264 video + AAC audio by default), verify with ffprobe, build review packet.
   render-scene <id> <sceneId>   Render one scene clip.
   revise-scene <id> <sceneId>   Regenerate one scene (alternate direction or guide rebuild).
   localize <id> --lang fa|en    Switch active locale for bilingual projects (optional --preview/--render).
@@ -116,6 +117,7 @@ Common flags:
   --mode animation|dialogue|explainer|presentation   --captions/--no-captions   --popups/--no-popups   --bubbles/--no-bubbles
   --context <file>   --narration <file>   --director <file>   --auto   --yes   --accept   --workers N   --seconds N   --preset fast|medium|veryfast
   --mock   --json   --id <projectId>   --title <title>   --audience <text>   --tone <text>   --allow-network
+  --format 9:16|16:9|1:1|4:5   --vertical   --horizontal   --no-audio   --silent   --no-music   --no-sfx   --no-ambience
 `);
 }
 
@@ -134,7 +136,7 @@ async function cmdDoctor(flags) {
       continue;
     }
     if (key === 'system') { console.log('  system:       ' + c.cpus + ' cpus · ' + c.memoryGB + ' GB RAM · ' + (c.diskFreeGB || '?') + ' GB free · load ' + c.loadAvg.join('/')); continue; }
-    if (key === 'stack') { console.log('  stack:        ' + c.renderer + ' · audio=false · voice_over=false'); continue; }
+    if (key === 'stack') { console.log('  stack:        ' + c.renderer + ' · audio=' + (c.audio === false ? 'false' : 'true') + ' · voice_over=false'); continue; }
     const text = c.version || c.ok;
     console.log('  ' + key.padEnd(12) + ' ' + (c.ok ? 'OK' : 'FAIL') + ' — ' + String(text).slice(0, 110));
   }
@@ -210,6 +212,28 @@ async function interactiveWizard(createResult, flags) {
   return state;
 }
 
+function audioOpts(flags) {
+  const out = {};
+  if (flags['no-audio'] || flags.silent) out.audio = false;
+  if (flags.noMusic || flags['no-music']) out.noMusic = true;
+  const sound = {};
+  if (flags['no-music'] || flags.noMusic) sound.music = false;
+  if (flags['no-sfx'] || flags.noSfx) sound.sfx = false;
+  if (flags['no-ambience'] || flags.noAmbience) sound.ambience = false;
+  if (Object.keys(sound).length) out.sound = sound;
+  return out;
+}
+function formatOpts(flags) {
+  const out = {};
+  const f = flags.vertical ? '9:16' : (flags.horizontal ? '16:9' : (flags.format || flags.ratio));
+  if (f && f !== true) out.format = String(f);
+  if (flags.resolution && flags.resolution !== true) {
+    const m = String(flags.resolution).match(/^(\d+)x(\d+)$/);
+    if (m) out.width = Number(m[1]), out.height = Number(m[2]);
+  }
+  return out;
+}
+
 function featureOpts(flags) {
   const f = {};
   if (flags.captions !== undefined) f.captions = true;
@@ -241,7 +265,7 @@ async function cmdCreate(pos, flags) {
     auto: Boolean(flags.auto), approve: Boolean(flags.approve || flags.yes), id: flags.id === true ? undefined : flags.id,
     locale: flags.lang || flags.locale, durationSec: flags.duration, stylePack: flags.style || flags.theme, audience: flags.audience, tone: flags.tone, title: flags.title,
     mock: flags.mock, preview: flags.preview, mode: flags.mode, allowNetwork: Boolean(flags['allow-network'])
-  }, featureOpts(flags));
+  }, formatOpts(flags), audioOpts(flags), featureOpts(flags));
   if (narr) { if (narr.path) opts.narrationPath = narr.path; else opts.narration = narr.text; }
   if (dirInput) { if (dirInput.path) opts.directorPath = dirInput.path; else opts.director = dirInput.text; }
   if (opts.durationSec === undefined && flags.duration) opts.durationSec = core.parseDurationOption(flags.duration);
@@ -273,7 +297,7 @@ async function cmdCompose(file, flags) {
     id: flags.id === true ? undefined : flags.id, title: flags.title, locale: flags.lang || flags.locale,
     stylePack: flags.style || flags.theme, auto: true, mock: flags.mock, preview: flags.preview,
     mode: flags.mode, allowNetwork: Boolean(flags['allow-network'])
-  }, featureOpts(flags));
+  }, formatOpts(flags), audioOpts(flags), featureOpts(flags));
   let result = await core.compose(scriptPath, opts);
   if (flags.json) { out(result, flags); return result.ok === false ? 1 : 0; }
   console.log('Project: ' + result.projectId + ' (' + result.projectDir + ')');
@@ -324,6 +348,19 @@ async function cmdSceneEdit(id, sceneId, flags) {
   else if (!res.ok) { console.log('Edit failed: ' + (res.message || res.code)); for (const e of (res.errors || []).slice(0, 12)) console.log('  ' + e.code + ': ' + (e.message || '')); }
   else console.log('Scene ' + sceneId + ' updated (' + res.applied.length + ' operation(s)). Validation: ' + (res.validation ? res.validation.ok : true));
   return res.ok ? 0 : 1;
+}
+
+function cmdIcons(args, flags) {
+  const icons = require('../src/video/icons');
+  const query = (args || []).join(' ').trim();
+  const names = query ? icons.searchIcons(query, flags.limit ? Number(flags.limit) : 20) : icons.listIcons();
+  const meta = icons.metadata();
+  if (flags.json) { out({ query: query || null, icons: names, library: meta.libraries[0] }, flags); return 0; }
+  console.log('Open-source icon library: ' + meta.libraries[0].name + ' ' + meta.libraries[0].version + ' · ' + meta.libraries[0].license);
+  console.log('Attribution: ' + meta.libraries[0].attribution);
+  console.log((query ? 'Matches for "' + query + '": ' : 'Icons (' + names.length + '): ') + names.join(', '));
+  console.log('Use in DirectorScript props: {"kind":"icon","icon":"fa:cart-shopping","colorRole":"accent","size":220} or per-scene prop.icon.');
+  return 0;
 }
 
 async function cmdAsset(args, flags) {
@@ -425,12 +462,13 @@ async function cmdPreview(id, flags) {
   const res = await core.preview(id, {
     locale: flags.lang || flags.locale, seconds: flags.seconds ? Number(flags.seconds) : 20,
     workers: flags.workers ? Number(flags.workers) : 1, accept: Boolean(flags.accept || flags.auto), auto: Boolean(flags.auto),
-    crf: flags.crf ? Number(flags.crf) : undefined, preset: flags.preset
+    crf: flags.crf ? Number(flags.crf) : undefined, preset: flags.preset,
+    format: flags.format || flags.ratio, audio: (flags['no-audio'] || flags.silent) ? false : undefined
   });
   if (flags.json) { out(res, flags); return res.ok ? 0 : 1; }
   if (!res.ok) { console.log('Preview failed at stage ' + res.stage + ': ' + (res.message || '')); for (const e of (res.errors || []).slice(0, 10)) console.log('  ' + (e.sceneId || '') + ' ' + e.code + ': ' + (e.message || '')); return 1; }
   console.log('Preview: ' + res.output);
-  console.log('  Duration: ' + res.durationSec + 's · frames: ' + res.frames + ' · verified: ' + res.verification.ok + ' · packets: ' + (res.verification.info ? res.verification.info.packetCount : '?') + ' · audio streams: ' + (res.verification.info ? res.verification.info.audioStreams : '?'));
+  console.log('  Duration: ' + res.durationSec + 's · frames: ' + res.frames + ' · verified: ' + res.verification.ok + ' · packets: ' + (res.verification.info ? res.verification.info.packetCount : '?') + ' · audio streams: ' + (res.verification.info ? res.verification.info.audioStreams : '?') + (res.verification.info && res.verification.info.loudness ? ' · ' + res.verification.info.loudness.integratedLufs + ' LUFS / ' + res.verification.info.loudness.truePeakDbfs + ' dBTP' : ''));
   console.log('  Review: ' + res.review.html);
   console.log('  Contact sheet: ' + res.review.contactSheet);
   console.log('  Frame metrics: ' + JSON.stringify(res.review.frames));
@@ -445,14 +483,18 @@ async function cmdRender(id, flags) {
     auto: Boolean(flags.auto || flags.yes), accept: Boolean(flags.accept), crf: flags.crf ? Number(flags.crf) : undefined,
     preset: flags.preset, outputName: flags.output && !String(flags.output).includes('/') ? String(flags.output) : undefined,
     outputPath: flags.output && String(flags.output).includes('/') ? path.resolve(process.cwd(), String(flags.output)) : undefined,
-    previewWorkers: flags.previewWorkers ? Number(flags.previewWorkers) : 1, previewSeconds: flags.seconds ? Number(flags.seconds) : 20
+    previewWorkers: flags.previewWorkers ? Number(flags.previewWorkers) : 1, previewSeconds: flags.seconds ? Number(flags.seconds) : 20,
+    format: flags.format || flags.ratio, audio: (flags['no-audio'] || flags.silent) ? false : undefined,
+    sound: audioOpts(flags).sound, outputName: flags.output && !String(flags.output).includes('/') ? String(flags.output) : undefined,
+    outputPath: flags.output && String(flags.output).includes('/') ? path.resolve(process.cwd(), String(flags.output)) : undefined
   });
   if (flags.json) { out(res, flags); return res.ok ? 0 : 1; }
   if (!res.ok) { console.log('Render blocked at stage ' + res.stage + ': ' + (res.message || res.code || '')); for (const e of (res.errors || []).slice(0, 12)) console.log('  ' + (e.sceneId || '') + ' ' + e.code + ': ' + (e.message || '')); return 1; }
   console.log('Film: ' + res.output);
   console.log('  Duration: ' + res.durationSec + 's (' + (res.durationSec / 60).toFixed(2) + ' min) · frames: ' + res.frames + ' · ' + (res.bytes / 1048576).toFixed(1) + ' MB');
   console.log('  Render: ' + (res.renderMs / 1000).toFixed(1) + 's with ' + res.workers + ' worker(s)');
-  console.log('  Verified: ' + res.verification.ok + ' · packets: ' + res.verification.info.packetCount + ' · codec ' + res.verification.info.codec + ' · ' + res.verification.info.width + 'x' + res.verification.info.height + ' · ' + res.verification.info.fps + ' fps · audio streams: ' + res.verification.info.audioStreams);
+  if (res.verification.info.loudness) console.log('  Audio: AES? AAC 48k stereo · loudness ' + res.verification.info.loudness.integratedLufs + ' LUFS · true peak ' + res.verification.info.loudness.truePeakDbfs + ' dBTP');
+  console.log('  Verified: ' + res.verification.ok + ' · packets: ' + res.verification.info.packetCount + ' · codec ' + res.verification.info.codec + ' · ' + res.verification.info.width + 'x' + res.verification.info.height + ' · ' + res.verification.info.fps + ' fps · audio streams: ' + res.verification.info.audioStreams + (res.verification.info.audioStreams ? ' (' + res.verification.info.audioCodec + ')' : ''));
   console.log('  Review: ' + res.review.html);
   console.log('  Contact sheet: ' + res.review.contactSheet);
   console.log('  Validation: ' + (res.validation.ok ? 'PASS' : 'FAIL'));
@@ -465,7 +507,7 @@ async function cmdStatus(id, flags) {
   if (flags.json) { out(st, flags); return 0; }
   console.log('Project ' + st.id + ' — stage: ' + st.stage);
   printBrief((await core.load(id)).brief);
-  console.log('Scenes: ' + st.scenes + ' · ' + st.durationSec + 's · theme ' + st.theme);
+  console.log('Scenes: ' + st.scenes + ' · ' + st.durationSec + 's · theme ' + st.theme + ' · ' + (st.ratio || '16:9') + ' · audio ' + (st.audio === false ? 'off' : 'on'));
   console.log('Validation: ' + (st.validation ? (st.validation.ok ? 'PASS' : 'FAIL') + ' · errors ' + st.validation.errors + ' · warnings ' + st.validation.warnings : 'not run'));
   console.log('Preview: ' + (st.preview ? st.preview.output + ' · ' + st.preview.durationSec + 's · accepted=' + st.preview.accepted + ' · file=' + st.preview.file.exists : 'none'));
   console.log('Film: ' + (st.film ? st.film.output + ' · ' + st.film.durationSec + 's · ' + (st.film.bytes / 1048576).toFixed(1) + ' MB · verified=' + st.film.verified + ' · file=' + st.film.file.exists : 'none'));
@@ -520,6 +562,7 @@ async function main() {
     case 'doctor': return cmdDoctor(flags);
     case 'parse-context': return cmdParseContext(args[0], flags);
     case 'create': return cmdCreate(args, flags);
+    case 'icons': case 'icon': return cmdIcons(args.slice(1), flags);
     case 'compose': return cmdCompose(args[0], flags);
     case 'scene-edit': return cmdSceneEdit(args[0], args[1], flags);
     case 'asset': return cmdAsset(args, flags);

@@ -11,10 +11,7 @@ const sanitize = require('./review/sanitize-text');
 const movement = require('./movement');
 const cameraPlan = require('./camera-plan');
 const dsl = require('./scene/dsl');
-
-const W = 1920;
-const H = 1080;
-const GROUND = 760;
+const format = require('./format');
 
 const ACTION_ALIASES = {
   walk: 'walkTo', run: 'runTo', sneak: 'sneakTo', look: 'lookAt', lookat: 'lookAt', turn: 'turn',
@@ -106,6 +103,11 @@ class SceneBuilder {
     this.chrome = o.chrome;
     this.textless = o.textless;
     this.font = o.font || null;
+    this.format = format.formatFrom(o.format || o.resolution || (o.width && o.height ? { width: o.width, height: o.height } : (o.ratio || null)));
+    this.noEnvironment = o.environment === false;
+    this.fillMotion = o.fillMotion !== false;
+    this.stage = format.stageDefaults(this.format);
+    this.audioSpec = o.audio && typeof o.audio === 'object' ? util.clone(o.audio) : null;
     this.actors = [];
     this.props = [];
     this.beats = [];
@@ -148,7 +150,10 @@ class SceneBuilder {
     const id = cleanId(s.id || s.name || ('actor-' + (idx + 1)), 'a', idx);
     if (this.actors.some((a) => a.id === id)) return this.actors.find((a) => a.id === id);
     const fa = this.locale === 'fa';
-    const defaultX = idx === 0 ? (fa ? 1380 : 540) : (fa ? 1000 : 920);
+    const st = this.stage;
+    const pair = this.actors.length > 0 || idx > 0;
+    const nonFaX = pair ? (idx === 0 ? st.pairLeadX : st.pairSupportX) : st.leadX;
+    const defaultX = fa ? Math.round(st.width - nonFaX) : nonFaX;
     const defaultFacing = idx === 0 ? (fa ? -1 : 1) : (fa ? 1 : -1);
     const actor = {
       id,
@@ -157,17 +162,18 @@ class SceneBuilder {
       role: s.role || (idx === 0 ? 'lead' : 'support'),
       start: {
         x: asNumber(s.x, defaultX),
-        y: asNumber(s.y, GROUND),
+        y: asNumber(s.y, st.groundY),
         facing: s.facing === -1 || s.facing === 'left' ? -1 : (s.facing === 1 || s.facing === 'right' ? 1 : defaultFacing),
         pose: s.pose || 'stand',
         expression: s.expression || s.emotion || 'calm',
-        height: asNumber(s.height, idx === 0 ? 360 : 350),
+        height: asNumber(s.height, idx === 0 ? st.actorHeight : st.supportHeight),
         scale: asNumber(s.scale, 1),
         z: asNumber(s.z, idx === 0 ? 5 : 4),
         visible: s.visible === undefined ? (s.enter === false) : s.visible
       },
       accessories: Object.assign({ scarf: false, hair: true, bag: false }, s.accessories || {})
     };
+    if (s.variant || s.kind === 'zombie' || s.zombie) actor.variant = 'zombie';
     if (s.color && /^#[0-9a-fA-F]{6}$/.test(s.color)) actor.color = s.color;
     this.actors.push(actor);
     return actor;
@@ -189,8 +195,8 @@ class SceneBuilder {
     const pos = s.x === undefined || s.y === undefined ? this._freePropSlot(def, s) : null;
     const prop = {
       id, kind,
-      x: asNumber(s.x, pos ? pos.x : 960),
-      y: asNumber(s.y, pos ? pos.y : 640),
+      x: asNumber(s.x, pos ? pos.x : this.stage.propX),
+      y: asNumber(s.y, pos ? pos.y : this.stage.propY),
       scale: asNumber(s.scale, 1),
       z: asNumber(s.z, 4),
       at: s.at === undefined ? undefined : asNumber(s.at, 0)
@@ -199,21 +205,36 @@ class SceneBuilder {
     if (s.vector) prop.vector = s.vector;
     if (s.rotate !== undefined) prop.rotate = asNumber(s.rotate, 0);
     if (s.allowOverlap) prop.allowOverlap = true;
+    if (s.allowFloat) prop.allowFloat = true;
     if (s.environment) prop.environment = true;
     if (s.background) prop.background = true;
     if (s.lit !== undefined) prop.lit = Boolean(s.lit);
     if (s.w !== undefined || s.h !== undefined) { prop.w = asNumber(s.w, def.w); prop.h = asNumber(s.h, def.h); }
     if (s.label) prop.label = String(s.label);
+    if (Array.isArray(s.actions)) prop.actions = util.clone(s.actions);
+    for (const key of ['text', 'lines', 'title', 'subtitle', 'pages', 'day', 'icon', 'source', 'license', 'attribution', 'creator', 'variant', 'opacity', 'glow', 'press', 'closed', 'screen', 'handprint', 'flicker', 'locked', 'open', 'openAmount', 'shadow', 'labelColor', 'headerColor', 'paper', 'crossed', 'locale', 'litColor', 'shadowAt', 'handAt', 'handprint', 'fade', 'lean', 'size', 'colorRole', 'tint', 'allowFloat', 'heldBy', 'heldFrom', 'heldTo', 'holdHand', 'grip', 'forward', 'holdUpright', 'holdTilt', 'holdOffset', 'holdRotate', 'aim', 'row', 'col', 'on', 'support', 'supportOn', 'mount', 'ui', 'overlay', 'hideAfterHold', 'handleAt', 'floating', 'attachedTo', 'restOn', 'dropAt', 'dropX', 'dropY', 'rollToX', 'dropDur', 'rollDur', 'rollSpin']) if (s[key] !== undefined) prop[key] = util.clone(s[key]);
     this.props.push(prop);
     return prop;
   }
 
   _freePropSlot(def, spec) {
     const fa = this.locale === 'fa';
-    const baseY = spec && spec.onGround === false ? 300 : 640;
-    const cands = fa
-      ? [{ x: 760, y: 650 }, { x: 300, y: 640 }, { x: 1600, y: 640 }, { x: 1100, y: 650 }, { x: 1640, y: 320 }]
-      : [{ x: 1160, y: 650 }, { x: 1620, y: 640 }, { x: 300, y: 640 }, { x: 820, y: 650 }, { x: 280, y: 320 }];
+    const st = this.stage;
+    const W = st.width, H = st.height;
+    const ground = st.groundY;
+    const baseY = spec && spec.onGround === false ? Math.round(H * (H > W ? 0.34 : 0.28)) : ground - Math.round(H * (H > W ? 0.07 : 0.11));
+    let cands;
+    if (H > W * 1.05) {
+      cands = [
+        { x: Math.round(W * 0.68), y: ground - 110 }, { x: Math.round(W * 0.30), y: ground - 110 },
+        { x: Math.round(W * 0.5), y: ground - 150 }, { x: Math.round(W * 0.5), y: Math.round(H * 0.5) },
+        { x: Math.round(W * 0.72), y: Math.round(H * 0.36) }
+      ];
+    } else {
+      cands = fa
+        ? [{ x: 760, y: 650 }, { x: 300, y: 640 }, { x: 1600, y: 640 }, { x: 1100, y: 650 }, { x: 1640, y: 320 }]
+        : [{ x: 1160, y: 650 }, { x: 1620, y: 640 }, { x: 300, y: 640 }, { x: 820, y: 650 }, { x: 280, y: 320 }];
+    }
     const layout = require('./layout');
     const actors = (this.actors || []).map((a) => layout.actorBox(a));
     const existing = (this.props || []).map((p) => layout.propBox(p));
@@ -222,7 +243,7 @@ class SceneBuilder {
       const box = { x: c.x - w / 2, y: c.y - h / 2, w, h };
       if (!actors.some((a) => layout.overlap(box, a, 18)) && !existing.some((p) => layout.overlap(box, p, 18))) return { x: c.x, y: c.y };
     }
-    return { x: fa ? 760 : 1160, y: baseY };
+    return { x: fa ? Math.round(W * 0.62) : Math.round(W * 0.68), y: baseY };
   }
 
   addAsset(spec) {
@@ -424,6 +445,12 @@ class SceneBuilder {
     return fx;
   }
 
+  audio(spec) {
+    if (!spec) { this.audioSpec = null; return this; }
+    this.audioSpec = Object.assign({}, this.audioSpec || {}, typeof spec === 'object' ? spec : { mood: String(spec) });
+    return this;
+  }
+
   camera(spec, fields) {
     this.cameraSpec = typeof spec === 'string' ? Object.assign({ preset: spec }, fields || {}) : Object.assign({}, spec || {});
     return this;
@@ -490,7 +517,7 @@ class SceneBuilder {
   _addEnvironmentProps() {
     if (!this.environment || this.environment === false) return;
     const lead = this.actors[0] || null;
-    const envs = locations.environmentProps(this.setting, { lead: lead ? { x: lead.start.x, y: lead.start.y, facing: lead.start.facing } : null });
+    const envs = this.noEnvironment ? [] : locations.environmentProps(this.setting, { lead: lead ? { x: lead.start.x, y: lead.start.y, facing: lead.start.facing } : null });
     const existingKinds = new Set(this.props.map((p) => p.kind));
     const existingIds = new Set(this.props.map((p) => p.id));
     for (const item of envs) {
@@ -505,6 +532,7 @@ class SceneBuilder {
   }
 
   _fillMotion(duration) {
+    if (this.fillMotion === false) return;
     const actors = this.actors;
     if (!actors.length) return;
     const lead = actors[0].id;
@@ -533,14 +561,14 @@ class SceneBuilder {
     if (duration - cursor > 2.15) gaps.push({ from: cursor, to: duration });
     const cycle = ['lookAt', 'gesture', 'nod', 'react', 'smile', 'reflect', 'shrug', 'frown', 'gesture', 'cheer', 'think', 'clap'];
     const styles = ['explain', 'open', 'consider', 'offer'];
-    const exprs = ['curious', 'focused', 'happy', 'thinking', 'determined', 'relieved'];
+    const exprs = ['curious', 'focused', 'thinking', 'determined', 'calm', 'relieved'];
     let ci = 0;
     let last = '';
     let run = 0;
     for (const gap of gaps) {
       const times = [];
       let t = gap.from + 0.5;
-      while (t < gap.to - 0.6) { times.push(t); t += 2.0; }
+      while (t < gap.to - 0.6) { times.push(t); t += 3.2; }
       if (!times.length) times.push((gap.from + gap.to) / 2);
       for (const at of times) {
         let action = cycle[ci % cycle.length];
@@ -566,6 +594,8 @@ class SceneBuilder {
 
   _buildCamera(duration) {
     const spec = this.cameraSpec || {};
+    const W = this.stage.width;
+    const H = this.stage.height;
     if (Array.isArray(spec.shots) && spec.shots.length) {
       const out = { start: Object.assign({ x: W / 2, y: H / 2, zoom: 1 }, spec.start || {}), shots: cameraPlan.normalizeShots(spec.shots, duration) };
       if (spec.shake) out.shake = { amount: asNumber(spec.shake, 4) || 4, seed: this.seed };
@@ -672,6 +702,7 @@ class SceneBuilder {
       continuity: {},
       motif: null
     };
+    if (this.audioSpec) scene.audio = this.audioSpec;
     return scene;
   }
 }
@@ -682,6 +713,7 @@ function buildSceneFromSpec(spec, options) {
   const locale = i18n.normalizeLocale(s.locale || o.locale || 'en');
   const mode = modes.normalizeMode(s.mode || o.mode || 'explainer');
   const features = modes.resolveFeatures(mode, Object.assign({}, o.features || {}, s.features || {}));
+  const sceneFormat = format.formatFrom(s.format || s.resolution || (s.width && s.height ? { width: s.width, height: s.height } : null) || s.ratio || o.format || null);
   const builder = new SceneBuilder({
     id: s.id || ('s' + String((o.index || 0) + 1).padStart(2, '0')),
     index: o.index || 0,
@@ -706,8 +738,15 @@ function buildSceneFromSpec(spec, options) {
     camera: s.camera || o.camera,
     transitionIn: s.transitionIn,
     transitionOut: s.transitionOut,
+    environment: s.environment !== false && s.noEnvironment !== true,
+    fillMotion: s.fillMotion !== false,
+    format: sceneFormat,
+    audio: s.audio && typeof s.audio === 'object' ? s.audio : (o.audio && typeof o.audio === 'object' ? null : null),
     isFirst: o.isFirst
   });
+  if (s.environment === false || s.noEnvironment === true) builder.noEnvironment = true;
+  if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
+  if (s.sound && typeof s.sound === 'object') builder.audioSpec = Object.assign({}, builder.audioSpec || {}, util.clone(s.sound));
   if (s.mood) builder.mood = s.mood;
   if (s.archetype) builder.archetype = s.archetype;
   if (s.title) builder.title = s.title;
@@ -803,6 +842,7 @@ function buildSceneFromSpec(spec, options) {
   }
   for (const img of s.images || []) builder.addImage(img);
 
+  if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
   if (s.camera) builder.camera(s.camera);
   if (s.shots && !(s.camera && s.camera.shots)) builder.shots(s.shots);
   if (s.focus) {
@@ -866,6 +906,7 @@ function buildStory(scenes, meta) {
 function compileDirector(input, options) {
   const opts = options || {};
   const script = typeof input === 'string' ? JSON.parse(input) : util.clone(input || {});
+  const scriptFormat = format.formatFrom(script.format || script.resolution || script.ratio || opts.format || null, format.FORMATS['16:9']);
   const locale = i18n.normalizeLocale(script.locale || opts.locale || 'en');
   const mode = modes.normalizeMode(script.mode || opts.mode || 'explainer');
   const features = modes.resolveFeatures(mode, Object.assign({}, opts.features || {}, script.features || {}));
@@ -884,6 +925,8 @@ function compileDirector(input, options) {
       chapterNumber: rs.chapterNumber || (i + 1),
       chapterTitle: rs.chapterTitle || script.title || '',
       isFirst: i === 0,
+      format: rs.format || rs.resolution || (rs.width && rs.height ? { width: rs.width, height: rs.height } : null) || scriptFormat,
+      audio: script.audio && typeof script.audio === 'object' && !rs.audio ? script.audio : undefined,
       script
     });
     if (Array.isArray(script.assets)) {
@@ -913,6 +956,8 @@ function compileDirector(input, options) {
     mode,
     features,
     theme: script.theme || script.style || script.stylePack || opts.theme || null,
+    format: scriptFormat,
+    audio: script.audio && typeof script.audio === 'object' ? script.audio : null,
     scenes,
     story,
     warnings
@@ -920,7 +965,7 @@ function compileDirector(input, options) {
 }
 
 const TOOLS = {
-  actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color}) — place a character; cartesian stage 1920x1080 with ground y=760.',
+  actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236).',
   setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, room, stage. Adds readable background props.',
   prop: 'SceneBuilder.addProp({kind,x,y,scale,color}) — bench, lampPost, monitor, laptop, keyboard, chair, table, sofa, bed, whiteboard, cup, ball, mountain, sun, moon, building, sign, guitar, microphone, trophy, flag, umbrella, backpack, tree, box, lightbulb, heart, clock, target, chart, book, phone, plant, car, house, door, window, etc.',
   act: 'SceneBuilder.act(actorId, action, {at,dur,params,expression,description}) — locomotion/acting/emotion actions: enter, exit, walkTo, runTo, jump, sit, stand, lookAt, point, gesture, reach, grab, push, pull, press, open, close, react, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, dance, read, eat, drink, listen, whisper, give, take, celebrate, think, reflect, facepalm, cry, laugh, type, write, draw, etc.',

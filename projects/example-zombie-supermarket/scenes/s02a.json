@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "id": "s02a",
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "I Survived 3 Days in a Zombie Supermarket... Then THIS Happened",
+  "title": "Rule One",
+  "duration": 7,
+  "summary": "Alex pushes a shopping cart in front of the automatic doors and stacks boxes at the side door.",
+  "setting": "supermarket",
+  "mood": "tense",
+  "archetype": "character-stage",
+  "seed": 1667303819,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": false,
+    "bubbles": true,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "shot": "custom",
+        "at": 0.25,
+        "move": 0.8,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.04,
+        "x": 540,
+        "y": 960
+      },
+      {
+        "id": "shot-2",
+        "shot": "medium",
+        "at": 1.15,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true
+      },
+      {
+        "id": "shot-3",
+        "shot": "custom",
+        "at": 2.4,
+        "move": 0.9,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.28,
+        "x": 470,
+        "y": 960
+      },
+      {
+        "id": "shot-4",
+        "shot": "custom",
+        "at": 4.55,
+        "move": 1.2,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.38,
+        "x": 380,
+        "y": 980
+      },
+      {
+        "id": "shot-5",
+        "shot": "custom",
+        "at": 6.2,
+        "move": 0.75,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine",
+        "normalized": true,
+        "zoom": 1.42,
+        "x": 400,
+        "y": 970
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 127,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 560,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "color": "#141a26"
+    }
+  ],
+  "props": [
+    {
+      "id": "slidingDoor",
+      "kind": "slidingDoor",
+      "x": 610,
+      "y": 1036,
+      "scale": 1,
+      "z": 2,
+      "allowOverlap": true,
+      "open": false
+    },
+    {
+      "id": "sideDoor",
+      "kind": "door",
+      "x": 170,
+      "y": 1131,
+      "scale": 0.75,
+      "z": 2,
+      "allowOverlap": true,
+      "support": "ground"
+    },
+    {
+      "id": "cart",
+      "kind": "shoppingCart",
+      "x": 330,
+      "y": 1064,
+      "scale": 1.15,
+      "z": 5,
+      "allowOverlap": true,
+      "support": "ground"
+    },
+    {
+      "id": "box1",
+      "kind": "box",
+      "x": 270,
+      "y": 1150,
+      "scale": 0.82,
+      "z": 6,
+      "allowOverlap": true,
+      "actions": [
+        {
+          "action": "moveTo",
+          "at": 3.45,
+          "dur": 1.05,
+          "params": {
+            "x": 130,
+            "y": 1150
+          }
+        }
+      ],
+      "support": "ground"
+    },
+    {
+      "id": "box2",
+      "kind": "box",
+      "x": 400,
+      "y": 1150,
+      "scale": 0.82,
+      "z": 6,
+      "allowOverlap": true,
+      "actions": [
+        {
+          "action": "moveTo",
+          "at": 3.6,
+          "dur": 1.05,
+          "params": {
+            "x": 255,
+            "y": 1150
+          }
+        }
+      ],
+      "support": "ground"
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02a-b1",
+      "at": 0.35,
+      "dur": 1.85,
+      "kind": "action",
+      "actor": "alex",
+      "action": "push",
+      "params": {
+        "target": "cart",
+        "dx": 280
+      },
+      "description": "Alex shoves the cart in front of the automatic doors."
+    },
+    {
+      "id": "s02a-b2",
+      "at": 2.3,
+      "dur": 0.75,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 360
+      },
+      "description": "Alex walks to the boxes by the side door."
+    },
+    {
+      "id": "s02a-b3",
+      "at": 3.1,
+      "dur": 0.35,
+      "kind": "action",
+      "actor": "alex",
+      "action": "turn",
+      "params": {},
+      "description": "Alex turns toward the boxes."
+    },
+    {
+      "id": "s02a-b4",
+      "at": 3.45,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "box2"
+      },
+      "description": "Alex shoves the boxes against the side door."
+    },
+    {
+      "id": "s02a-b5",
+      "at": 3.5,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "push",
+      "params": {
+        "dx": -26
+      },
+      "description": "Alex pushes the boxes into place."
+    },
+    {
+      "id": "s02a-b6",
+      "at": 4.75,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "slidingDoor"
+      },
+      "description": "Alex checks the barricaded doors."
+    },
+    {
+      "id": "s02a-b7",
+      "at": 5.65,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "nod",
+      "params": {
+        "times": 1
+      },
+      "description": "Alex nods, satisfied for now."
+    },
+    {
+      "id": "s02a-b8",
+      "at": 6.35,
+      "dur": 0.55,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 650,
+        "y": 900
+      },
+      "description": "Alex glances toward the dark aisle."
+    }
+  ],
+  "text": [
+    {
+      "id": "s02a-t1",
+      "lang": "en",
+      "text": "Rule one:",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 1.7,
+      "emphasis": [
+        "rule",
+        "one"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "s02a-t2",
+      "lang": "en",
+      "text": "Block every entrance.",
+      "role": "explanation",
+      "start": 2.05,
+      "end": 4.75,
+      "emphasis": [
+        "block",
+        "entrance"
+      ],
+      "layout": "auto"
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [
+    {
+      "id": "s02a-pop1",
+      "type": "popText",
+      "at": 0.5,
+      "dur": 3.8,
+      "text": "RULE 1: BLOCK THE DOORS",
+      "size": 82,
+      "x": 72,
+      "y": 230,
+      "w": 936,
+      "h": 230,
+      "align": "center"
+    }
+  ],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "audio": {
+    "enabled": true,
+    "music": [
+      {
+        "name": "tension",
+        "at": 0,
+        "dur": 7,
+        "gain": 0.36,
+        "fadeIn": 0.3,
+        "fadeOut": 0.3,
+        "params": {
+          "intensity": 0.85
+        }
+      }
+    ],
+    "ambience": [
+      {
+        "name": "supermarket",
+        "at": 0,
+        "dur": 7,
+        "gain": 0.54
+      }
+    ],
+    "sfx": [
+      {
+        "name": "footstep",
+        "at": 0.25,
+        "gain": 0.38,
+        "pan": -0.2
+      },
+      {
+        "name": "cartRoll",
+        "at": 0.38,
+        "dur": 1.85,
+        "gain": 0.64,
+        "pan": 0.05
+      },
+      {
+        "name": "footstep",
+        "at": 2.35,
+        "gain": 0.34
+      },
+      {
+        "name": "footstep",
+        "at": 2.68,
+        "gain": 0.32
+      },
+      {
+        "name": "boxStack",
+        "at": 3.5,
+        "dur": 0.95,
+        "gain": 0.62,
+        "pan": -0.3
+      },
+      {
+        "name": "softTap",
+        "at": 4.55,
+        "gain": 0.35,
+        "pan": -0.25
+      },
+      {
+        "name": "monsterRumble",
+        "at": 5.2,
+        "dur": 1.5,
+        "gain": 0.24,
+        "pan": 0.5
+      }
+    ]
+  }
+}
