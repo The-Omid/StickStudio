@@ -72,6 +72,14 @@
       "ok": true,
       "scenes": 2
     },
+    "composition": {
+      "ok": true,
+      "scenes": 2
+    },
+    "audio": {
+      "ok": true,
+      "scenes": 2
+    },
     "continuity": {
       "ok": true,
       "errors": 0,
@@ -156,9 +164,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 21
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -185,6 +193,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 1
         },
         "schema": {
           "ok": true
@@ -249,9 +268,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 16
+          "activityIntervals": 20
         },
         "timeline": {
           "ok": true,
@@ -278,6 +297,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -372,13 +402,6 @@
               "kind": "cloud",
               "x": 620,
               "y": 190,
-              "lit": false
-            },
-            {
-              "id": "env-park-sun",
-              "kind": "sun",
-              "x": 1640,
-              "y": 150,
               "lit": false
             }
           ],
@@ -509,6 +532,6 @@
     "targetSec": 20,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-26T00:22:30.534Z"
+    "generatedAt": "2026-12-28T21:51:57.131Z"
   }
 }

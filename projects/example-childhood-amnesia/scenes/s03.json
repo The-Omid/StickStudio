@@ -46,7 +46,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 300,
+        "height": 450,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -478,6 +478,44 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "یکی از بخش‌های مهم این معما هیپوکامپ است",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.797,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.",
+      "role": "explanation",
+      "start": 4.017,
+      "end": 8.888,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-2",
       "lang": "en",
       "text": "a brain structure involved in forming and organizing memories of events.",
@@ -500,6 +538,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "در دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند.",
+      "role": "explanation",
+      "start": 9.108,
+      "end": 13.979,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-3",
       "lang": "en",
       "text": "In early childhood, the brain systems that support memory are still developing.",
@@ -518,6 +575,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-4",
+      "lang": "fa",
+      "text": "هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز",
+      "role": "explanation",
+      "start": 14.199,
+      "end": 19.069,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -566,6 +642,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-5",
+      "lang": "fa",
+      "text": "شبکه‌هایی را می‌سازند که برای مرتبط‌کردن یک تجربه با زمان",
+      "role": "explanation",
+      "start": 19.289,
+      "end": 23.348,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-6",
       "lang": "en",
       "text": "an experience to its time place and personal meaning.",
@@ -584,6 +679,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-6",
+      "lang": "fa",
+      "text": "مکان و معنای شخصی آن لازم هستند.",
+      "role": "explanation",
+      "start": 23.568,
+      "end": 26.409,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -610,6 +724,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-7",
+      "lang": "fa",
+      "text": "تصور کن یک کتابخانه در حالی که هنوز در حال ساخت است",
+      "role": "explanation",
+      "start": 26.629,
+      "end": 31.5,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-8",
       "lang": "en",
       "text": "it is still being built. Books are arriving.",
@@ -628,6 +761,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-8",
+      "lang": "fa",
+      "text": "فعالیت خود را آغاز کرده باشد. کتاب‌ها وارد می‌شوند.",
+      "role": "explanation",
+      "start": 31.72,
+      "end": 35.373,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -654,6 +806,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-9",
+      "lang": "fa",
+      "text": "بعضی از آن‌ها دوباره قابل‌پیداکردن هستند.",
+      "role": "explanation",
+      "start": 35.593,
+      "end": 38.028,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-10",
       "lang": "en",
       "text": "But the cataloguing system, shelves, and map are still changing.",
@@ -672,6 +843,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-10",
+      "lang": "fa",
+      "text": "اما سیستم فهرست‌بندی، قفسه‌ها و نقشه کتابخانه همچنان در حال تغییرند.",
+      "role": "explanation",
+      "start": 38.248,
+      "end": 42.713,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -698,6 +888,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-11",
+      "lang": "fa",
+      "text": "این به معنی خالی‌بودن مغز نوزاد نیست.",
+      "role": "explanation",
+      "start": 42.933,
+      "end": 45.774,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-12",
       "lang": "en",
       "text": "It means the ability to create a memory and the ability to",
@@ -716,6 +925,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-12",
+      "lang": "fa",
+      "text": "بلکه به این معنی است که توانایی ساختن یک خاطره و توانایی",
+      "role": "explanation",
+      "start": 45.994,
+      "end": 50.865,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -742,234 +970,6 @@
       "layout": "auto"
     },
     {
-      "id": "t-fa-1",
-      "lang": "fa",
-      "text": "یکی از بخش‌های مهم این معما هیپوکامپ است",
-      "role": "explanation",
-      "start": 0.55,
-      "end": 3.797,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-2",
-      "lang": "fa",
-      "text": "ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.",
-      "role": "explanation",
-      "start": 4.017,
-      "end": 8.888,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-3",
-      "lang": "fa",
-      "text": "در دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند.",
-      "role": "explanation",
-      "start": 9.108,
-      "end": 13.979,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-4",
-      "lang": "fa",
-      "text": "هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز",
-      "role": "explanation",
-      "start": 14.199,
-      "end": 19.069,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-5",
-      "lang": "fa",
-      "text": "شبکه‌هایی را می‌سازند که برای مرتبط‌کردن یک تجربه با زمان",
-      "role": "explanation",
-      "start": 19.289,
-      "end": 23.348,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-6",
-      "lang": "fa",
-      "text": "مکان و معنای شخصی آن لازم هستند.",
-      "role": "explanation",
-      "start": 23.568,
-      "end": 26.409,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-7",
-      "lang": "fa",
-      "text": "تصور کن یک کتابخانه در حالی که هنوز در حال ساخت است",
-      "role": "explanation",
-      "start": 26.629,
-      "end": 31.5,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-8",
-      "lang": "fa",
-      "text": "فعالیت خود را آغاز کرده باشد. کتاب‌ها وارد می‌شوند.",
-      "role": "explanation",
-      "start": 31.72,
-      "end": 35.373,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-9",
-      "lang": "fa",
-      "text": "بعضی از آن‌ها دوباره قابل‌پیداکردن هستند.",
-      "role": "explanation",
-      "start": 35.593,
-      "end": 38.028,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-10",
-      "lang": "fa",
-      "text": "اما سیستم فهرست‌بندی، قفسه‌ها و نقشه کتابخانه همچنان در حال تغییرند.",
-      "role": "explanation",
-      "start": 38.248,
-      "end": 42.713,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-11",
-      "lang": "fa",
-      "text": "این به معنی خالی‌بودن مغز نوزاد نیست.",
-      "role": "explanation",
-      "start": 42.933,
-      "end": 45.774,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-12",
-      "lang": "fa",
-      "text": "بلکه به این معنی است که توانایی ساختن یک خاطره و توانایی",
-      "role": "explanation",
-      "start": 45.994,
-      "end": 50.865,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
       "id": "t-fa-13",
       "lang": "fa",
       "text": "بازیابی مداوم آن خاطره حتی سال‌ها بعد دو موضوع یکسان نیستند.",
@@ -991,30 +991,6 @@
   ],
   "presentation": [
     {
-      "type": "brain",
-      "at": 0.85,
-      "x": 1140,
-      "y": 130,
-      "w": 560,
-      "h": 420,
-      "hippocampus": true,
-      "label": "Memory and the brain",
-      "id": "s03-pres-1",
-      "to": "library",
-      "books": [
-        {
-          "icon": "book"
-        },
-        {
-          "icon": "book"
-        },
-        {
-          "icon": "book"
-        }
-      ],
-      "dur": 41.066
-    },
-    {
       "type": "callout",
       "at": 42.016,
       "x": 1060,
@@ -1026,28 +1002,6 @@
       "body": "Retrieval is not the same as formation.",
       "id": "s03-pres-2",
       "dur": 8.944
-    },
-    {
-      "type": "split",
-      "at": 51.06,
-      "x": 1030,
-      "y": 160,
-      "w": 780,
-      "h": 380,
-      "items": [
-        {
-          "title": "Memory Formation",
-          "body": "توانایی ایجاد خاطره",
-          "icon": "brain"
-        },
-        {
-          "title": "Memory Retrieval",
-          "body": "توانایی بازیابی خاطره",
-          "icon": "key"
-        }
-      ],
-      "id": "s03-pres-3",
-      "dur": 4.94
     }
   ],
   "effects": [],

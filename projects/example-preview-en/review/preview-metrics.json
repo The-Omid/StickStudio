@@ -8,115 +8,115 @@
         "t": 0.6,
         "sceneId": "s01",
         "localT": 0.6,
-        "meanLuma": 26.92,
-        "contrastStd": 32.12,
-        "centerStd": 7.33,
-        "activityRatio": 0.246,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.054,
+        "meanLuma": 27.64,
+        "contrastStd": 27.67,
+        "centerStd": 29.78,
+        "activityRatio": 0.097,
+        "bottomSafeRatio": 0.001,
+        "edgeRatio": 0.035,
         "issues": [],
-        "fingerprint": "0000111101111110011001000000000000000000000000000011110000000000",
-        "frameHash": "e2552b2a0f7e640000003c00",
+        "fingerprint": "0000111000001110000011100000011000000000011110000111110000000000",
+        "frameHash": "4118bda90e0e0e0600787c00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-01-s01.png"
       },
       {
         "t": 2.4,
         "sceneId": "s01",
         "localT": 2.4,
-        "meanLuma": 29.87,
-        "contrastStd": 40.34,
-        "centerStd": 15.84,
-        "activityRatio": 0.259,
+        "meanLuma": 32.59,
+        "contrastStd": 42.99,
+        "centerStd": 36.98,
+        "activityRatio": 0.104,
         "bottomSafeRatio": 0,
-        "edgeRatio": 0.054,
+        "edgeRatio": 0.035,
         "issues": [],
-        "fingerprint": "0000011101111110011001000010000000100000001000000011110000000000",
-        "frameHash": "bb7d5a4e077e642020203c00",
+        "fingerprint": "0000111000101110001011100010000000100000001000000111111000000000",
+        "frameHash": "a767f5ac0e2e2e2020207e00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-02-s01.png"
       },
       {
         "t": 5.2,
         "sceneId": "s01",
         "localT": 5.2,
-        "meanLuma": 27.26,
-        "contrastStd": 36.48,
-        "centerStd": 33.82,
-        "activityRatio": 0.172,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.054,
+        "meanLuma": 33.23,
+        "contrastStd": 42.67,
+        "centerStd": 52.3,
+        "activityRatio": 0.132,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.104,
         "issues": [],
-        "fingerprint": "0000011100001111000011110010110000100000001000000111111000000000",
-        "frameHash": "55a539fb070f0f2c20207e00",
+        "fingerprint": "0010001100101111001001000010000000110000001100000111111000011000",
+        "frameHash": "c4e71235232f242030307e18",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-03-s01.png"
       },
       {
         "t": 8.4,
         "sceneId": "s01",
         "localT": 8.4,
-        "meanLuma": 27.23,
-        "contrastStd": 35.86,
-        "centerStd": 33.86,
-        "activityRatio": 0.172,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.056,
+        "meanLuma": 33.11,
+        "contrastStd": 41.82,
+        "centerStd": 51.85,
+        "activityRatio": 0.133,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.102,
         "issues": [],
-        "fingerprint": "0000011100001111000011110010110000100000001000000111111000000000",
-        "frameHash": "5fddb20a070f0f2c20207e00",
+        "fingerprint": "0010001100101111001001000010000000110000001100000111111000011000",
+        "frameHash": "c4e71235232f242030307e18",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-04-s01.png"
       },
       {
         "t": 11.6,
         "sceneId": "s01",
         "localT": 11.6,
-        "meanLuma": 26.52,
-        "contrastStd": 33.96,
-        "centerStd": 34.06,
-        "activityRatio": 0.17,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.057,
+        "meanLuma": 32.08,
+        "contrastStd": 39.63,
+        "centerStd": 51.48,
+        "activityRatio": 0.124,
+        "bottomSafeRatio": 0.001,
+        "edgeRatio": 0.082,
         "issues": [],
-        "fingerprint": "0000011100001111000011110010110000100000001000000011110000000000",
-        "frameHash": "2e4fef22070f0f2c20203c00",
+        "fingerprint": "0010001100101111001001000010000000110000001100000011110000000000",
+        "frameHash": "2b4e7e87232f242030303c00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-05-s01.png"
       },
       {
         "t": 14.8,
         "sceneId": "s01",
         "localT": 14.8,
-        "meanLuma": 27.93,
-        "contrastStd": 37.03,
-        "centerStd": 34.6,
-        "activityRatio": 0.193,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.059,
+        "meanLuma": 33.63,
+        "contrastStd": 42.94,
+        "centerStd": 51.76,
+        "activityRatio": 0.137,
+        "bottomSafeRatio": 0.036,
+        "edgeRatio": 0.075,
         "issues": [],
-        "fingerprint": "0000011100001111000011110010110000100000001000000111111000000000",
-        "frameHash": "5dcaf048070f0f2c20207e00",
+        "fingerprint": "0010001100101111001000000010000000110000001100000111110000011000",
+        "frameHash": "443e7389232f202030307c18",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-06-s01.png"
       },
       {
         "t": 18,
         "sceneId": "s01",
         "localT": 18,
-        "meanLuma": 27.66,
-        "contrastStd": 35.99,
-        "centerStd": 35.1,
-        "activityRatio": 0.189,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.061,
+        "meanLuma": 33.64,
+        "contrastStd": 42.27,
+        "centerStd": 55.99,
+        "activityRatio": 0.141,
+        "bottomSafeRatio": 0.001,
+        "edgeRatio": 0.087,
         "issues": [],
-        "fingerprint": "0000011100001111000011110110110000100000001000000111111000000000",
-        "frameHash": "61be8fac070f0f6c20207e00",
+        "fingerprint": "0010001100101111001100000010000000110000001100000111111000000000",
+        "frameHash": "5f7aae12232f302030307e00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-07-s01.png"
       }
     ],
     "issues": [],
     "summary": {
       "frameCount": 7,
-      "meanLuma": 27.63,
-      "meanContrast": 35.97,
-      "meanActivity": 0.2,
-      "distinctFrameHashes": 7
+      "meanLuma": 32.27,
+      "meanContrast": 40,
+      "meanActivity": 0.12,
+      "distinctFrameHashes": 6
     }
   },
   "metadata": {
@@ -144,7 +144,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -157,7 +157,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -170,7 +170,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -196,7 +196,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -209,7 +209,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -222,7 +222,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -248,7 +248,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -261,7 +261,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -274,7 +274,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -300,7 +300,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -313,7 +313,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -326,7 +326,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -352,7 +352,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -365,7 +365,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -378,7 +378,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -404,7 +404,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -417,7 +417,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -430,7 +430,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -456,7 +456,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -469,7 +469,7 @@
           "actors": 2,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },
@@ -482,7 +482,7 @@
           "actors": 1,
           "props": 1,
           "text": 7,
-          "presentation": 2
+          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       }
@@ -490,5 +490,5 @@
     "issues": [],
     "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
   },
-  "generatedAt": "2026-12-26T00:29:19.975Z"
+  "generatedAt": "2026-12-28T22:06:29.358Z"
 }

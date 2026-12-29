@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-28T20:14:37.005Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-28T20:14:37.670Z",
+      "scenes": 3,
+      "durationSec": 12.5,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 0
+    },
+    "preview": {
+      "completedAt": "2026-12-28T22:11:17.745Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/output/preview.mp4",
+      "locale": "en",
+      "frames": 375,
+      "verified": true,
+      "accepted": true
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-28T22:11:17.745Z"
+}

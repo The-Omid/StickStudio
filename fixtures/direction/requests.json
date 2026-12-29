@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "description": "Ten fixed text requests with recorded semantic direction responses (no paid calls needed).",
+  "requests": [
+    {
+      "request": "Alex notices the clock on the wall and reacts with curiosity.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d01",
+        "chapterId": "ch1",
+        "title": "Notice the clock",
+        "summary": "Notice the clock",
+        "setting": "office",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "castId": "alex",
+            "name": "Alex",
+            "role": "lead",
+            "start": {
+              "x": 600,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            }
+          }
+        ],
+        "props": [
+          {
+            "id": "clock",
+            "kind": "clock",
+            "x": 1160,
+            "y": 430,
+            "scale": 1.2,
+            "mount": "wall",
+            "lockedLayout": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "notice",
+          "emotion": "curious",
+          "intensity": 1,
+          "gaze": "clock",
+          "stance": "stand",
+          "shot": "medium",
+          "lightingMood": "editorial",
+          "transition": "fade",
+          "caption": "Alex notices the clock on the wall.",
+          "emphasis": [
+            "notices the clock"
+          ],
+          "duration": "auto"
+        }
+      }
+    },
+    {
+      "request": "Alex pushes the door shut, worried, medium shot.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d02",
+        "chapterId": "ch1",
+        "title": "Push the door",
+        "summary": "Push the door",
+        "setting": "office",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "start": {
+              "x": 420,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            },
+            "castId": "alex",
+            "role": "lead"
+          }
+        ],
+        "props": [
+          {
+            "id": "door",
+            "kind": "door",
+            "x": 820,
+            "y": 450,
+            "scale": 2.2,
+            "support": "ground",
+            "lockedLayout": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "push",
+          "emotion": "worried",
+          "intensity": 1.1,
+          "gaze": "door",
+          "propInteraction": {
+            "prop": "door",
+            "interaction": "push",
+            "approach": "auto"
+          },
+          "shot": "medium",
+          "lightingMood": "night",
+          "transition": "cut",
+          "caption": "Alex pushes the door shut.",
+          "emphasis": [
+            "pushes the door shut"
+          ],
+          "duration": "auto"
+        }
+      }
+    },
+    {
+      "request": "در فروشگاه را ببند و جلوی ورودی را مسدود کن.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d03",
+        "chapterId": "ch1",
+        "title": "Close the entrance",
+        "summary": "Close the entrance",
+        "setting": "supermarket",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 300,
+            "y": 1236,
+            "height": 740,
+            "facing": 1,
+            "pose": "stand",
+            "expression": "calm",
+            "visible": true,
+            "castId": "alex",
+            "role": "lead"
+          }
+        ],
+        "props": [
+          {
+            "id": "door",
+            "kind": "door",
+            "x": 680,
+            "y": 900,
+            "scale": 2.4,
+            "support": "ground",
+            "lockedLayout": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "close",
+          "emotion": "determined",
+          "intensity": 1.1,
+          "gaze": "door",
+          "propInteraction": {
+            "prop": "door",
+            "interaction": "closeDoor",
+            "approach": "auto"
+          },
+          "shot": "medium",
+          "lightingMood": "night",
+          "transition": "wipe",
+          "caption": "در فروشگاه را ببند.",
+          "emphasis": [
+            "در فروشگاه را ببند"
+          ],
+          "duration": "auto"
+        },
+        "width": 1080,
+        "height": 1920
+      }
+    },
+    {
+      "request": "Alex blocks the automatic doors before the crowd arrives.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d04",
+        "chapterId": "ch1",
+        "title": "Block the doors",
+        "summary": "Block the doors",
+        "setting": "supermarket",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 300,
+            "y": 1236,
+            "height": 740,
+            "facing": 1,
+            "pose": "stand",
+            "expression": "calm",
+            "visible": true,
+            "castId": "alex",
+            "role": "lead"
+          }
+        ],
+        "props": [
+          {
+            "id": "door",
+            "kind": "slidingDoor",
+            "x": 600,
+            "y": 876,
+            "scale": 1.8,
+            "support": "ground",
+            "lockedLayout": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "block",
+          "emotion": "determined",
+          "intensity": 1.2,
+          "gaze": "door",
+          "propInteraction": {
+            "prop": "door",
+            "interaction": "block",
+            "approach": "auto"
+          },
+          "shot": "wide",
+          "lightingMood": "night",
+          "transition": "fade",
+          "caption": "Alex blocks the automatic doors.",
+          "emphasis": [
+            "blocks the automatic doors"
+          ],
+          "duration": "auto"
+        },
+        "width": 1080,
+        "height": 1920
+      }
+    },
+    {
+      "request": "Alex jumps for joy on the street, happy and bright.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d05",
+        "chapterId": "ch1",
+        "title": "Jump for joy",
+        "summary": "Jump for joy",
+        "setting": "street",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "castId": "alex",
+            "name": "Alex",
+            "role": "lead",
+            "start": {
+              "x": 600,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            }
+          }
+        ],
+        "props": [],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "jumpForJoy",
+          "emotion": "happy",
+          "intensity": 1.2,
+          "gesture": "wave",
+          "gaze": "camera",
+          "shot": "wide",
+          "cameraMove": "push",
+          "lightingMood": "bright",
+          "transition": "fade",
+          "caption": "A real jump for joy.",
+          "emphasis": [
+            "jump for joy"
+          ],
+          "duration": "auto"
+        },
+        "timeOfDay": "day"
+      }
+    },
+    {
+      "request": "Alex waves hello at the park and points at the bench.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d06",
+        "chapterId": "ch1",
+        "title": "Wave hello",
+        "summary": "Wave hello",
+        "setting": "park",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "castId": "alex",
+            "name": "Alex",
+            "role": "lead",
+            "start": {
+              "x": 600,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            }
+          }
+        ],
+        "props": [],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "wave",
+          "emotion": "happy",
+          "intensity": 1,
+          "gesture": "point",
+          "gaze": "left",
+          "stance": "stand",
+          "shot": "medium",
+          "lightingMood": "bright",
+          "transition": "cut",
+          "caption": "Alex waves hello.",
+          "emphasis": [
+            "waves hello"
+          ],
+          "duration": "auto"
+        }
+      }
+    },
+    {
+      "request": "Alex thinks it through in the library, curious, close-up.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d07",
+        "chapterId": "ch1",
+        "title": "Think it through",
+        "summary": "Think it through",
+        "setting": "library",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "castId": "alex",
+            "name": "Alex",
+            "role": "lead",
+            "start": {
+              "x": 600,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "thinking",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            }
+          }
+        ],
+        "props": [],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "think",
+          "emotion": "curious",
+          "intensity": 1,
+          "gesture": "open",
+          "gaze": "up",
+          "shot": "closeUp",
+          "cameraMove": "static",
+          "lightingMood": "warm",
+          "transition": "fade",
+          "caption": "Thinking it through.",
+          "emphasis": [
+            "Thinking it through"
+          ],
+          "duration": "auto"
+        }
+      }
+    },
+    {
+      "request": "Alex sits down at home and reflects, sad.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d08",
+        "chapterId": "ch1",
+        "title": "Sit and reflect",
+        "summary": "Sit and reflect",
+        "setting": "home",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "castId": "alex",
+            "name": "Alex",
+            "role": "lead",
+            "start": {
+              "x": 600,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            }
+          }
+        ],
+        "props": [],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "sit",
+          "emotion": "sad",
+          "intensity": 1,
+          "gaze": "down",
+          "stance": "sit",
+          "shot": "medium",
+          "lightingMood": "warm",
+          "transition": "fade",
+          "caption": "Alex sits down and reflects.",
+          "emphasis": [
+            "sits down"
+          ],
+          "duration": "auto"
+        }
+      }
+    },
+    {
+      "request": "Alex pulls the crate across the stage.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d09",
+        "chapterId": "ch1",
+        "title": "Pull the crate",
+        "summary": "Pull the crate",
+        "setting": "stage",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "start": {
+              "x": 400,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            },
+            "castId": "alex",
+            "role": "lead"
+          }
+        ],
+        "props": [
+          {
+            "id": "crate",
+            "kind": "box",
+            "x": 760,
+            "y": 360,
+            "scale": 2,
+            "support": "interaction",
+            "lockedLayout": true,
+            "allowFloat": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "pull",
+          "emotion": "determined",
+          "intensity": 1.1,
+          "gaze": "crate",
+          "propInteraction": {
+            "prop": "crate",
+            "interaction": "pull",
+            "approach": "auto"
+          },
+          "shot": "wide",
+          "lightingMood": "editorial",
+          "transition": "cut",
+          "caption": "Alex pulls the crate.",
+          "emphasis": [
+            "pulls the crate"
+          ],
+          "duration": "auto"
+        }
+      }
+    },
+    {
+      "request": "Alex lifts the box and carries it, determined.",
+      "scene": {
+        "schemaVersion": 1,
+        "id": "d10",
+        "chapterId": "ch1",
+        "title": "Lift and carry",
+        "summary": "Lift and carry",
+        "setting": "stage",
+        "duration": "auto",
+        "actors": [
+          {
+            "id": "alex",
+            "start": {
+              "x": 400,
+              "y": 760,
+              "facing": 1,
+              "pose": "stand",
+              "expression": "calm",
+              "height": 540,
+              "scale": 1,
+              "z": 5,
+              "visible": true
+            },
+            "castId": "alex",
+            "role": "lead"
+          }
+        ],
+        "props": [
+          {
+            "id": "box",
+            "kind": "box",
+            "x": 760,
+            "y": 360,
+            "scale": 2,
+            "support": "interaction",
+            "lockedLayout": true,
+            "allowFloat": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "lift",
+          "emotion": "determined",
+          "intensity": 1.1,
+          "gaze": "box",
+          "propInteraction": {
+            "prop": "box",
+            "interaction": "lift",
+            "approach": "auto"
+          },
+          "shot": "medium",
+          "lightingMood": "editorial",
+          "transition": "fade",
+          "caption": "Alex lifts the box.",
+          "emphasis": [
+            "lifts the box"
+          ],
+          "duration": "auto"
+        }
+      }
+    }
+  ]
+}

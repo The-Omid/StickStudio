@@ -37,39 +37,146 @@
     "rim": "#ffffff",
     "shadow": "#101733"
   },
-  "line": { "width": 11, "outline": 5, "taper": 0.74, "technique": "bold_ink", "wobble": 0 },
-  "effects": { "grain": 0.03, "vignette": 0.08, "glow": 0.12, "scanlines": false, "shadowAlpha": 0.2, "paper": false },
+  "line": {
+    "width": 11,
+    "outline": 5,
+    "taper": 0.74,
+    "technique": "bold_ink",
+    "wobble": 0
+  },
+  "effects": {
+    "grain": 0.03,
+    "vignette": 0.08,
+    "glow": 0.12,
+    "scanlines": false,
+    "shadowAlpha": 0.2,
+    "paper": false
+  },
   "typography": {
     "fonts": {
-      "display": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "keyword": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "body": { "en": "SS-Body", "fa": "SS-Fa" },
-      "label": { "en": "SS-Body", "fa": "SS-FaSemi" },
-      "quote": { "en": "SS-Body", "fa": "SS-FaSemi" }
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
     },
     "sizes": {
-      "title": { "en": 104, "fa": 94 },
-      "keyword": { "en": 74, "fa": 68 },
-      "explanation": { "en": 45, "fa": 44 },
-      "quote": { "en": 54, "fa": 52 },
-      "chapter": { "en": 82, "fa": 76 },
-      "takeaway": { "en": 52, "fa": 50 },
-      "body": { "en": 38, "fa": 38 },
-      "label": { "en": 28, "fa": 29 }
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
     },
-    "lineHeights": { "title": 1.06, "keyword": 1.12, "explanation": 1.42, "quote": 1.42, "takeaway": 1.3, "body": 1.42 },
-    "maxLines": { "explanation": 2, "takeaway": 2, "quote": 2, "body": 3 }
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
   },
   "layout": {
-    "width": 1920, "height": 1080, "safeX": 96, "safeTop": 72, "safeBottom": 72,
-    "groundY": 760, "captionTop": 780, "captionWidth": 1440, "gridColumns": 12,
-    "chapterCard": { "x": 140, "y": 260, "w": 1640, "h": 540 }
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1420,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 140,
+      "y": 260,
+      "w": 1640,
+      "h": 540
+    },
+    "safeLeft": 96,
+    "safeRight": 96
   },
   "caption": {
-    "background": "#ffffff", "backgroundAlpha": 0.97, "ink": "#101733", "muted": "#4e5878",
-    "accent": "#2148d6", "border": "#101733", "borderAlpha": 0.9, "radius": 16,
-    "shadowAlpha": 0.16, "pillBackground": "#e3e9ff", "pillInk": "#1c3aa8"
+    "background": "#ffffff",
+    "backgroundAlpha": 0.97,
+    "ink": "#101733",
+    "muted": "#4e5878",
+    "accent": "#2148d6",
+    "border": "#101733",
+    "borderAlpha": 0.9,
+    "radius": 16,
+    "shadowAlpha": 0.16,
+    "pillBackground": "#e3e9ff",
+    "pillInk": "#1c3aa8"
   },
-  "motion": { "feel": "snappy", "ease": "easeOutCubic", "overshoot": 1.12, "tremble": 0, "pacing": 1.05, "cameraDefault": "push", "transitionDefault": "wipe" },
-  "variants": ["poster-blue", "mint-flash"]
+  "motion": {
+    "feel": "snappy",
+    "ease": "easeOutCubic",
+    "overshoot": 1.12,
+    "tremble": 0,
+    "pacing": 1.05,
+    "cameraDefault": "push",
+    "transitionDefault": "wipe"
+  },
+  "variants": [
+    "poster-blue",
+    "mint-flash"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
 }

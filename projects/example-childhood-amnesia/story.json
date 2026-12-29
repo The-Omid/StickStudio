@@ -19,7 +19,7 @@
       "castId": "alex",
       "name": "Alex",
       "role": "lead",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -31,7 +31,7 @@
       "castId": "alex-young",
       "name": "Young Alex",
       "role": "support",
-      "height": 300,
+      "height": 450,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -43,7 +43,7 @@
       "castId": "sam",
       "name": "Sam",
       "role": "support",
-      "height": 350,
+      "height": 525,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -248,7 +248,7 @@
   "castStatePlan": [
     {
       "castId": "alex",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -257,7 +257,7 @@
     },
     {
       "castId": "alex-young",
-      "height": 300,
+      "height": 450,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -266,7 +266,7 @@
     },
     {
       "castId": "sam",
-      "height": 350,
+      "height": 525,
       "accessories": {
         "scarf": false,
         "hair": true,

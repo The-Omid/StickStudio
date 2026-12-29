@@ -106,7 +106,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -115,8 +115,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [
@@ -332,22 +331,7 @@
   ],
   "dialogue": [],
   "assets": [],
-  "presentation": [
-    {
-      "id": "s05-pop1",
-      "type": "popText",
-      "at": 2.15,
-      "dur": 5.1,
-      "text": "A MESSAGE FROM MY NUMBER?",
-      "size": 80,
-      "x": 72,
-      "y": 230,
-      "w": 936,
-      "h": 230,
-      "align": "center",
-      "color": "#ffd166"
-    }
-  ],
+  "presentation": [],
   "effects": [
     {
       "type": "darkness",

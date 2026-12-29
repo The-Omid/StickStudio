@@ -37,23 +37,24 @@ function gaitState(options) {
   const blend = Math.min(1, progress * 8, (1 - progress) * 8);
   const bob = -Math.abs(Math.sin(Math.PI * 2 * phase)) * height * (mode === 'run' ? 0.022 : 0.013) * blend;
   const sway = Math.sin(Math.PI * 2 * phase) * height * 0.006 * blend;
-  const strideScale = 0.35 + 0.65 * blend;
   const armSwing = Math.sin(Math.PI * 2 * phase) * (mode === 'run' ? 0.12 : 0.07) * height * blend;
+  const offsetFront = mode === 'sneak' ? 0.06 * height : 0.02 * height;
+  const offsetBack = mode === 'sneak' ? -0.02 * height : -0.015 * height;
   return {
     phase,
     cycles: plan.cycles,
     stride: plan.stride,
     mode,
     feet: {
-      front: { x: front.x * strideScale + (mode === 'sneak' ? 0.06 * height : 0.02 * height), y: front.y * blend },
-      back: { x: back.x * strideScale - (mode === 'sneak' ? 0.02 * height : 0.015 * height), y: back.y * blend }
+      front: { x: front.x + offsetFront, y: front.y },
+      back: { x: back.x + offsetBack, y: back.y }
     },
     pelvisBob: bob,
     pelvisDrop: mode === 'sneak' ? 0.09 : (mode === 'run' ? 0.015 : 0.008),
     sway,
     armSwing,
     lean: mode === 'run' ? 0.15 : mode === 'sneak' ? 0.16 : 0.045,
-    planted: { front: front.stance && blend > 0.9, back: back.stance && blend > 0.9 }
+    planted: { front: front.stance, back: back.stance }
   };
 }
 

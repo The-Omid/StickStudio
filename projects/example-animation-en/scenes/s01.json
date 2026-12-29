@@ -77,7 +77,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "happy",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -99,7 +99,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "excited",
-        "height": 345,
+        "height": 518,
         "scale": 1,
         "z": 4,
         "visible": true

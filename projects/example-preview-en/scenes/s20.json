@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -286,7 +286,7 @@
       "text": "So the better question is simpler than willpower.",
       "role": "explanation",
       "start": 0.55,
-      "end": 3.258,
+      "end": 3.35,
       "emphasis": [
         "loop",
         "cue",
@@ -324,7 +324,7 @@
       "text": "Make the loop smaller than the excuse, and consistency becomes possible.",
       "role": "explanation",
       "start": 6.745,
-      "end": 10.468,
+      "end": 10.88,
       "emphasis": [
         "loop",
         "cue",
@@ -342,8 +342,8 @@
       "lang": "en",
       "text": "Keep the loop visible, and keep the next step small.",
       "role": "explanation",
-      "start": 10.688,
-      "end": 14.073,
+      "start": 11.01,
+      "end": 14.4,
       "emphasis": [
         "loop",
         "cue",
@@ -361,8 +361,8 @@
       "lang": "en",
       "text": "One deliberate link at a time changes how Why habits defeat",
       "role": "explanation",
-      "start": 14.293,
-      "end": 18.017,
+      "start": 14.53,
+      "end": 18.25,
       "emphasis": [
         "loop",
         "cue",
@@ -380,8 +380,8 @@
       "lang": "en",
       "text": "us and how to runs your day.",
       "role": "explanation",
-      "start": 18.237,
-      "end": 20.606,
+      "start": 18.38,
+      "end": 20.75,
       "emphasis": [
         "loop",
         "cue",
@@ -415,17 +415,6 @@
     }
   ],
   "presentation": [
-    {
-      "id": "s20-p-quote",
-      "type": "quote",
-      "at": 0.9,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 370,
-      "text": "Make the loop smaller than the excuse, and consistency becomes possible.",
-      "attribution": "The Smaller Loop"
-    },
     {
       "id": "s20-p-takeaway",
       "type": "takeawayStrip",

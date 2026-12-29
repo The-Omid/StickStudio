@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -286,8 +286,8 @@
       "lang": "en",
       "text": "Look at the mechanism hiding inside The Smaller Loop.",
       "role": "explanation",
-      "start": 0.55,
-      "end": 3.684,
+      "start": 0.3,
+      "end": 3.43,
       "emphasis": [
         "loop",
         "cue",
@@ -305,8 +305,8 @@
       "lang": "en",
       "text": "a step small enough to repeat is the link most people skip.",
       "role": "explanation",
-      "start": 3.904,
-      "end": 8.083,
+      "start": 3.49,
+      "end": 7.67,
       "emphasis": [
         "loop",
         "cue",
@@ -324,8 +324,8 @@
       "lang": "en",
       "text": "A cue appears, and your mind predicts what comes next.",
       "role": "explanation",
-      "start": 8.303,
-      "end": 11.785,
+      "start": 7.73,
+      "end": 11.21,
       "emphasis": [
         "loop",
         "cue",
@@ -343,8 +343,8 @@
       "lang": "en",
       "text": "The routine follows quickly, almost without effort.",
       "role": "explanation",
-      "start": 12.005,
-      "end": 14.443,
+      "start": 11.27,
+      "end": 14.28,
       "emphasis": [
         "loop",
         "cue",
@@ -362,8 +362,8 @@
       "lang": "en",
       "text": "A small reward confirms that the loop worked.",
       "role": "explanation",
-      "start": 14.663,
-      "end": 17.449,
+      "start": 14.34,
+      "end": 17.13,
       "emphasis": [
         "loop",
         "cue",
@@ -381,8 +381,8 @@
       "lang": "en",
       "text": "Repeat it, and the path becomes easier to travel.",
       "role": "explanation",
-      "start": 17.669,
-      "end": 20.803,
+      "start": 17.19,
+      "end": 20.32,
       "emphasis": [
         "loop",
         "cue",
@@ -400,8 +400,8 @@
       "lang": "en",
       "text": "Understanding Why habits defeat us and how to means seeing this loop clearly.",
       "role": "explanation",
-      "start": 21.023,
-      "end": 25.55,
+      "start": 20.38,
+      "end": 24.91,
       "emphasis": [
         "loop",
         "cue",
@@ -417,55 +417,6 @@
   ],
   "presentation": [
     {
-      "id": "s18-p-diagram",
-      "type": "diagram",
-      "at": 0.8,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 420,
-      "items": [
-        {
-          "id": "cue",
-          "label": "Cue",
-          "icon": "lightbulb",
-          "x": 0.5,
-          "y": 0.1
-        },
-        {
-          "id": "routine",
-          "label": "Routine",
-          "icon": "clock",
-          "x": 0.15,
-          "y": 0.84
-        },
-        {
-          "id": "reward",
-          "label": "Reward",
-          "icon": "star",
-          "x": 0.85,
-          "y": 0.84
-        }
-      ],
-      "edges": [
-        {
-          "from": "cue",
-          "to": "routine",
-          "at": 0.4
-        },
-        {
-          "from": "routine",
-          "to": "reward",
-          "at": 0.8
-        },
-        {
-          "from": "reward",
-          "to": "cue",
-          "at": 1.2
-        }
-      ]
-    },
-    {
       "id": "s18-p-callout",
       "type": "callout",
       "at": 13,
@@ -474,8 +425,7 @@
       "w": 720,
       "h": 112,
       "icon": "target",
-      "title": "The loop in one line",
-      "body": "a step small enough to repeat"
+      "title": "The loop in one line"
     }
   ],
   "effects": [],
@@ -522,5 +472,6 @@
       }
     ],
     "locked": false
-  }
+  },
+  "chrome": false
 }

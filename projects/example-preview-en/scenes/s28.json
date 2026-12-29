@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -415,17 +415,6 @@
     }
   ],
   "presentation": [
-    {
-      "id": "s28-p-quote",
-      "type": "quote",
-      "at": 0.9,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 370,
-      "text": "Precision protects a good idea from being used badly.",
-      "attribution": "Going Deeper"
-    },
     {
       "id": "s28-p-takeaway",
       "type": "takeawayStrip",

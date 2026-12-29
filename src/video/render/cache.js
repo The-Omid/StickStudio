@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const RENDERER_VERSION = 'stickstudio-renderer-1';
+const RENDERER_VERSION = 'stickstudio-renderer-2';
 
 function canonical(value) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);

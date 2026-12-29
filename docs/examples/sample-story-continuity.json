@@ -1,0 +1,69 @@
+{
+  "title": "The Clock on the Wall",
+  "logline": "Alex notices a clock, points at it, and starts the day on time.",
+  "locale": "en",
+  "mode": "explainer",
+  "theme": "midnight-glass",
+  "format": "16:9",
+  "features": { "captions": true, "popups": false, "bubbles": false, "chrome": false },
+  "audio": { "enabled": true },
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Notice",
+      "chapterId": "ch01",
+      "chapterTitle": "The Clock on the Wall",
+      "duration": "auto",
+      "setting": "office",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 620, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "calm" }],
+      "props": [{ "id": "clock", "kind": "clock", "x": 1160, "y": 430, "scale": 1.2, "mount": "wall", "lockedLayout": true }],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "notice", "emotion": "curious", "intensity": 1,
+        "gaze": "clock", "stance": "stand", "shot": "medium", "lightingMood": "editorial",
+        "transition": "fade", "caption": "Alex notices the clock on the wall.", "emphasis": ["notices the clock"], "duration": "auto"
+      }
+    },
+    {
+      "id": "s02",
+      "title": "Point",
+      "chapterId": "ch01",
+      "chapterTitle": "The Clock on the Wall",
+      "duration": "auto",
+      "setting": "office",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 620, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "curious" }],
+      "props": [{ "id": "clock", "kind": "clock", "x": 1160, "y": 430, "scale": 1.2, "mount": "wall", "lockedLayout": true, "actions": [{ "at": 0.6, "dur": 0.8, "action": "pulse", "params": { "amount": 0.14 } }] }],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "point", "emotion": "determined", "intensity": 1.1,
+        "gaze": "clock", "shot": "medium", "cameraMove": "push", "lightingMood": "editorial",
+        "propInteraction": null, "transition": "wipe", "caption": "He points at the minute hand.", "emphasis": ["minute hand"], "duration": "auto"
+      }
+    },
+    {
+      "id": "s03",
+      "title": "Payoff",
+      "chapterId": "ch01",
+      "chapterTitle": "The Clock on the Wall",
+      "duration": "auto",
+      "setting": "office",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 620, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "determined" }],
+      "props": [{ "id": "clock", "kind": "clock", "x": 1160, "y": 430, "scale": 1.2, "mount": "wall", "lockedLayout": true }],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "jump", "emotion": "happy", "intensity": 1.1,
+        "gesture": "wave", "gaze": "camera", "shot": "closeUp", "lightingMood": "warm",
+        "transition": "fade", "caption": "Today starts right on time.", "emphasis": ["right on time"], "duration": "auto"
+      }
+    }
+  ]
+}

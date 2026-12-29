@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-28T00:30:54.147Z",
+      "completedAt": "2026-12-28T22:15:25.503Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket-fa/output/preview.mp4",
       "locale": "fa",
       "frames": 600,
@@ -46,5 +46,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-28T00:46:21.808Z"
+  "updatedAt": "2026-12-28T22:15:25.504Z"
 }

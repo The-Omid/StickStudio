@@ -216,13 +216,29 @@
             "type": "string"
           },
           "start": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "handStyle": {
+                "type": "string",
+                "enum": [
+                  "simple",
+                  "fingers"
+                ]
+              }
+            }
           },
           "actions": {
             "type": "array"
           },
           "accessories": {
             "type": "object"
+          },
+          "handStyle": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "fingers"
+            ]
           }
         }
       }
@@ -426,8 +442,12 @@
     },
     "audio": {
       "oneOf": [
-        { "type": "boolean" },
-        { "type": "object" }
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object"
+        }
       ]
     }
   }

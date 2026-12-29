@@ -10,6 +10,7 @@ const verify = require('./verify');
 const cacheLib = require('./cache');
 const fonts = require('./fonts');
 const format = require('../format');
+const hardware = require('./hardware');
 
 function createRenderer(options) {
   const opts = options || {};
@@ -89,21 +90,62 @@ async function prepareSceneCacheAsync(compiled, themeInput, width, height) {
   return prepareSceneCache(compiled, themeInput, width, height, images);
 }
 
-function renderFrameToCanvas(ctx, compiled, t, theme, locale, cache, dims) {
-  frame.renderSceneFrame(ctx, compiled, t, theme, locale, Object.assign({ width: dims.width, height: dims.height, cache }, dims));
+function renderFrameToCanvas(ctx, compiled, t, theme, locale, cache, dims, extra) {
+  frame.renderSceneFrame(ctx, compiled, t, theme, locale, Object.assign({ width: dims.width, height: dims.height, cache }, dims, extra || {}));
+}
+
+async function renderFrameToCanvasWithSsaa(compiled, t, theme, locale, cache, dims, options) {
+  const o = options || {};
+  const ssaa = Math.max(1, Math.min(3, Number(o.ssaa) || 1));
+  const transparent = Boolean(o.transparent);
+  if (ssaa === 1) {
+    const canvas = getCanvas(dims.width, dims.height);
+    const ctx = canvas.getContext('2d');
+    if (transparent && cache) delete cache.bgImageData;
+    renderFrameToCanvas(ctx, compiled, t, cache.theme, locale, cache, dims, { transparent });
+    return canvas;
+  }
+  const hi = getCanvas(dims.width * ssaa, dims.height * ssaa);
+  const hiCtx = hi.getContext('2d');
+  if (cache) { delete cache.bgImageData; delete cache.bgCanvas; }
+  renderFrameToCanvas(hiCtx, compiled, t, cache.theme, locale, cache, dims, { transparent, pixelRatio: ssaa });
+  const out = getCanvas(dims.width, dims.height);
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(hi, 0, 0, dims.width, dims.height);
+  return out;
 }
 
 async function renderFrameToPng(args) {
-  const { compiled, t, theme, locale, outPath, width, height } = args;
+  const { compiled, t, theme, locale, outPath, width, height, ssaa, transparent } = args;
   const w = width || compiled.width || 1920;
   const h = height || compiled.height || 1080;
   const cache = await prepareSceneCacheAsync(compiled, theme, w, h);
-  const canvas = getCanvas(w, h);
-  const ctx = canvas.getContext('2d');
-  renderFrameToCanvas(ctx, compiled, t, cache.theme, locale || 'en', cache, { width: w, height: h });
+  const canvas = await renderFrameToCanvasWithSsaa(compiled, t, cache.theme, locale || 'en', cache, { width: w, height: h }, { ssaa: ssaa || 1, transparent: Boolean(transparent) });
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, canvas.toBuffer('image/png'));
   return { ok: true, path: outPath };
+}
+
+async function renderPngSequence(args) {
+  const a = args || {};
+  const fps = a.fps || 30;
+  const width = a.width || 1920;
+  const height = a.height || 1080;
+  const outDir = a.outDir;
+  if (!a.compiled || !outDir) throw new Error('renderPngSequence: compiled and outDir required');
+  const frameCount = a.frameCount || Math.max(1, Math.round((a.compiled.duration || 1) * fps));
+  const startFrame = a.startFrame || 0;
+  fs.mkdirSync(outDir, { recursive: true });
+  const cache = await prepareSceneCacheAsync(a.compiled, a.theme, width, height);
+  const t0 = Date.now();
+  for (let i = 0; i < frameCount; i++) {
+    const t = (startFrame + i) / fps;
+    const canvas = await renderFrameToCanvasWithSsaa(a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height }, { ssaa: a.ssaa || 1, transparent: Boolean(a.transparent) });
+    fs.writeFileSync(path.join(outDir, 'frame-' + String(startFrame + i).padStart(5, '0') + '.png'), canvas.toBuffer('image/png'));
+  }
+  return { ok: true, outDir, frames: frameCount, elapsedMs: Date.now() - t0 };
 }
 
 async function renderSegment(args) {
@@ -116,13 +158,28 @@ async function renderSegment(args) {
   if (!a.compiled || !a.outPath || !frameCount || frameCount < 1) throw new Error('renderSegment: compiled, outPath and frameCount are required');
   fs.mkdirSync(path.dirname(a.outPath), { recursive: true });
   const cache = await prepareSceneCacheAsync(a.compiled, a.theme, width, height);
+  const ssaa = Math.max(1, Math.min(3, Number(a.ssaa) || 1));
+  const transparent = Boolean(a.transparent);
   const canvas = getCanvas(width, height);
-  const ctx = canvas.getContext('2d');
+  const hiCanvas = ssaa > 1 ? getCanvas(width * ssaa, height * ssaa) : null;
+  const ctx = ssaa > 1 ? hiCanvas.getContext('2d') : canvas.getContext('2d');
+  const outCtx = canvas.getContext('2d');
   const start = Date.now();
   let lastProgress = 0;
-  await ffmpeg.encodeRawFrames({ outPath: a.outPath, width, height, fps, frameCount, crf: a.crf === undefined ? 19 : a.crf, preset: a.preset || 'medium' }, async (i) => {
+  const codec = a.codec || (transparent ? (/\.webm$/i.test(a.outPath) ? 'vp9' : 'prores') : 'h264');
+  await ffmpeg.encodeRawFrames({ outPath: a.outPath, width, height, fps, frameCount, crf: a.crf === undefined ? 19 : a.crf, preset: a.draft ? 'ultrafast' : (a.preset || 'medium'), codec }, async (i) => {
     const t = (startFrame + i) / fps;
-    renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height });
+    if (ssaa > 1) {
+      if (cache) { delete cache.bgImageData; delete cache.bgCanvas; }
+      renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height }, { transparent, pixelRatio: ssaa });
+      outCtx.imageSmoothingEnabled = true;
+      outCtx.imageSmoothingQuality = 'high';
+      outCtx.clearRect(0, 0, width, height);
+      outCtx.drawImage(hiCanvas, 0, 0, width, height);
+    } else {
+      if (transparent && cache) delete cache.bgImageData;
+      renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height }, { transparent });
+    }
     if (typeof a.onProgress === 'function' && (i % 30 === 0 || i === frameCount - 1)) {
       const now = Date.now();
       if (now - lastProgress > 400) {
@@ -137,7 +194,8 @@ async function renderSegment(args) {
 }
 
 function buildTasks(args) {
-  const { compiledScenes, theme, locale, fps, width, height, previewSeconds, cacheDir, crf } = args;
+  const { compiledScenes, theme, locale, fps, width, height, previewSeconds, cacheDir, crf, ssaa, draft, transparent, codec } = args;
+  const extraHash = { ssaa: ssaa || 1, draft: Boolean(draft), transparent: Boolean(transparent), codec: codec || 'h264' };
   const tasks = [];
   if (previewSeconds) {
     const targetFrames = Math.max(1, Math.ceil(previewSeconds * fps));
@@ -146,7 +204,7 @@ function buildTasks(args) {
       const c = compiledScenes[i];
       const totalFrames = c.frames || Math.max(1, Math.round(c.duration * fps));
       const frameCount = Math.min(totalFrames, remaining);
-      const hash = cacheLib.segmentHash(c, { theme, locale, fps, width, height, startFrame: 0, frameCount, crf });
+      const hash = cacheLib.segmentHash(c, Object.assign({ theme, locale, fps, width, height, startFrame: 0, frameCount, crf }, extraHash));
       tasks.push({ index: tasks.length, sceneIndex: i, sceneId: c.sceneId, startFrame: 0, frameCount, hash, cachePath: cacheLib.segmentCachePath(cacheDir, hash), expected: { width, height, fps, frameCount }, compiled: c });
       remaining -= frameCount;
     }
@@ -154,7 +212,7 @@ function buildTasks(args) {
     for (let i = 0; i < compiledScenes.length; i++) {
       const c = compiledScenes[i];
       const frameCount = c.frames || Math.max(1, Math.round(c.duration * fps));
-      const hash = cacheLib.segmentHash(c, { theme, locale, fps, width, height, startFrame: 0, frameCount, crf });
+      const hash = cacheLib.segmentHash(c, Object.assign({ theme, locale, fps, width, height, startFrame: 0, frameCount, crf }, extraHash));
       tasks.push({ index: tasks.length, sceneIndex: i, sceneId: c.sceneId, startFrame: 0, frameCount, hash, cachePath: cacheLib.segmentCachePath(cacheDir, hash), expected: { width, height, fps, frameCount }, compiled: c });
     }
   }
@@ -171,8 +229,9 @@ function runWorkerPool(tasks, args) {
           out[task.index] = { ok: true, outPath: task.cachePath, cached: true, frames: task.frameCount };
           continue;
         }
-        const tmp = task.cachePath + '.tmp-' + process.pid + '.mp4';
-        const res = await renderSegment({ compiled: task.compiled, theme: args.theme, locale: args.locale, width: task.expected.width, height: task.expected.height, fps: task.expected.fps, startFrame: task.startFrame, frameCount: task.frameCount, outPath: tmp, crf: args.crf, preset: args.preset, onProgress: args.onProgress });
+        const ext = args && args.codec && args.codec !== 'h264' ? (args.codec === 'vp9' ? '.webm' : '.mov') : '.mp4';
+        const tmp = task.cachePath + '.tmp-' + process.pid + ext;
+        const res = await renderSegment({ compiled: task.compiled, theme: args.theme, locale: args.locale, width: task.expected.width, height: task.expected.height, fps: task.expected.fps, startFrame: task.startFrame, frameCount: task.frameCount, outPath: tmp, crf: args.crf, preset: args.preset, ssaa: args.ssaa, draft: args.draft, transparent: args.transparent, codec: args.codec, onProgress: args.onProgress });
         const verified = await verify.verifyVideo(tmp, task.expected);
         if (!verified.ok) {
           try { fs.unlinkSync(tmp); } catch (e) { /* ignore */ }
@@ -211,7 +270,7 @@ function runWorkerPool(tasks, args) {
             hash: next.hash, cachePath: next.cachePath, startFrame: next.startFrame, frameCount: next.frameCount,
             sceneId: next.sceneId, compiled: next.compiled, theme: args.theme, locale: args.locale,
             width: next.expected.width, height: next.expected.height, fps: next.expected.fps,
-            crf: args.crf, preset: args.preset, reuseCache: Boolean(args.reuseCache)
+            crf: args.crf, preset: args.preset, ssaa: args.ssaa, draft: args.draft, transparent: args.transparent, codec: args.codec, reuseCache: Boolean(args.reuseCache)
           }
         });
       };
@@ -245,29 +304,34 @@ function runWorkerPool(tasks, args) {
   });
 }
 
-async function renderProject(args) {
-  const a = args || {};
+async function renderProject(rawArgs) {
+  const a = hardware.applyRenderProfile(rawArgs);
   const fps = a.fps || 30;
   const width = a.width || 1920;
   const height = a.height || 1080;
+  const transparent = Boolean(a.transparent);
+  const codec = transparent ? a.codec || (/\.webm$/i.test(a.outPath) ? 'vp9' : 'prores') : 'h264';
   const themeId = typeof a.theme === 'string' ? a.theme : (a.theme && a.theme.id) || 'midnight-glass';
   const locale = a.locale || 'en';
   const outPath = a.outPath;
   if (!outPath) throw new Error('renderProject: outPath required');
   if (!a.compiledScenes || !a.compiledScenes.length) throw new Error('renderProject: compiledScenes required');
   const cacheDir = a.cacheDir || path.join(a.projectDir || path.dirname(outPath), 'cache');
-  const tasks = buildTasks({ compiledScenes: a.compiledScenes, theme: themeId, locale, fps, width, height, previewSeconds: a.previewSeconds, cacheDir, crf: a.crf });
+  const tasks = buildTasks({ compiledScenes: a.compiledScenes, theme: themeId, locale, fps, width, height, previewSeconds: a.previewSeconds, cacheDir, crf: a.crf, ssaa: a.ssaa, draft: a.draft, transparent, codec });
   const totalFrames = tasks.reduce((s, t) => s + t.frameCount, 0);
-  const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, reuseCache: a.reuseCache !== false, onProgress: a.onProgress });
+  if (a.draft) { for (const t of tasks) t.hash = cacheLib.segmentHash(t.compiled, { theme: themeId, locale, fps, width, height, startFrame: 0, frameCount: t.frameCount, crf: a.draft ? 26 : a.crf, draft: true }); }
+  const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, ssaa: a.ssaa, draft: a.draft, transparent, codec, reuseCache: a.reuseCache !== false && !a.draft, onProgress: a.onProgress });
   const segmentPaths = results.map((r, i) => r.outPath || tasks[i].cachePath);
-  const tmpVideo = outPath + '.video-' + process.pid + '-' + Date.now() + '.mp4';
+  const tmpVideo = outPath.replace(/\.[^.]+$/, '') + '.video-' + process.pid + '-' + Date.now() + '.mp4';
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  await ffmpeg.concatWithFallback(segmentPaths, tmpVideo, { fps, crf: a.crf, preset: a.preset });
+  const outExt = transparent ? (/\.webm$/i.test(outPath) ? '.webm' : '.mov') : '.mp4';
+  const tmpVideoBase = outPath.replace(/\.[^.]+$/, '') + '.video-' + process.pid + '-' + Date.now() + outExt;
+  await ffmpeg.concatWithFallback(segmentPaths, transparent ? tmpVideoBase : tmpVideo, { fps, crf: a.crf, preset: a.preset, codec });
   const durationSec = Math.round((totalFrames / fps) * 1000) / 1000;
-  let tmpPath = tmpVideo;
+  let tmpPath = transparent ? tmpVideoBase : tmpVideo;
   let audioResult = null;
   const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75 }, a.sound || {});
-  const wantedAudio = a.audio !== false && (a.audio === true || (a.audioPlan && a.audioPlan.enabled !== false && (a.audioPlan.cues || []).length > 0));
+  const wantedAudio = !transparent && a.audio !== false && (a.audio === true || (a.audioPlan && a.audioPlan.enabled !== false && (a.audioPlan.cues || []).length > 0));
   if (wantedAudio) {
     const audioPlanLib = require('../audio/plan');
     const mix = require('../audio/mix');
@@ -286,6 +350,7 @@ async function renderProject(args) {
     }
   }
   const expected = { width, height, fps, frameCount: totalFrames, audio: Boolean(audioResult), sampleRate: 48000, channels: 2 };
+  if (transparent) { expected.codec = codec === 'vp9' ? 'vp9' : 'prores'; expected.pixFmt = codec === 'vp9' ? ['yuva420p'] : ['yuva444p10le']; }
   if (audioResult) expected.loudness = { targetLufs: a.targetLufs === undefined ? -14 : a.targetLufs, truePeak: a.truePeak === undefined ? -1 : a.truePeak, lufsTolerance: a.lufsTolerance === undefined ? 1.6 : a.lufsTolerance };
   const verification = await verify.verifyAndReplace(tmpPath, outPath, expected);
   if (!verification.ok) {
@@ -327,4 +392,4 @@ async function benchmark(args) {
   return { frames, elapsedMs: res.elapsedMs, msPerFrame: Math.round((res.elapsedMs / frames) * 100) / 100, effectiveFps: Math.round(effectiveFps * 10) / 10, width, height };
 }
 
-module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, prepareSceneCacheAsync, loadSceneImages, preloadSceneImages, clearImageCache, renderFrameToCanvas, renderFrameToPng, renderSegment, renderProject, buildTasks, benchmark };
+module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, prepareSceneCacheAsync, loadSceneImages, preloadSceneImages, clearImageCache, renderFrameToCanvas, renderFrameToPng, renderPngSequence, renderSegment, renderProject, buildTasks, benchmark, hardware };

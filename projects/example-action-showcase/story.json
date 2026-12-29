@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "title": "Acting Showcase",
+  "thesis": "Four short scenes showing notice, contact, jump for joy and thinking.",
+  "hook": "Notice and wave",
+  "throughline": "Four short scenes showing notice, contact, jump for joy and thinking.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 540,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "Four short scenes showing notice, contact, jump for joy and thinking.",
+      "durationSec": 19,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "Acting Showcase",
+          "hook": "Notice and wave",
+          "summary": "Notice and wave",
+          "beats": [
+            "Notice and wave",
+            "Close and block",
+            "Jump for joy",
+            "Think it through"
+          ],
+          "payoff": "Think it through",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01",
+            "s02",
+            "s03",
+            "s04"
+          ],
+          "durationSec": 19,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "Alex",
+      "height": 540,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    "bench",
+    "door"
+  ],
+  "locations": [
+    "park",
+    "office",
+    "street",
+    "library"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  }
+}

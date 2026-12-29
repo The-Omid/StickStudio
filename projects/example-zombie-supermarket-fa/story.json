@@ -11,7 +11,7 @@
       "castId": "Alex",
       "name": "Alex",
       "role": "lead",
-      "height": 560,
+      "height": 740,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -23,7 +23,7 @@
       "castId": "Zombie",
       "name": "Zombie",
       "role": "support",
-      "height": 590,
+      "height": 780,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -35,7 +35,7 @@
       "castId": "Shadow",
       "name": "Shadow",
       "role": "support",
-      "height": 605,
+      "height": 800,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -168,7 +168,7 @@
   "castStatePlan": [
     {
       "castId": "Alex",
-      "height": 560,
+      "height": 740,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -177,7 +177,7 @@
     },
     {
       "castId": "Zombie",
-      "height": 590,
+      "height": 780,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -186,7 +186,7 @@
     },
     {
       "castId": "Shadow",
-      "height": 605,
+      "height": 800,
       "accessories": {
         "scarf": false,
         "hair": true,

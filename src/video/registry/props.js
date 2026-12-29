@@ -154,7 +154,11 @@ function list() {
 
 function anchor(prop, name) {
   const def = get(prop && prop.kind);
-  const local = (def.anchors && def.anchors[name]) || (def.anchors && def.anchors.center) || [0.5, 0.5];
+  const anchors = def.anchors || {};
+  const fallbackNames = name === 'hand' ? ['handle', 'press', 'button', 'center'] : (name === 'handle' ? ['hand', 'center'] : ['center']);
+  let local = anchors[name];
+  if (!local) for (const alt of fallbackNames) if (anchors[alt]) { local = anchors[alt]; break; }
+  if (!local) local = [0.5, 0.5];
   const scale = (prop && prop.scale) || 1;
   const w = ((prop && prop.w) || def.w) * scale;
   const h = ((prop && prop.h) || def.h) * scale;

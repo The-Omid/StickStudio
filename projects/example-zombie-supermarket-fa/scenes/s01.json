@@ -35,52 +35,23 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 0.5,
-        "move": 0.8,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
+        "target": null,
+        "follow": false,
+        "ease": "easeInOutSine"
       },
       {
         "id": "shot-2",
-        "shot": "custom",
-        "at": 2.9,
-        "move": 0.9,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.6,
-        "x": 760,
-        "y": 930
-      },
-      {
-        "id": "shot-3",
-        "shot": "closeUp",
-        "at": 4.5,
+        "shot": "medium",
+        "at": 3.75,
         "move": 0.9,
         "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-4",
-        "shot": "face",
-        "at": 5.6,
-        "move": 1,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "ease": "easeInOutSine"
       }
-    ],
-    "shake": {
-      "amount": 4,
-      "seed": 3002064579
-    }
+    ]
   },
   "actors": [
     {
@@ -94,7 +65,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -103,8 +74,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     },
     {
       "id": "zombie",
@@ -117,7 +87,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 590,
+        "height": 780,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -240,8 +210,8 @@
       "lang": "fa",
       "text": "می‌تونی وسط آخرالزمان زامبی‌ها",
       "role": "explanation",
-      "start": 0.15,
-      "end": 2,
+      "start": 0.3,
+      "end": 2.15,
       "emphasis": [
         "زامبی‌ها"
       ],
@@ -252,8 +222,8 @@
       "lang": "fa",
       "text": "داخل یک سوپرمارکت زنده بمونی...",
       "role": "explanation",
-      "start": 2.15,
-      "end": 4.15,
+      "start": 2.21,
+      "end": 4.21,
       "emphasis": [
         "سوپرمارکت"
       ],
@@ -264,8 +234,8 @@
       "lang": "fa",
       "text": "اما فقط اگه از سه قانون پیروی کنی.",
       "role": "explanation",
-      "start": 4.35,
-      "end": 6.85,
+      "start": 4.27,
+      "end": 6.77,
       "emphasis": [
         "قانون",
         "پیروی"

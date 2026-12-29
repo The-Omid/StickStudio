@@ -5,7 +5,7 @@
   "chapterNumber": 7,
   "chapterTitle": "Going Deeper",
   "title": "Going Deeper - The Turn",
-  "duration": 25,
+  "duration": 26,
   "summary": "Here is why Why habits defeat us and how to can feel stubborn. the distinction that sharpens the idea keeps the old response close at hand.",
   "setting": "stage",
   "mood": "calm",
@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -74,7 +74,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 350,
+        "height": 525,
         "scale": 1,
         "z": 4,
         "visible": false
@@ -366,7 +366,7 @@
       "text": "the distinction that sharpens the idea keeps the old response close at hand.",
       "role": "explanation",
       "start": 4.55,
-      "end": 8.33,
+      "end": 8.82,
       "emphasis": [
         "loop",
         "cue",
@@ -384,8 +384,8 @@
       "lang": "en",
       "text": "More effort in the same setup often repeats the same result.",
       "role": "explanation",
-      "start": 8.55,
-      "end": 11.748,
+      "start": 8.95,
+      "end": 12.28,
       "emphasis": [
         "loop",
         "cue",
@@ -403,8 +403,8 @@
       "lang": "en",
       "text": "The turn is not trying harder; it is changing the setup.",
       "role": "explanation",
-      "start": 11.968,
-      "end": 15.167,
+      "start": 12.41,
+      "end": 15.61,
       "emphasis": [
         "loop",
         "cue",
@@ -422,8 +422,8 @@
       "lang": "en",
       "text": "Shift the cue, and the routine loses its easy path.",
       "role": "explanation",
-      "start": 15.387,
-      "end": 18.295,
+      "start": 15.74,
+      "end": 18.65,
       "emphasis": [
         "loop",
         "cue",
@@ -441,8 +441,8 @@
       "lang": "en",
       "text": "Make the next step slightly smaller, and easier to start.",
       "role": "explanation",
-      "start": 18.515,
-      "end": 21.422,
+      "start": 18.78,
+      "end": 21.98,
       "emphasis": [
         "loop",
         "cue",
@@ -460,8 +460,8 @@
       "lang": "en",
       "text": "That is the design move that turns insight into change.",
       "role": "explanation",
-      "start": 21.642,
-      "end": 24.55,
+      "start": 22.11,
+      "end": 25.18,
       "emphasis": [
         "loop",
         "cue",
@@ -475,41 +475,7 @@
       "layout": "auto"
     }
   ],
-  "presentation": [
-    {
-      "id": "s27-p-split",
-      "type": "split",
-      "at": 0.8,
-      "x": 1040,
-      "y": 140,
-      "w": 750,
-      "h": 360,
-      "items": [
-        {
-          "icon": "target",
-          "title": "More force",
-          "body": "Same setup, same result."
-        },
-        {
-          "icon": "lightbulb",
-          "title": "Better design",
-          "body": "Change the cue, ease the step."
-        }
-      ]
-    },
-    {
-      "id": "s27-p-bar",
-      "type": "bar",
-      "at": 12,
-      "x": 1060,
-      "y": 555,
-      "w": 720,
-      "h": 150,
-      "title": "Effort in the same setup",
-      "value": 0.32,
-      "caption": "Willpower alone, illustrated"
-    }
-  ],
+  "presentation": [],
   "effects": [],
   "transitionIn": {
     "type": "fade",

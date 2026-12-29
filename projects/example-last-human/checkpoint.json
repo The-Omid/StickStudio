@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-28T00:26:01.146Z",
+      "completedAt": "2026-12-28T22:02:04.745Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human/output/preview.mp4",
       "locale": "en",
       "frames": 600,
@@ -46,5 +46,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-28T00:53:54.725Z"
+  "updatedAt": "2026-12-28T22:02:04.745Z"
 }

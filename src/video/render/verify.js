@@ -39,10 +39,17 @@ async function verifyVideo(file, expected, options) {
   if (wantAudio && a.sample_rate && Number(a.sample_rate) !== Number(exp.sampleRate || 48000)) errors.push({ code: 'audio_sample_rate', message: 'expected 48 kHz audio', actual: a.sample_rate });
   if (wantAudio && a.channels && Number(a.channels) !== Number(exp.channels || 2)) errors.push({ code: 'audio_channels', message: 'expected stereo audio', actual: a.channels });
   const v = videoStreams[0] || {};
-  if (v.codec_name && v.codec_name !== 'h264') errors.push({ code: 'codec', message: 'expected h264, got ' + v.codec_name, actual: v.codec_name });
+  const wantCodec = exp.codec;
+  if (wantCodec) {
+    const allowed = Array.isArray(wantCodec) ? wantCodec : [wantCodec];
+    if (v.codec_name && !allowed.includes(v.codec_name)) errors.push({ code: 'codec', message: 'expected ' + allowed.join('|') + ', got ' + v.codec_name, actual: v.codec_name });
+  } else if (v.codec_name && v.codec_name !== 'h264') errors.push({ code: 'codec', message: 'expected h264, got ' + v.codec_name, actual: v.codec_name });
   if (exp.width && Number(v.width) !== Number(exp.width)) errors.push({ code: 'width', message: 'width mismatch', expected: exp.width, actual: v.width });
   if (exp.height && Number(v.height) !== Number(exp.height)) errors.push({ code: 'height', message: 'height mismatch', expected: exp.height, actual: v.height });
-  if (v.pix_fmt && v.pix_fmt !== 'yuv420p') errors.push({ code: 'pix_fmt', message: 'expected yuv420p, got ' + v.pix_fmt, actual: v.pix_fmt });
+  if (exp.pixFmt) {
+    const allowedPix = Array.isArray(exp.pixFmt) ? exp.pixFmt : [exp.pixFmt];
+    if (v.pix_fmt && !allowedPix.includes(v.pix_fmt)) errors.push({ code: 'pix_fmt', message: 'expected ' + allowedPix.join('|') + ', got ' + v.pix_fmt, actual: v.pix_fmt });
+  } else if (v.pix_fmt && v.pix_fmt !== 'yuv420p') errors.push({ code: 'pix_fmt', message: 'expected yuv420p, got ' + v.pix_fmt, actual: v.pix_fmt });
   const packets = v.nb_read_packets === undefined ? null : Number(v.nb_read_packets);
   if (exp.frameCount !== undefined) {
     if (packets === null) errors.push({ code: 'packet_count_missing', message: 'ffprobe did not return packet count' });

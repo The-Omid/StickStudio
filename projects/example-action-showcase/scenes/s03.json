@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "id": "s03",
+  "chapterId": "ch01",
+  "chapterNumber": 3,
+  "chapterTitle": "Acting Showcase",
+  "title": "Jump for joy",
+  "duration": 4.5,
+  "summary": "Jump for joy",
+  "setting": "street",
+  "mood": "excited",
+  "archetype": "character-stage",
+  "seed": 3409658897,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "dir-shot-1",
+        "shot": "wide",
+        "at": 0.1,
+        "move": 0.8,
+        "target": null,
+        "follow": true,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 540,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "excited",
+        "height": 540,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "beats": [
+    {
+      "id": "s03-dir-1",
+      "at": 0.45,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "jumpForJoy",
+      "params": {
+        "intensity": 1.2,
+        "height": 155.51999999999998
+      },
+      "description": "alex jumps",
+      "semanticResolved": true
+    },
+    {
+      "id": "s03-dir-2",
+      "at": 1.55,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "celebrate",
+      "params": {
+        "intensity": 1.2
+      },
+      "description": "alex celebrates",
+      "semanticResolved": true
+    }
+  ],
+  "text": [
+    {
+      "id": "s03-dir-caption",
+      "lang": "en",
+      "text": "A real jump for joy with takeoff and landing.",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 3.22,
+      "emphasis": [
+        "jump for joy"
+      ],
+      "layout": "auto",
+      "semanticResolved": true
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35,
+    "matchCut": false
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "direction": {
+    "character": "alex",
+    "verb": "jump",
+    "emotion": "excited",
+    "intensity": 1.2,
+    "gesture": "celebrate",
+    "shot": "wide",
+    "cameraMove": "push",
+    "lightingMood": "bright",
+    "transition": "fade",
+    "caption": "A real jump for joy with takeoff and landing.",
+    "emphasis": [
+      "jump for joy"
+    ],
+    "duration": "auto"
+  },
+  "lighting": {
+    "mood": "bright",
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    }
+  },
+  "markers": [
+    {
+      "at": 0.4,
+      "type": "caption",
+      "label": "s03-dir-caption"
+    },
+    {
+      "at": 0.45,
+      "type": "beat",
+      "label": "jumpForJoy",
+      "actor": "alex"
+    },
+    {
+      "at": 1.55,
+      "type": "beat",
+      "label": "celebrate",
+      "actor": "alex"
+    }
+  ],
+  "_directionResolved": 1814990239
+}

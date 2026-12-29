@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-26T00:24:00.815Z",
+      "completedAt": "2026-12-28T21:53:47.048Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/output/preview.mp4",
       "locale": "en",
       "frames": 600,
@@ -37,5 +37,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-26T00:24:00.815Z"
+  "updatedAt": "2026-12-28T21:53:47.048Z"
 }

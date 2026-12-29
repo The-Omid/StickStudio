@@ -14,8 +14,12 @@ function boxForCue(cue, themeInput, locale, dims) {
   const H = dims.height;
   const L = theme.layout || {};
   const safeX = L.safeX || 96;
+  const safeLeft = L.safeLeft !== undefined ? L.safeLeft : safeX;
+  const safeRight = L.safeRight !== undefined ? L.safeRight : safeX;
   const safeTop = L.safeTop || 72;
   const safeBottom = L.safeBottom || 72;
+  const safeW = W - safeLeft - safeRight;
+  const safeCenterX = safeLeft + safeW / 2;
   const rtl = i18n.isRtl(locale);
   const role = cue.role || 'explanation';
   const layout = cue.layout || 'auto';
@@ -23,38 +27,39 @@ function boxForCue(cue, themeInput, locale, dims) {
 
   if (cue.x !== undefined && cue.y !== undefined) {
     return {
-      x: cue.x, y: cue.y, w: cue.w || Math.min(1400, W - 2 * safeX), h: cue.h || 150,
+      x: cue.x, y: cue.y, w: cue.w || Math.min(1400, safeW), h: cue.h || 150,
       align: cue.align || (rtl ? 'right' : 'left'), card: customCard, accent: cue.accent || false, role,
       pop: layout === 'pop' || cue.style === 'pop'
     };
   }
   if (layout === 'pop' || cue.style === 'pop' || role === 'pop') {
-    const width = Math.min(cue.w || 1250, W - 2 * safeX);
-    return { x: (W - width) / 2, y: cue.y !== undefined ? cue.y : (safeTop + Math.round(H * 0.025)), w: width, h: Math.round(Math.min(260, H * 0.16)), align: cue.align || 'center', card: false, accent: true, role, pop: true };
+    const width = Math.min(cue.w || 1250, safeW);
+    return { x: safeCenterX - width / 2, y: cue.y !== undefined ? cue.y : (safeTop + Math.round(H * 0.025)), w: width, h: Math.round(Math.min(260, H * 0.16)), align: cue.align || 'center', card: false, accent: true, role, pop: true };
   }
   if (role === 'title' || layout === 'title') {
-    return { x: safeX, y: safeTop + 28, w: W - 2 * safeX, h: 240, align: 'center', card: false, accent: true, role };
+    return { x: safeLeft, y: safeTop + 28, w: safeW, h: 240, align: 'center', card: false, accent: true, role };
   }
   if (role === 'keyword' || layout === 'keyword') {
-    return { x: safeX + 40, y: safeTop + 40, w: W - 2 * (safeX + 40), h: Math.round(Math.min(220, H * 0.15)), align: 'center', card: false, accent: true, role };
+    return { x: safeLeft + 40, y: safeTop + 40, w: safeW - 80, h: Math.round(Math.min(220, H * 0.15)), align: 'center', card: false, accent: true, role };
   }
   if (role === 'quote' || layout === 'quote') {
-    return { x: Math.max(safeX, (W - Math.min(1280, W - 2 * safeX)) / 2), y: safeTop + 60, w: Math.min(1280, W - 2 * safeX), h: Math.round(Math.min(380, H * 0.24)), align: rtl ? 'right' : 'left', card: true, accent: true, role };
+    const qw = Math.min(1280, safeW);
+    return { x: safeCenterX - qw / 2, y: safeTop + 60, w: qw, h: Math.round(Math.min(380, H * 0.24)), align: rtl ? 'right' : 'left', card: true, accent: true, role };
   }
   if (role === 'takeaway' || layout === 'takeaway') {
-    return { x: safeX, y: H - safeBottom - 168, w: W - 2 * safeX, h: 140, align: rtl ? 'right' : 'left', card: true, accent: true, role, takeaway: true };
+    return { x: safeLeft, y: H - safeBottom - 168, w: safeW, h: 140, align: rtl ? 'right' : 'left', card: true, accent: true, role, takeaway: true };
   }
   if (role === 'chapter' || layout === 'chapter') {
-    return { x: safeX + Math.round((W - 2 * safeX) * 0.06), y: Math.round(H * 0.23), w: W - 2 * safeX - Math.round((W - 2 * safeX) * 0.12), h: Math.round(Math.min(300, H * 0.19)), align: rtl ? 'right' : 'left', card: false, accent: true, role };
+    return { x: safeLeft + Math.round(safeW * 0.06), y: Math.round(H * 0.23), w: safeW - Math.round(safeW * 0.12), h: Math.round(Math.min(300, H * 0.19)), align: rtl ? 'right' : 'left', card: false, accent: true, role };
   }
   if (layout === 'center') {
-    const width = Math.min(L.captionWidth || 1420, W - 2 * safeX);
-    return { x: (W - width) / 2, y: L.captionTop || (H - 304), w: width, h: 170, align: 'center', card: true, accent: true, role, centered: true };
+    const width = Math.min(L.captionWidth || 1420, safeW);
+    return { x: safeCenterX - width / 2, y: L.captionTop || (H - 304), w: width, h: 170, align: 'center', card: true, accent: true, role, centered: true };
   }
   // explanation / body / caption — centered inside its minimal reading box
-  const width = Math.min(L.captionWidth || 1420, W - 2 * safeX);
+  const width = Math.min(L.captionWidth || 1420, safeW);
   return {
-    x: (W - width) / 2,
+    x: safeCenterX - width / 2,
     y: L.captionTop || (H - 304),
     w: width,
     h: 150,

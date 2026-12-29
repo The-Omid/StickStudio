@@ -98,29 +98,16 @@
       "ok": true
     },
     "ffprobe": {
-      "ok": true,
-      "packetCount": 1935,
-      "expectedFrames": 1935,
-      "durationSec": 64.5,
-      "width": 1080,
-      "height": 1920,
-      "fps": 30,
-      "codec": "h264",
-      "pixFmt": "yuv420p",
-      "audioStreams": 1,
-      "audioCodec": "aac",
-      "loudness": {
-        "integratedLufs": -14,
-        "truePeakDbfs": -1.6,
-        "lra": 2.3
-      },
-      "audioSync": 64.5
+      "ok": null,
+      "not_checked": true,
+      "reason": "ffprobe runs during render verification"
     },
     "hashes": {
-      "ok": true,
-      "fileHash": "14cc89b70178aa130c40686529c3c0388eaa96e401095b27b606c9fcd6b39765"
+      "ok": null,
+      "not_checked": true,
+      "reason": "hashes recorded at render time"
     },
-    "evaluation_mode": "metadata_and_frames"
+    "evaluation_mode": "metadata_only"
   },
   "scenes": [
     {
@@ -153,7 +140,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 4
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -179,7 +166,7 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 23
+          "activityIntervals": 18
         },
         "timeline": {
           "ok": true,
@@ -257,7 +244,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 5
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -283,13 +270,13 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 24
+          "activityIntervals": 19
         },
         "timeline": {
           "ok": true,
-          "maxContentEnd": 7.01,
+          "maxContentEnd": 6.9,
           "duration": 7,
-          "wordCount": 7
+          "wordCount": 5
         },
         "story": {
           "ok": true,
@@ -361,7 +348,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 4
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -387,7 +374,7 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 18
+          "activityIntervals": 13
         },
         "timeline": {
           "ok": true,
@@ -465,7 +452,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 4
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -491,7 +478,7 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 22
+          "activityIntervals": 17
         },
         "timeline": {
           "ok": true,
@@ -569,7 +556,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 4
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -595,7 +582,7 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 25
+          "activityIntervals": 20
         },
         "timeline": {
           "ok": true,
@@ -673,7 +660,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 5
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -699,7 +686,7 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 28
+          "activityIntervals": 21
         },
         "timeline": {
           "ok": true,
@@ -777,7 +764,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 4
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -803,7 +790,7 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 22
+          "activityIntervals": 17
         },
         "timeline": {
           "ok": true,
@@ -862,7 +849,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -926,7 +913,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -939,9 +926,9 @@
             {
               "id": "alex",
               "castId": "Alex",
-              "x": 360,
+              "x": 248,
               "y": 1236,
-              "facing": 1,
+              "facing": -1,
               "pose": "stand",
               "accessories": {
                 "scarf": false,
@@ -954,36 +941,36 @@
             {
               "id": "slidingDoor",
               "kind": "slidingDoor",
-              "x": 610,
-              "y": 1036,
+              "x": 560,
+              "y": 876,
               "lit": false
             },
             {
               "id": "sideDoor",
               "kind": "door",
               "x": 170,
-              "y": 1131,
+              "y": 900,
               "lit": false
             },
             {
               "id": "cart",
               "kind": "shoppingCart",
-              "x": 610,
-              "y": 1063.5,
+              "x": 560,
+              "y": 936,
               "lit": false
             },
             {
               "id": "box1",
               "kind": "box",
-              "x": 130,
-              "y": 1150,
+              "x": 120,
+              "y": 1089,
               "lit": false
             },
             {
               "id": "box2",
               "kind": "box",
-              "x": 255,
-              "y": 1150,
+              "x": 236,
+              "y": 1089,
               "lit": false
             }
           ],
@@ -996,7 +983,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1059,7 +1046,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1101,7 +1088,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1164,7 +1151,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1220,7 +1207,7 @@
         "actors": [
           {
             "castId": "Alex",
-            "height": 560,
+            "height": 740,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1291,13 +1278,13 @@
       "Alex": {
         "id": "alex",
         "castId": "Alex",
-        "height": 560,
+        "height": 740,
         "accessories": {
           "scarf": false,
           "hair": true,
           "bag": false
         },
-        "color": "#141a26"
+        "color": null
       },
       "Zombie": {
         "id": "zombie",
@@ -1329,6 +1316,6 @@
     "targetSec": 65,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-28T00:39:49.415Z"
+    "generatedAt": "2026-12-28T22:13:20.475Z"
   }
 }

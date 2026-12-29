@@ -53,7 +53,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -377,19 +377,6 @@
   ],
   "presentation": [
     {
-      "id": "s13-p-chapter",
-      "type": "chapterCard",
-      "at": 0.12,
-      "dur": 2.6,
-      "x": 200,
-      "y": 86,
-      "w": 1520,
-      "h": 300,
-      "number": 4,
-      "title": "نقطه چرخش",
-      "subtitle": "فصل ۴"
-    },
-    {
       "id": "s13-p-card",
       "type": "card",
       "at": 2.75,
@@ -397,7 +384,6 @@
       "y": 140,
       "w": 740,
       "h": 340,
-      "title": "نقطه چرخش",
       "body": "پیش از قضاوت رفتار، نشانه را ببین.",
       "icon": "clock",
       "badge": "شروع"
@@ -447,5 +433,6 @@
       }
     ],
     "locked": false
-  }
+  },
+  "chrome": false
 }

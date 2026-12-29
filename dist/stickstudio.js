@@ -1086,6 +1086,112 @@
       };
     },
 
+    "src/video/acting": function (module, exports, require) {
+      'use strict';
+
+      // Acting timing contract (stored in milliseconds so frame rate never changes
+      // performance) and deterministic beat envelopes for setup → anticipation →
+      // action → contact → reaction → settle.
+
+      const util = require('./util');
+
+      const TIMING = {
+        anticipationMs: [150, 300],
+        actionMs: [250, 500],
+        settleMs: [300, 600],
+        keyPoseHoldMs: 400,
+        overlapOffsetMs: [60, 130],
+        easeEntrance: [0.22, 1, 0.36, 1],
+        easeOvershoot: [0.34, 1.56, 0.64, 1]
+      };
+
+      const BEAT_PHASES = ['setup', 'anticipation', 'action', 'contact', 'reaction', 'settle'];
+
+      function cubicBezier(x1, y1, x2, y2) {
+        const A = (a, b) => 1 - 3 * b + 3 * a;
+        const B = (a, b) => 3 * b - 6 * a;
+        const C = (a) => 3 * a;
+        const calc = (t, a, b) => ((A(a, b) * t + B(a, b)) * t + C(a)) * t;
+        const slope = (t, a, b) => 3 * A(a, b) * t * t + 2 * B(a, b) * t + C(a);
+        return function bezier(x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let t = x;
+          for (let i = 0; i < 8; i++) {
+            const xEst = calc(t, x1, x2) - x;
+            if (Math.abs(xEst) < 1e-6) break;
+            const d = slope(t, x1, x2);
+            if (Math.abs(d) < 1e-6) break;
+            t -= xEst / d;
+          }
+          return calc(t, y1, y2);
+        };
+      }
+
+      const EASING = {
+        entrance: cubicBezier(TIMING.easeEntrance[0], TIMING.easeEntrance[1], TIMING.easeEntrance[2], TIMING.easeEntrance[3]),
+        overshoot: cubicBezier(TIMING.easeOvershoot[0], TIMING.easeOvershoot[1], TIMING.easeOvershoot[2], TIMING.easeOvershoot[3]),
+        snap: cubicBezier(0.2, 0.9, 0.2, 1),
+        smooth: cubicBezier(0.4, 0, 0.2, 1)
+      };
+
+      function msToSec(ms) {
+        return (Number(ms) || 0) / 1000;
+      }
+
+      function clampIntensity(value) {
+        if (value === undefined || value === null || !isFinite(Number(value))) return 1;
+        return util.clamp(Number(value), 0.35, 1.6);
+      }
+
+      // Beat envelope with a subtle pull-back in anticipation, a fast attack and a
+      // damped settle. When `anticipation` is 0 this matches the classic rise-hold-fall.
+      function beatEnvelope(u, options) {
+        const o = options || {};
+        const x = util.clamp01(u);
+        const antic = o.anticipation === undefined ? 0.1 : o.anticipation;
+        const inEnd = o.inEnd === undefined ? 0.24 : o.inEnd;
+        const outStart = o.outStart === undefined ? 0.82 : o.outStart;
+        const settle = o.settle === undefined ? 0.12 : o.settle;
+        let amp;
+        if (x < antic) amp = -0.06 * EASING.entrance(x / Math.max(0.001, antic));
+        else if (x < inEnd) amp = EASING.entrance((x - antic) / Math.max(0.001, inEnd - antic));
+        else if (x <= outStart) amp = 1;
+        else {
+          const t = (x - outStart) / Math.max(0.001, 1 - outStart);
+          const base = 1 - EASING.smooth(t);
+          amp = base + Math.sin(t * Math.PI * 2) * settle * (1 - t);
+        }
+        return amp;
+      }
+
+      // Deterministic idle breathing + weight micro-shift; seeded, frame-rate free.
+      function idleBreath(t, seed) {
+        const ph = ((seed || 0) % 97) * 0.173;
+        return {
+          chest: Math.sin(t * 1.35 + ph) * 0.0055,
+          sway: Math.sin(t * 0.43 + ph) * 0.011,
+          weight: Math.sin(t * 0.37 + ph * 1.7) * 0.018,
+          gaze: Math.sin(t * 0.61 + ph * 0.9) * 0.22
+        };
+      }
+
+      // Smooth keyframe arc between two normalized points (hands/head travel on arcs).
+      function arcPoint(from, to, u, lift) {
+        const k = util.clamp01(u);
+        return {
+          x: util.lerp(from.x, to.x, k),
+          y: util.lerp(from.y, to.y, k) - Math.sin(Math.PI * k) * (lift || 0)
+        };
+      }
+
+      function hasPhase(phases, name) {
+        return Array.isArray(phases) ? phases.includes(name) : true;
+      }
+
+      module.exports = { TIMING, BEAT_PHASES, EASING, cubicBezier, msToSec, clampIntensity, beatEnvelope, idleBreath, arcPoint, hasPhase };
+    },
+
     "src/video/assets": function (module, exports, require) {
       'use strict';
 
@@ -3270,6 +3376,48 @@
         return 0;
       }
 
+      function normalizeEmphasisWord(word) {
+        return String(word || '')
+          .replace(/[يى]/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/[‌‏‎]/g, '')
+          .replace(/[ً-ْ]/g, '')
+          .replace(/^[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+|[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+$/g, '')
+          .toLowerCase();
+      }
+
+      // Resolve emphasized words as phrase ranges (logical words), merging gaps of
+      // one connecting word (e.g. "ورودی‌ها رو مسدود") so a phrase gets one chip.
+      function emphasizedWordIndices(layout, emphasis) {
+        const words = (layout && layout.words) || [];
+        const normWords = words.map((w) => normalizeEmphasisWord(w.replace(/^[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+|[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+$/g, '')));
+        const hot = new Set();
+        for (const term of emphasis || []) {
+          const parts = String(term || '').trim().split(/\s+/).map(normalizeEmphasisWord).filter(Boolean);
+          if (!parts.length) continue;
+          if (parts.length === 1) {
+            for (let i = 0; i < normWords.length; i++) {
+              const w = normWords[i];
+              if (!w) continue;
+              if (w === parts[0] || (w.indexOf(parts[0]) !== -1 && parts[0].length >= 3)) hot.add(i);
+            }
+            continue;
+          }
+          for (let i = 0; i + parts.length <= normWords.length; i++) {
+            let ok = true;
+            for (let j = 0; j < parts.length; j++) if (normWords[i + j] !== parts[j]) { ok = false; break; }
+            if (ok) for (let j = 0; j < parts.length; j++) hot.add(i + j);
+          }
+        }
+        if (hot.size > 1) {
+          const sorted = Array.from(hot).sort((a, b) => a - b);
+          for (let k = 0; k + 1 < sorted.length; k++) {
+            if (sorted[k + 1] - sorted[k] === 2) hot.add(sorted[k] + 1);
+          }
+        }
+        return hot;
+      }
+
       function drawLine(ctx, layout, x, y, options) {
         const opts = options || {};
         const ink = opts.ink || '#ffffff';
@@ -3278,31 +3426,61 @@
         const highlight = opts.highlight;
         const highlightBg = opts.highlightBg || 'rgba(255,255,255,0.18)';
         const lineHeight = opts.lineHeight || 0;
+        const hotWords = highlightedWordSet(layout, emphasis);
         ctx.save();
         if (layout.font) ctx.font = layout.font;
         ctx.textBaseline = opts.baseline || 'top';
         ctx.textAlign = 'left';
         ctx.direction = 'ltr';
-        for (const tok of layout.tokens) {
-          const hot = Boolean(emphasis && emphasis.length && tokenMatches(tok.emphasisWord, emphasis));
-          if (hot && highlight) {
+        const isHot = (tok) => Boolean(emphasis && emphasis.length && (hotWords.has(tok.wordIndex) || tokenMatches(tok.emphasisWord, emphasis)));
+        if (highlight) {
+          const padX = opts.highlightPadX === undefined ? 5 : opts.highlightPadX;
+          const padY = opts.highlightPadY === undefined ? 2 : opts.highlightPadY;
+          const h = opts.highlightHeight || Math.max(1, lineHeight || 0) * 0.96;
+          const gapTol = Math.max(2, (layout.spaceW || 0) * 1.35);
+          let group = null;
+          const flush = () => {
+            if (!group) return;
             ctx.save();
             ctx.fillStyle = highlightBg;
-            const padX = opts.highlightPadX === undefined ? 5 : opts.highlightPadX;
-            const padY = opts.highlightPadY === undefined ? 2 : opts.highlightPadY;
-            const h = opts.highlightHeight || Math.max(1, lineHeight || 0) * 0.96;
             ctx.beginPath();
-            const rx = x + tok.x - padX, ry = y - padY, rw = tok.width + padX * 2, rh = h;
+            const rx = x + group.x - padX, ry = y - padY, rw = group.w + padX * 2, rh = h;
             const r = Math.min(8, rh / 2);
             if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r); else ctx.rect(rx, ry, rw, rh);
             ctx.fill();
             ctx.restore();
+            group = null;
+          };
+          for (const tok of layout.tokens) {
+            if (!isHot(tok)) { flush(); continue; }
+            if (group && tok.x - (group.x + group.w) <= gapTol) {
+              group.w = tok.x + tok.width - group.x;
+            } else {
+              flush();
+              group = { x: tok.x, w: tok.width };
+            }
           }
+          flush();
+        }
+        for (const tok of layout.tokens) {
+          const hot = isHot(tok);
           ctx.fillStyle = hot ? accent : ink;
           ctx.fillText(tok.text, x + tok.x, y);
         }
         ctx.restore();
         return layout.width;
+      }
+
+      let cachedWordKey = '';
+      let cachedWordMap = {};
+      function highlightedWordSet(layout, emphasis) {
+        if (!emphasis || !emphasis.length) return new Set();
+        const key = (layout.line || layout.words && layout.words.join(' ')) + '|' + emphasis.join('|');
+        if (key !== cachedWordKey) {
+          cachedWordKey = key;
+          cachedWordMap = emphasizedWordIndices(layout, emphasis);
+        }
+        return cachedWordMap;
       }
 
       function drawText(ctx, text, x, y, options) {
@@ -3346,7 +3524,7 @@
       module.exports = {
         isRtlCode, charKind, charClassOfWord, segmentWord, wordChunks, buildTokens,
         resolveNeutrals, visualOrder, layoutLine, drawLine, drawText, alignOffset,
-        tokenMatches, directionOf, normalizeSpaces, BRACKET_MIRROR
+        tokenMatches, directionOf, normalizeSpaces, emphasizedWordIndices, normalizeEmphasisWord, BRACKET_MIRROR
       };
     },
 
@@ -3615,7 +3793,7 @@
             return { x: info.x, y: info.head.y + info.h * 0.1, zoom };
           }
           if (mode === 'closeUp') {
-            const zoom = util.clamp((H * 0.1852) / (0.21 * info.h), 2.0, 3.4);
+            const zoom = util.clamp((H * 0.1852) / (0.21 * info.h), 2.25, 3.4);
             const targetScreenY = H * 0.40;
             return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
           }
@@ -3825,7 +4003,9 @@
         smile: 'smile', frown: 'frown', grieve: 'grieve', sigh: 'sigh', cheer: 'cheer', clap: 'clap',
         tremble: 'tremble', pace: 'pace', kneel: 'kneel', bow: 'bow', stretch: 'stretch', yawn: 'yawn',
         dance: 'dance', kick: 'kick', read: 'read', eat: 'eat', drink: 'drink', listen: 'listen',
-        whisper: 'whisper', give: 'give', take: 'take', search: 'search', sleep: 'sleep', wake: 'wake'
+        whisper: 'whisper', give: 'give', take: 'take', search: 'search', sleep: 'sleep', wake: 'wake',
+        block: 'block', closeDoor: 'closeDoor', 'close door': 'closeDoor', jumpForJoy: 'jumpForJoy', 'jump for joy': 'jumpForJoy',
+        notice: 'notice', gaze: 'gaze', 'react': 'react'
       };
 
       const EMOTION_ACTION = {
@@ -3859,6 +4039,7 @@
         const out = {};
         if (!def || !params || typeof params !== 'object') return out;
         for (const key of Object.keys(params)) {
+          if (key === 'intensity') { const v = asNumber(params.intensity, undefined); if (v !== undefined) out.intensity = v; continue; }
           const spec = def.params && def.params[key];
           if (spec === undefined) continue;
           let value = params[key];
@@ -3919,6 +4100,8 @@
           this.assets = [];
           this.effects = [];
           this.cameraSpec = o.camera || null;
+          this.directionSpec = o.direction || null;
+          this.lightingSpec = o.lighting || null;
           this.transitionIn = o.transitionIn || { type: 'fade', dur: o.isFirst ? 0.45 : 0.3 };
           this.transitionOut = o.transitionOut || { type: 'fade', dur: 0.28 };
           this._seq = 0;
@@ -3975,6 +4158,8 @@
             },
             accessories: Object.assign({ scarf: false, hair: true, bag: false }, s.accessories || {})
           };
+          const handStyle = s.handStyle || (s.start && s.start.handStyle);
+          if (handStyle) actor.start.handStyle = handStyle;
           if (s.variant || s.kind === 'zombie' || s.zombie) actor.variant = 'zombie';
           if (s.color && /^#[0-9a-fA-F]{6}$/.test(s.color)) actor.color = s.color;
           this.actors.push(actor);
@@ -4258,6 +4443,16 @@
           return this;
         }
 
+        direction(spec) {
+          this.directionSpec = Object.assign({}, this.directionSpec || {}, typeof spec === 'string' ? { verb: spec } : (spec || {}));
+          return this;
+        }
+
+        lighting(spec) {
+          this.lightingSpec = Object.assign({}, this.lightingSpec || {}, typeof spec === 'string' ? { mood: spec } : (spec || {}));
+          return this;
+        }
+
         shot(shotType, target, options) {
           const o = options || {};
           if (!this.cameraSpec || typeof this.cameraSpec !== 'object') this.cameraSpec = {};
@@ -4505,6 +4700,8 @@
             motif: null
           };
           if (this.audioSpec) scene.audio = this.audioSpec;
+          if (this.directionSpec) scene.direction = this.directionSpec;
+          if (this.lightingSpec) scene.lighting = this.lightingSpec;
           return scene;
         }
       }
@@ -4644,6 +4841,8 @@
         }
         for (const img of s.images || []) builder.addImage(img);
 
+        if (s.direction) builder.direction(s.direction);
+        if (s.lighting) builder.lighting(s.lighting);
         if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
         if (s.camera) builder.camera(s.camera);
         if (s.shots && !(s.camera && s.camera.shots)) builder.shots(s.shots);
@@ -4738,6 +4937,18 @@
               if (!scene.assets.some((x) => x.id === a.id)) scene.assets.push(Object.assign({}, a));
             }
           }
+          if (scene.direction) {
+            try {
+              const directionLib = require('./direction');
+              const dirFormat = scene.format || {
+                width: scene.width || (script.format && script.format.width) || 1920,
+                height: scene.height || (script.format && script.format.height) || 1080
+              };
+              directionLib.resolveDirection(scene, { width: dirFormat.width || 1920, height: dirFormat.height || 1080, theme: script.theme || opts.theme || 'midnight-glass' });
+            } catch (error) {
+              warnings.push(scene.id + ': ' + (error.message || String(error)));
+            }
+          }
           scenes.push(scene);
         }
         // inherit chapter metadata when scenes belong to same chapter
@@ -4767,7 +4978,8 @@
       }
 
       const TOOLS = {
-        actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236).',
+        direction: 'scene.direction = {character, verb, emotion, intensity, gesture, gaze, stance, locomotion, propInteraction:{prop,interaction,approach}, beats, shot, cameraMove, lightingMood, transition, caption, emphasis, duration:"auto"|seconds} — semantic direction; a deterministic resolver computes poses, IK, contact, camera and light. Allowed values are generated from engine code (see promptVocabulary).',
+        actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie",handStyle:"simple"|"fingers"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236). Stickman hands are simple rounded ends with no visible fingers by default; finger hand poses (open/fist/grip/point/palmOut) require the explicit opt-in handStyle:"fingers" on a finger-capable character model.',
         setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, room, stage. Adds readable background props.',
         prop: 'SceneBuilder.addProp({kind,x,y,scale,color}) — bench, lampPost, monitor, laptop, keyboard, chair, table, sofa, bed, whiteboard, cup, ball, mountain, sun, moon, building, sign, guitar, microphone, trophy, flag, umbrella, backpack, tree, box, lightbulb, heart, clock, target, chart, book, phone, plant, car, house, door, window, etc.',
         act: 'SceneBuilder.act(actorId, action, {at,dur,params,expression,description}) — locomotion/acting/emotion actions: enter, exit, walkTo, runTo, jump, sit, stand, lookAt, point, gesture, reach, grab, push, pull, press, open, close, react, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, dance, read, eat, drink, listen, whisper, give, take, celebrate, think, reflect, facepalm, cry, laugh, type, write, draw, etc.',
@@ -4786,7 +4998,12 @@
       };
 
       function describeTools() {
-        return Object.keys(TOOLS).map((k) => ({ name: k, description: TOOLS[k] }));
+        const tools = Object.keys(TOOLS).map((k) => ({ name: k, description: TOOLS[k] }));
+        try {
+          const directionLib = require('./direction');
+          tools.push({ name: 'direction_vocabulary', description: directionLib.promptVocabulary() });
+        } catch (e) { /* direction layer optional in legacy bundles */ }
+        return tools;
       }
 
       module.exports = { SceneBuilder, buildSceneFromSpec, compileDirector, buildStory, TOOLS, describeTools, ACTION_ALIASES, EMOTION_ACTION, coerceParams };
@@ -5638,6 +5855,580 @@
       module.exports = { doctor, persianProbe };
     },
 
+    "src/video/direction": function (module, exports, require) {
+      'use strict';
+
+      // Semantic direction layer: a text LLM states intent ("worried, pushes the
+      // door shut, medium shot") and this deterministic resolver converts it into
+      // coordinates, beats, camera, lighting, transitions and captions. Explicit
+      // low-level beats remain an override for advanced use.
+
+      const util = require('./util');
+      const actionsReg = require('./registry/actions');
+      const expressions = require('./rig/expressions');
+      const cameraPlan = require('./camera-plan');
+      const lighting = require('./draw/lighting');
+      const acting = require('./acting');
+      const themeLib = require('./theme');
+      const format = require('./format');
+      const locations = require('./locations');
+      const propsReg = require('./registry/props');
+
+      const VERB_ACTIONS = {
+        notice: 'notice',
+        push: 'push',
+        pull: 'pull',
+        close: 'closeDoor',
+        closeDoor: 'closeDoor',
+        open: 'open',
+        press: 'press',
+        block: 'block',
+        lift: 'lift',
+        carry: 'carry',
+        give: 'give',
+        take: 'take',
+        grab: 'grab',
+        place: 'place',
+        point: 'point',
+        wave: 'wave',
+        think: 'think',
+        reflect: 'reflect',
+        sit: 'sit',
+        stand: 'stand',
+        jump: 'jumpForJoy',
+        jumpForJoy: 'jumpForJoy',
+        react: 'react',
+        turn: 'turn',
+        walk: 'walkTo',
+        run: 'runTo',
+        sneak: 'sneakTo',
+        celebrate: 'celebrate',
+        cheer: 'cheer',
+        cry: 'cry',
+        laugh: 'laugh',
+        facepalm: 'facepalm',
+        search: 'search',
+        write: 'write',
+        draw: 'draw',
+        hug: 'hug',
+        kneel: 'kneel',
+        bow: 'bow',
+        stretch: 'stretch',
+        dance: 'dance',
+        idle: 'reflect'
+      };
+
+      const GESTURES = ['explain', 'open', 'wave', 'offer', 'consider'];
+      const STANCES = ['stand', 'sit', 'crouch', 'kneel', 'lean'];
+      const LOCOMOTION = ['walk', 'run', 'sneak', 'jump'];
+      const PROP_INTERACTIONS = ['push', 'pull', 'grab', 'place', 'press', 'open', 'close', 'closeDoor', 'lift', 'carry', 'block', 'give', 'take'];
+      const GAZES = ['left', 'right', 'up', 'down', 'camera', 'target'];
+      const CAMERA_MOVES = ['static', 'push', 'pull', 'pan', 'parallax'];
+      const TRANSITIONS = ['cut', 'fade', 'matchCut', 'wipe'];
+      const LIGHTING_MOODS = Object.keys(lighting.MOODS);
+      const SAFE_AREA_PRESETS = ['default', 'phone', 'tight', 'cinematic'];
+      const handCanon = require('./rig/canon');
+      const HAND_STYLES = handCanon.HAND_STYLES;
+
+      function allowed() {
+        return {
+          verb: Object.keys(VERB_ACTIONS),
+          emotion: expressions.list(),
+          gesture: GESTURES.concat(Object.keys(VERB_ACTIONS).filter((v) => actionsReg.has(v))),
+          gaze: GAZES,
+          stance: STANCES,
+          locomotion: LOCOMOTION,
+          propInteraction: PROP_INTERACTIONS,
+          shot: Object.keys(cameraPlan.SHOT_PRESETS),
+          cameraMove: CAMERA_MOVES,
+          lightingMood: LIGHTING_MOODS,
+          transition: TRANSITIONS,
+          beatPhases: acting.BEAT_PHASES,
+          safeArea: SAFE_AREA_PRESETS,
+          handStyle: HAND_STYLES,
+          theme: themeLib.list(),
+          aspect: Object.keys(format.FORMATS)
+        };
+      }
+
+      function validateDirection(dir, scene) {
+        const errors = [];
+        const allow = allowed();
+        const knownActors = new Set(((scene && scene.actors) || []).map((a) => a && a.id));
+        const knownProps = new Set(((scene && scene.props) || []).map((p) => p && p.id));
+        if (!dir || typeof dir !== 'object') return [{ code: 'direction_invalid', message: 'direction must be an object' }];
+        const checkEnum = (key, value, list, extra) => {
+          if (value === undefined || value === null) return;
+          if (!list.includes(value)) {
+            errors.push({ code: 'direction_unknown_value', path: 'direction.' + key, message: 'unknown ' + key + ' "' + value + '"; allowed: ' + list.join(', ') + (extra ? ' (' + extra + ')' : '') });
+          }
+        };
+        checkEnum('verb', dir.verb, allow.verb);
+        checkEnum('emotion', dir.emotion, allow.emotion);
+        checkEnum('gesture', dir.gesture, allow.gesture);
+        checkEnum('stance', dir.stance, allow.stance);
+        checkEnum('locomotion', dir.locomotion, allow.locomotion);
+        checkEnum('shot', dir.shot, allow.shot);
+        checkEnum('cameraMove', dir.cameraMove, allow.cameraMove);
+        checkEnum('lightingMood', dir.lightingMood, allow.lightingMood);
+        checkEnum('transition', dir.transition, allow.transition);
+        checkEnum('safeArea', dir.safeArea, allow.safeArea);
+        checkEnum('theme', dir.theme, allow.theme);
+        checkEnum('aspect', dir.aspect, allow.aspect);
+        checkEnum('handStyle', dir.handStyle, allow.handStyle);
+        if (dir.gaze !== undefined && dir.gaze !== null) {
+          if (typeof dir.gaze !== 'string' || (!allow.gaze.includes(dir.gaze) && !knownActors.has(dir.gaze) && !knownProps.has(dir.gaze))) {
+            errors.push({ code: 'direction_unknown_value', path: 'direction.gaze', message: 'unknown gaze target "' + dir.gaze + '"; use one of ' + allow.gaze.join(', ') + ' or an existing actor/prop id' });
+          }
+        }
+        if (dir.propInteraction !== undefined && dir.propInteraction !== null) {
+          if (typeof dir.propInteraction === 'string') {
+            checkEnum('propInteraction', dir.propInteraction, allow.propInteraction);
+          } else if (typeof dir.propInteraction === 'object') {
+            const pi = dir.propInteraction;
+            const interaction = pi.interaction || pi.verb || pi.action;
+            checkEnum('propInteraction.interaction', interaction, allow.propInteraction);
+            if (!pi.prop || !knownProps.has(pi.prop)) {
+              errors.push({ code: 'direction_unknown_value', path: 'direction.propInteraction.prop', message: 'unknown prop "' + (pi.prop || '') + '"; existing props: ' + Array.from(knownProps).join(', ') });
+            }
+            if (pi.approach !== undefined && !['auto', 'left', 'right', 'front'].includes(pi.approach)) {
+              errors.push({ code: 'direction_unknown_value', path: 'direction.propInteraction.approach', message: 'unknown approach "' + pi.approach + '"; allowed: auto, left, right, front' });
+            }
+          }
+        }
+        if (dir.character !== undefined && dir.character !== null && scene && ((scene.actors || []).length) && !knownActors.has(dir.character)) {
+          errors.push({ code: 'direction_unknown_value', path: 'direction.character', message: 'unknown character "' + dir.character + '"; existing actors: ' + Array.from(knownActors).join(', ') });
+        }
+        if (dir.beats !== undefined && dir.beats !== null) {
+          if (!Array.isArray(dir.beats)) errors.push({ code: 'direction_invalid', path: 'direction.beats', message: 'direction.beats must be an array of phases: ' + allow.beatPhases.join(', ') });
+          else for (const b of dir.beats) checkEnum('beats', b, allow.beatPhases);
+        }
+        if (dir.intensity !== undefined && (typeof dir.intensity !== 'number' || !isFinite(dir.intensity) || dir.intensity < 0.35 || dir.intensity > 1.6)) {
+          errors.push({ code: 'direction_invalid', path: 'direction.intensity', message: 'direction.intensity must be a number between 0.35 and 1.6' });
+        }
+        if (dir.duration !== undefined && dir.duration !== null && dir.duration !== 'auto' && (typeof dir.duration !== 'number' || !isFinite(dir.duration) || dir.duration < 1 || dir.duration > 600)) {
+          errors.push({ code: 'direction_invalid', path: 'direction.duration', message: 'direction.duration must be "auto" or seconds between 1 and 600' });
+        }
+        if (dir.caption !== undefined && dir.caption !== null && typeof dir.caption !== 'string') {
+          errors.push({ code: 'direction_invalid', path: 'direction.caption', message: 'direction.caption must be a string' });
+        }
+        if (dir.emphasis !== undefined && dir.emphasis !== null && !Array.isArray(dir.emphasis)) {
+          errors.push({ code: 'direction_invalid', path: 'direction.emphasis', message: 'direction.emphasis must be an array of words/phrases' });
+        }
+        return errors;
+      }
+
+      function promptVocabulary() {
+        const allow = allowed();
+        const lines = [];
+        lines.push('Semantic direction block (preferred; deterministic resolver computes layout, poses, IK, camera and light):');
+        lines.push('scene.direction = {');
+        lines.push('  character: "<actor id>", verb: "' + allow.verb.join('|') + '",');
+        lines.push('  emotion: "' + allow.emotion.join('|') + '", intensity: 0.35..1.6,');
+        lines.push('  gesture: "' + allow.gesture.join('|') + '", gaze: "' + allow.gaze.join('|') + ' | actor/prop id",');
+        lines.push('  stance: "' + allow.stance.join('|') + '", locomotion: "' + allow.locomotion.join('|') + '",');
+        lines.push('  propInteraction: { prop: "<prop id>", interaction: "' + allow.propInteraction.join('|') + '", approach: "auto|left|right|front" },');
+        lines.push('  beats: [' + allow.beatPhases.map((b) => '"' + b + '"').join(', ') + '],');
+        lines.push('  shot: "' + allow.shot.join('|') + '", cameraMove: "' + allow.cameraMove.join('|') + '",');
+        lines.push('  lightingMood: "' + allow.lightingMood.join('|') + '", transition: "' + allow.transition.join('|') + '",');
+        lines.push('  safeArea: "' + allow.safeArea.join('|') + '", theme: "' + allow.theme.join('|') + '", aspect: "' + allow.aspect.join('|') + '", handStyle: "' + allow.handStyle.join('|') + '" (default simple; fingers opt-in only),');
+        lines.push('  caption: "verbatim requested text or omit", emphasis: ["whole phrase"], duration: "auto" | seconds');
+        lines.push('}');
+        return lines.join('\n');
+      }
+
+      function normalizeWords(text) {
+        return String(text || '').replace(/[\u064A]/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      }
+
+      function phaseSchedule(phases) {
+        const names = Array.isArray(phases) && phases.length ? phases : ['setup', 'anticipation', 'action', 'contact', 'reaction', 'settle'];
+        const ms = {
+          setup: 250, anticipation: 200, action: 400, contact: 250, reaction: 350, settle: 400
+        };
+        const out = [];
+        let t = 0;
+        for (const name of names) {
+          const dur = (ms[name] || 300) / 1000;
+          out.push({ phase: name, at: Math.round(t * 1000) / 1000, dur });
+          t += dur;
+        }
+        return out;
+      }
+
+      function propActionFor(interaction) {
+        const map = {
+          push: 'push', pull: 'pull', grab: 'grab', place: 'place', press: 'press', open: 'open', close: 'closeDoor',
+          closeDoor: 'closeDoor', lift: 'lift', carry: 'carry', block: 'block', give: 'give', take: 'take'
+        };
+        return map[interaction] || 'push';
+      }
+
+      function resolveDirection(inputScene, options) {
+        const opts = options || {};
+        const scene = inputScene;
+        if (!scene || !scene.direction) return scene;
+        const dir = scene.direction;
+        const errs = validateDirection(dir, scene);
+        if (errs.length) {
+          const err = new Error('Invalid direction: ' + errs.map((e) => e.message).join('; '));
+          err.errors = errs;
+          err.code = 'direction_invalid';
+          throw err;
+        }
+        const fingerprint = util.hashString(JSON.stringify(dir));
+        if (scene._directionResolved === fingerprint) return scene;
+
+        const W = opts.width || scene.width || 1920;
+        const H = opts.height || scene.height || 1080;
+        const portrait = H > W * 1.05;
+        const theme = themeLib.get(opts.theme || scene.theme || 'midnight-glass');
+        const dims = { width: W, height: H };
+        const layout = format.themeFor(theme, dims).layout || {};
+        const groundY = layout.groundY || Math.round(H * 0.704);
+        const safeLeft = layout.safeLeft !== undefined ? layout.safeLeft : (layout.safeX || Math.round(W * 0.05));
+        const safeRight = layout.safeRight !== undefined ? layout.safeRight : (layout.safeX || Math.round(W * 0.05));
+        const safeTop = layout.safeTop || Math.round(H * 0.05);
+
+        scene.actors = scene.actors || [];
+        scene.props = scene.props || [];
+        scene.beats = scene.beats || [];
+        scene.text = scene.text || [];
+        scene.presentation = scene.presentation || [];
+        scene.schemaVersion = scene.schemaVersion || 1;
+        scene.id = scene.id || 's01';
+        scene.chapterId = scene.chapterId || 'ch01';
+        scene.title = scene.title || dir.verb || 'Scene';
+        scene.summary = scene.summary || scene.title;
+
+        // Remove only beats/cues produced by a previous semantic resolution.
+        scene.beats = scene.beats.filter((b) => !(b && b.semanticResolved === true));
+        scene.text = scene.text.filter((c) => !(c && c.semanticResolved === true));
+
+        let actor = scene.actors.find((a) => a.id === dir.character) || scene.actors.find((a) => a.role === 'lead') || scene.actors[0];
+        if (!actor) {
+          const st = format.stageDefaults(dims);
+          actor = {
+            id: dir.character || 'alex',
+            castId: dir.character || 'Alex',
+            name: dir.character || 'Alex',
+            role: 'lead',
+            start: {
+              x: Math.round(W * (portrait ? 0.5 : 0.34)),
+              y: groundY,
+              facing: 1,
+              pose: 'stand',
+              expression: dir.emotion || 'calm',
+              height: st.actorHeight,
+              scale: 1,
+              z: 5,
+              visible: true
+            },
+            accessories: { scarf: false, hair: true, bag: false }
+          };
+          scene.actors.push(actor);
+        }
+        actor.start = actor.start || {};
+        if (actor.start.x === undefined) actor.start.x = Math.round(W * (portrait ? 0.5 : 0.34));
+        if (actor.start.y === undefined) actor.start.y = groundY;
+        if (actor.start.height === undefined) actor.start.height = format.stageDefaults(dims).actorHeight;
+        if (actor.start.facing === undefined) actor.start.facing = 1;
+        if (actor.start.pose === undefined) actor.start.pose = 'stand';
+        if (dir.emotion) actor.start.expression = dir.emotion;
+        if (dir.handStyle) actor.start.handStyle = dir.handStyle;
+
+        const Hact = actor.start.height;
+        let facing = actor.start.facing === -1 ? -1 : 1;
+        let actorX = actor.start.x;
+        let actorY = actor.start.y;
+        let cursor = 0.25;
+        const beats = [];
+        let seq = 0;
+        const addBeat = (kind, action, params, dur, description, extra) => {
+          const b = Object.assign({
+            id: scene.id + '-dir-' + (++seq),
+            at: Math.round(cursor * 1000) / 1000,
+            dur: Math.round(dur * 1000) / 1000,
+            kind,
+            actor: actor.id,
+            action,
+            params: params || {},
+            description: description || (actor.id + ' ' + action),
+            semanticResolved: true
+          }, extra || {});
+          if (!b.description || b.description.length < 3) b.description = actor.id + ' ' + action;
+          scene.beats.push(b);
+          beats.push(b);
+          cursor += b.dur;
+          return b;
+        };
+
+        // Locomotion / approach
+        const pi = dir.propInteraction && typeof dir.propInteraction === 'object' ? dir.propInteraction : null;
+        let targetProp = pi && pi.prop ? scene.props.find((p) => p.id === pi.prop) : null;
+        let anchor = null;
+        let approachX = actorX;
+        if (targetProp) {
+          anchor = propsReg.anchor(targetProp, 'hand');
+          const dx = anchor.x - actorX;
+          facing = Math.abs(dx) < Hact * 0.08 ? facing : (dx >= 0 ? 1 : -1);
+          if (pi.approach === 'left') facing = 1;
+          else if (pi.approach === 'right') facing = -1;
+          const shoulderY = actorY - Hact * 0.72;
+          const dy = Math.abs(anchor.y - shoulderY);
+          const maxReach = Hact * 0.29;
+          const usableX = Math.sqrt(Math.max(1, maxReach * maxReach - Math.min(dy, maxReach * 0.98) ** 2));
+          const standOff = Math.min(Hact * 0.19, Math.max(Hact * 0.07, usableX - Hact * 0.04));
+          const allowedReach = Math.min(maxReach, usableX + Hact * 0.02);
+          const dist = Math.hypot(anchor.x - (actorX + facing * Hact * 0.018), anchor.y - shoulderY);
+          if (dist > allowedReach) {
+            approachX = util.clamp(anchor.x - facing * standOff, safeLeft + Hact * 0.2, W - safeRight - Hact * 0.2);
+            const travelAction = dir.locomotion === 'run' ? 'runTo' : (dir.locomotion === 'sneak' ? 'sneakTo' : 'walkTo');
+            addBeat('action', travelAction, { x: Math.round(approachX), y: actorY }, 1.0, actor.id + ' approaches ' + targetProp.id, { travelApproach: true });
+            actorX = approachX;
+          }
+          actor.start.facing = facing;
+        } else if (dir.locomotion && ['walk', 'run', 'sneak'].includes(dir.locomotion)) {
+          const act = dir.locomotion === 'run' ? 'runTo' : (dir.locomotion === 'sneak' ? 'sneakTo' : 'walkTo');
+          const span = W * (portrait ? 0.35 : 0.22);
+          const destX = util.clamp(actorX + facing * span, safeLeft + Hact * 0.2, W - safeRight - Hact * 0.2);
+          addBeat('action', act, { x: Math.round(destX), y: actorY }, 1.0, actor.id + ' ' + dir.locomotion + 's across the stage');
+          actorX = destX;
+        }
+
+        // Stance
+        if (dir.stance && ['sit', 'stand', 'crouch', 'kneel', 'lean'].includes(dir.stance)) {
+          const poseMap = { sit: 'sit', stand: 'stand', crouch: 'crouch', kneel: 'kneel', lean: 'lean' };
+          const act = poseMap[dir.stance];
+          if (!(act === 'stand' && (actor.start.pose || 'stand') === 'stand' && !beats.length)) {
+            addBeat('action', act, act === 'lean' ? { amount: 0.14 * acting.clampIntensity(dir.intensity) } : {}, 0.8, actor.id + ' takes a ' + dir.stance + ' stance');
+          }
+        }
+
+        // Main verb / prop interaction / locomotion jump
+        const phase = phaseSchedule(dir.beats);
+        const actionStart = Math.max(cursor, phase.find((p) => p.phase === 'action') ? phase.find((p) => p.phase === 'action').at : cursor);
+        const settleEnd = phase[phase.length - 1].at + phase[phase.length - 1].dur;
+        const intensity = acting.clampIntensity(dir.intensity);
+        const verbAction = dir.verb ? VERB_ACTIONS[dir.verb] : null;
+        const interaction = pi ? (pi.interaction || pi.verb || pi.action) : null;
+        const mainActionName = interaction ? propActionFor(interaction) : verbAction;
+        if (mainActionName) {
+          const params = {};
+          if (targetProp) params.target = targetProp.id;
+          if (intensity !== 1) params.intensity = intensity;
+          if (dir.emotion && ['react', 'celebrate', 'cheer', 'cry', 'laugh', 'facepalm'].includes(mainActionName)) params.expression = dir.emotion;
+          if (mainActionName === 'gesture' && dir.gesture) params.style = dir.gesture;
+          if (mainActionName === 'walkTo' || mainActionName === 'runTo' || mainActionName === 'sneakTo') {
+            const span = W * (portrait ? 0.3 : 0.18);
+            params.x = util.clamp(actorX + facing * span, safeLeft + Hact * 0.2, W - safeRight - Hact * 0.2);
+            params.y = actorY;
+          }
+          if (dir.verb === 'jump' || dir.verb === 'jumpForJoy' || mainActionName === 'jumpForJoy') {
+            params.height = Hact * 0.34 * intensity;
+          }
+          cursor = Math.max(cursor, actionStart);
+          let dur = 0.9;
+          if (['push', 'pull', 'block', 'closeDoor', 'lift', 'carry'].includes(mainActionName)) dur = 1.1;
+          else if (['notice', 'react', 'gesture', 'think', 'reflect'].includes(mainActionName)) dur = 1.1;
+          else if (mainActionName === 'jumpForJoy') dur = 1.1;
+          else if (mainActionName === 'sit' || mainActionName === 'stand') dur = 0.8;
+          if (targetProp && ['push', 'pull'].includes(mainActionName)) {
+            const sign = facing;
+            params.dx = Math.round(sign * (targetProp.w || 160) * 0.22 * intensity);
+          }
+          addBeat(mainActionName === 'closeDoor' ? 'contact' : 'action', mainActionName, params, dur, actor.id + (dir.verb ? ' ' + dir.verb + 's' : ' acts') + (targetProp ? ' with ' + targetProp.id : ''));
+          // Let the prop visually respond.
+          if (targetProp) {
+            if (mainActionName === 'closeDoor') targetProp.actions = (targetProp.actions || []).concat([{ at: Math.round((cursor - dur * 0.45) * 1000) / 1000, dur: 0.5, action: 'close', params: {} }]);
+            else if (mainActionName === 'block') targetProp.actions = (targetProp.actions || []).concat([{ at: Math.round((cursor - dur * 0.3) * 1000) / 1000, dur: 0.5, action: 'close', params: {} }]);
+            else if (mainActionName === 'open') targetProp.actions = (targetProp.actions || []).concat([{ at: Math.round((cursor - dur * 0.5) * 1000) / 1000, dur: 0.5, action: 'open', params: {} }]);
+          }
+        } else if (dir.locomotion === 'jump') {
+          addBeat('action', 'jumpForJoy', { height: Hact * 0.24 * intensity, intensity }, 1.1, actor.id + ' jumps for joy');
+        }
+
+        // Gesture overlay (if verb wasn't the gesture itself)
+        if (dir.gesture && dir.gesture !== dir.verb) {
+          if (GESTURES.includes(dir.gesture)) {
+            addBeat('action', 'gesture', { style: dir.gesture, intensity }, 1.0, actor.id + ' gestures: ' + dir.gesture);
+          } else if (VERB_ACTIONS[dir.gesture] && VERB_ACTIONS[dir.gesture] !== mainActionName) {
+            addBeat('action', VERB_ACTIONS[dir.gesture], { intensity, ...(targetProp ? { target: targetProp.id } : {}) }, 0.9, actor.id + ' ' + dir.gesture + 's');
+          }
+        }
+
+        // Gaze
+        if (dir.gaze) {
+          const gp = {};
+          if (dir.gaze === 'camera') {
+            gp.x = Math.round(W / 2); gp.y = Math.round(H * 0.42);
+          } else if (dir.gaze === 'left') {
+            gp.x = Math.round(actorX - Hact * 0.7); gp.y = Math.round(actorY - Hact * 0.8);
+          } else if (dir.gaze === 'right') {
+            gp.x = Math.round(actorX + Hact * 0.7); gp.y = Math.round(actorY - Hact * 0.8);
+          } else if (dir.gaze === 'up') {
+            gp.x = Math.round(actorX); gp.y = Math.round(actorY - Hact * 1.2);
+          } else if (dir.gaze === 'down') {
+            gp.x = Math.round(actorX); gp.y = Math.round(actorY - Hact * 0.25);
+          } else if (dir.gaze === 'target') {
+            if (targetProp) gp.target = targetProp.id;
+            else { gp.x = Math.round(actorX + facing * Hact * 0.6); gp.y = Math.round(actorY - Hact * 0.7); }
+          } else {
+            gp.target = dir.gaze;
+          }
+          addBeat('action', 'lookAt', gp, 0.7, actor.id + ' looks ' + dir.gaze);
+        }
+
+        // Emotion reaction after the main action
+        if (dir.emotion && beats.length) {
+          const hasExpressionBeat = beats.some((b) => ['react', 'smile', 'frown', 'grieve', 'cheer', 'celebrate', 'cry', 'laugh', 'tremble', 'notice'].includes(b.action));
+          if (!hasExpressionBeat) {
+            addBeat('action', 'react', { expression: dir.emotion, intensity }, 0.9, actor.id + ' reacts (' + dir.emotion + ')');
+          }
+        }
+
+        // Caption (requested text only; never duplicate an existing on-screen phrase)
+        let captionEnd = 0;
+        if (typeof dir.caption === 'string' && dir.caption.trim()) {
+          const caption = dir.caption.trim();
+          const norm = normalizeWords(caption);
+          const exists = scene.text.some((c) => normalizeWords(c.text) === norm) || scene.presentation.some((p) => normalizeWords([p.title, p.text, p.body].filter(Boolean).join(' ')) === norm);
+          if (!exists) {
+            const chars = caption.replace(/\s+/g, '').length;
+            const hold = Math.max(1.2, chars / 15);
+            const start = 0.4;
+            const end = Math.round((start + hold + 0.35) * 100) / 100;
+            scene.text.push({
+              id: scene.id + '-dir-caption',
+              lang: /[\u0600-\u06FF]/.test(caption) ? 'fa' : 'en',
+              text: caption,
+              role: 'explanation',
+              start,
+              end,
+              emphasis: Array.isArray(dir.emphasis) ? dir.emphasis : [],
+              layout: 'auto',
+              semanticResolved: true
+            });
+            captionEnd = end;
+          }
+        }
+
+        // Camera
+        scene.camera = scene.camera || {};
+        if (dir.shot) {
+          const shot = { id: 'dir-shot-1', shot: dir.shot, at: 0.1, move: 0.8, target: dir.shot === 'wide' ? null : actor.id, follow: true, ease: 'easeInOutSine' };
+          if (dir.shot === 'twoShot' || dir.shot === 'group') { shot.target = 'all'; delete shot.follow; }
+          scene.camera.shots = [shot];
+          delete scene.camera.keyframes;
+        }
+        if (dir.cameraMove) {
+          if (dir.cameraMove === 'static') {
+            scene.camera.auto = false;
+            if (!dir.shot) delete scene.camera.shots;
+          } else if (!dir.shot) {
+            const dur = scene.duration || 6;
+            const cx = Math.round(W / 2);
+            const cy = Math.round(H * 0.5);
+            if (dir.cameraMove === 'push' || dir.cameraMove === 'parallax') {
+              scene.camera.keyframes = [{ at: 0, x: cx, y: cy, zoom: 1, ease: 'linear' }, { at: dur, x: cx, y: cy, zoom: 1.05, ease: 'easeInOutSine' }];
+            } else if (dir.cameraMove === 'pull') {
+              scene.camera.keyframes = [{ at: 0, x: cx, y: cy, zoom: 1.06, ease: 'linear' }, { at: dur, x: cx, y: cy, zoom: 1, ease: 'easeInOutSine' }];
+            } else if (dir.cameraMove === 'pan') {
+              scene.camera.keyframes = [{ at: 0, x: cx - 30, y: cy, zoom: 1.02, ease: 'linear' }, { at: dur, x: cx + 30, y: cy, zoom: 1.02, ease: 'easeInOutSine' }];
+            }
+          }
+        }
+
+        // Lighting, transition, safe area preset
+        if (dir.lightingMood) scene.lighting = { mood: dir.lightingMood, key: lighting.resolveLight(theme, null).key };
+        if (dir.transition) {
+          const type = dir.transition === 'matchCut' ? 'cut' : dir.transition;
+          scene.transitionIn = { type, dur: type === 'cut' ? 0 : 0.35, matchCut: dir.transition === 'matchCut' };
+          scene.transitionOut = { type, dur: type === 'cut' ? 0 : 0.28 };
+        }
+        if (dir.safeArea) scene.safeArea = dir.safeArea;
+        if (dir.theme) scene.theme = dir.theme;
+        if (dir.aspect) scene.aspect = dir.aspect;
+
+        // Duration (automatic timing)
+        let maxEnd = 0;
+        for (const b of scene.beats) maxEnd = Math.max(maxEnd, (b.at || 0) + (b.dur || 0));
+        for (const c of scene.text) maxEnd = Math.max(maxEnd, c.end || 0);
+        if (typeof dir.duration === 'number' && isFinite(dir.duration)) {
+          scene.duration = dir.duration;
+        } else if (dir.duration === 'auto' || scene.duration === undefined || scene.duration === null || scene.duration === 'auto') {
+          scene.duration = Math.max(2.5, Math.ceil((Math.max(maxEnd, settleEnd, captionEnd) + 0.8) * 2) / 2);
+        }
+        if (scene.duration > 600) scene.duration = 600;
+        if (scene.duration < 1) scene.duration = 1;
+
+        scene.markers = (scene.beats || []).map((b) => ({
+          at: b.at, type: b.kind === 'contact' ? 'impact' : 'beat', label: b.action, actor: b.actor
+        })).concat(scene.text.map((c) => ({ at: c.start, type: 'caption', label: c.id })))
+          .concat(scene.markers && scene.markers.filter((m) => m.semanticResolved) || []);
+        scene.markers.sort((a, b) => a.at - b.at);
+        scene._directionResolved = fingerprint;
+        if (!scene.setting) scene.setting = 'stage';
+        if (!scene.mood) scene.mood = dir.emotion || 'calm';
+        if (!scene.mood || scene.mood === 'calm' && dir.emotion) scene.mood = dir.emotion;
+        return scene;
+      }
+
+      function describeResolvedScene(compiled) {
+        if (!compiled) return '';
+        const W = compiled.width || 1920;
+        const H = compiled.height || 1080;
+        const lines = [];
+        lines.push('Scene ' + compiled.sceneId + ' — "' + compiled.title + '" (' + compiled.duration + 's, ' + W + 'x' + H + ', setting: ' + (compiled.setting || 'stage') + ', mood: ' + (compiled.mood || 'calm') + ')');
+        let actorLib;
+        try { actorLib = require('./rig/actor'); } catch (e) { actorLib = null; }
+        for (const actor of compiled.actors || []) {
+          const start = actor.start || {};
+          const st = actorLib ? actorLib.evaluateActor(actor, 0) : null;
+          const x = st ? st.x : start.x;
+          const y = st ? st.y : start.y;
+          const h = start.height || 360;
+          const pctX = Math.round((x / W) * 100);
+          const groundPct = Math.round((y / H) * 100);
+          const facing = (start.facing === -1 ? 'left' : 'right');
+          lines.push('Actor ' + actor.id + ': at x=' + pctX + '% of frame width, ground at y=' + groundPct + '%, height=' + Math.round((h / H) * 100) + '% of frame, facing ' + facing + ', expression ' + (start.expression || 'neutral') + (start.pose ? ', pose ' + start.pose : ''));
+          for (const a of actor.actions || []) {
+            const p = a.params || {};
+            const target = p.target ? ' toward ' + p.target : (p.x !== undefined ? ' to x=' + Math.round((p.x / W) * 100) + '%' : '');
+            lines.push('  ' + a.at.toFixed(2) + 's–' + (a.at + a.dur).toFixed(2) + 's: ' + a.action + target + (p.expression ? ' (' + p.expression + ')' : ''));
+          }
+        }
+        for (const prop of compiled.props || []) {
+          if (prop.environment || prop.background) continue;
+          const support = prop.heldBy ? 'held by ' + prop.heldBy : ((prop.resolvedSupport && prop.resolvedSupport.type) || prop.support || 'free');
+          lines.push('Prop ' + prop.id + ' (' + prop.kind + '): x=' + Math.round((prop.x / W) * 100) + '%, y=' + Math.round((prop.y / H) * 100) + '%, support=' + support);
+        }
+        const shots = (compiled.camera && compiled.camera.shots) || [];
+        if (shots.length) lines.push('Camera: ' + shots.map((s) => s.shot + (s.target ? ' on ' + (Array.isArray(s.target) ? s.target.join('+') : s.target) : '') + ' at ' + s.at + 's').join('; '));
+        else lines.push('Camera: gentle push / static');
+        if (compiled.lighting && compiled.lighting.mood) lines.push('Lighting mood: ' + compiled.lighting.mood + ' (key upper-left)');
+        const texts = (compiled.text || []);
+        if (texts.length) {
+          for (const c of texts) lines.push('Text [' + c.lang + '] ' + c.start.toFixed(2) + 's–' + c.end.toFixed(2) + 's: "' + c.text + '"' + (c.emphasis && c.emphasis.length ? ' (emphasis: ' + c.emphasis.join(', ') + ')' : ''));
+        } else if (compiled.chromeEnabled && compiled.chrome && compiled.chrome.label) {
+          lines.push('Text [chrome label]: "' + compiled.chrome.label + '"');
+        } else {
+          lines.push('Text: none on screen (visual-only)');
+        }
+        const pops = (compiled.presentation || []).filter((p) => p.title || p.text || p.body);
+        for (const p of pops) {
+          const txt = [p.title, p.text, p.body].filter(Boolean).join(' — ');
+          lines.push('Presentation ' + p.type + ' at ' + (p.at || 0) + 's: "' + txt + '"');
+        }
+        return lines.join('\n');
+      }
+
+      module.exports = {
+        VERB_ACTIONS, GESTURES, STANCES, LOCOMOTION, PROP_INTERACTIONS, GAZES, CAMERA_MOVES, TRANSITIONS, LIGHTING_MOODS, SAFE_AREA_PRESETS,
+        allowed, validateDirection, resolveDirection, describeResolvedScene, promptVocabulary, propActionFor
+      };
+    },
+
     "src/video/draw/bubbles": function (module, exports, require) {
       'use strict';
 
@@ -6171,8 +6962,12 @@
         const H = dims.height;
         const L = theme.layout || {};
         const safeX = L.safeX || 96;
+        const safeLeft = L.safeLeft !== undefined ? L.safeLeft : safeX;
+        const safeRight = L.safeRight !== undefined ? L.safeRight : safeX;
         const safeTop = L.safeTop || 72;
         const safeBottom = L.safeBottom || 72;
+        const safeW = W - safeLeft - safeRight;
+        const safeCenterX = safeLeft + safeW / 2;
         const rtl = i18n.isRtl(locale);
         const role = cue.role || 'explanation';
         const layout = cue.layout || 'auto';
@@ -6180,38 +6975,39 @@
 
         if (cue.x !== undefined && cue.y !== undefined) {
           return {
-            x: cue.x, y: cue.y, w: cue.w || Math.min(1400, W - 2 * safeX), h: cue.h || 150,
+            x: cue.x, y: cue.y, w: cue.w || Math.min(1400, safeW), h: cue.h || 150,
             align: cue.align || (rtl ? 'right' : 'left'), card: customCard, accent: cue.accent || false, role,
             pop: layout === 'pop' || cue.style === 'pop'
           };
         }
         if (layout === 'pop' || cue.style === 'pop' || role === 'pop') {
-          const width = Math.min(cue.w || 1250, W - 2 * safeX);
-          return { x: (W - width) / 2, y: cue.y !== undefined ? cue.y : (safeTop + Math.round(H * 0.025)), w: width, h: Math.round(Math.min(260, H * 0.16)), align: cue.align || 'center', card: false, accent: true, role, pop: true };
+          const width = Math.min(cue.w || 1250, safeW);
+          return { x: safeCenterX - width / 2, y: cue.y !== undefined ? cue.y : (safeTop + Math.round(H * 0.025)), w: width, h: Math.round(Math.min(260, H * 0.16)), align: cue.align || 'center', card: false, accent: true, role, pop: true };
         }
         if (role === 'title' || layout === 'title') {
-          return { x: safeX, y: safeTop + 28, w: W - 2 * safeX, h: 240, align: 'center', card: false, accent: true, role };
+          return { x: safeLeft, y: safeTop + 28, w: safeW, h: 240, align: 'center', card: false, accent: true, role };
         }
         if (role === 'keyword' || layout === 'keyword') {
-          return { x: safeX + 40, y: safeTop + 40, w: W - 2 * (safeX + 40), h: Math.round(Math.min(220, H * 0.15)), align: 'center', card: false, accent: true, role };
+          return { x: safeLeft + 40, y: safeTop + 40, w: safeW - 80, h: Math.round(Math.min(220, H * 0.15)), align: 'center', card: false, accent: true, role };
         }
         if (role === 'quote' || layout === 'quote') {
-          return { x: Math.max(safeX, (W - Math.min(1280, W - 2 * safeX)) / 2), y: safeTop + 60, w: Math.min(1280, W - 2 * safeX), h: Math.round(Math.min(380, H * 0.24)), align: rtl ? 'right' : 'left', card: true, accent: true, role };
+          const qw = Math.min(1280, safeW);
+          return { x: safeCenterX - qw / 2, y: safeTop + 60, w: qw, h: Math.round(Math.min(380, H * 0.24)), align: rtl ? 'right' : 'left', card: true, accent: true, role };
         }
         if (role === 'takeaway' || layout === 'takeaway') {
-          return { x: safeX, y: H - safeBottom - 168, w: W - 2 * safeX, h: 140, align: rtl ? 'right' : 'left', card: true, accent: true, role, takeaway: true };
+          return { x: safeLeft, y: H - safeBottom - 168, w: safeW, h: 140, align: rtl ? 'right' : 'left', card: true, accent: true, role, takeaway: true };
         }
         if (role === 'chapter' || layout === 'chapter') {
-          return { x: safeX + Math.round((W - 2 * safeX) * 0.06), y: Math.round(H * 0.23), w: W - 2 * safeX - Math.round((W - 2 * safeX) * 0.12), h: Math.round(Math.min(300, H * 0.19)), align: rtl ? 'right' : 'left', card: false, accent: true, role };
+          return { x: safeLeft + Math.round(safeW * 0.06), y: Math.round(H * 0.23), w: safeW - Math.round(safeW * 0.12), h: Math.round(Math.min(300, H * 0.19)), align: rtl ? 'right' : 'left', card: false, accent: true, role };
         }
         if (layout === 'center') {
-          const width = Math.min(L.captionWidth || 1420, W - 2 * safeX);
-          return { x: (W - width) / 2, y: L.captionTop || (H - 304), w: width, h: 170, align: 'center', card: true, accent: true, role, centered: true };
+          const width = Math.min(L.captionWidth || 1420, safeW);
+          return { x: safeCenterX - width / 2, y: L.captionTop || (H - 304), w: width, h: 170, align: 'center', card: true, accent: true, role, centered: true };
         }
         // explanation / body / caption — centered inside its minimal reading box
-        const width = Math.min(L.captionWidth || 1420, W - 2 * safeX);
+        const width = Math.min(L.captionWidth || 1420, safeW);
         return {
-          x: (W - width) / 2,
+          x: safeCenterX - width / 2,
           y: L.captionTop || (H - 304),
           w: width,
           h: 150,
@@ -7788,6 +8584,86 @@
       module.exports = { filterString, shapePath, drawImageItem, drawProcessedImage, drawPlaceholder };
     },
 
+    "src/video/draw/lighting": function (module, exports, require) {
+      'use strict';
+
+      // One key light direction per scene (default upper-left), soft fill and rim,
+      // plus contact shadows placed on the ground plane. Shadows stay on the ground
+      // and shrink as an actor jumps away from it.
+
+      const util = require('../util');
+
+      const DEFAULT_LIGHT = {
+        key: { x: -0.55, y: -0.84 },
+        fill: 0.18,
+        rim: 0.4,
+        shadowOpacity: 0.34,
+        mood: 'editorial'
+      };
+
+      const MOODS = {
+        editorial: { key: { x: -0.55, y: -0.84 }, fill: 0.18, rim: 0.4, shadowOpacity: 0.3 },
+        night: { key: { x: -0.42, y: -0.9 }, fill: 0.12, rim: 0.48, shadowOpacity: 0.34 },
+        warm: { key: { x: -0.68, y: -0.74 }, fill: 0.22, rim: 0.34, shadowOpacity: 0.28 },
+        comic: { key: { x: -0.7, y: -0.7 }, fill: 0.1, rim: 0.35, shadowOpacity: 0.32 },
+        bright: { key: { x: -0.5, y: -0.86 }, fill: 0.24, rim: 0.3, shadowOpacity: 0.25 }
+      };
+
+      function resolveLight(theme, compiled) {
+        const tLight = (theme && theme.lighting) || {};
+        const sceneLight = (compiled && (compiled.lighting || (compiled.direction && compiled.direction.lightingMood))) || null;
+        const mood = typeof sceneLight === 'string' ? sceneLight : (sceneLight && sceneLight.mood) || tLight.mood || 'editorial';
+        const base = MOODS[mood] || MOODS.editorial;
+        return Object.assign({}, DEFAULT_LIGHT, base, tLight, typeof sceneLight === 'object' && sceneLight ? sceneLight : {});
+      }
+
+      function drawContactShadow(ctx, options) {
+        const o = options || {};
+        const x = o.x;
+        const groundY = o.groundY === undefined ? o.y : o.groundY;
+        const H = o.height || 360;
+        const airborne = Math.max(0, o.airborne || 0);
+        const opacity = o.opacity === undefined ? 0.3 : o.opacity;
+        const moving = Boolean(o.moving);
+        const shrink = 1 / (1 + airborne / Math.max(1, H * 0.55));
+        const rx = H * (moving ? 0.2 : 0.23) * Math.max(0.35, shrink);
+        const ry = Math.max(2, H * 0.036 * Math.max(0.4, shrink));
+        const alpha = util.clamp(opacity * (0.55 + 0.45 * shrink), 0.08, 0.4);
+        ctx.save();
+        ctx.fillStyle = util.rgba(o.color || '#000000', alpha);
+        ctx.beginPath();
+        ctx.ellipse(x, groundY + H * 0.012, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Soft ground-plane light pool / falloff under the key light so characters
+      // sit in the same light as the set.
+      function drawGroundPool(ctx, options) {
+        const o = options || {};
+        const W = o.width || 1920;
+        const H = o.height || 1080;
+        const groundY = o.groundY || H * 0.7;
+        const light = resolveLight(o.theme, o.compiled);
+        const kx = W * (0.5 + light.key.x * 0.32);
+        const grad = ctx.createLinearGradient(0, groundY, 0, H);
+        const dark = util.luminance(o.theme.palette.bg) < 0.4;
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, dark ? 'rgba(0,0,0,0.3)' : 'rgba(20,35,55,0.14)');
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, groundY, W, H - groundY);
+        const pool = ctx.createRadialGradient(kx, groundY + 10, 0, kx, groundY + 10, W * 0.34);
+        pool.addColorStop(0, dark ? util.rgba(o.theme.palette.accent1, 0.11) : 'rgba(255,255,255,0.18)');
+        pool.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = pool;
+        ctx.fillRect(0, groundY - 30, W, H - groundY + 30);
+        ctx.restore();
+      }
+
+      module.exports = { DEFAULT_LIGHT, MOODS, resolveLight, drawContactShadow, drawGroundPool };
+    },
+
     "src/video/draw/presentation": function (module, exports, require) {
       'use strict';
 
@@ -7807,7 +8683,18 @@
         const W = dimsUse.width || L.width || 1920;
         const H = dimsUse.height || L.height || 1080;
         if (item.x !== undefined || item.y !== undefined) {
-          return { x: item.x || 0, y: item.y || 0, w: item.w || Math.round(Math.min(620, W * 0.8)), h: item.h || Math.round(Math.min(300, H * 0.24)) };
+          const fullBleed = ['connector', 'spotlight', 'progress'].includes(type);
+          const raw = { x: item.x || 0, y: item.y || 0, w: item.w || Math.round(Math.min(620, W * 0.8)), h: item.h || Math.round(Math.min(300, H * 0.24)) };
+          if (fullBleed) return raw;
+          const sl = L.safeLeft !== undefined ? L.safeLeft : (L.safeX !== undefined ? L.safeX : Math.round(W * 0.05));
+          const sr = L.safeRight !== undefined ? L.safeRight : (L.safeX !== undefined ? L.safeX : Math.round(W * 0.05));
+          const st = L.safeTop !== undefined ? L.safeTop : Math.round(H * 0.05);
+          const sb = L.safeBottom !== undefined ? L.safeBottom : Math.round(H * 0.05);
+          const w = Math.min(raw.w, W - sl - sr);
+          const h = Math.min(raw.h, H - st - sb);
+          const x = Math.min(Math.max(raw.x, sl), W - sr - w);
+          const y = Math.min(Math.max(raw.y, st), H - sb - h);
+          return { x, y, w, h };
         }
         if (H > W * 1.05) {
           const sx = L.safeX || Math.round(W * 0.07);
@@ -10342,12 +11229,12 @@
       }
 
       const PORTRAIT = {
-        safeX: 72, safeTop: 160, safeBottom: 250,
-        captionTop: 1440, captionWidth: 936,
-        groundY: 1236, fontScale: 1.22, titleOffset: 40
+        safeX: 65, safeRight: 130, safeTop: 192, safeBottom: 384,
+        captionTop: 1320, captionWidth: 885,
+        groundY: 1236, fontScale: 1.0, titleOffset: 40
       };
 
-      const DEFAULT_LAYOUT = { width: 1920, height: 1080, safeX: 96, safeTop: 72, safeBottom: 72, groundY: 760, captionTop: 780, captionWidth: 1420, gridColumns: 12, chapterCard: { x: 160, y: 270, w: 1600, h: 520 } };
+      const DEFAULT_LAYOUT = { width: 1920, height: 1080, safeX: 96, safeLeft: 96, safeRight: 96, safeTop: 54, safeBottom: 54, groundY: 760, captionTop: 820, captionWidth: 1420, gridColumns: 12, chapterCard: { x: 160, y: 270, w: 1600, h: 520 } };
 
       function layoutFor(theme, dims) {
         const t = theme || {};
@@ -10355,29 +11242,31 @@
         const W = (dims && dims.width) || base.width || 1920;
         const H = (dims && dims.height) || base.height || 1080;
         const orientation = orientationOf(W, H);
-        if (orientation === 'landscape' && W === 1920 && H === 1080) return Object.assign({}, base, { width: W, height: H });
+        if (orientation === 'landscape' && W === 1920 && H === 1080) return Object.assign({}, base, { width: W, height: H, safeLeft: base.safeLeft || base.safeX || 96, safeRight: base.safeRight || base.safeX || 96 });
         if (orientation === 'portrait') {
-          const sx = Math.round(W * PORTRAIT.safeX / 1080);
           const widthRatio = W / 1080;
-          const safeTop = Math.round(PORTRAIT.safeTop * Math.min(1.15, Math.max(0.85, widthRatio)));
-          const safeBottom = Math.round(PORTRAIT.safeBottom * Math.min(1.2, Math.max(0.85, widthRatio)));
-          const captionWidth = W - 2 * sx;
+          const sx = Math.round(W * PORTRAIT.safeX / 1080);
+          const sr = Math.round(W * PORTRAIT.safeRight / 1080);
+          const safeTop = Math.round(H * 0.10);
+          const safeBottom = Math.round(H * 0.20);
+          const captionWidth = W - sx - sr;
           return Object.assign({}, base, {
             width: W, height: H,
-            safeX: sx, safeTop, safeBottom,
+            safeX: sx, safeLeft: sx, safeRight: sr, safeTop, safeBottom,
             groundY: Math.round(H * (PORTRAIT.groundY / 1920)),
-            captionTop: H - safeBottom - Math.round(Math.min(260, Math.max(180, W * 0.2))),
+            captionTop: H - safeBottom - Math.round(Math.min(236, Math.max(180, W * 0.2))),
             captionWidth,
             gridColumns: 6,
-            chapterCard: { x: sx, y: Math.round(H * 0.2), w: W - 2 * sx, h: Math.round(H * 0.26) }
+            chapterCard: { x: sx, y: Math.round(H * 0.2), w: W - sx - sr, h: Math.round(H * 0.26) }
           });
         }
         const scale = Math.min(W / 1920, H / 1080);
         const sx = Math.round((base.safeX || 96) * scale);
+        const sr = Math.round((base.safeRight || base.safeX || 96) * scale);
         return Object.assign({}, base, {
-          width: W, height: H, safeX: sx,
-          safeTop: Math.round((base.safeTop || 72) * scale),
-          safeBottom: Math.round((base.safeBottom || 72) * scale),
+          width: W, height: H, safeX: sx, safeLeft: sx, safeRight: sr,
+          safeTop: Math.round((base.safeTop || 54) * scale),
+          safeBottom: Math.round((base.safeBottom || 54) * scale),
           groundY: Math.round((base.groundY || 760) * Math.max(H / 1080, 0.75)),
           captionTop: H - Math.round(Math.min(340, Math.max(220, H * 0.28))),
           captionWidth: Math.min(base.captionWidth || 1420, W - 2 * sx)
@@ -10423,7 +11312,7 @@
         const H = f.height;
         if (f.orientation === 'portrait') {
           const L = layoutFor(FORMATS['9:16'], { width: W, height: H });
-          const actorHeight = Math.round(Math.min(H * 0.29, W * 0.52));
+          const actorHeight = Math.round(Math.min(H * 0.42, W * 0.72));
           return {
             format: f, width: W, height: H, groundY: L.groundY,
             actorHeight, supportHeight: Math.round(actorHeight * 0.96),
@@ -10437,8 +11326,7 @@
           };
         }
         const L = layoutFor(FORMATS['16:9'], { width: W, height: H });
-        const scale = Math.min(W / 1920, H / 1080);
-        const actorHeight = Math.round(360 * Math.max(0.7, H / 1080));
+        const actorHeight = Math.round(H * 0.5);
         return {
           format: f, width: W, height: H, groundY: L.groundY,
           actorHeight, supportHeight: Math.round(actorHeight * 0.96),
@@ -11214,7 +12102,11 @@
         const W = dims.width || 1920;
         const H = dims.height || 1080;
         const sx = L.safeX || 96;
-        return { x: sx, y: L.safeTop || 72, w: W - 2 * sx, h: H - (L.safeTop || 72) - (L.safeBottom || 72) };
+        const sl = L.safeLeft !== undefined ? L.safeLeft : sx;
+        const sr = L.safeRight !== undefined ? L.safeRight : sx;
+        const st = L.safeTop || 72;
+        const sb = L.safeBottom || 72;
+        return { x: sl, y: st, w: W - sl - sr, h: H - st - sb };
       }
 
       function presentationItems(scene, theme, duration, dims) {
@@ -11577,6 +12469,464 @@
         safeRect, captionBand, resolveSceneLayout, locateIssues, activePresentationAt,
         activeAt, presentationItems
       };
+    },
+
+    "src/video/lint": function (module, exports, require) {
+      'use strict';
+
+      // Scene linter: deterministic, machine-readable validation of the things a
+      // viewer notices before any pixels are rendered — schema, safe areas, text
+      // contrast/readability, duplicate/overlapping text, character contrast/contact,
+      // planted feet, reachability, joint limits and sudden pose jumps.
+
+      const util = require('./util');
+      const themeLib = require('./theme');
+      const format = require('./format');
+      const dsl = require('./scene/dsl');
+      const stage = require('./stage');
+      const textLib = require('./text');
+      const captions = require('./draw/captions');
+      const presentation = require('./draw/presentation');
+      const layout = require('./layout');
+      const actorLib = require('./rig/actor');
+      const camLib = require('./draw/camera');
+      const camPlan = require('./camera-plan');
+      const attachments = require('./attachments');
+
+      function normalizeText(text) {
+        return String(text || '')
+          .replace(/[\u064A\u0649]/g, '\u06CC')
+          .replace(/\u0643/g, '\u06A9')
+          .replace(/[\u200c\u200f\u200e]/g, ' ')
+          .replace(/[\u064B-\u0652]/g, '')
+          .replace(/[«»"'“”‘’.,،؛;:!?؟()\[\]{}—–\-]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function isBrightBackground(compiled, theme) {
+        const setting = compiled.setting || 'stage';
+        const daySettings = ['park', 'beach', 'forest', 'mountain', 'street'];
+        if (compiled.timeOfDay !== 'night' && daySettings.includes(setting)) return true;
+        if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen', 'office'].includes(setting)) return true;
+        return util.luminance(theme.palette.bg) > 0.5;
+      }
+
+      function localBgLuminance(compiled, theme) {
+        if (isBrightBackground(compiled, theme)) return 0.82;
+        if (compiled.setting === 'supermarket' && compiled.timeOfDay === 'night') return util.luminance('#172530');
+        return util.luminance(theme.palette.bg);
+      }
+
+      function effectiveBodyColor(actor, bright) {
+        if (actor.variant === 'zombie') return '#c8d8cc';
+        if (actor.variant === 'shadow') return '#050810';
+        if (actor.color && /^#[0-9a-fA-F]{6}$/.test(actor.color)) return actor.color;
+        return bright ? '#0B0F14' : '#E8E3D3';
+      }
+
+      function lintScene(inputScene, options) {
+        const opts = options || {};
+        const errors = [];
+        const warnings = [];
+        const checks = {};
+        const seen = new Set();
+        let sceneToLint = inputScene;
+        if (inputScene && inputScene.direction) {
+          try {
+            const dirLib = require('./direction');
+            const dims0 = { width: opts.width || (opts.dims && opts.dims.width) || (inputScene.stage && inputScene.stage.width) || 1920, height: opts.height || (opts.dims && opts.dims.height) || (inputScene.stage && inputScene.stage.height) || 1080 };
+            sceneToLint = dirLib.resolveDirection(require('./util').clone(inputScene), { width: dims0.width, height: dims0.height, theme: opts.theme || inputScene.theme || 'midnight-glass' });
+          } catch (error) {
+            const errs = error.errors || [{ code: 'direction_invalid', message: error.message }];
+            for (const e of errs) add('error', e.code || 'direction_invalid', e.message || 'invalid direction', { path: e.path });
+            checks.schema = { ok: false, errors: errs.length };
+            return { ok: false, errors, warnings, checks, summary: { errors: errors.length, warnings: warnings.length } };
+          }
+        }
+        const add = (severity, code, message, detail) => {
+          const d = Object.assign({ sceneId: (inputScene && inputScene.id) || null }, detail || {});
+          const key = severity + '|' + code + '|' + JSON.stringify(d);
+          if (seen.has(key)) return;
+          seen.add(key);
+          if (severity === 'error') errors.push(Object.assign({ code, message, severity }, d));
+          else warnings.push(Object.assign({ code, message, severity }, d));
+        };
+
+        const schema = dsl.validateScene(sceneToLint || {});
+        for (const e of schema.errors) add('error', e.code || 'schema_invalid', e.message || 'schema error', { path: e.path, beatId: e.beatId });
+        const schemaCount = schema.errors.length;
+        checks.schema = { ok: schemaCount === 0, errors: schemaCount };
+        if (!sceneToLint || !Array.isArray(sceneToLint.actors) || !Array.isArray(sceneToLint.beats)) {
+          return { ok: false, errors, warnings, checks, summary: { errors: errors.length, warnings: warnings.length } };
+        }
+
+        let compiled = opts.compiled;
+        if (!compiled) {
+          try {
+            const compile = require('./scene/compile');
+            const themeId = opts.theme || sceneToLint.theme || 'midnight-glass';
+            const dims = opts.dims || { width: opts.width || (sceneToLint.stage && sceneToLint.stage.width) || 1920, height: opts.height || (sceneToLint.stage && sceneToLint.stage.height) || 1080 };
+            compiled = compile.compileScene(sceneToLint, { fps: opts.fps || 30, width: dims.width, height: dims.height, theme: themeId });
+          } catch (error) {
+            add('error', 'compile_failed', error.message || 'scene failed to compile', {});
+            checks.compile = { ok: false, errors: 1 };
+            return { ok: false, errors, warnings, checks, summary: { errors: errors.length, warnings: warnings.length } };
+          }
+        }
+        checks.compile = { ok: true };
+
+        const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
+        const theme = format.themeFor(themeLib.get(opts.theme || 'midnight-glass'), dims);
+        const locale = opts.locale || ((compiled.text || []).find((c) => c.lang) && (compiled.text || []).find((c) => c.lang).lang) || 'en';
+        const safe = stage.safeRect(theme, dims);
+        const template = stage.templateFor(dims);
+        const groundY = (compiled.stage && compiled.stage.groundY) || (theme.layout && theme.layout.groundY) || stage.groundPlane(theme, dims).y;
+
+        // ---- Collect on-screen text boxes -------------------------------------------------
+        const textItems = [];
+        for (const cue of compiled.text || []) {
+          if (cue.lang && cue.lang !== locale && cue.lang !== 'both') continue;
+          let lay;
+          try { lay = captions.layoutCue(null, cue, theme, locale, dims, null); } catch (e) { lay = null; }
+          if (!lay) continue;
+          textItems.push({ id: cue.id, kind: 'cue', role: cue.role, text: cue.text, box: lay.box, start: cue.start, end: cue.end, layout: lay });
+          if (lay.overflow) add('error', 'text_overflow', 'caption exceeds its readable box', { cueId: cue.id, lines: lay.text.totalLines });
+          const duration = cue.end - cue.start;
+          const chars = String(cue.text || '').replace(/\s+/g, '').length;
+          const minRead = Math.max(1.2, chars / 15);
+          if (duration + 0.05 < minRead) add('error', 'caption_reading_time', 'caption on screen shorter than reading time', { cueId: cue.id, duration: Math.round(duration * 100) / 100, minRead: Math.round(minRead * 100) / 100 });
+          if (lay.text && lay.text.totalLines > 2) add('error', 'caption_too_many_lines', 'caption has more than 2 lines', { cueId: cue.id, lines: lay.text.totalLines });
+          for (const line of (lay.text && lay.text.lines) || []) {
+            if (line.length > template.captionCharsPerLine + 8) add('warning', 'caption_line_long', 'caption line is long for its format', { cueId: cue.id, length: line.length, max: template.captionCharsPerLine });
+          }
+        }
+        for (const item of compiled.presentation || []) {
+          const type = item.type || 'card';
+          let rect;
+          try { rect = presentation.resolveRect(item, theme, type, compiled.duration, dims); } catch (e) { rect = null; }
+          if (!rect) continue;
+          const timing = presentation.itemTiming(item, compiled.duration);
+          const txt = [item.title, item.body, item.text, item.label, item.caption, item.sublabel].filter((x) => typeof x === 'string' && x.trim()).join(' ');
+          if (!txt) continue;
+          let box = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
+          if (type === 'popText' || item.size) {
+            const glyphH = Math.min(box.h, Math.max(48, (Number(item.size) || 56) * 1.5));
+            box = { x: box.x + box.w * 0.04, y: box.y + (box.h - glyphH) / 2, w: box.w * 0.92, h: glyphH };
+          }
+          textItems.push({ id: item.id, kind: 'presentation', role: type, text: txt, box, start: timing.at, end: timing.end });
+        }
+        if (compiled.chromeEnabled && compiled.chrome && compiled.chrome.label) {
+          textItems.push({ id: 'chrome-label', kind: 'chrome', role: 'label', text: compiled.chrome.label, box: { x: safe.left, y: safe.top, w: dims.width - safe.left - safe.right, h: 70 }, start: 0, end: compiled.duration });
+        }
+        for (const d of compiled.dialogue || []) {
+          if (d.lang && d.lang !== locale && d.lang !== 'both') continue;
+          const start = d.at === undefined ? 0 : d.at;
+          const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+          textItems.push({ id: d.id, kind: 'bubble', role: 'dialogue', text: d.text, box: null, start, end });
+        }
+
+        // ---- Safe areas, glyph coverage, text contrast ------------------------------------
+        let safeViolations = 0;
+        let glyphErrors = 0;
+        for (const item of textItems) {
+          if (item.box) {
+            const b = item.box;
+            if (b.x < safe.left - 2 || b.y < safe.top - 4 || b.x + b.w > dims.width - safe.right + 2 || b.y + b.h > dims.height - safe.bottom + 4) {
+              add('error', 'safe_area_violation', 'text box leaves the safe area', { id: item.id, kind: item.kind, box: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) }, safe });
+              safeViolations++;
+            }
+          }
+          const cov = textLib.glyphCoverage(item.text, locale);
+          if (!cov.ok) { add('error', 'missing_glyphs', 'unsupported glyphs in on-screen text', { id: item.id, glyphs: cov.unsupported }); glyphErrors++; }
+        }
+        checks.safeArea = { ok: safeViolations === 0, errors: safeViolations };
+        checks.glyphs = { ok: glyphErrors === 0, errors: glyphErrors };
+
+        // Text contrast (against its own card / bg tokens)
+        const pal = theme.palette;
+        const cap = theme.caption || {};
+        let contrastErrors = 0;
+        const pairs = [
+          ['caption', cap.ink || pal.ink, cap.background || pal.surface, 4.5],
+          ['title', pal.ink, pal.bg, 3.0],
+          ['body', pal.body, pal.bg, 4.5]
+        ];
+        for (const [name, fg, bg, min] of pairs) {
+          const ratio = util.contrastRatio(fg, bg);
+          if (ratio < min) { add('error', 'text_contrast_low', 'text contrast below target for ' + name, { name, ratio: Math.round(ratio * 100) / 100, min, fg, bg }); contrastErrors++; }
+        }
+        checks.textContrast = { ok: contrastErrors === 0, errors: contrastErrors };
+
+        // ---- Duplicate on-screen text -----------------------------------------------------
+        let duplicateCount = 0;
+        const normalized = textItems.map((it) => Object.assign({}, it, { norm: normalizeText(it.text) })).filter((it) => it.norm.length >= 8);
+        for (let i = 0; i < normalized.length; i++) {
+          for (let j = i + 1; j < normalized.length; j++) {
+            const a = normalized[i].norm;
+            const b = normalized[j].norm;
+            const same = a === b || (a.length >= 8 && b.includes(a)) || (b.length >= 8 && a.includes(b));
+            if (!same) continue;
+            add('error', 'duplicate_text', 'the same phrase appears more than once on screen in one scene', { a: normalized[i].id, b: normalized[j].id, kindA: normalized[i].kind, kindB: normalized[j].kind, phrase: (a.length <= b.length ? a : b).slice(0, 80) });
+            duplicateCount++;
+          }
+        }
+        checks.duplicateText = { ok: duplicateCount === 0, errors: duplicateCount };
+
+        // ---- Character contrast against local background ---------------------------------
+        let charContrastErrors = 0;
+        const bright = isBrightBackground(compiled, theme);
+        const bgLum = localBgLuminance(compiled, theme);
+        const proxyBg = bright ? '#d9eef9' : (compiled.setting === 'supermarket' && compiled.timeOfDay === 'night' ? '#172530' : pal.bg);
+        for (const actor of compiled.actors || []) {
+          if (actor.start && actor.start.visible === false) continue;
+          const body = effectiveBodyColor(actor, bright);
+          const ratio = util.contrastRatio(body, proxyBg);
+          const needsAdaptive = ratio < 3 && !actor.color;
+          if (ratio < 3 && (!needsAdaptive || actor.color)) {
+            add('error', 'character_low_contrast', 'character body has less than 3:1 contrast against the local background', { actorId: actor.id, body, bg: proxyBg, ratio: Math.round(ratio * 100) / 100, backgroundLuminance: Math.round(bgLum * 100) / 100 });
+            charContrastErrors++;
+          }
+        }
+        checks.characterContrast = { ok: charContrastErrors === 0, errors: charContrastErrors };
+
+        // ---- Sampling actors: poses, faces, occlusion, joints, jumps ---------------------
+        const actorStatesAt = (t) => (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+        const camAt = (t, states) => camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates: states });
+        const sampleStep = 1 / 15;
+        const sampleTimes = new Set([0, compiled.duration]);
+        for (let t = 0; t <= compiled.duration + 1e-6; t += sampleStep) sampleTimes.add(Math.round(Math.min(compiled.duration, t) * 1000) / 1000);
+        for (const b of compiled.beats || []) {
+          sampleTimes.add(Math.max(0, b.at)); sampleTimes.add(Math.min(compiled.duration, b.at + (b.dur || 0.5)));
+          sampleTimes.add(Math.min(compiled.duration, b.at + (b.dur || 0.5) * 0.5));
+        }
+        const times = Array.from(sampleTimes).sort((a, b) => a - b);
+
+        let faceCoverErrors = 0;
+        let jointErrors = 0;
+        let poseJumps = 0;
+        let occlusionIssues = 0;
+        let contactErrors = 0;
+        let prevJoints = new Map();
+        const actorById = {};
+        for (const a of compiled.actors || []) actorById[a.id] = a;
+        const actionAt = (actor, t) => (actor.actions || []).find((a) => t >= a.at && t <= a.at + Math.max(0.001, a.dur || 1)) || null;
+
+        for (const t of times) {
+          const states = actorStatesAt(t);
+          const cam = camAt(t, states);
+          // text covering faces
+          for (const item of textItems) {
+            if (!item.box || t < item.start || t > item.end) continue;
+            for (const st of states) {
+              if (!st.visible) continue;
+              const p = camPlan.projectActorState(st, cam, dims.width, dims.height);
+              const head = st.solved && st.solved.head;
+              if (!head) continue;
+              const hx = p.x + (head.x - st.x) * (cam.zoom || 1);
+              const hy = p.y + (head.y - st.y) * (cam.zoom || 1);
+              const hr = head.r * (cam.zoom || 1);
+              const headRect = { x: hx - hr, y: hy - hr, w: hr * 2, h: hr * 2 };
+              if (layout.overlap(item.box, headRect, 0)) {
+                const ratio = layout.overlapArea(item.box, headRect) / layout.areaOf(headRect);
+                if (ratio > 0.22) {
+                  add('error', 'text_covers_face', 'on-screen text overlaps a character head', { id: item.id, actorId: st.id, t: Math.round(t * 100) / 100, ratio: Math.round(ratio * 100) / 100 });
+                  faceCoverErrors++;
+                }
+              }
+            }
+          }
+          // character contact with ground / supporting prop
+          for (const st of states) {
+            if (!st.visible) continue;
+            const H = st.height;
+            const act = st.activeAction;
+            const actionName = act && act.action;
+            if (['jump', 'jumpForJoy', 'fall', 'enter', 'exit', 'runTo'].includes(actionName)) continue;
+            if ((st.airborne || 0) > H * 0.02) continue;
+            if (st.poseName === 'sit' || st.poseName === 'jump' || st.poseName === 'fall') continue;
+            const onGround = Math.abs(st.y - groundY) <= H * 0.12;
+            let onProp = false;
+            let sunk = false;
+            for (const prop of compiled.props || []) {
+              if (prop.heldBy || prop.held) continue;
+              const def = require('./registry/props').get(prop.kind);
+              if (!def) continue;
+              const scale = prop.scale === undefined ? 1 : prop.scale;
+              const w = (prop.w || def.w || 200) * scale;
+              const h = (prop.h || def.h || 200) * scale;
+              const top = prop.y - h / 2;
+              if (Math.abs(st.x - prop.x) <= w * 0.6 && Math.abs(st.y - top) <= H * 0.1) { onProp = true; break; }
+              if (Math.abs(st.x - prop.x) <= w * 0.5 && st.y > top + H * 0.15 && st.y < groundY - H * 0.05) sunk = true;
+            }
+            if (!onGround && !onProp) {
+              add('error', sunk ? 'contact_sunk' : 'contact_floating', sunk ? 'character sinks into a prop' : 'character floats off the ground plane', { actorId: st.id, t: Math.round(t * 100) / 100, actorY: Math.round(st.y), groundY: Math.round(groundY) });
+              contactErrors++;
+            }
+          }
+          // joint angles, pose jumps, occlusion
+          for (const st of states) {
+            if (!st.visible || !st.solved) continue;
+            const j = st.solved.joints;
+            const H = st.height;
+            const angles = [
+              ['elbowF', j.shoulderF, j.elbowF, j.handF],
+              ['elbowB', j.shoulderB, j.elbowB, j.handB],
+              ['kneeF', j.hipF, j.kneeF, j.ankleF],
+              ['kneeB', j.hipB, j.kneeB, j.ankleB]
+            ];
+            for (const [name, a, b, c] of angles) {
+              const v1 = { x: a.x - b.x, y: a.y - b.y };
+              const v2 = { x: c.x - b.x, y: c.y - b.y };
+              const d = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y);
+              if (d < 1e-3) continue;
+              const cos = util.clamp((v1.x * v2.x + v1.y * v2.y) / d, -1, 1);
+              const deg = Math.acos(cos) * 180 / Math.PI;
+              if (deg < 10) {
+                add('error', 'impossible_joint_angle', 'joint is folded beyond its limit', { actorId: st.id, joint: name, angle: Math.round(deg), t: Math.round(t * 100) / 100 });
+                jointErrors++;
+              }
+            }
+            const prev = prevJoints.get(st.id);
+            if (prev && prev.t > 0) {
+              const dt = t - prev.t;
+              const act = actionAt(actorById[st.id], t);
+              const teleport = act && ['enter', 'exit', 'runTo'].includes(act.action) && t < act.at + (act.dur || 1) * 0.3;
+              if (dt > 0 && dt <= 0.12 && !teleport) {
+                const move = Math.hypot(j.head.x - prev.j.head.x, j.head.y - prev.j.head.y);
+                const handMove = Math.hypot(j.handF.x - prev.j.handF.x, j.handF.y - prev.j.handF.y);
+                const limit = H * 0.42;
+                if (move > limit || handMove > limit * 1.15) {
+                  add('error', 'pose_jump', 'character pose jumps suddenly between frames', { actorId: st.id, t: Math.round(t * 100) / 100, headMove: Math.round(move), handMove: Math.round(handMove), limit: Math.round(limit) });
+                  poseJumps++;
+                }
+              }
+            }
+            prevJoints.set(st.id, { t, j });
+          }
+          const visibleStates = states.filter((s) => s.visible);
+          for (let i = 0; i < visibleStates.length && visibleStates.length <= 2; i++) {
+            for (let k = i + 1; k < visibleStates.length; k++) {
+              const a = visibleStates[i], b = visibleStates[k];
+              const boxA = layout.actorStateBox(a), boxB = layout.actorStateBox(b);
+              const ratio = layout.overlapArea(boxA, boxB) / Math.min(layout.areaOf(boxA), layout.areaOf(boxB));
+              if (ratio > 0.55 && !(a.start && a.start.contactWith) && !(b.start && b.start.contactWith)) {
+                add('warning', 'ambiguous_occlusion', 'two characters overlap heavily', { a: a.id, b: b.id, t: Math.round(t * 100) / 100, ratio: Math.round(ratio * 100) / 100 });
+                occlusionIssues++;
+              }
+            }
+          }
+        }
+        checks.textCoversFace = { ok: faceCoverErrors === 0, errors: faceCoverErrors };
+        checks.joints = { ok: jointErrors === 0, errors: jointErrors };
+        checks.poseJumps = { ok: poseJumps === 0, errors: poseJumps };
+        checks.occlusion = { ok: true, warnings: occlusionIssues };
+        checks.contact = { ok: contactErrors === 0, errors: contactErrors };
+
+        // ---- Planted foot drift -----------------------------------------------------------
+        let footDrift = 0;
+        for (const actor of compiled.actors || []) {
+          for (const act of actor.actions || []) {
+            if (!['walkTo', 'runTo', 'sneakTo', 'enter', 'exit'].includes(act.action)) continue;
+            const dur = Math.max(0.2, act.dur || 1);
+            let prev = null;
+            for (let s = 0; s <= 1.0001; s += 0.06) {
+              const st = actorLib.evaluateActor(actor, act.at + dur * Math.min(1, s));
+              if (!st.visible || !st.solved) { prev = null; continue; }
+              const pair = ['footF', 'footB'].map((key) => {
+                const foot = st.pose[key] || { x: 0, y: 0 };
+                const worldX = st.x + st.facing * foot.x * st.height;
+                return { x: worldX, y: foot.y, planted: (foot.y || 0) <= 0.006 };
+              });
+              if (prev) {
+                for (let idx = 0; idx < 2; idx++) {
+                  if (pair[idx].planted && prev[idx].planted) {
+                    const drift = Math.abs(pair[idx].x - prev[idx].x);
+                    if (drift > Math.max(7, st.height * 0.03)) {
+                      add('error', 'planted_foot_drift', 'planted foot slides while moving', { actorId: actor.id, action: act.action, t: Math.round((act.at + dur * s) * 100) / 100, drift: Math.round(drift) });
+                      footDrift++;
+                    }
+                  }
+                }
+              }
+              prev = pair;
+            }
+          }
+        }
+        checks.plantedFeet = { ok: footDrift === 0, errors: footDrift };
+
+        // ---- Reachability -----------------------------------------------------------------
+        let reachErrors = 0;
+        for (const issue of compiled.reachIssues || []) {
+          add('error', issue.code || 'contact_unreachable', 'hand target is out of arm reach', issue);
+          reachErrors++;
+        }
+        for (const t of times) {
+          const states = actorStatesAt(t);
+          for (const st of states) {
+            if (!st.visible || !st.handTarget || !st.activeAction || !st.solved) continue;
+            if (!['grab', 'place', 'press', 'push', 'pull', 'open', 'close', 'closeDoor', 'block', 'reach'].includes(st.activeAction.action)) continue;
+            const act = st.activeAction;
+            const u = (t - act.at) / Math.max(0.001, act.dur || 1);
+            if (u < 0.25 || u > 0.85) continue;
+            const targetId = act.params && act.params.target;
+            const tgtProp = targetId ? (compiled.props || []).find((p) => p.id === targetId) : null;
+            if (tgtProp && tgtProp.heldBy === st.id) continue;
+            if (tgtProp && tgtProp.held && attachments && typeof attachments.isHeldAt === 'function' && attachments.isHeldAt(tgtProp, t)) continue;
+            const err = Math.hypot(st.handTarget.x - st.solved.joints.handF.x, st.handTarget.y - st.solved.joints.handF.y);
+            if (err > st.height * 0.08) {
+              add('error', 'hand_target_unreachable', 'hand does not reach its target', { actorId: st.id, t: Math.round(t * 100) / 100, error: Math.round(err) });
+              reachErrors++;
+            }
+          }
+        }
+        checks.reachability = { ok: reachErrors === 0, errors: reachErrors };
+
+        // ---- Prop support contact ---------------------------------------------------------
+        let propContactErrors = 0;
+        for (const prop of compiled.props || []) {
+          if (prop.environment || prop.background || prop.ui || prop.overlay || prop.mount === 'wall' || prop.heldBy || prop.held) continue;
+          const def = require('./registry/props').get(prop.kind);
+          if (!def) continue;
+          const resolved = prop.resolvedSupport && prop.resolvedSupport.type;
+          const scale = prop.scale === undefined ? 1 : prop.scale;
+          const h = (prop.h || def.h || 200) * scale;
+          const bottom = prop.y + h / 2;
+          const groundedKinds = ['tree', 'bench', 'lampPost', 'table', 'chair', 'car', 'door', 'shoppingCart', 'box', 'slidingDoor', 'trafficLight', 'shoppingBag'];
+          if ((resolved === 'ground' || (groundedKinds.includes(prop.kind) && !prop.allowFloat && !prop.allowOverlap)) && prop.support !== 'interaction') {
+            if (bottom < groundY - h * 0.35 || bottom > groundY + h * 0.35) {
+              add('error', 'prop_floating', 'ground prop does not rest on the ground plane', { propId: prop.id, kind: prop.kind, bottom: Math.round(bottom), groundY: Math.round(groundY) });
+              propContactErrors++;
+            }
+          }
+        }
+        checks.propContact = { ok: propContactErrors === 0, errors: propContactErrors };
+
+        return {
+          ok: errors.length === 0,
+          errors,
+          warnings,
+          checks,
+          summary: { errors: errors.length, warnings: warnings.length, scenes: 1 }
+        };
+      }
+
+      function lintProject(project, scenes, options) {
+        const opts = options || {};
+        const results = [];
+        let errors = 0;
+        let warnings = 0;
+        for (const sc of scenes || []) {
+          const r = lintScene(sc, Object.assign({}, opts, { theme: opts.theme || (project && (project.theme || (project.brief && project.brief.theme))) || 'midnight-glass' }));
+          results.push(Object.assign({ sceneId: sc.id }, r));
+          errors += r.errors.length;
+          warnings += r.warnings.length;
+        }
+        return { ok: errors === 0, errors, warnings, scenes: results };
+      }
+
+      module.exports = { lintScene, lintProject, normalizeText };
     },
 
     "src/video/locations": function (module, exports, require) {
@@ -14373,33 +15723,40 @@
         sneakTo: { category: 'locomotion', duration: 2.4, protected: false, params: { x: 'number', y: 'number' } },
         turn: { category: 'locomotion', duration: 0.5, protected: false, params: { facing: [-1, 1] } },
         stepBack: { category: 'locomotion', duration: 0.9, protected: false, params: { dx: 'number' } },
-        jump: { category: 'locomotion', duration: 0.9, protected: false, params: { height: 'number', x: 'number' , toY: 'number', height: 'number', x: 'number' } },
+        jump: { category: 'locomotion', duration: 0.9, protected: false, params: { height: 'number', x: 'number', toY: 'number', intensity: 'number' } },
+        jumpForJoy: { category: 'locomotion', duration: 1.2, protected: false, params: { height: 'number', x: 'number', toY: 'number', intensity: 'number' }, alternatives: ['celebrate', 'cheer', 'jump'] },
         fall: { category: 'locomotion', duration: 1.0, protected: true, params: { toY: 'number', x: 'number' } },
         land: { category: 'locomotion', duration: 0.5, protected: true, params: {} },
-        sit: { category: 'locomotion', duration: 0.9, protected: true, params: { y: 'number' } },
+        sit: { category: 'locomotion', duration: 0.9, protected: true, params: { y: 'number', intensity: 'number' } },
         stand: { category: 'locomotion', duration: 0.8, protected: true, params: {} },
         crouch: { category: 'locomotion', duration: 0.7, protected: false, params: {} },
         lean: { category: 'locomotion', duration: 0.8, protected: false, params: { amount: 'number' } },
         // Acting
         lookAt: { category: 'acting', duration: 0.7, protected: false, params: { target: 'string', x: 'number', y: 'number' } },
+        notice: { category: 'acting', duration: 1.2, protected: false, params: { target: 'string', x: 'number', y: 'number' }, alternatives: ['lookAt', 'react', 'gesture'] },
+        gaze: { category: 'acting', duration: 0.7, protected: false, params: { target: 'string', x: 'number', y: 'number' } },
         nod: { category: 'acting', duration: 0.6, protected: false, params: { times: 'number' } },
         shakeHead: { category: 'acting', duration: 0.8, protected: false, params: {} },
         point: { category: 'acting', duration: 1.6, protected: false, params: { target: 'string', x: 'number', y: 'number' }, alternatives: ['reach', 'gesture', 'lookAt'] },
-        gesture: { category: 'acting', duration: 1.4, protected: false, params: { style: ['explain', 'open', 'wave', 'offer', 'consider'], target: 'string' }, alternatives: ['point', 'nod', 'shrug'] },
+        gesture: { category: 'acting', duration: 1.4, protected: false, params: { style: ['explain', 'open', 'wave', 'offer', 'consider'], target: 'string', hand: ['simple', 'relaxed', 'open', 'fist', 'grip', 'point', 'palmOut'] }, alternatives: ['point', 'nod', 'shrug'] },
         reach: { category: 'acting', duration: 1.0, protected: false, params: { target: 'string', x: 'number', y: 'number' } },
-        grab: { category: 'acting', duration: 0.7, protected: true, params: { target: 'string' } },
+        grab: { category: 'acting', duration: 0.7, protected: true, params: { target: 'string' , intensity: 'number'} },
         release: { category: 'acting', duration: 0.5, protected: true, params: { target: 'string' } },
-        pull: { category: 'acting', duration: 1.2, protected: true, params: { target: 'string', dx: 'number' } },
-        push: { category: 'acting', duration: 1.2, protected: true, params: { target: 'string', dx: 'number' } },
-        place: { category: 'acting', duration: 0.9, protected: true, params: { target: 'string', x: 'number', y: 'number' } },
+        pull: { category: 'acting', duration: 1.2, protected: true, params: { target: 'string', dx: 'number', intensity: 'number' } },
+        lift: { category: 'acting', duration: 1.2, protected: true, params: { target: 'string', x: 'number', y: 'number', intensity: 'number' } },
+        carry: { category: 'acting', duration: 1.0, protected: false, params: { target: 'string', intensity: 'number' } },
+        push: { category: 'acting', duration: 1.2, protected: true, params: { target: 'string', dx: 'number', intensity: 'number' } },
+        place: { category: 'acting', duration: 0.9, protected: true, params: { target: 'string', x: 'number', y: 'number' , intensity: 'number'} },
         throw: { category: 'acting', duration: 0.9, protected: true, params: { target: 'string', x: 'number', y: 'number' } },
-        open: { category: 'acting', duration: 1.0, protected: true, params: { target: 'string' } },
+        open: { category: 'acting', duration: 1.0, protected: true, params: { target: 'string' , intensity: 'number'} },
         close: { category: 'acting', duration: 0.9, protected: true, params: { target: 'string' } },
+        closeDoor: { category: 'acting', duration: 0.9, protected: true, params: { target: 'string' , intensity: 'number'} },
+        block: { category: 'acting', duration: 1.4, protected: true, params: { target: 'string', x: 'number', y: 'number', intensity: 'number' } },
         write: { category: 'acting', duration: 1.6, protected: false, params: { target: 'string', text: 'string' } },
         draw: { category: 'acting', duration: 1.8, protected: false, params: { target: 'string', shape: 'string' } },
         hug: { category: 'acting', duration: 1.2, protected: true, params: { target: 'string' } },
         shrug: { category: 'acting', duration: 0.8, protected: false, params: {}, alternatives: ['gesture', 'nod', 'lookAt'] },
-        react: { category: 'acting', duration: 1.0, protected: false, params: { expression: ['neutral', 'happy', 'curious', 'surprised', 'sad', 'focused', 'thinking', 'worried', 'excited', 'calm', 'confident', 'confused', 'grief', 'angry', 'scared', 'bored', 'proud', 'grateful', 'embarrassed', 'hopeful', 'relieved', 'determined', 'awed', 'disgusted', 'sleepy', 'shy'] }, alternatives: ['gesture', 'nod'] },
+        react: { category: 'acting', duration: 1.0, protected: false, params: { intensity: 'number', expression: ['neutral', 'happy', 'curious', 'surprised', 'sad', 'focused', 'thinking', 'worried', 'excited', 'calm', 'confident', 'confused', 'grief', 'angry', 'scared', 'bored', 'proud', 'grateful', 'embarrassed', 'hopeful', 'relieved', 'determined', 'awed', 'disgusted', 'sleepy', 'shy'] }, alternatives: ['gesture', 'nod'] },
         smile: { category: 'emotion', duration: 1.0, protected: false, params: { intensity: 'number' }, alternatives: ['gesture', 'nod'] },
         frown: { category: 'emotion', duration: 1.0, protected: false, params: { intensity: 'number' }, alternatives: ['reflect', 'lookAt'] },
         grieve: { category: 'emotion', duration: 2.2, protected: false, params: { intensity: 'number' }, alternatives: ['cry', 'reflect'] },
@@ -14421,17 +15778,17 @@
         drink: { category: 'acting', duration: 1.4, protected: false, params: { target: 'string' } },
         listen: { category: 'acting', duration: 1.4, protected: false, params: { target: 'string' } },
         whisper: { category: 'acting', duration: 1.2, protected: false, params: { target: 'string' } },
-        give: { category: 'acting', duration: 1.0, protected: false, params: { target: 'string', x: 'number', y: 'number' } },
-        take: { category: 'acting', duration: 1.0, protected: false, params: { target: 'string' } },
+        give: { category: 'acting', duration: 1.0, protected: false, params: { target: 'string', x: 'number', y: 'number' , intensity: 'number'} },
+        take: { category: 'acting', duration: 1.0, protected: false, params: { target: 'string' , intensity: 'number'} },
         search: { category: 'acting', duration: 1.6, protected: false, params: {} },
         sleep: { category: 'acting', duration: 2.4, protected: false, params: {} },
         wake: { category: 'acting', duration: 1.0, protected: false, params: {} },
         say: { category: 'dialogue', duration: 1.0, protected: false, params: { text: 'string', style: ['speech', 'thought', 'shout', 'whisper'] } },
-        press: { category: 'acting', duration: 0.7, protected: true, params: { target: 'string' } },
+        press: { category: 'acting', duration: 0.7, protected: true, params: { target: 'string' , intensity: 'number'} },
         type: { category: 'acting', duration: 2.0, protected: false, params: {} },
         think: { category: 'acting', duration: 1.6, protected: false, params: {} },
-        wave: { category: 'acting', duration: 1.2, protected: false, params: {} },
-        celebrate: { category: 'acting', duration: 1.4, protected: false, params: {} },
+        wave: { category: 'acting', duration: 1.2, protected: false, params: { intensity: 'number', hand: ['simple', 'relaxed', 'open', 'fist', 'grip', 'point', 'palmOut'] } },
+        celebrate: { category: 'acting', duration: 1.4, protected: false, params: { intensity: 'number' } },
         facepalm: { category: 'acting', duration: 1.0, protected: false, params: {} },
         reflect: { category: 'acting', duration: 1.8, protected: false, params: {} },
         // Props
@@ -14516,6 +15873,10 @@
         }
         const p = params || {};
         for (const key of Object.keys(p)) {
+          if (key === 'intensity') {
+            if (typeof p.intensity !== 'number' || !isFinite(p.intensity)) errors.push({ code: 'bad_param', message: action + '.intensity must be a finite number' });
+            continue;
+          }
           const spec = def.params && def.params[key];
           if (spec === undefined) {
             errors.push({ code: 'unknown_param', message: 'action ' + action + ' has no param ' + key });
@@ -14804,7 +16165,11 @@
 
       function anchor(prop, name) {
         const def = get(prop && prop.kind);
-        const local = (def.anchors && def.anchors[name]) || (def.anchors && def.anchors.center) || [0.5, 0.5];
+        const anchors = def.anchors || {};
+        const fallbackNames = name === 'hand' ? ['handle', 'press', 'button', 'center'] : (name === 'handle' ? ['hand', 'center'] : ['center']);
+        let local = anchors[name];
+        if (!local) for (const alt of fallbackNames) if (anchors[alt]) { local = anchors[alt]; break; }
+        if (!local) local = [0.5, 0.5];
         const scale = (prop && prop.scale) || 1;
         const w = ((prop && prop.w) || def.w) * scale;
         const h = ((prop && prop.h) || def.h) * scale;
@@ -15180,16 +16545,31 @@
 
       function encodeArgs(options) {
         const o = options || {};
-        const args = [
+        const codec = o.codec || 'h264';
+        const base = [
           '-hide_banner', '-loglevel', 'error',
           '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', o.width + 'x' + o.height, '-r', String(o.fps || 30), '-i', '-',
-          '-an',
+          '-an'
+        ];
+        if (codec === 'vp9' || codec === 'webm-alpha') {
+          return base.concat([
+            '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', String(o.crf === undefined ? 30 : o.crf),
+            '-row-mt', '1', '-auto-alt-ref', '0', '-r', String(o.fps || 30),
+            '-y', o.outPath
+          ]);
+        }
+        if (codec === 'prores') {
+          return base.concat([
+            '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0',
+            '-r', String(o.fps || 30), '-y', o.outPath
+          ]);
+        }
+        return base.concat([
           '-c:v', 'libx264', '-preset', o.preset || 'medium', '-crf', String(o.crf === undefined ? 19 : o.crf),
           '-pix_fmt', 'yuv420p', '-r', String(o.fps || 30),
           '-movflags', '+faststart',
           '-y', o.outPath
-        ];
-        return args;
+        ]);
       }
 
       async function encodeRawFrames(options, frameWriter) {
@@ -15341,6 +16721,7 @@
       const bubbles = require('../draw/bubbles');
       const format = require('../format');
       const attachments = require('../attachments');
+      const lighting = require('../draw/lighting');
 
 
       const DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
@@ -16333,6 +17714,14 @@
         return map[c] || pal.accent1;
       }
 
+      function localBackgroundLuminance(compiled, theme) {
+        const setting = locations.normalizeLocation(compiled.setting || 'stage');
+        if (isDaySetting(setting, compiled.timeOfDay)) return 0.82;
+        if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen'].includes(setting)) return 0.78;
+        if (setting === 'supermarket' && compiled.timeOfDay !== 'day') return util.luminance('#172530');
+        try { return util.luminance(theme.palette.bg); } catch (e) { return 0.2; }
+      }
+
       function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
         const o = options || {};
         const W = compiled.width;
@@ -16394,8 +17783,24 @@
             kind: 'prop', z, prop, state: st
           });
         }
+        const heldHands = {};
+        for (const prop of compiled.props || []) {
+          if (!attachments.isHeldAt(prop, t)) continue;
+          const holder = attachments.holderId(prop);
+          if (!holder) continue;
+          const hand = prop.holdHand || (prop.held && prop.held.hand) || 'handF';
+          heldHands[holder] = heldHands[holder] || {};
+          heldHands[holder][hand] = true;
+        }
         for (const st of actorStates) {
-          if (st.visible) worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
+          if (st.visible) {
+            const hands = heldHands[st.id];
+            if (hands) {
+              if (hands.handF) st.handFShape = 'grip';
+              if (hands.handB) st.handBShape = 'grip';
+            }
+            worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
+          }
         }
 
         camLib.applyCamera(ctx, camera, { width: W, height: H });
@@ -16435,7 +17840,7 @@
             if (st.handTarget) {
               primitives.glowCircle(ctx, st.handTarget.x, st.handTarget.y, 46, theme.palette.accent1, 0.26);
             }
-            character.drawCharacter(ctx, st, theme, { solved, time: t, seed: compiled.seed || 0 });
+            character.drawCharacter(ctx, st, theme, { solved, time: t, seed: compiled.seed || 0, backgroundLuminance: localBackgroundLuminance(compiled, theme), lighting: lighting.resolveLight(theme, compiled) });
           }
         }
         camLib.resetCamera(ctx);
@@ -16452,19 +17857,22 @@
         const H = dims.height;
         const L = theme.layout || {};
         const portrait = H > W;
-        const safeX = L.safeX || (portrait ? 72 : 96);
-        const barY = portrait ? Math.round(H * 0.042) : 26;
-        const labelY = portrait ? Math.round(H * 0.062) : 54;
+        const safeLeft = L.safeLeft !== undefined ? L.safeLeft : (L.safeX || (portrait ? 65 : 96));
+        const safeRight = L.safeRight !== undefined ? L.safeRight : (L.safeX || (portrait ? 130 : 96));
+        const safeTop = L.safeTop !== undefined ? L.safeTop : (portrait ? 192 : 54);
+        const barY = safeTop + 4;
+        const labelY = safeTop + 34;
         const chrome = compiled.chrome || {};
         const p = util.clamp01(t / Math.max(1, compiled.duration));
         const globalP = chrome.progressStart !== undefined ? util.clamp01((chrome.progressStart + p * (chrome.duration || compiled.duration)) / Math.max(1, chrome.progressTotal || 1)) : p;
         ctx.save();
         ctx.globalAlpha = 0.55;
-        util.roundedRect(ctx, safeX, barY, W - 2 * safeX, portrait ? 5 : 4, 2);
+        const barW = W - safeLeft - safeRight;
+        util.roundedRect(ctx, safeLeft, barY, barW, portrait ? 5 : 4, 2);
         ctx.fillStyle = util.rgba(theme.palette.ink, 0.16);
         ctx.fill();
-        const fillW = (W - 2 * safeX) * globalP;
-        util.roundedRect(ctx, safeX, barY, Math.max(4, fillW), portrait ? 5 : 4, 2);
+        const fillW = barW * globalP;
+        util.roundedRect(ctx, safeLeft, barY, Math.max(4, fillW), portrait ? 5 : 4, 2);
         ctx.fillStyle = theme.palette.accent1;
         ctx.fill();
         ctx.restore();
@@ -16473,7 +17881,7 @@
           ctx.globalAlpha = 1;
           const rtl = i18n.isRtl(locale);
           const label = i18n.localizeSceneName(chrome.label, locale);
-          textLib.drawBidiText(ctx, label, rtl ? safeX : W - safeX, labelY, {
+          textLib.drawBidiText(ctx, label, rtl ? safeLeft : W - safeRight, labelY, {
             font: textLib.fontString(theme, 'label', portrait ? 34 : 26, locale, compiled.font || null), locale,
             align: rtl ? 'left' : 'right', baseline: 'middle',
             ink: (theme.palette && (theme.palette.chromeInk || (isDarkBg(theme) ? '#ffffff' : theme.palette.ink))) || '#ffffff'
@@ -16488,8 +17896,10 @@
         const bg = theme.palette.bg;
         const trIn = compiled.transitionIn || { type: 'fade', dur: 0.45 };
         const trOut = compiled.transitionOut || { type: 'fade', dur: 0.35 };
-        const inDur = trIn.type === 'cut' ? 0 : Math.min(0.6, trIn.dur === undefined ? 0.4 : trIn.dur);
-        const outDur = trOut.type === 'cut' ? 0 : Math.min(0.5, trOut.dur === undefined ? 0.3 : trOut.dur);
+        const hardIn = trIn.type === 'cut' || trIn.type === 'matchCut';
+        const hardOut = trOut.type === 'cut' || trOut.type === 'matchCut';
+        const inDur = hardIn ? 0 : Math.min(0.6, trIn.dur === undefined ? 0.4 : trIn.dur);
+        const outDur = hardOut ? 0 : Math.min(0.5, trOut.dur === undefined ? 0.3 : trOut.dur);
         if (inDur > 0 && t < inDur) {
           const p = 1 - util.ease('easeOutCubic', util.clamp01(t / inDur));
           ctx.save();
@@ -16522,8 +17932,11 @@
         const theme = resolveRenderTheme(themeInput, compiled, dims);
         const cache = opts.cache || {};
         const localT = util.clamp(t, 0, compiled.duration);
+        const pixelRatio = Math.max(1, Number(opts.pixelRatio) || 1);
+        const transparent = opts.transparent === true;
         ctx.save();
-        canvasLib.resetTransform(ctx, dims.width, dims.height);
+        canvasLib.resetTransform(ctx, dims.width * pixelRatio, dims.height * pixelRatio);
+        if (pixelRatio !== 1) ctx.scale(pixelRatio, pixelRatio);
         const setting = locations.normalizeLocation(compiled.setting || 'stage');
         const timeOfDay = compiled.timeOfDay || null;
         const actorStates = collectActorStates(compiled, localT, locale);
@@ -16531,31 +17944,39 @@
         const identityCamera = Math.abs(camera.zoom - 1) < 1e-4 && Math.abs(camera.x - dims.width / 2) < 0.01 && Math.abs(camera.y - dims.height / 2) < 0.01 && !camera.shakeX && !camera.shakeY;
         // The backdrop lives in world space so camera moves feel cinematic; cached
         // bitmaps are used for gentle pushes, vector redraw for crisp close-ups.
-        ctx.fillStyle = theme.palette.bg;
-        ctx.fillRect(0, 0, dims.width, dims.height);
+        if (!transparent) {
+          ctx.fillStyle = theme.palette.bg;
+          ctx.fillRect(0, 0, dims.width, dims.height);
+        }
         camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
         const cacheOk = cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay;
-        if (identityCamera && cache.bgImageData && cacheOk && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+        if (transparent) {
+          // transparent export keeps only world/characters/text on a clear canvas
+        } else if (pixelRatio === 1 && identityCamera && cache.bgImageData && cacheOk && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
           camLib.resetCamera(ctx);
           ctx.putImageData(cache.bgImageData, 0, 0);
           camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
-        } else if (cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
+        } else if (pixelRatio === 1 && cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
           ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
         } else {
           drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
         }
-        drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
+        if (!transparent) {
+          drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
+          const gPlane = format.layoutFor(theme, dims);
+          lighting.drawGroundPool(ctx, { width: dims.width, height: dims.height, groundY: gPlane.groundY || Math.round(dims.height * 0.7), theme, compiled });
+        }
         camLib.resetCamera(ctx);
         const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
         // World-space mood overlays (night dimming, darkness, flicker, light beams,
         // blackout) stay under UI text so captions and pop-ups remain readable.
-        if (compiled.timeOfDay === 'night') {
+        if (compiled.timeOfDay === 'night' && !transparent) {
           ctx.save();
           ctx.fillStyle = util.rgba(theme.palette.bg, 0.18);
           ctx.fillRect(0, 0, dims.width, dims.height);
           ctx.restore();
         }
-        effects.drawScreenEffects(ctx, compiled, localT, theme, dims);
+        if (!transparent) effects.drawScreenEffects(ctx, compiled, localT, theme, dims);
         presentation.drawPresentation(ctx, compiled, theme, locale, localT, compiled.duration, cache, dims);
         bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates, camera);
         const cues = (compiled.text || []).slice().sort((a, b) => a.start - b.start);
@@ -16564,14 +17985,89 @@
           captions.drawCue(ctx, cue, theme, locale, localT, cache, dims);
         }
         drawChrome(ctx, compiled, theme, locale, localT, dims);
-        effects.drawScanlines(ctx, dims.width, dims.height, theme);
-        effects.drawGrain(ctx, dims.width, dims.height, theme, localT, compiled.seed || 1);
-        drawTransitionOverlay(ctx, compiled, localT, theme, dims);
+        if (!transparent) {
+          effects.drawScanlines(ctx, dims.width, dims.height, theme);
+          effects.drawGrain(ctx, dims.width, dims.height, theme, localT, compiled.seed || 1);
+          drawTransitionOverlay(ctx, compiled, localT, theme, dims);
+        }
         ctx.restore();
         return { world, camera: world.camera };
       }
 
       module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay, resolveRenderTheme, dayEnvironmentTheme, isBrightDayScene };
+    },
+
+    "src/video/render/hardware": function (module, exports, require) {
+      'use strict';
+
+      // Hardware detection and render tuning. Canvas2D rendering is CPU/Skia based;
+      // a GPU is only a small optional signal for ffmpeg filters, so the CPU path is
+      // always the fallback and never changes output determinism.
+
+      const os = require('os');
+      const fs = require('fs');
+
+      function hasGpu() {
+        try {
+          if (fs.existsSync('/dev/dri')) {
+            const entries = fs.readdirSync('/dev/dri');
+            if (entries.some((e) => /^renderD\d+$/.test(e))) return true;
+          }
+        } catch (e) { /* ignore */ }
+        try {
+          if (fs.existsSync('/proc/driver/nvidia/version')) return true;
+        } catch (e) { /* ignore */ }
+        return false;
+      }
+
+      function totalMemoryGb() {
+        try {
+          const raw = fs.readFileSync('/proc/meminfo', 'utf8');
+          const m = raw.match(/MemTotal:\s+(\d+)\s+kB/);
+          if (m) return Math.round((Number(m[1]) / 1024 / 1024) * 10) / 10;
+        } catch (e) { /* ignore */ }
+        return Math.round((os.totalmem() / 1073741824) * 10) / 10;
+      }
+
+      function detect() {
+        const cpus = Math.max(1, os.cpus().length);
+        const memoryGb = totalMemoryGb();
+        const gpu = hasGpu();
+        const workers = Math.max(1, Math.min(4, cpus, Math.floor(memoryGb / 1.5) || 1));
+        const preset = memoryGb >= 6 ? 'medium' : (memoryGb >= 3 ? 'fast' : 'veryfast');
+        return {
+          platform: process.platform,
+          arch: process.arch,
+          cpus,
+          memoryGb,
+          gpu,
+          backend: 'node-canvas (Skia CPU)',
+          recommended: { workers, preset, draftPreset: 'ultrafast', draftCrf: 26, ssaa: 1 },
+          notes: [
+            'Canvas2D is CPU/Skia; GPU is not required and is never used to change pixels.',
+            'Cached static backdrops and parallel scene segments are used for speed.'
+          ]
+        };
+      }
+
+      function applyRenderProfile(options) {
+        const o = Object.assign({}, options || {});
+        const hw = detect();
+        if (o.draft) {
+          o.preset = o.preset || hw.recommended.draftPreset;
+          o.crf = o.crf === undefined ? hw.recommended.draftCrf : o.crf;
+          o.ssaa = 1;
+          o.draft = true;
+        } else {
+          if (o.workers === undefined) o.workers = hw.recommended.workers;
+          if (!o.preset) o.preset = hw.recommended.preset;
+          if (o.ssaa === undefined) o.ssaa = hw.recommended.ssaa;
+        }
+        o.hardware = hw;
+        return o;
+      }
+
+      module.exports = { detect, applyRenderProfile, hasGpu, totalMemoryGb };
     },
 
     "src/video/render/node": function (module, exports, require) {
@@ -16587,6 +18083,7 @@
       const cacheLib = require('./cache');
       const fonts = require('./fonts');
       const format = require('../format');
+      const hardware = require('./hardware');
 
       function createRenderer(options) {
         const opts = options || {};
@@ -16666,21 +18163,62 @@
         return prepareSceneCache(compiled, themeInput, width, height, images);
       }
 
-      function renderFrameToCanvas(ctx, compiled, t, theme, locale, cache, dims) {
-        frame.renderSceneFrame(ctx, compiled, t, theme, locale, Object.assign({ width: dims.width, height: dims.height, cache }, dims));
+      function renderFrameToCanvas(ctx, compiled, t, theme, locale, cache, dims, extra) {
+        frame.renderSceneFrame(ctx, compiled, t, theme, locale, Object.assign({ width: dims.width, height: dims.height, cache }, dims, extra || {}));
+      }
+
+      async function renderFrameToCanvasWithSsaa(compiled, t, theme, locale, cache, dims, options) {
+        const o = options || {};
+        const ssaa = Math.max(1, Math.min(3, Number(o.ssaa) || 1));
+        const transparent = Boolean(o.transparent);
+        if (ssaa === 1) {
+          const canvas = getCanvas(dims.width, dims.height);
+          const ctx = canvas.getContext('2d');
+          if (transparent && cache) delete cache.bgImageData;
+          renderFrameToCanvas(ctx, compiled, t, cache.theme, locale, cache, dims, { transparent });
+          return canvas;
+        }
+        const hi = getCanvas(dims.width * ssaa, dims.height * ssaa);
+        const hiCtx = hi.getContext('2d');
+        if (cache) { delete cache.bgImageData; delete cache.bgCanvas; }
+        renderFrameToCanvas(hiCtx, compiled, t, cache.theme, locale, cache, dims, { transparent, pixelRatio: ssaa });
+        const out = getCanvas(dims.width, dims.height);
+        const ctx = out.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(hi, 0, 0, dims.width, dims.height);
+        return out;
       }
 
       async function renderFrameToPng(args) {
-        const { compiled, t, theme, locale, outPath, width, height } = args;
+        const { compiled, t, theme, locale, outPath, width, height, ssaa, transparent } = args;
         const w = width || compiled.width || 1920;
         const h = height || compiled.height || 1080;
         const cache = await prepareSceneCacheAsync(compiled, theme, w, h);
-        const canvas = getCanvas(w, h);
-        const ctx = canvas.getContext('2d');
-        renderFrameToCanvas(ctx, compiled, t, cache.theme, locale || 'en', cache, { width: w, height: h });
+        const canvas = await renderFrameToCanvasWithSsaa(compiled, t, cache.theme, locale || 'en', cache, { width: w, height: h }, { ssaa: ssaa || 1, transparent: Boolean(transparent) });
         fs.mkdirSync(path.dirname(outPath), { recursive: true });
         fs.writeFileSync(outPath, canvas.toBuffer('image/png'));
         return { ok: true, path: outPath };
+      }
+
+      async function renderPngSequence(args) {
+        const a = args || {};
+        const fps = a.fps || 30;
+        const width = a.width || 1920;
+        const height = a.height || 1080;
+        const outDir = a.outDir;
+        if (!a.compiled || !outDir) throw new Error('renderPngSequence: compiled and outDir required');
+        const frameCount = a.frameCount || Math.max(1, Math.round((a.compiled.duration || 1) * fps));
+        const startFrame = a.startFrame || 0;
+        fs.mkdirSync(outDir, { recursive: true });
+        const cache = await prepareSceneCacheAsync(a.compiled, a.theme, width, height);
+        const t0 = Date.now();
+        for (let i = 0; i < frameCount; i++) {
+          const t = (startFrame + i) / fps;
+          const canvas = await renderFrameToCanvasWithSsaa(a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height }, { ssaa: a.ssaa || 1, transparent: Boolean(a.transparent) });
+          fs.writeFileSync(path.join(outDir, 'frame-' + String(startFrame + i).padStart(5, '0') + '.png'), canvas.toBuffer('image/png'));
+        }
+        return { ok: true, outDir, frames: frameCount, elapsedMs: Date.now() - t0 };
       }
 
       async function renderSegment(args) {
@@ -16693,13 +18231,28 @@
         if (!a.compiled || !a.outPath || !frameCount || frameCount < 1) throw new Error('renderSegment: compiled, outPath and frameCount are required');
         fs.mkdirSync(path.dirname(a.outPath), { recursive: true });
         const cache = await prepareSceneCacheAsync(a.compiled, a.theme, width, height);
+        const ssaa = Math.max(1, Math.min(3, Number(a.ssaa) || 1));
+        const transparent = Boolean(a.transparent);
         const canvas = getCanvas(width, height);
-        const ctx = canvas.getContext('2d');
+        const hiCanvas = ssaa > 1 ? getCanvas(width * ssaa, height * ssaa) : null;
+        const ctx = ssaa > 1 ? hiCanvas.getContext('2d') : canvas.getContext('2d');
+        const outCtx = canvas.getContext('2d');
         const start = Date.now();
         let lastProgress = 0;
-        await ffmpeg.encodeRawFrames({ outPath: a.outPath, width, height, fps, frameCount, crf: a.crf === undefined ? 19 : a.crf, preset: a.preset || 'medium' }, async (i) => {
+        const codec = a.codec || (transparent ? (/\.webm$/i.test(a.outPath) ? 'vp9' : 'prores') : 'h264');
+        await ffmpeg.encodeRawFrames({ outPath: a.outPath, width, height, fps, frameCount, crf: a.crf === undefined ? 19 : a.crf, preset: a.draft ? 'ultrafast' : (a.preset || 'medium'), codec }, async (i) => {
           const t = (startFrame + i) / fps;
-          renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height });
+          if (ssaa > 1) {
+            if (cache) { delete cache.bgImageData; delete cache.bgCanvas; }
+            renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height }, { transparent, pixelRatio: ssaa });
+            outCtx.imageSmoothingEnabled = true;
+            outCtx.imageSmoothingQuality = 'high';
+            outCtx.clearRect(0, 0, width, height);
+            outCtx.drawImage(hiCanvas, 0, 0, width, height);
+          } else {
+            if (transparent && cache) delete cache.bgImageData;
+            renderFrameToCanvas(ctx, a.compiled, t, cache.theme, a.locale || 'en', cache, { width, height }, { transparent });
+          }
           if (typeof a.onProgress === 'function' && (i % 30 === 0 || i === frameCount - 1)) {
             const now = Date.now();
             if (now - lastProgress > 400) {
@@ -16714,7 +18267,8 @@
       }
 
       function buildTasks(args) {
-        const { compiledScenes, theme, locale, fps, width, height, previewSeconds, cacheDir, crf } = args;
+        const { compiledScenes, theme, locale, fps, width, height, previewSeconds, cacheDir, crf, ssaa, draft, transparent, codec } = args;
+        const extraHash = { ssaa: ssaa || 1, draft: Boolean(draft), transparent: Boolean(transparent), codec: codec || 'h264' };
         const tasks = [];
         if (previewSeconds) {
           const targetFrames = Math.max(1, Math.ceil(previewSeconds * fps));
@@ -16723,7 +18277,7 @@
             const c = compiledScenes[i];
             const totalFrames = c.frames || Math.max(1, Math.round(c.duration * fps));
             const frameCount = Math.min(totalFrames, remaining);
-            const hash = cacheLib.segmentHash(c, { theme, locale, fps, width, height, startFrame: 0, frameCount, crf });
+            const hash = cacheLib.segmentHash(c, Object.assign({ theme, locale, fps, width, height, startFrame: 0, frameCount, crf }, extraHash));
             tasks.push({ index: tasks.length, sceneIndex: i, sceneId: c.sceneId, startFrame: 0, frameCount, hash, cachePath: cacheLib.segmentCachePath(cacheDir, hash), expected: { width, height, fps, frameCount }, compiled: c });
             remaining -= frameCount;
           }
@@ -16731,7 +18285,7 @@
           for (let i = 0; i < compiledScenes.length; i++) {
             const c = compiledScenes[i];
             const frameCount = c.frames || Math.max(1, Math.round(c.duration * fps));
-            const hash = cacheLib.segmentHash(c, { theme, locale, fps, width, height, startFrame: 0, frameCount, crf });
+            const hash = cacheLib.segmentHash(c, Object.assign({ theme, locale, fps, width, height, startFrame: 0, frameCount, crf }, extraHash));
             tasks.push({ index: tasks.length, sceneIndex: i, sceneId: c.sceneId, startFrame: 0, frameCount, hash, cachePath: cacheLib.segmentCachePath(cacheDir, hash), expected: { width, height, fps, frameCount }, compiled: c });
           }
         }
@@ -16748,8 +18302,9 @@
                 out[task.index] = { ok: true, outPath: task.cachePath, cached: true, frames: task.frameCount };
                 continue;
               }
-              const tmp = task.cachePath + '.tmp-' + process.pid + '.mp4';
-              const res = await renderSegment({ compiled: task.compiled, theme: args.theme, locale: args.locale, width: task.expected.width, height: task.expected.height, fps: task.expected.fps, startFrame: task.startFrame, frameCount: task.frameCount, outPath: tmp, crf: args.crf, preset: args.preset, onProgress: args.onProgress });
+              const ext = args && args.codec && args.codec !== 'h264' ? (args.codec === 'vp9' ? '.webm' : '.mov') : '.mp4';
+              const tmp = task.cachePath + '.tmp-' + process.pid + ext;
+              const res = await renderSegment({ compiled: task.compiled, theme: args.theme, locale: args.locale, width: task.expected.width, height: task.expected.height, fps: task.expected.fps, startFrame: task.startFrame, frameCount: task.frameCount, outPath: tmp, crf: args.crf, preset: args.preset, ssaa: args.ssaa, draft: args.draft, transparent: args.transparent, codec: args.codec, onProgress: args.onProgress });
               const verified = await verify.verifyVideo(tmp, task.expected);
               if (!verified.ok) {
                 try { fs.unlinkSync(tmp); } catch (e) { /* ignore */ }
@@ -16788,7 +18343,7 @@
                   hash: next.hash, cachePath: next.cachePath, startFrame: next.startFrame, frameCount: next.frameCount,
                   sceneId: next.sceneId, compiled: next.compiled, theme: args.theme, locale: args.locale,
                   width: next.expected.width, height: next.expected.height, fps: next.expected.fps,
-                  crf: args.crf, preset: args.preset, reuseCache: Boolean(args.reuseCache)
+                  crf: args.crf, preset: args.preset, ssaa: args.ssaa, draft: args.draft, transparent: args.transparent, codec: args.codec, reuseCache: Boolean(args.reuseCache)
                 }
               });
             };
@@ -16822,29 +18377,34 @@
         });
       }
 
-      async function renderProject(args) {
-        const a = args || {};
+      async function renderProject(rawArgs) {
+        const a = hardware.applyRenderProfile(rawArgs);
         const fps = a.fps || 30;
         const width = a.width || 1920;
         const height = a.height || 1080;
+        const transparent = Boolean(a.transparent);
+        const codec = transparent ? a.codec || (/\.webm$/i.test(a.outPath) ? 'vp9' : 'prores') : 'h264';
         const themeId = typeof a.theme === 'string' ? a.theme : (a.theme && a.theme.id) || 'midnight-glass';
         const locale = a.locale || 'en';
         const outPath = a.outPath;
         if (!outPath) throw new Error('renderProject: outPath required');
         if (!a.compiledScenes || !a.compiledScenes.length) throw new Error('renderProject: compiledScenes required');
         const cacheDir = a.cacheDir || path.join(a.projectDir || path.dirname(outPath), 'cache');
-        const tasks = buildTasks({ compiledScenes: a.compiledScenes, theme: themeId, locale, fps, width, height, previewSeconds: a.previewSeconds, cacheDir, crf: a.crf });
+        const tasks = buildTasks({ compiledScenes: a.compiledScenes, theme: themeId, locale, fps, width, height, previewSeconds: a.previewSeconds, cacheDir, crf: a.crf, ssaa: a.ssaa, draft: a.draft, transparent, codec });
         const totalFrames = tasks.reduce((s, t) => s + t.frameCount, 0);
-        const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, reuseCache: a.reuseCache !== false, onProgress: a.onProgress });
+        if (a.draft) { for (const t of tasks) t.hash = cacheLib.segmentHash(t.compiled, { theme: themeId, locale, fps, width, height, startFrame: 0, frameCount: t.frameCount, crf: a.draft ? 26 : a.crf, draft: true }); }
+        const results = await runWorkerPool(tasks, { workers: a.workers || 1, theme: themeId, locale, crf: a.crf, preset: a.preset, ssaa: a.ssaa, draft: a.draft, transparent, codec, reuseCache: a.reuseCache !== false && !a.draft, onProgress: a.onProgress });
         const segmentPaths = results.map((r, i) => r.outPath || tasks[i].cachePath);
-        const tmpVideo = outPath + '.video-' + process.pid + '-' + Date.now() + '.mp4';
+        const tmpVideo = outPath.replace(/\.[^.]+$/, '') + '.video-' + process.pid + '-' + Date.now() + '.mp4';
         fs.mkdirSync(path.dirname(outPath), { recursive: true });
-        await ffmpeg.concatWithFallback(segmentPaths, tmpVideo, { fps, crf: a.crf, preset: a.preset });
+        const outExt = transparent ? (/\.webm$/i.test(outPath) ? '.webm' : '.mov') : '.mp4';
+        const tmpVideoBase = outPath.replace(/\.[^.]+$/, '') + '.video-' + process.pid + '-' + Date.now() + outExt;
+        await ffmpeg.concatWithFallback(segmentPaths, transparent ? tmpVideoBase : tmpVideo, { fps, crf: a.crf, preset: a.preset, codec });
         const durationSec = Math.round((totalFrames / fps) * 1000) / 1000;
-        let tmpPath = tmpVideo;
+        let tmpPath = transparent ? tmpVideoBase : tmpVideo;
         let audioResult = null;
         const sound = Object.assign({ enabled: true, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75 }, a.sound || {});
-        const wantedAudio = a.audio !== false && (a.audio === true || (a.audioPlan && a.audioPlan.enabled !== false && (a.audioPlan.cues || []).length > 0));
+        const wantedAudio = !transparent && a.audio !== false && (a.audio === true || (a.audioPlan && a.audioPlan.enabled !== false && (a.audioPlan.cues || []).length > 0));
         if (wantedAudio) {
           const audioPlanLib = require('../audio/plan');
           const mix = require('../audio/mix');
@@ -16863,6 +18423,7 @@
           }
         }
         const expected = { width, height, fps, frameCount: totalFrames, audio: Boolean(audioResult), sampleRate: 48000, channels: 2 };
+        if (transparent) { expected.codec = codec === 'vp9' ? 'vp9' : 'prores'; expected.pixFmt = codec === 'vp9' ? ['yuva420p'] : ['yuva444p10le']; }
         if (audioResult) expected.loudness = { targetLufs: a.targetLufs === undefined ? -14 : a.targetLufs, truePeak: a.truePeak === undefined ? -1 : a.truePeak, lufsTolerance: a.lufsTolerance === undefined ? 1.6 : a.lufsTolerance };
         const verification = await verify.verifyAndReplace(tmpPath, outPath, expected);
         if (!verification.ok) {
@@ -16904,7 +18465,7 @@
         return { frames, elapsedMs: res.elapsedMs, msPerFrame: Math.round((res.elapsedMs / frames) * 100) / 100, effectiveFps: Math.round(effectiveFps * 10) / 10, width, height };
       }
 
-      module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, prepareSceneCacheAsync, loadSceneImages, preloadSceneImages, clearImageCache, renderFrameToCanvas, renderFrameToPng, renderSegment, renderProject, buildTasks, benchmark };
+      module.exports = { createRenderer, getCanvas, ensureFonts: fonts.ensureFonts, prepareSceneCache, prepareSceneCacheAsync, loadSceneImages, preloadSceneImages, clearImageCache, renderFrameToCanvas, renderFrameToPng, renderPngSequence, renderSegment, renderProject, buildTasks, benchmark, hardware };
     },
 
     "src/video/render/verify": function (module, exports, require) {
@@ -16949,10 +18510,17 @@
         if (wantAudio && a.sample_rate && Number(a.sample_rate) !== Number(exp.sampleRate || 48000)) errors.push({ code: 'audio_sample_rate', message: 'expected 48 kHz audio', actual: a.sample_rate });
         if (wantAudio && a.channels && Number(a.channels) !== Number(exp.channels || 2)) errors.push({ code: 'audio_channels', message: 'expected stereo audio', actual: a.channels });
         const v = videoStreams[0] || {};
-        if (v.codec_name && v.codec_name !== 'h264') errors.push({ code: 'codec', message: 'expected h264, got ' + v.codec_name, actual: v.codec_name });
+        const wantCodec = exp.codec;
+        if (wantCodec) {
+          const allowed = Array.isArray(wantCodec) ? wantCodec : [wantCodec];
+          if (v.codec_name && !allowed.includes(v.codec_name)) errors.push({ code: 'codec', message: 'expected ' + allowed.join('|') + ', got ' + v.codec_name, actual: v.codec_name });
+        } else if (v.codec_name && v.codec_name !== 'h264') errors.push({ code: 'codec', message: 'expected h264, got ' + v.codec_name, actual: v.codec_name });
         if (exp.width && Number(v.width) !== Number(exp.width)) errors.push({ code: 'width', message: 'width mismatch', expected: exp.width, actual: v.width });
         if (exp.height && Number(v.height) !== Number(exp.height)) errors.push({ code: 'height', message: 'height mismatch', expected: exp.height, actual: v.height });
-        if (v.pix_fmt && v.pix_fmt !== 'yuv420p') errors.push({ code: 'pix_fmt', message: 'expected yuv420p, got ' + v.pix_fmt, actual: v.pix_fmt });
+        if (exp.pixFmt) {
+          const allowedPix = Array.isArray(exp.pixFmt) ? exp.pixFmt : [exp.pixFmt];
+          if (v.pix_fmt && !allowedPix.includes(v.pix_fmt)) errors.push({ code: 'pix_fmt', message: 'expected ' + allowedPix.join('|') + ', got ' + v.pix_fmt, actual: v.pix_fmt });
+        } else if (v.pix_fmt && v.pix_fmt !== 'yuv420p') errors.push({ code: 'pix_fmt', message: 'expected yuv420p, got ' + v.pix_fmt, actual: v.pix_fmt });
         const packets = v.nb_read_packets === undefined ? null : Number(v.nb_read_packets);
         if (exp.frameCount !== undefined) {
           if (packets === null) errors.push({ code: 'packet_count_missing', message: 'ffprobe did not return packet count' });
@@ -17156,7 +18724,7 @@
       }
 
       function writeReviewHtml(opts) {
-        const { reviewDir, review, outputPath, contactSheet, keyframes } = opts;
+        const { reviewDir, review, outputPath, keyframes } = opts;
         const rel = (p) => path.relative(reviewDir, p).replace(/\\/g, '/');
         const checks = review.validation && review.validation.checks ? review.validation.checks : {};
         const checkRows = Object.keys(checks).map((k) => {
@@ -17174,7 +18742,6 @@
       <p><span class="muted">${esc(review.output.durationSec)}s · ${esc(review.output.width)}×${esc(review.output.height)} · ${esc(review.output.fps)} fps · silent</span></p>
       <div class="banner">Encoded output verification: ${review.output.verification && review.output.verification.ok ? 'PASS' : 'FAIL'} · Validation: ${review.validation && review.validation.ok ? 'PASS' : 'FAIL'} · Frame metrics issues: ${esc(review.frames && review.frames.issues ? review.frames.issues.length : 0)}</div>
       <h2>Encoded output</h2><video controls preload="metadata" src="${esc(rel(outputPath))}"></video><p class="muted">File: <a href="${esc(rel(outputPath))}">${esc(path.basename(outputPath))}</a> · packet count ${esc(review.output.packetCount)}</p>
-      <h2>Contact sheet</h2><img class="sheet" src="${esc(rel(contactSheet))}" alt="contact sheet">
       <h2>Frame metrics <span class="muted">(${esc(review.frames && review.frames.evaluation_mode || 'metadata_only')})</span></h2>
       <table><thead><tr><th>t</th><th>Scene</th><th>Mean luma</th><th>Contrast std</th><th>Activity</th><th>Issues</th></tr></thead><tbody>${frameRows}</tbody></table>
       <h2>Validation checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>${checkRows}</tbody></table>
@@ -17233,30 +18800,6 @@
             distinctFrameHashes: new Set(samples.map((s) => s.frameHash)).size
           }
         };
-        // Contact sheet
-        const cols = Math.min(4, samples.length || 1);
-        const rows = Math.ceil(samples.length / cols);
-        const tileW = 480;
-        const tileH = Math.round((tileW * dims.height) / dims.width);
-        const sheetCanvas = nodeRenderer.getCanvas(cols * tileW, rows * (tileH + 34));
-        const sheetCtx = sheetCanvas.getContext('2d');
-        sheetCtx.fillStyle = theme.palette.bg || '#0b1020';
-        sheetCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
-        for (let i = 0; i < samples.length; i++) {
-          const s = samples[i];
-          const cx = (i % cols) * tileW;
-          const cy = Math.floor(i / cols) * (tileH + 34);
-          try { sheetCtx.drawImage(s.keyPath, cx, cy, tileW, tileH); } catch (e) { /* ignore */ }
-          sheetCtx.fillStyle = 'rgba(4,8,18,0.82)';
-          sheetCtx.fillRect(cx, cy + tileH, tileW, 34);
-          sheetCtx.fillStyle = '#ffffff';
-          sheetCtx.font = '16px "SS-Body"';
-          sheetCtx.textBaseline = 'middle';
-          sheetCtx.fillText(s.sceneId + '  ·  ' + s.t.toFixed(1) + 's  ·  L' + s.meanLuma.toFixed(0) + ' C' + s.contrastStd.toFixed(0), cx + 10, cy + tileH + 17);
-        }
-        const contactSheet = path.join(reviewDir, prefix + '-contact-sheet.png');
-        fs.writeFileSync(contactSheet, sheetCanvas.toBuffer('image/png'));
-
         // Metadata critic per scene
         const metadata = compiledScenes.map((c) => metricsLib.metadataCritique(c, { theme: theme.id }));
         const metadataIssues = metadata.flatMap((m) => (m.issues || []).map((x) => Object.assign({ sceneId: m.sceneId }, x)));
@@ -17288,7 +18831,7 @@
           directionChoices: project.directions || [],
           honest_limits: [
             'Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.',
-            'The implementation agent could not view images directly; human review of the contact sheet, keyframes, and encoded video is required for visual acceptance.',
+            'Automated checks cannot replace human viewing; human review of the keyframes and encoded video is required for visual acceptance.',
             'ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality.'
           ],
           artifacts: {}
@@ -17296,12 +18839,12 @@
         const jsonPath = path.join(reviewDir, prefix + '-review.json');
         const htmlPath = path.join(reviewDir, prefix + '-review.html');
         review.jsonPath = jsonPath;
-        review.artifacts = { contactSheet, keyframes: samples.map((s) => s.keyPath), reviewJson: jsonPath, reviewHtml: htmlPath, metrics: path.join(reviewDir, prefix + '-metrics.json') };
+        review.artifacts = { keyframes: samples.map((s) => s.keyPath), reviewJson: jsonPath, reviewHtml: htmlPath, metrics: path.join(reviewDir, prefix + '-metrics.json') };
         fs.writeFileSync(path.join(reviewDir, prefix + '-metrics.json'), JSON.stringify({ evaluation_mode: 'metadata_and_frames', frames: framesSummary, metadata: review.metadata, generatedAt: review.generatedAt }, null, 2));
         fs.writeFileSync(jsonPath, JSON.stringify(review, null, 2));
-        writeReviewHtml({ reviewDir, review, outputPath, contactSheet, keyframes: samples.map((s) => ({ path: s.keyPath, sceneId: s.sceneId, t: s.t })), htmlPath });
+        writeReviewHtml({ reviewDir, review, outputPath, keyframes: samples.map((s) => ({ path: s.keyPath, sceneId: s.sceneId, t: s.t })), htmlPath });
         writeLandingReview(reviewDir, project);
-        return { dir: reviewDir, reviewJson: jsonPath, reviewHtml: htmlPath, contactSheet, keyframes: samples.map((s) => s.keyPath), metrics: review.artifacts.metrics, review };
+        return { dir: reviewDir, reviewJson: jsonPath, reviewHtml: htmlPath, keyframes: samples.map((s) => s.keyPath), metrics: review.artifacts.metrics, review };
       }
 
       function writeLandingReview(reviewDir, project) {
@@ -17309,9 +18852,9 @@
         const files = fs.existsSync(reviewDir) ? fs.readdirSync(reviewDir).filter((f) => /^(preview|film)(-[a-z]{2})?-review\.html$/.test(f)).sort() : [];
         for (const f of files) {
           const label = f.replace(/-review\.html$/, '').replace(/-/g, ' ');
-          links.push('<li><a href="' + f + '">' + label.charAt(0).toUpperCase() + label.slice(1) + ' review</a> — contact sheet, sampled frame metrics, verification</li>');
+          links.push('<li><a href="' + f + '">' + label.charAt(0).toUpperCase() + label.slice(1) + ' review</a> — keyframes, sampled frame metrics, verification</li>');
         }
-        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(project.brief && project.brief.title || project.id)} — Review</title><style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e9eefb;padding:40px;line-height:1.6}a{color:#7dd3fc}code{color:#7dd3fc}</style></head><body><h1>Review packet — ${esc(project.brief && project.brief.title || project.id)}</h1><ul>${links.join('')}<li><a href="validation.json">validation.json</a> — automated gate report</li><li><a href="../storyboard.html">storyboard.html</a> — story, beats, cues, coverage</li></ul><p style="opacity:.7">Technical gates and sampled frame metrics are evidence, not visual approval. Watch the encoded MP4 and inspect the contact sheets before accepting the film.</p></body></html>`;
+        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(project.brief && project.brief.title || project.id)} — Review</title><style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e9eefb;padding:40px;line-height:1.6}a{color:#7dd3fc}code{color:#7dd3fc}</style></head><body><h1>Review packet — ${esc(project.brief && project.brief.title || project.id)}</h1><ul>${links.join('')}<li><a href="validation.json">validation.json</a> — automated gate report</li><li><a href="../storyboard.html">storyboard.html</a> — story, beats, cues, coverage</li></ul><p style="opacity:.7">Technical gates and sampled frame metrics are evidence, not visual approval. Watch the encoded MP4 and inspect the keyframes before accepting the film.</p></body></html>`;
         fs.writeFileSync(path.join(reviewDir, 'index.html'), html);
       }
 
@@ -17884,18 +19427,40 @@
           castId: actor.castId || actor.id,
           color: actor.color || null,
           variant: actor.variant || s.variant || null,
-          stage: actor.stage || null
+          stage: actor.stage || null,
+          groundY: s.y === undefined ? 760 : s.y,
+          handStyle: canon.handStyleOf(actor),
+          handFShape: 'relaxed',
+          handBShape: 'relaxed',
+          gazeX: 0,
+          gazeY: 0
         };
       }
 
+      const acting = require('../acting');
+      const canon = require('./canon');
+
       function envPulse(u, inEnd, outStart) {
-        const enters = util.ease('easeOutCubic', util.clamp01(u / (inEnd || 0.22)));
-        const leaves = 1 - util.ease('easeInQuad', util.clamp01((u - (outStart || 0.82)) / (1 - (outStart || 0.82))));
+        const enters = util.ease('easeInOutSine', util.clamp01(u / (inEnd || 0.26)));
+        const leaves = 1 - util.ease('easeInOutSine', util.clamp01((u - (outStart || 0.78)) / (1 - (outStart || 0.78))));
         return enters * leaves;
+      }
+
+      function intensityOf(params) {
+        return acting.clampIntensity(params && params.intensity);
       }
 
       function sortedActions(actor) {
         return (actor.actions || []).slice().sort((a, b) => a.at - b.at);
+      }
+
+      function poseWithBody(basePose, changes) {
+        const p = poseLib.clonePose(basePose);
+        if (changes) for (const k of Object.keys(changes)) {
+          if (k === 'footF' || k === 'footB' || k === 'armF' || k === 'armB') p[k] = Object.assign({}, changes[k]);
+          else p[k] = changes[k];
+        }
+        return p;
       }
 
       function actionPose(active, state, basePose, time) {
@@ -17906,7 +19471,7 @@
         const H = state.height;
         const facing = state.facing;
         const target = params.x !== undefined ? { x: params.x, y: params.y } : null;
-        const out = { pose: basePose, expression: null, x: null, y: null, rotate: 0, motion: null };
+        const out = { pose: basePose, expression: null, x: null, y: null, rotate: 0, motion: null, handFShape: null, handBShape: null, gazeX: null, gazeY: null, groundY: null, airborne: null };
 
         const blendInto = (targetPose, env) => {
           out.pose = poseLib.blendPose(basePose, targetPose, env);
@@ -17972,14 +19537,39 @@
             out.pose = basePose;
             return out;
           }
-          case 'jump': {
+          case 'jump':
+          case 'jumpForJoy': {
             const fromX = params.fromX !== undefined ? params.fromX : state.x;
             const toX = params.x === undefined ? fromX : params.x;
             const fromY = state.y;
             const toY = params.toY === undefined ? fromY : params.toY;
+            const intensity = intensityOf(params);
+            const peak = Math.sin(Math.PI * util.clamp01(u));
+            const arcH = (params.height || H * 0.26) * (a === 'jumpForJoy' ? intensity : 1);
             out.x = util.lerp(fromX, toX, u);
-            out.y = util.lerp(fromY, toY, u) - Math.sin(Math.PI * u) * (params.height || H * 0.26);
-            out.pose = poseLib.blendPose(basePose, poseLib.getPose(u < 0.5 ? 'jump' : 'land'), Math.sin(Math.PI * Math.min(1, u * 1.4)));
+            out.y = util.lerp(fromY, toY, u) - peak * arcH;
+            out.groundY = toY;
+            out.airborne = peak * arcH;
+            if (a === 'jumpForJoy') {
+              const env = Math.sin(Math.PI * util.clamp01(u / 0.96));
+              const pose = poseLib.getPose('celebrate');
+              const squash = Math.max(0, 1 - u / 0.16);
+              pose.footF = { x: 0.12 * env + 0.035 * (1 - env), y: 0.12 + peak * 0.12 };
+              pose.footB = { x: -0.12 * env - 0.045 * (1 - env), y: 0.1 + peak * 0.12 };
+              pose.armF = { x: util.lerp(0.045, 0.24, env), y: util.lerp(-0.295, 0.3 + peak * 0.1, env) };
+              pose.armB = { x: util.lerp(-0.02, -0.24, env), y: util.lerp(-0.295, 0.3 + peak * 0.1, env) };
+              pose.pelvisDrop = basePose.pelvisDrop + squash * 0.11;
+              pose.lean = basePose.lean;
+              pose.headTilt = basePose.headTilt - 0.04 * env;
+              pose.pelvisDrop = basePose.pelvisDrop;
+              out.pose = pose;
+              out.expression = 'excited';
+              out.handFShape = 'open'; out.handBShape = 'open';
+            } else {
+              out.pose = poseLib.blendPose(basePose, poseLib.getPose(u < 0.5 ? 'jump' : 'land'), Math.sin(Math.PI * Math.min(1, u * 1.4)));
+              out.handFShape = u < 0.5 ? 'open' : 'relaxed';
+              out.handBShape = u < 0.5 ? 'open' : 'relaxed';
+            }
             return out;
           }
           case 'fall': {
@@ -18018,15 +19608,36 @@
             out.pose = poseLib.blendPose(basePose, target, envPulse(u, 0.25, 0.78));
             return out;
           }
+          case 'notice': {
+            const env = envPulse(u, 0.18, 0.82);
+            const targetPose = poseLib.clonePose(basePose);
+            const tgt = target || { x: state.x + facing * H * 0.4, y: state.y - H * 0.7 };
+            const delta = (tgt.x - (state.x + facing * H * 0.02)) * facing;
+            targetPose.headTilt = util.clamp(delta / (H * 0.8), -0.42, 0.42) * 0.9 * env;
+            targetPose.lean = basePose.lean - 0.11 * env;
+            targetPose.headY = -0.014 * env;
+            targetPose.armF = { x: 0.2 * env + 0.045 * (1 - env), y: 0.05 * env - 0.295 * (1 - env) };
+            targetPose.armB = { x: -0.16 * env + basePose.armB.x * (1 - env), y: 0.05 * env + basePose.armB.y * (1 - env) };
+            targetPose.pelvisDrop = basePose.pelvisDrop + 0.018 * env;
+            out.pose = targetPose;
+            out.expression = u > 0.35 ? 'surprised' : 'curious';
+            out.gazeX = util.clamp(delta / (H * 0.45), -1, 1);
+            out.gazeY = -0.1;
+            out.handFShape = 'open';
+            return out;
+          }
           case 'point':
           case 'reach':
           case 'lookAt':
           case 'write':
           case 'draw': {
             const env = envPulse(u, 0.25, 0.82);
-            const tgt = target || { x: state.x + facing * H * 0.34, y: state.y - H * 0.62 };
+            const tgt = target || { x: state.x + facing * H * 0.42, y: state.y - H * 0.68 };
+            const gazeDelta = (tgt.x - (state.x + facing * H * 0.02)) * facing;
+            out.gazeX = util.clamp(gazeDelta / (H * 0.6), -1, 1);
+            out.gazeY = util.clamp((tgt.y - (state.y - H * 0.86)) / (H * 0.4), -1, 1);
             let targetPose;
-            if (a === 'point' || a === 'reach') targetPose = poseLib.poseReachToward(state, basePose, tgt, {});
+            if (a === 'point' || a === 'reach') { targetPose = poseLib.poseReachToward(state, basePose, tgt, {}); targetPose.lean = (basePose.lean || 0) + 0.08 * env; if (a === 'point') targetPose.armB = { x: -0.08 * env + basePose.armB.x, y: -0.28 * env + basePose.armB.y * (1 - env) }; }
             else if (a === 'write' || a === 'draw') {
               targetPose = poseLib.clonePose(basePose);
               targetPose.lean = basePose.lean + 0.08;
@@ -18034,11 +19645,11 @@
               targetPose.armB = { x: 0.13, y: -0.12 };
             } else {
               targetPose = poseLib.clonePose(basePose);
-              const headX = state.x + facing * H * 0.02;
-              const delta = (tgt.x - headX) * facing;
-              targetPose.headTilt = util.clamp(delta / (H * 1.2), -0.22, 0.22);
+              targetPose.headTilt = util.clamp(gazeDelta / (H * 1.2), -0.22, 0.22);
             }
             blendInto(targetPose, env);
+            if (a === 'point') out.handFShape = 'point';
+            if (a === 'reach') out.handFShape = 'open';
             if (a === 'point' || a === 'reach' || a === 'lookAt') out.expression = 'focused';
             if (a === 'write' || a === 'draw') out.expression = 'focused';
             if (a === 'reach' && target) {
@@ -18050,13 +19661,59 @@
           case 'place':
           case 'press':
           case 'open':
-          case 'close': {
-            const env = envPulse(u, 0.25, 0.84);
+          case 'close':
+          case 'closeDoor': {
+            const env = envPulse(u, 0.26, 0.82);
             const tgt = target || { x: state.x + facing * H * 0.3, y: state.y - H * 0.55 };
-            const targetPose = poseLib.poseReachToward(state, basePose, tgt, {});
-            targetPose.lean += a === 'press' || a === 'place' ? 0.07 : 0.03;
+            const reachBase = poseWithBody(basePose, { lean: (basePose.lean || 0) + (a === 'press' || a === 'place' || a === 'closeDoor' ? 0.08 : 0.03) });
+            const targetPose = poseLib.poseReachToward(state, reachBase, tgt, {});
             blendInto(targetPose, env);
             out.expression = 'focused';
+            out.handTarget = { x: tgt.x, y: tgt.y };
+            out.handFShape = a === 'grab' ? 'grip' : (a === 'place' || a === 'closeDoor' ? 'palmOut' : 'open');
+            return out;
+          }
+          case 'lift': {
+            const env = envPulse(u, 0.26, 0.82);
+            const intensity = intensityOf(params);
+            const tgt = target || { x: state.x + facing * H * 0.24, y: state.y - H * 0.78 };
+            const liftTgt = { x: tgt.x, y: tgt.y - H * 0.08 * env * intensity };
+            const bodyLift = poseWithBody(basePose, { pelvisDrop: basePose.pelvisDrop + 0.06, lean: (basePose.lean || 0) + 0.05 * (1 - env) * Math.sin(Math.PI * Math.min(1, u * 2)) });
+            const liftPose = poseLib.poseReachToward(state, bodyLift, liftTgt, { both: true });
+            blendInto(liftPose, env);
+            out.expression = 'determined';
+            out.handFShape = 'grip'; out.handBShape = 'grip';
+            out.handTarget = { x: tgt.x, y: tgt.y };
+            return out;
+          }
+          case 'carry': {
+            const env = envPulse(u, 0.2, 0.86);
+            const targetPose = poseLib.clonePose(basePose);
+            targetPose.armF = { x: util.lerp(basePose.armF.x, 0.16, env), y: util.lerp(basePose.armF.y, -0.2, env) };
+            targetPose.armB = { x: util.lerp(basePose.armB.x, 0.06, env), y: util.lerp(basePose.armB.y, -0.2, env) };
+            targetPose.lean = basePose.lean + 0.04 * env;
+            targetPose.pelvisDrop = basePose.pelvisDrop + 0.015 * env;
+            out.pose = targetPose;
+            out.expression = 'focused';
+            out.handFShape = 'grip'; out.handBShape = 'grip';
+            return out;
+          }
+          case 'block': {
+            const env = envPulse(u, 0.26, 0.82);
+            const intensity = intensityOf(params);
+            const tgt = target || { x: state.x + facing * H * 0.26, y: state.y - H * 0.6 };
+            const windupB = u < 0.16 ? -Math.sin((u / 0.16) * Math.PI * 0.5) : 0;
+            const bodyBlock = poseWithBody(basePose, {
+              lean: (basePose.lean || 0) + 0.22 * intensity + windupB * -0.08,
+              pelvisDrop: basePose.pelvisDrop + 0.045,
+              footF: { x: 0.15, y: 0 },
+              footB: { x: -0.16, y: 0 }
+            });
+            const targetPose = poseLib.poseReachToward(state, bodyBlock, tgt, { both: true, backOffset: { x: -facing * H * 0.02, y: H * 0.08 } });
+            blendInto(targetPose, env);
+            out.expression = 'determined';
+            out.handFShape = 'palmOut';
+            out.handBShape = 'palmOut';
             out.handTarget = { x: tgt.x, y: tgt.y };
             return out;
           }
@@ -18101,15 +19758,21 @@
           }
           case 'push':
           case 'pull': {
-            const env = envPulse(u, 0.2, 0.86);
+            const env = envPulse(u, 0.26, 0.82);
+            const intensity = intensityOf(params);
             const tgt = target || { x: state.x + facing * H * 0.3, y: state.y - H * 0.5 };
-            const targetPose = poseLib.poseReachToward(state, basePose, tgt, { both: true });
-            targetPose.lean = basePose.lean + (a === 'push' ? 0.16 : -0.1) * env;
-            targetPose.pelvisDrop = basePose.pelvisDrop + 0.025 * env;
-            targetPose.footF = { x: 0.10, y: 0 };
-            targetPose.footB = { x: -0.11, y: 0 };
-            out.pose = targetPose;
-            out.expression = 'focused';
+            const windup = u < 0.16 ? -Math.sin((u / 0.16) * Math.PI * 0.5) : 0;
+            const bodyPush = poseWithBody(basePose, {
+              lean: (basePose.lean || 0) + (a === 'push' ? 0.24 : -0.17) * intensity + windup * (a === 'push' ? -0.09 : 0.05),
+              pelvisDrop: basePose.pelvisDrop + 0.04,
+              footF: { x: 0.14, y: 0 },
+              footB: { x: -0.15, y: 0 }
+            });
+            const targetPose = poseLib.poseReachToward(state, bodyPush, tgt, { both: true });
+            blendInto(targetPose, env);
+            out.expression = 'determined';
+            out.handFShape = 'palmOut';
+            out.handBShape = 'palmOut';
             const dx = params.dx || 0;
             if (dx) out.x = state.x + dx * 0.4 * util.ease('easeInOutCubic', u);
             return out;
@@ -18146,11 +19809,13 @@
             const env = envPulse(u, 0.2, 0.78);
             const targetPose = poseLib.clonePose(basePose);
             if (expr === 'surprised' || expr === 'excited') {
-              targetPose.lean = basePose.lean - 0.06;
-              targetPose.headTilt = basePose.headTilt - 0.03;
-              targetPose.armF = { x: 0.22, y: 0.1 };
-              targetPose.armB = { x: -0.2, y: 0.08 };
-              targetPose.pelvisDrop = basePose.pelvisDrop + 0.015;
+              targetPose.lean = basePose.lean - 0.12;
+              targetPose.headTilt = basePose.headTilt - 0.05;
+              targetPose.armF = { x: 0.25, y: 0.16 };
+              targetPose.armB = { x: -0.24, y: 0.14 };
+              targetPose.pelvisDrop = basePose.pelvisDrop + 0.025;
+              targetPose.footF = { x: 0.09, y: 0 };
+              targetPose.footB = { x: -0.1, y: 0 };
             } else if (expr === 'sad' || expr === 'grief' || expr === 'hopeful') {
               targetPose.lean = basePose.lean + (expr === 'grief' ? 0.13 : 0.09);
               targetPose.headTilt = basePose.headTilt + (expr === 'grief' ? 0.2 : 0.14);
@@ -18208,17 +19873,20 @@
           }
           case 'wave': {
             const targetPose = poseLib.getPose('wave');
-            targetPose.armF.x += Math.sin(u * Math.PI * 5) * 0.035;
-            targetPose.armF.y += Math.cos(u * Math.PI * 5) * 0.015;
+            out.handFShape = 'open';
+            targetPose.armF.x += Math.sin(u * Math.PI * 5) * 0.07;
+            targetPose.armF.y += Math.cos(u * Math.PI * 5) * 0.032;
+            targetPose.lean += Math.sin(u * Math.PI * 5) * 0.018;
             blendInto(targetPose, envPulse(u, 0.2, 0.84));
             out.expression = 'happy';
             return out;
           }
           case 'celebrate': {
             const targetPose = poseLib.getPose('celebrate');
-            targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 3)) * 0.02;
-            targetPose.armF.y += Math.abs(Math.sin(u * Math.PI * 3)) * 0.02;
-            targetPose.armB.y += Math.abs(Math.sin(u * Math.PI * 3)) * 0.02;
+            out.handFShape = 'open'; out.handBShape = 'open';
+            targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 3)) * 0.045;
+            targetPose.armF.y += Math.abs(Math.sin(u * Math.PI * 3)) * 0.04;
+            targetPose.armB.y += Math.abs(Math.sin(u * Math.PI * 3)) * 0.04;
             blendInto(targetPose, envPulse(u, 0.18, 0.86));
             out.expression = 'excited';
             return out;
@@ -18319,9 +19987,10 @@
           case 'cheer': {
             const env = envPulse(u, 0.16, 0.86);
             const targetPose = poseLib.getPose('celebrate');
-            targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 5)) * 0.035;
-            targetPose.armF.y += Math.abs(Math.sin(u * Math.PI * 5)) * 0.03;
-            targetPose.armB.y += Math.abs(Math.sin(u * Math.PI * 5)) * 0.03;
+            out.handFShape = 'open'; out.handBShape = 'open';
+            targetPose.pelvisDrop += Math.abs(Math.sin(u * Math.PI * 5)) * 0.065;
+            targetPose.armF.y += Math.abs(Math.sin(u * Math.PI * 5)) * 0.055;
+            targetPose.armB.y += Math.abs(Math.sin(u * Math.PI * 5)) * 0.055;
             blendInto(targetPose, env);
             out.expression = 'excited';
             return out;
@@ -18572,6 +20241,12 @@
         let motion = null;
         let rotate = 0;
         let handTarget = null;
+        let handFShape = st.handFShape;
+        let handBShape = st.handBShape;
+        let gazeX = 0;
+        let gazeY = 0;
+        let groundY = st.y;
+        let airborne = 0;
 
         if (active) {
           const params = active.action.params || {};
@@ -18587,6 +20262,13 @@
           motion = res.motion || null;
           rotate = res.rotate || 0;
           handTarget = res.handTarget || null;
+          if (res.handFShape) handFShape = res.handFShape;
+          if (res.handBShape) handBShape = res.handBShape;
+          if (res.gazeX !== null && res.gazeX !== undefined) gazeX = res.gazeX;
+          if (res.gazeY !== null && res.gazeY !== undefined) gazeY = res.gazeY;
+          if (res.groundY !== null && res.groundY !== undefined) groundY = res.groundY;
+          if (res.airborne !== null && res.airborne !== undefined) airborne = res.airborne;
+          if (res.visible === true && active.action.action === 'enter') groundY = y;
           if (active.action.action === 'enter' && params.x === undefined) x = res.x;
         }
 
@@ -18594,12 +20276,14 @@
           // completed turn handled; if currently idle, report facing from st
         }
 
+        if (!active) groundY = y;
         const stateOut = {
           id: actor.id, castId: st.castId, x, y, facing: st.facing, height: st.height,
           pose: finalPose, poseName: active ? active.action.action : basePoseName,
           expression, visible: st.visible, accessories: st.accessories, z: st.z,
           moving: Boolean(motion && motion.moving), motion, rotate, handTarget, color: st.color,
-          variant: st.variant, activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t
+          variant: st.variant, activeAction: active ? active.action : null, seed: actor.seed || 0, sceneTime: t,
+          handFShape, handBShape, gazeX, gazeY, groundY, airborne, handStyle: st.handStyle || canon.DEFAULT_HAND_STYLE
         };
         stateOut.solved = opts.noSolve ? null : skeleton.solveSkeleton(stateOut);
         return stateOut;
@@ -18608,32 +20292,104 @@
       module.exports = { evaluateActor, startState, sortedActions };
     },
 
+    "src/video/rig/canon": function (module, exports, require) {
+      'use strict';
+
+      // Versioned character canon. Hands are simple rounded mitten ends with no
+      // visible fingers by default; the finger system stays available as an explicit
+      // opt-in for future finger-capable character models.
+
+      const CHARACTER_CANON_VERSION = 2;
+
+      const HAND_STYLES = ['simple', 'fingers'];
+      const DEFAULT_HAND_STYLE = 'simple';
+      const SIMPLE_HAND_POSES = ['simple', 'relaxed'];
+      const FINGER_HAND_POSES = ['open', 'fist', 'grip', 'point', 'palmOut'];
+      const ALL_HAND_POSES = SIMPLE_HAND_POSES.concat(FINGER_HAND_POSES);
+
+      function handStyleOf(actor) {
+        const s = (actor && (actor.start || actor.base)) || {};
+        const raw = s.handStyle || (actor && actor.handStyle) || (actor && actor.hand_style) || DEFAULT_HAND_STYLE;
+        return HAND_STYLES.includes(raw) ? raw : DEFAULT_HAND_STYLE;
+      }
+
+      function supportsFingers(actor) {
+        return handStyleOf(actor) === 'fingers';
+      }
+
+      function normalizeHandStyle(value) {
+        return HAND_STYLES.includes(value) ? value : null;
+      }
+
+      function isFingerPose(value) {
+        return FINGER_HAND_POSES.includes(value);
+      }
+
+      function allowedHandPosesFor(actor) {
+        return supportsFingers(actor) ? ALL_HAND_POSES.slice() : SIMPLE_HAND_POSES.slice();
+      }
+
+      module.exports = {
+        CHARACTER_CANON_VERSION,
+        HAND_STYLES,
+        DEFAULT_HAND_STYLE,
+        SIMPLE_HAND_POSES,
+        FINGER_HAND_POSES,
+        ALL_HAND_POSES,
+        handStyleOf,
+        supportsFingers,
+        normalizeHandStyle,
+        isFingerPose,
+        allowedHandPosesFor
+      };
+    },
+
     "src/video/rig/character": function (module, exports, require) {
       'use strict';
 
       const util = require('../util');
       const skeleton = require('./skeleton');
+      const canon = require('./canon');
       const expressions = require('./expressions');
 
-      function colors(theme) {
-        const c = theme.character || {};
-        const p = theme.palette || {};
+      function adaptiveRules(backgroundLuminance) {
+        const dark = backgroundLuminance === undefined ? true : backgroundLuminance < 0.45;
+        if (dark) {
+          return {
+            body: '#E8E3D3', bodyShade: util.mixHex('#E8E3D3', '#000000', 0.18), limbShade: util.mixHex('#E8E3D3', '#000000', 0.24),
+            head: '#F2EFE6', headShade: util.mixHex('#F2EFE6', '#000000', 0.12),
+            outline: '#0B0F14', eye: '#0B0F14', brow: '#0B0F14', mouth: '#0B0F14', hair: '#0B0F14',
+            rim: '#FFFFFF', shadow: '#000000'
+          };
+        }
         return {
-          body: c.body || '#f4f0e6',
-          bodyShade: c.bodyShade || util.mixHex(c.body || '#f4f0e6', '#000000', 0.18),
-          limbShade: c.limbShade || util.mixHex(c.body || '#f4f0e6', '#000000', 0.25),
-          head: c.head || '#fffdf6',
-          headShade: c.headShade || util.mixHex(c.head || '#fffdf6', '#000000', 0.14),
-          outline: c.outline || p.ink || '#081120',
-          eye: c.eye || c.outline || '#0a1830',
-          brow: c.brow || c.outline || '#0a1830',
-          mouth: c.mouth || c.outline || '#0a1830',
-          hair: c.hair || c.outline || '#e9dfca',
+          body: '#0B0F14', bodyShade: util.mixHex('#0B0F14', '#FFFFFF', 0.14), limbShade: util.mixHex('#0B0F14', '#FFFFFF', 0.08),
+          head: '#F2EFE6', headShade: util.mixHex('#F2EFE6', '#000000', 0.1),
+          outline: '#0B0F14', eye: '#0B0F14', brow: '#0B0F14', mouth: '#0B0F14', hair: '#0B0F14',
+          rim: '#F2EFE6', shadow: '#14233a'
+        };
+      }
+
+      function colors(theme, backgroundLuminance) {
+        const c = (theme && theme.character) || {};
+        const p = (theme && theme.palette) || {};
+        const rule = adaptiveRules(backgroundLuminance);
+        return {
+          body: rule.body,
+          bodyShade: rule.bodyShade,
+          limbShade: rule.limbShade,
+          head: rule.head,
+          headShade: rule.headShade,
+          outline: rule.outline,
+          eye: rule.eye,
+          brow: rule.brow,
+          mouth: rule.mouth,
+          hair: rule.hair,
           accent: c.accent || p.accent1 || '#5eead4',
           accent2: c.accent2 || p.accent2 || '#fbbf24',
           scarf: c.scarf || c.accent || p.accent1 || '#5eead4',
-          rim: c.rim || '#ffffff',
-          shadow: c.shadow || '#000000'
+          rim: rule.rim,
+          shadow: rule.shadow
         };
       }
 
@@ -18687,8 +20443,13 @@
         ctx.fill();
       }
 
-      function drawFace(ctx, solved, expressionName, theme, state, time) {
-        let tc = colors(theme);
+      function drawFace(ctx, solved, expressionName, theme, state, time, tcOverride) {
+        let tc = tcOverride || colors(theme, state && state.backgroundLuminance);
+        if (tcOverride) {
+          const head = solved.head;
+          const expr0 = expressions.getExpression(expressionName);
+          void head; void expr0;
+        }
         const isZombie = state.variant === 'zombie';
         if (isZombie) {
           tc = Object.assign({}, tc, {
@@ -18711,9 +20472,12 @@
         ctx.scale(solved.facing, 1);
         if (head.angle) ctx.rotate(head.angle);
 
-        const eyeY = -r * 0.12;
-        const eye1X = r * 0.26;
-        const eye2X = r * 0.68;
+        const gazeX = util.clamp(Number(state && state.gazeX) || 0, -1, 1);
+        const gazeY = util.clamp(Number(state && state.gazeY) || 0, -1, 1);
+        const eyeY = -r * 0.12 + gazeY * r * 0.065;
+        const eyeShift = gazeX * r * 0.085;
+        const eye1X = r * 0.26 + eyeShift;
+        const eye2X = r * 0.68 + eyeShift;
         const rx = r * 0.16;
         const ry = r * 0.27 * expr.eyeOpen * blink;
 
@@ -18814,10 +20578,74 @@
         ctx.restore();
       }
 
+      function drawMitten(ctx, p, elbow, shape, color, tc, outlineW, H, handStyle) {
+        const r = H * ((skeleton.RIG.handRadius || 0.036));
+        if (handStyle !== 'fingers') {
+          // Default stickman hand: one clean rounded end, no visible fingers or thumb.
+          drawJoint(ctx, p, r, color, tc.outline, outlineW * 0.85);
+          return;
+        }
+        const dx = elbow ? p.x - elbow.x : 0;
+        const dy = elbow ? p.y - elbow.y : -1;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const px = -uy, py = ux;
+        const drawCapsule = (x1, y1, x2, y2, w) => strokeChain(ctx, [{ x: x1, y: y1 }, { x: x2, y: y2 }], w, color, tc.outline, outlineW * 0.75, 0, 0);
+        const radius = shape === 'open' ? r * 1.12 : shape === 'fist' ? r * 1.04 : shape === 'palmOut' ? r * 1.05 : r;
+        drawJoint(ctx, p, radius, color, tc.outline, outlineW * 0.85);
+        // thumb: a readable nub on the thumb side of the palm
+        const thumbSide = 1;
+        const tx = p.x + px * thumbSide * r * 0.85 - ux * r * 0.25;
+        const ty = p.y + py * thumbSide * r * 0.85 - uy * r * 0.25;
+        drawCapsule(p.x + px * thumbSide * r * 0.25, p.y + py * thumbSide * r * 0.25, tx, ty, r * 0.62);
+        if (shape === 'point') {
+          const tipX = p.x + ux * r * 2.15, tipY = p.y + uy * r * 2.15;
+          drawCapsule(p.x + ux * r * 0.4, p.y + uy * r * 0.4, tipX, tipY, r * 0.52);
+        } else if (shape === 'open') {
+          for (const s of [-0.55, 0, 0.55]) {
+            const fx = ux * 0.94 + px * s, fy = uy * 0.94 + py * s;
+            const fl = Math.hypot(fx, fy) || 1;
+            drawCapsule(p.x + (fx / fl) * r * 0.55, p.y + (fy / fl) * r * 0.55, p.x + (fx / fl) * r * 1.75, p.y + (fy / fl) * r * 1.75, r * 0.42);
+          }
+        } else if (shape === 'palmOut') {
+          // flat palm: short fingers fanned along the arm axis
+          for (const s of [-0.45, 0.45]) {
+            const fx = ux + px * s, fy = uy + py * s;
+            const fl = Math.hypot(fx, fy) || 1;
+            drawCapsule(p.x + (fx / fl) * r * 0.5, p.y + (fy / fl) * r * 0.5, p.x + (fx / fl) * r * 1.45, p.y + (fy / fl) * r * 1.45, r * 0.4);
+          }
+        } else if (shape === 'grip') {
+          // curled fingers wrapped over the held prop
+          for (let k = -1; k <= 1; k++) {
+            const cx = p.x + px * k * r * 0.45 + ux * r * 0.55;
+            const cy = p.y + py * k * r * 0.45 + uy * r * 0.55;
+            ctx.save();
+            ctx.strokeStyle = tc.outline;
+            ctx.lineWidth = Math.max(1.2, outlineW * 0.75);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 0.38, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (shape === 'fist') {
+          ctx.save();
+          ctx.strokeStyle = tc.outline;
+          ctx.globalAlpha *= 0.55;
+          ctx.lineWidth = Math.max(1.2, outlineW * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(p.x - px * r * 0.5, p.y - py * r * 0.5);
+          ctx.lineTo(p.x + px * r * 0.5, p.y + py * r * 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       function drawCharacter(ctx, state, theme, options) {
         const opts = options || {};
         const solved = opts.solved || skeleton.solveSkeleton(state);
-        let tc = colors(theme);
+        const bgLum = state.backgroundLuminance !== undefined ? state.backgroundLuminance : (opts.backgroundLuminance !== undefined ? opts.backgroundLuminance : (util.luminance((theme.palette && theme.palette.bg) || '#071017')));
+        let tc = colors(theme, bgLum);
+        const bgHex = bgLum > 0.45 ? '#d9eef9' : '#0b1520';
         const isZombie = state.variant === 'zombie';
         if (isZombie) {
           tc = Object.assign({}, tc, {
@@ -18832,22 +20660,20 @@
             outline: '#0d1626', eye: '#9b2626', brow: '#050810', mouth: '#050810', hair: '#050810', rim: '#1b2942', shadow: '#000000'
           });
         }
-        const customColor = state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
-        if (customColor) {
-          if (!isZombie) {
-            tc.body = customColor;
-            tc.bodyShade = util.mixHex(customColor, '#000000', 0.28);
-            tc.limbShade = util.mixHex(customColor, '#000000', 0.18);
-          } else {
-            tc.body = customColor;
-          }
+        const rawCustom = state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
+        const customColor = rawCustom && util.contrastRatio(rawCustom, bgHex) >= 3 ? rawCustom : null;
+        if (customColor && !isZombie) {
+          tc.body = customColor;
+          tc.bodyShade = util.mixHex(customColor, '#000000', 0.28);
+          tc.limbShade = util.mixHex(customColor, '#000000', 0.18);
+          tc.rim = util.luminance(customColor) < 0.45 ? '#F2EFE6' : '#FFFFFF';
         }
         const H = solved.H;
         const line = theme.line || {};
         const wScale = (line.width || 10) / 10;
-        const limbW = H * 0.06 * (0.92 + 0.08 * wScale);
-        const torsoW = H * 0.088 * (0.92 + 0.08 * wScale);
-        const outlineW = Math.max(2.2, (line.outline || 4) * H / 360 * 0.82);
+        const limbW = H * (skeleton.RIG.limbWidth || 0.05) * (0.94 + 0.06 * wScale);
+        const torsoW = H * 0.076 * (0.94 + 0.06 * wScale);
+        const outlineW = Math.max(2.2, H * (skeleton.RIG.outlineRatio || 0.008) * (0.9 + 0.1 * wScale));
         const wobble = (line.technique === 'hand_drawn' ? (line.wobble || 1) : 0) * (H / 360) * 0.55;
         const time = opts.time || 0;
         const seed = (state.seed || 0) + (opts.seed || 0);
@@ -18863,13 +20689,22 @@
           return solved;
         }
 
-        const shadowAlpha = ((theme.effects && theme.effects.shadowAlpha) || 0.35) * 0.85;
-        ctx.fillStyle = util.rgba(tc.shadow, shadowAlpha);
-        ctx.beginPath();
-        ctx.ellipse(state.x, state.y + H * 0.012, H * (state.moving ? 0.2 : 0.23), H * 0.038, 0, 0, Math.PI * 2);
-        ctx.fill();
+        if (state.airborne === undefined || state.airborne < H * 0.02 || true) {
+          const lighting = opts.lighting || require('../draw/lighting').resolveLight(theme, null);
+          const shadowOpacity = (theme.effects && theme.effects.shadowAlpha) ? theme.effects.shadowAlpha : (lighting.shadowOpacity || 0.3);
+          require('../draw/lighting').drawContactShadow(ctx, {
+            x: state.x,
+            groundY: state.groundY === undefined ? state.y : state.groundY,
+            height: H,
+            airborne: state.airborne || 0,
+            opacity: Math.min(0.35, Math.max(0.25, shadowOpacity)),
+            moving: state.moving,
+            color: tc.shadow
+          });
+        }
 
-        const drawHand = (p, color) => drawJoint(ctx, p, H * skeleton.RIG.handRadius, color, tc.outline, outlineW * 0.85);
+        const handStyle = state.handStyle || canon.DEFAULT_HAND_STYLE;
+        const drawHand = (p, color, shape, elbow) => drawMitten(ctx, p, elbow, shape || 'relaxed', color, tc, outlineW, H, handStyle);
         const footChain = (ankle, toe, color) => {
           strokeChain(ctx, [ankle, toe], limbW * 0.78, color, tc.outline, outlineW, wobble, seed + 9);
           drawJoint(ctx, ankle, limbW * 0.39, color, tc.outline, outlineW);
@@ -18879,7 +20714,7 @@
         // Back arm
         strokeChain(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.limbShade, tc.outline, outlineW, wobble, seed + 1);
         if (darkCustom) drawHighlight(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.rim, 0.22);
-        drawHand(j.handB, tc.limbShade);
+        drawHand(j.handB, tc.limbShade, state.handBShape || 'relaxed', j.elbowB);
 
         // Back leg
         strokeChain(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.limbShade, tc.outline, outlineW, wobble, seed + 2);
@@ -18931,7 +20766,7 @@
 
         // Front arm
         strokeChain(ctx, [j.shoulderF, j.elbowF, j.handF], limbW * 0.92, tc.body, tc.outline, outlineW, wobble, seed + 5);
-        drawHand(j.handF, tc.body);
+        drawHand(j.handF, tc.body, state.handFShape || 'relaxed', j.elbowF);
         drawHighlight(ctx, [j.shoulderF, j.elbowF, j.handF], limbW * 0.92, tc.rim, 0.36);
 
         // Characters are intentionally simple and plain: no scarf/cape/collar
@@ -18999,7 +20834,7 @@
         }
 
         // Face
-        drawFace(ctx, solved, state.expression || 'neutral', theme, state, time);
+        drawFace(ctx, solved, state.expression || 'neutral', theme, state, time, tc);
         if (isZombie) {
           // menacing red eye glow over the pale face
           ctx.save();
@@ -19016,7 +20851,7 @@
         return solved;
       }
 
-      module.exports = { drawCharacter, drawFace, colors };
+      module.exports = { drawCharacter, drawFace, colors, drawMitten };
     },
 
     "src/video/rig/constraints": function (module, exports, require) {
@@ -19354,23 +21189,24 @@
         const blend = Math.min(1, progress * 8, (1 - progress) * 8);
         const bob = -Math.abs(Math.sin(Math.PI * 2 * phase)) * height * (mode === 'run' ? 0.022 : 0.013) * blend;
         const sway = Math.sin(Math.PI * 2 * phase) * height * 0.006 * blend;
-        const strideScale = 0.35 + 0.65 * blend;
         const armSwing = Math.sin(Math.PI * 2 * phase) * (mode === 'run' ? 0.12 : 0.07) * height * blend;
+        const offsetFront = mode === 'sneak' ? 0.06 * height : 0.02 * height;
+        const offsetBack = mode === 'sneak' ? -0.02 * height : -0.015 * height;
         return {
           phase,
           cycles: plan.cycles,
           stride: plan.stride,
           mode,
           feet: {
-            front: { x: front.x * strideScale + (mode === 'sneak' ? 0.06 * height : 0.02 * height), y: front.y * blend },
-            back: { x: back.x * strideScale - (mode === 'sneak' ? 0.02 * height : 0.015 * height), y: back.y * blend }
+            front: { x: front.x + offsetFront, y: front.y },
+            back: { x: back.x + offsetBack, y: back.y }
           },
           pelvisBob: bob,
           pelvisDrop: mode === 'sneak' ? 0.09 : (mode === 'run' ? 0.015 : 0.008),
           sway,
           armSwing,
           lean: mode === 'run' ? 0.15 : mode === 'sneak' ? 0.16 : 0.045,
-          planted: { front: front.stance && blend > 0.9, back: back.stance && blend > 0.9 }
+          planted: { front: front.stance, back: back.stance }
         };
       }
 
@@ -19521,16 +21357,16 @@
       const POSES = {
         stand: def({ expression: 'neutral' }),
         idle: def({ expression: 'calm' }),
-        point: def({ lean: 0.05, armF: { x: 0.30, y: 0.03 }, armB: { x: -0.03, y: -0.28 }, expression: 'focused' }),
+        point: def({ lean: 0.06, armF: { x: 0.34, y: 0.02 }, armB: { x: -0.06, y: -0.28 }, expression: 'focused' }),
         think: def({ lean: 0.02, headTilt: 0.10, armF: { x: 0.11, y: 0.005 }, armB: { x: -0.12, y: -0.14 }, expression: 'thinking' }),
-        reach: def({ lean: 0.07, armF: { x: 0.29, y: 0.09 }, armB: { x: -0.02, y: -0.27 }, expression: 'focused' }),
+        reach: def({ lean: 0.08, armF: { x: 0.33, y: 0.08 }, armB: { x: -0.04, y: -0.27 }, expression: 'focused' }),
         carry: def({ lean: 0.04, armF: { x: 0.20, y: -0.06 }, armB: { x: 0.16, y: -0.08 }, expression: 'focused' }),
         sit: def({ pelvisDrop: 0.23, footF: { x: 0.14, y: 0 }, footB: { x: 0.10, y: 0 }, armF: { x: 0.09, y: -0.22 }, armB: { x: 0.02, y: -0.23 }, expression: 'calm' }),
         surprise: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
         surprised: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
         slump: def({ lean: 0.12, headTilt: 0.16, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'sad' }),
-        celebrate: def({ lean: -0.02, headTilt: -0.04, armF: { x: 0.18, y: 0.26 }, armB: { x: -0.18, y: 0.26 }, expression: 'excited' }),
-        wave: def({ lean: 0, armF: { x: 0.19, y: 0.16 }, armB: REST_B, expression: 'happy' }),
+        celebrate: def({ lean: -0.03, headTilt: -0.05, armF: { x: 0.22, y: 0.31 }, armB: { x: -0.22, y: 0.31 }, expression: 'excited' }),
+        wave: def({ lean: -0.02, armF: { x: 0.22, y: 0.22 }, armB: REST_B, expression: 'happy' }),
         shrug: def({ armF: { x: 0.24, y: -0.06 }, armB: { x: -0.24, y: -0.06 }, expression: 'confused' }),
         confused: def({ headTilt: 0.12, armF: { x: 0.12, y: 0.05 }, armB: REST_B, expression: 'confused' }),
         facepalm: def({ lean: 0.05, headTilt: 0.08, armF: { x: 0.11, y: 0.10 }, armB: REST_B, expression: 'worried' }),
@@ -19547,9 +21383,9 @@
         climb: def({ lean: 0.14, armF: { x: 0.25, y: 0.16 }, armB: { x: -0.16, y: 0.06 }, footF: { x: 0.12, y: 0.06 }, footB: { x: -0.06, y: 0.02 }, expression: 'focused' }),
         hug: def({ armF: { x: 0.26, y: 0.02 }, armB: { x: 0.22, y: -0.02 }, expression: 'happy' }),
         reflect: def({ lean: 0.03, headTilt: 0.08, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'calm' }),
-        offer: def({ lean: 0.05, armF: { x: 0.27, y: -0.04 }, armB: REST_B, expression: 'calm' }),
-        openHands: def({ armF: { x: 0.22, y: 0.05 }, armB: { x: -0.22, y: 0.05 }, expression: 'calm' }),
-        explain: def({ lean: 0.04, armF: { x: 0.24, y: 0.02 }, armB: { x: 0.02, y: -0.20 }, expression: 'calm' }),
+        offer: def({ lean: 0.06, armF: { x: 0.31, y: -0.03 }, armB: REST_B, expression: 'calm' }),
+        openHands: def({ armF: { x: 0.27, y: 0.08 }, armB: { x: -0.27, y: 0.08 }, expression: 'calm' }),
+        explain: def({ lean: 0.05, armF: { x: 0.29, y: 0.02 }, armB: { x: -0.02, y: -0.22 }, expression: 'calm' }),
         thinkHand: def({ lean: 0.02, headTilt: 0.10, armF: { x: 0.11, y: 0.005 }, armB: { x: -0.10, y: -0.16 }, expression: 'thinking' })
       };
 
@@ -19726,7 +21562,7 @@
         torsoLength: 0.255,
         neckLength: 0.075,
         headOffset: 0.115,
-        headRadius: 0.105,
+        headRadius: 0.135,
         shoulderHalf: 0.018,
         hipHalf: 0.03,
         upperArm: 0.16,
@@ -19735,8 +21571,11 @@
         shin: 0.23,
         ankleHeight: 0.035,
         footLength: 0.105,
-        handRadius: 0.032,
-        limbWidth: 0.062
+        handRadius: 0.044,
+        limbWidth: 0.05,
+        outlineRatio: 0.008,
+        characterCanonVersion: 2,
+        handStyleDefault: 'simple'
       };
 
       function solveSkeleton(state) {
@@ -19834,6 +21673,13 @@
           joints,
           feet,
           head: { x: joints.head.x, y: joints.head.y, r: RIG.headRadius * H, angle: headTilt + (state.rotate || 0) },
+          sockets: {
+            handF: { x: joints.handF.x, y: joints.handF.y, angle: Math.atan2(joints.handF.y - joints.elbowF.y, joints.handF.x - joints.elbowF.x) },
+            handB: { x: joints.handB.x, y: joints.handB.y, angle: Math.atan2(joints.handB.y - joints.elbowB.y, joints.handB.x - joints.elbowB.x) },
+            head: { x: joints.head.x, y: joints.head.y - RIG.headRadius * H * 1.05 },
+            chest: { x: joints.chest.x, y: joints.chest.y },
+            back: { x: joints.chest.x - facing * RIG.shoulderHalf * H * 2, y: joints.chest.y }
+          },
           clamped,
           reachable: clamped.length === 0,
           world: W,
@@ -20014,11 +21860,11 @@
             } else if (a.action === 'stand') {
               pose = 'stand';
             } else {
-              const tgtActions = ['point', 'reach', 'lookAt', 'grab', 'place', 'press', 'open', 'close', 'push', 'pull', 'throw', 'write', 'draw', 'gesture', 'bang', 'swing', 'kick', 'hug'];
+              const tgtActions = ['point', 'reach', 'lookAt', 'notice', 'gaze', 'grab', 'place', 'press', 'open', 'close', 'closeDoor', 'block', 'push', 'pull', 'throw', 'write', 'draw', 'gesture', 'bang', 'swing', 'kick', 'hug', 'give', 'lift', 'carry'];
               const tgt = targetPoint(scene, p, actor, anchors);
               if (tgt) { p.x = tgt.x; p.y = tgt.y; }
               if (a.action === 'gesture' && p.style === 'offer' && tgt) { p.x = tgt.x; p.y = tgt.y; }
-              if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && p.target) {
+              if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close', 'closeDoor', 'block', 'lift', 'carry', 'give'].includes(a.action) && p.target) {
                 const propId = p.target;
                 const prop = (scene.props || []).find((pr) => pr.id === propId);
                 if (prop) {
@@ -20034,6 +21880,14 @@
                     extraPropActions[propId].push({ at: a.at + a.dur * 0.35, dur: 0.5, action: 'pulse', params: { amount: 0.14 } });
                     extraPropActions[propId].push({ at: a.at + a.dur * 0.45, dur: 0.4, action: 'open', params: {} });
                   }
+                  if (a.action === 'closeDoor' || a.action === 'block') {
+                    extraPropActions[propId] = extraPropActions[propId] || [];
+                    extraPropActions[propId].push({ at: a.at + a.dur * 0.35, dur: Math.max(0.35, a.dur * 0.5), action: a.action === 'block' ? 'close' : 'close', params: {} });
+                  }
+                  if (a.action === 'open') {
+                    extraPropActions[propId] = extraPropActions[propId] || [];
+                    extraPropActions[propId].push({ at: a.at + a.dur * 0.35, dur: Math.max(0.35, a.dur * 0.5), action: 'open', params: {} });
+                  }
                   if (a.action === 'grab') {
                     extraPropActions[propId] = extraPropActions[propId] || [];
                     extraPropActions[propId].push({ at: a.at + a.dur * 0.8, dur: 0.4, action: 'highlight', params: {} });
@@ -20043,7 +21897,7 @@
                   const dist = Math.hypot(anchor.x - shoulder.x, anchor.y - shoulder.y);
                   const tgtProp = (scene.props || []).find((pr) => pr.id === propId);
                   const heldTarget = tgtProp && (tgtProp.heldBy || tgtProp.held);
-                  if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && !heldTarget && dist > maxReach + 8) {
+                  if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close', 'closeDoor', 'block', 'lift', 'carry', 'give'].includes(a.action) && !heldTarget && dist > maxReach + 8) {
                     reachIssues.push({
                       code: 'contact_unreachable', sceneId: scene.id, beatId: a.beatId, actorId: actor.id, propId,
                       action: a.action, distance: Math.round(dist), maxReach: Math.round(maxReach)
@@ -20172,8 +22026,10 @@
         keys.sort((a, b) => a.at - b.at);
         const shots = cam.shots ? cameraPlan.normalizeShots(cam.shots, scene.duration) : [];
         if (!keys.length && !shots.length && cam.auto !== false) {
+          const pushDur = Math.min(Math.max(1.5, scene.duration * 0.5), 3, scene.duration);
           keys.push({ at: 0, x: start.x, y: start.y, zoom: start.zoom, ease: 'linear' });
-          keys.push({ at: scene.duration, x: start.x, y: start.y, zoom: start.zoom * 1.035, ease: 'easeInOutSine' });
+          keys.push({ at: Math.round(pushDur * 1000) / 1000, x: start.x, y: start.y, zoom: start.zoom * 1.06, ease: 'easeInOutSine' });
+          if (pushDur < scene.duration) keys.push({ at: scene.duration, x: start.x, y: start.y, zoom: start.zoom * 1.06, ease: 'linear' });
         }
         const out = { start, keyframes: keys };
         if (shots.length) out.shots = shots;
@@ -20244,6 +22100,12 @@
         const width = opts.width || 1920;
         const height = opts.height || 1080;
         let scene = dsl.normalizeScene(input);
+        if (scene.direction) {
+          const directionLib = require('../direction');
+          const dirErrors = directionLib.validateDirection(scene.direction, scene);
+          if (dirErrors.length) throw new SceneCompileError(scene.id, dirErrors);
+          scene = directionLib.resolveDirection(scene, { width, height, theme: opts.theme || scene.theme || 'midnight-glass' });
+        }
         const elementPass = require('../elements').resolveSceneElements(scene, {});
         scene = elementPass.scene;
         let check = dsl.validateScene(scene);
@@ -20343,10 +22205,14 @@
           context: scene.context || null,
           layout: scene.layout || null,
           textless: scene.textless === true,
-          chromeEnabled: scene.chrome === false ? false : scene.textless !== true,
+          chromeEnabled: (scene.chrome === false || (scene.features && scene.features.chrome === false)) ? false : scene.textless !== true,
           weather: scene.weather || null,
           timeOfDay: scene.timeOfDay || null,
           mode: scene.mode || null,
+          direction: scene.direction || null,
+          lighting: scene.lighting || null,
+          markers: scene.markers || [],
+          safeArea: scene.safeArea || null,
           features: scene.features || null,
           environment: scene.environment === undefined ? true : scene.environment,
           layoutMoves,
@@ -20394,6 +22260,7 @@
 
       const util = require('../util');
       const actions = require('../registry/actions');
+      const handCanon = require('../rig/canon');
       const sanitize = require('../review/sanitize-text');
 
       const BEAT_KINDS = new Set(['action', 'prop', 'camera', 'text', 'stage', 'effect', 'pause', 'contact']);
@@ -20490,8 +22357,10 @@
           if (!actor.castId) push('actor_cast', 'actor castId required', { sceneId: scene.id, actorId: actor.id });
           if (!actor.start || typeof actor.start.x !== 'number' || typeof actor.start.y !== 'number') push('actor_start', 'actor start x/y required', { sceneId: scene.id, actorId: actor.id });
           if (actor.start && (actor.start.x < -400 || actor.start.x > 2400)) push('actor_bounds', 'actor start x out of stage', { sceneId: scene.id, actorId: actor.id });
-          if (actor.start && actor.height !== undefined && (actor.start.height < 120 || actor.start.height > 700)) push('actor_height', 'unreasonable actor height', { sceneId: scene.id, actorId: actor.id });
+          if (actor.start && actor.height !== undefined && (actor.start.height < 120 || actor.start.height > 1200)) push('actor_height', 'unreasonable actor height', { sceneId: scene.id, actorId: actor.id });
           if (actor.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(actor.color))) push('actor_color', 'actor color must be #RRGGBB', { sceneId: scene.id, actorId: actor.id });
+          const hs = (actor.start && actor.start.handStyle) !== undefined ? actor.start.handStyle : actor.handStyle;
+          if (hs !== undefined && !handCanon.HAND_STYLES.includes(hs)) push('unsupported_hand_style', 'handStyle must be one of: ' + handCanon.HAND_STYLES.join(', '), { sceneId: scene.id, actorId: actor.id });
         }
         const propIds = new Set();
         for (const prop of scene.props) {
@@ -20539,6 +22408,11 @@
           if (!file || typeof file !== 'string') push('asset_file', 'asset needs a local file path', { sceneId: scene.id, assetId: asset && asset.id });
           else if (/^[a-z]+:|^\/\/|(^|\/)\.\.(\/|$)/i.test(file) || !SAFE_ASSET_PATH.test(file)) push('asset_path_unsafe', 'asset path must be a safe relative path', { sceneId: scene.id, assetId: asset.id });
           else if (!IMAGE_EXT.test(file)) push('asset_type', 'asset must be a raster image (png/jpg/webp/gif/bmp)', { sceneId: scene.id, assetId: asset.id });
+        }
+        if (scene.direction !== undefined && scene.direction !== null) {
+          const directionLib = require('../direction');
+          const derr = directionLib.validateDirection(scene.direction, scene);
+          for (const e of derr) errors.push(Object.assign({ sceneId: scene.id }, e));
         }
         if (scene.dialogue !== undefined && !Array.isArray(scene.dialogue)) push('dialogue_array', 'dialogue must be an array', { sceneId: scene.id });
         const bubbleIds = new Set();
@@ -20590,6 +22464,12 @@
             const aid = b.actor || b.actorId || (b.params && b.params.actor);
             if (aid && !actorIds.has(aid)) push('beat_actor', 'beat references unknown actor ' + aid, { sceneId: scene.id, beatId: b.id });
             if (!aid) push('beat_actor', 'action beat requires actor', { sceneId: scene.id, beatId: b.id });
+            if (b.params && b.params.hand !== undefined && !handCanon.SIMPLE_HAND_POSES.includes(b.params.hand)) {
+              const actor = (scene.actors || []).find((a) => a && a.id === aid);
+              if (!handCanon.supportsFingers(actor)) {
+                push('unsupported_hand_pose', 'character ' + aid + ' uses simple hands (no visible fingers); hand pose "' + b.params.hand + '" is not supported. Allowed for simple hands: ' + handCanon.SIMPLE_HAND_POSES.join(', ') + '. Opt in with actor handStyle:"fingers" only for a finger-capable character model.', { sceneId: scene.id, beatId: b.id, actorId: aid, hand: b.params.hand });
+              }
+            }
             if (b.action !== 'pause' && b.action !== 'nod' && b.action !== 'shakeHead') causalBeats++;
           }
           if (b.kind === 'action' && b.action === 'point' && b.params && b.params.target && !propIds.has(b.params.target) && !actorIds.has(b.params.target)) {
@@ -20705,6 +22585,7 @@
         s.actors = s.actors || [];
         s.props = s.props || [];
         s.beats = (s.beats || []).map(normalizeBeat);
+        if (s.direction && s.markers === undefined) s.markers = [];
         s.text = s.text || [];
         s.dialogue = s.dialogue || [];
         s.assets = s.assets || [];
@@ -21078,6 +22959,138 @@
       module.exports = { validateAgainst, validateSchema, loadSchema, formatErrors, typeOf };
     },
 
+    "src/video/stage": function (module, exports, require) {
+      'use strict';
+
+      // Stage / framing contract: a single ground plane with perspective scale,
+      // contact-point anchoring, and configurable safe-area presets. All pixel
+      // constants assume the short side of the frame is 1080 px and scale with it.
+
+      const util = require('./util');
+
+      const TEMPLATES = {
+        '16:9': {
+          id: '16:9',
+          grid: { columns: 12, rows: 6, gutter: 24 },
+          safe: { left: 0.05, right: 0.05, top: 0.05, bottom: 0.05 },
+          captionTop: 0.789,
+          groundY: 0.704,
+          characterHeight: { minWithPanel: 0.5, maxWithPanel: 0.65, minFull: 0.55, maxFull: 0.72, closeUpMin: 0.8 },
+          captionCharsPerLine: 45,
+          captionSize: [48, 56],
+          headlineSize: [72, 96],
+          labelMin: 32
+        },
+        '9:16': {
+          id: '9:16',
+          grid: { columns: 6, rows: 10, gutter: 20 },
+          safe: { left: 0.06, right: 0.12, top: 0.10, bottom: 0.20 },
+          captionTop: 0.688,
+          groundY: 0.644,
+          characterHeight: { minWithPanel: 0.38, maxWithPanel: 0.55, minFull: 0.4, maxFull: 0.6, closeUpMin: 0.72 },
+          captionCharsPerLine: 32,
+          captionSize: [48, 56],
+          headlineSize: [72, 96],
+          labelMin: 32
+        }
+      };
+
+      function templateFor(dims) {
+        const w = (dims && dims.width) || 1920;
+        const h = (dims && dims.height) || 1080;
+        return h > w * 1.05 ? TEMPLATES['9:16'] : TEMPLATES['16:9'];
+      }
+
+      function configuredSafe(themeLayout, dims) {
+        const L = themeLayout || {};
+        const W = (dims && dims.width) || L.width || 1920;
+        const H = (dims && dims.height) || L.height || 1080;
+        const base = templateFor(dims);
+        const left = L.safeLeft !== undefined ? L.safeLeft : (L.safeX !== undefined ? L.safeX : Math.round(W * base.safe.left));
+        const right = L.safeRight !== undefined ? L.safeRight : (L.safeX !== undefined ? L.safeX : Math.round(W * base.safe.right));
+        const top = L.safeTop !== undefined ? L.safeTop : Math.round(H * base.safe.top);
+        const bottom = L.safeBottom !== undefined ? L.safeBottom : Math.round(H * base.safe.bottom);
+        return { left, right, top, bottom, width: W - left - right, height: H - top - bottom, W, H };
+      }
+
+      function safeRect(theme, dims) {
+        const s = configuredSafe(theme && theme.layout, dims);
+        return { x: s.left, y: s.top, w: s.width, h: s.height, left: s.left, right: s.right, top: s.top, bottom: s.bottom };
+      }
+
+      function groundPlane(theme, dims) {
+        const L = (theme && theme.layout) || {};
+        const W = (dims && dims.width) || L.width || 1920;
+        const H = (dims && dims.height) || L.height || 1080;
+        const base = templateFor(dims);
+        const y = L.groundY !== undefined ? L.groundY : Math.round(H * base.groundY);
+        const horizon = Math.round(y * 0.62);
+        return { y, horizon, depthRange: Math.max(1, y - horizon) };
+      }
+
+      // Perspective scale at a world contact point: objects at the ground line are
+      // 1.0, objects closer to the horizon shrink toward 0.55.
+      function perspectiveScale(worldY, plane) {
+        if (!plane || plane.y <= plane.horizon) return 1;
+        const u = util.clamp((worldY - plane.horizon) / plane.depthRange, 0, 1.35);
+        return 0.55 + 0.45 * u;
+      }
+
+      function snapPropToGround(prop, def, groundY) {
+        const scale = prop.scale === undefined ? 1 : Number(prop.scale) || 1;
+        const h = (prop.h || (def && def.h) || 200) * scale;
+        return { x: prop.x, y: groundY - h / 2 };
+      }
+
+      // Resolve stage metadata for a scene: ground plane, perspective anchors, safe
+      // areas and character-height guidance. Existing authored coordinates are kept
+      // unless `anchorContact` is requested.
+      function resolveStage(scene, theme, dims, options) {
+        const opts = options || {};
+        const plane = groundPlane(theme, dims);
+        const safe = safeRect(theme, dims);
+        const base = templateFor(dims);
+        const out = { groundY: plane.y, horizon: plane.horizon, safe, template: base, anchors: {} };
+        for (const actor of scene.actors || []) {
+          const start = actor.start || {};
+          const h = start.height || actor.height || 360;
+          const y = start.y === undefined ? plane.y : start.y;
+          const scale = perspectiveScale(y, plane);
+          if (opts.perspective && start.scale === undefined) {
+            start.scale = Math.round(scale * 100) / 100;
+          }
+          out.anchors[actor.id] = { x: start.x, y, height: h, groundY: y, perspectiveScale: scale };
+        }
+        for (const prop of scene.props || []) {
+          if (prop.heldBy || prop.held || prop.mounted || prop.mount === 'wall') continue;
+          if (prop.support === 'ground' || prop.supportOnce === true) {
+            const propsReg = require('./registry/props');
+            const def = propsReg.get(prop.kind);
+            if (opts.anchorContact) {
+              const snapped = snapPropToGround(prop, def, plane.y);
+              prop.y = snapped.y;
+            }
+          }
+          const def = require('./registry/props').get(prop.kind);
+          const scale = prop.scale === undefined ? 1 : prop.scale;
+          const h = (prop.h || def.h || 200) * scale;
+          out.anchors[prop.id] = { x: prop.x, y: prop.y, bottom: prop.y + h / 2, perspectiveScale: perspectiveScale(prop.y + h / 2, plane) };
+        }
+        return out;
+      }
+
+      function characterHeightRange(dims, framing) {
+        const base = templateFor(dims);
+        const h = (dims && dims.height) || 1080;
+        const f = framing || 'medium';
+        if (f === 'closeUp' || f === 'face') return { min: Math.round(h * base.characterHeight.closeUpMin), max: Math.round(h * 0.95) };
+        if (f === 'wide' || f === 'full') return { min: Math.round(h * base.characterHeight.minFull), max: Math.round(h * base.characterHeight.maxFull) };
+        return { min: Math.round(h * base.characterHeight.minWithPanel), max: Math.round(h * base.characterHeight.maxWithPanel) };
+      }
+
+      module.exports = { TEMPLATES, templateFor, configuredSafe, safeRect, groundPlane, perspectiveScale, snapPropToGround, resolveStage, characterHeightRange };
+    },
+
     "src/video/story": function (module, exports, require) {
       'use strict';
 
@@ -21332,6 +23345,7 @@
       const planner = require('./planner');
       const compile = require('./scene/compile');
       const validate = require('./validate');
+      const lintLib = require('./lint');
       const projectLib = require('./project');
       const cacheLib = require('./render/cache');
       const nodeRenderer = require('./render/node');
@@ -22061,6 +24075,15 @@
       function renderFormatFor(project, brief, opts) {
         const o = opts || {};
         const primary = formatLib.formatFrom({ width: project.render.width || 1920, height: project.render.height || 1080, ratio: project.render.ratio || project.render.ratio });
+        if (o.width && o.height) {
+          const target = formatLib.normalizeFormat({ width: Number(o.width), height: Number(o.height) });
+          return { format: target, primary, reframed: target.width !== primary.width || target.height !== primary.height };
+        }
+        if (o['4k'] || o.fourK || o.resolution === '4k') {
+          const portrait = primary.height > primary.width;
+          const target = formatLib.normalizeFormat(portrait ? { width: 2160, height: 3840 } : { width: 3840, height: 2160 });
+          return { format: target, primary, reframed: true };
+        }
         if (!o.format && !o.ratio && !o.orientation) return { format: primary, reframed: false };
         const target = formatLib.formatFrom(o.format || o.ratio || o.orientation);
         const reframed = target.width !== primary.width || target.height !== primary.height;
@@ -22091,7 +24114,7 @@
           return { ok: false, stage: 'locale', code: 'missing_locale_text', message: 'No text cues exist for locale ' + locale + '. Create the film in that language or add a bilingual context guide.', locale };
         }
         const theme = project.theme || brief.theme || 'midnight-glass';
-        const fps = project.render.fps || 30;
+        const fps = Number(opts.fps) || project.render.fps || 30;
         const fmtInfo = renderFormatFor(project, brief, opts);
         const width = fmtInfo.format.width;
         const height = fmtInfo.format.height;
@@ -22103,6 +24126,12 @@
           projectLib.saveBundle({ project, brief, story: bundle.story, scenes, questions: bundle.questions, guide: bundle.guide }, { validation, cleanScenes: false });
           return { ok: false, stage: 'validation', errors: validation.errors, warnings: validation.warnings, validation };
         }
+        const lintReport = lintLib.lintProject(project, renderScenes, { theme, dims: { width, height }, locale });
+        if (!lintReport.ok && opts.force !== true) {
+          const lintErrors = lintReport.scenes.flatMap((sc) => sc.errors.map((e) => Object.assign({ sceneId: sc.sceneId }, e)));
+          project.pipeline.lastError = 'lint_failed';
+          return { ok: false, stage: 'lint', errors: lintErrors, warnings: lintReport.warnings, lint: lintReport };
+        }
         const previewSeconds = Math.max(1, Number(opts.seconds || opts.previewSeconds || 20));
         const fmtSuffix = fmtInfo.reframed ? '-' + fmtInfo.format.ratio.replace(':', 'x') : '';
         const outName = (locale === brief.locale ? 'preview' : 'preview-' + locale) + fmtSuffix + '.mp4';
@@ -22112,8 +24141,8 @@
         const render = await nodeRenderer.renderProject({
           compiledScenes: compiled, theme, locale, outPath, previewSeconds,
           projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
-          fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium',
-          reuseCache: opts.reuseCache !== false,
+          fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', ssaa: opts.ssaa, draft: Boolean(opts.draft), transparent: Boolean(opts.transparent),
+          reuseCache: opts.reuseCache !== false && !opts.draft,
           audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak, globalAudio: audioArgs.globalAudio
         });
         const imagesMap = await nodeRenderer.preloadSceneImages(compiled);
@@ -22129,7 +24158,7 @@
           output: outPath, locale, seconds: previewSeconds, durationSec: render.durationSec, frames: render.expected.frameCount,
           verified: render.verification.ok, packetCount: render.verification.info.packetCount, renderedAt: nowIso(),
           accepted, acceptedAt: accepted ? nowIso() : null, reviewHtml: review.reviewHtml, reviewJson: review.reviewJson,
-          contactSheet: review.contactSheet, evaluation_mode: 'metadata_and_frames'
+          evaluation_mode: 'metadata_and_frames'
         };
         project.hashes = Object.assign({}, project.hashes || {}, { preview: cacheLib.hashContent({ file: outPath, bytes: render.verification.bytes, frames: render.expected.frameCount }) });
         project.validation = { ok: validation.ok, errors: validation.errors.length, warnings: validation.warnings.length, summary: validation.summary, checks: validation.checks };
@@ -22139,7 +24168,7 @@
         cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
         return {
           ok: true, stage: 'previewed', projectId: id, output: outPath, durationSec: render.durationSec, frames: render.expected.frameCount,
-          verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
+          verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary },
           validation, preview: project.pipeline.preview
         };
       }
@@ -22178,7 +24207,7 @@
         const locale = i18n.normalizeLocale(opts.locale || project.pipeline.preview.locale || project.activeLocale || brief.locale);
         if (!checkLocaleReady(scenes, locale)) return { ok: false, stage: 'locale', code: 'missing_locale_text', message: 'No text cues for locale ' + locale + '.', locale };
         const theme = project.theme || brief.theme;
-        const fps = project.render.fps || 30;
+        const fps = Number(opts.fps) || project.render.fps || 30;
         const fmtInfo = renderFormatFor(project, brief, opts);
         const width = fmtInfo.format.width;
         const height = fmtInfo.format.height;
@@ -22190,8 +24219,15 @@
           projectLib.saveBundle({ project, brief, story: bundle.story, scenes, questions: bundle.questions, guide: bundle.guide }, { validation, cleanScenes: false });
           return { ok: false, stage: 'validation', errors: validation.errors, warnings: validation.warnings, validation };
         }
+        const renderLint = lintLib.lintProject(project, renderScenes, { theme, dims: { width, height }, locale });
+        if (!renderLint.ok && opts.force !== true) {
+          const lintErrors = renderLint.scenes.flatMap((sc) => sc.errors.map((e) => Object.assign({ sceneId: sc.sceneId }, e)));
+          project.pipeline.lastError = 'lint_failed';
+          return { ok: false, stage: 'lint', errors: lintErrors, warnings: renderLint.warnings, lint: renderLint };
+        }
         const fmtSuffix = fmtInfo.reframed ? '-' + fmtInfo.format.ratio.replace(':', 'x') : '';
-        const outName = opts.outputName || ((locale === brief.locale ? 'film' : 'film-' + locale) + fmtSuffix + '.mp4');
+        const ext = opts.transparent ? (/webm/i.test(String(opts.outputName || '')) ? '.webm' : '.mov') : '.mp4';
+        const outName = opts.outputName || ((locale === brief.locale ? 'film' : 'film-' + locale) + fmtSuffix + ext);
         const outPath = opts.outputPath || path.join(bundle.paths.outputDir, outName);
         const workers = opts.workers === undefined ? Math.min(4, Math.max(1, os.cpus().length)) : Math.max(1, opts.workers);
         const renderStart = Date.now();
@@ -22199,7 +24235,7 @@
         const renderResult = await nodeRenderer.renderProject({
           compiledScenes: compiled, theme, locale, outPath,
           projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
-          fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false,
+          fps, width, height, workers, crf: opts.crf || 19, preset: opts.preset || 'medium', ssaa: opts.ssaa, draft: Boolean(opts.draft), transparent: Boolean(opts.transparent), reuseCache: opts.reuseCache !== false && !opts.draft,
           audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak, globalAudio: audioArgs.globalAudio
         });
         const renderMs = Date.now() - renderStart;
@@ -22231,7 +24267,7 @@
         project.pipeline.film = {
           output: outPath, locale, bytes: renderResult.verification.bytes, durationSec: renderResult.durationSec, frames: renderResult.expected.frameCount,
           verified: renderResult.verification.ok, packetCount: renderResult.verification.info.packetCount, renderMs, renderedAt: nowIso(),
-          workers, reviewHtml: review.reviewHtml, reviewJson: review.reviewJson, contactSheet: review.contactSheet,
+          workers, reviewHtml: review.reviewHtml, reviewJson: review.reviewJson,
           evaluation_mode: 'metadata_and_frames'
         };
         project.hashes = Object.assign({}, project.hashes || {}, { film: validation.checks.hashes.fileHash, filmMeta: cacheLib.hashContent({ output: outPath, frames: renderResult.expected.frameCount, locale, theme }) });
@@ -22247,7 +24283,7 @@
         return {
           ok: true, stage: 'rendered', projectId: id, output: outPath, durationSec: renderResult.durationSec, frames: renderResult.expected.frameCount,
           bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification, audio: renderResult.audio || null,
-          review: { html: review.reviewHtml, json: review.reviewJson, contactSheet: review.contactSheet, frames: review.review.frames.summary },
+          review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary },
           validation, film: project.pipeline.film
         };
       }
@@ -22267,7 +24303,7 @@
         const res = await nodeRenderer.renderProject({
           compiledScenes: [compiled], theme, locale, outPath, projectDir: bundle.paths.root, cacheDir: bundle.paths.cacheDir,
           fps: bundle.project.render.fps, width: bundle.project.render.width, height: bundle.project.render.height,
-          workers: 1, crf: opts.crf || 19, preset: opts.preset || 'medium', reuseCache: opts.reuseCache !== false,
+          workers: 1, crf: opts.crf || 19, preset: opts.preset || 'medium', ssaa: opts.ssaa, draft: Boolean(opts.draft), transparent: Boolean(opts.transparent), reuseCache: opts.reuseCache !== false && !opts.draft,
           audio: audioArgs.audio, sound: audioArgs.sound, targetLufs: audioArgs.targetLufs, truePeak: audioArgs.truePeak
         });
         return { ok: true, sceneId, output: outPath, verification: res.verification, durationSec: res.durationSec, frames: res.expected.frameCount };
@@ -24434,18 +26470,18 @@
   "name": "Midnight Glass",
   "description": "Deep blue-black cinematic night with luminous ivory figure, cyan and amber accents, soft glass cards.",
   "palette": {
-    "bg": "#070b16",
-    "bgAlt": "#0d1529",
-    "surface": "#121c31",
+    "bg": "#071017",
+    "bgAlt": "#0B2026",
+    "surface": "#0C1A2C",
     "surfaceAlt": "#1a2844",
-    "ink": "#f7f3e8",
-    "body": "#dbe4f5",
+    "ink": "#FFFFFF",
+    "body": "#E8E3D3",
     "muted": "#8ea0c2",
     "line": "#7f93b8",
-    "accent1": "#5eead4",
-    "accent2": "#fbbf24",
-    "accent3": "#8b9cf9",
-    "success": "#34d399",
+    "accent1": "#5AD8C9",
+    "accent2": "#D9A11A",
+    "accent3": "#8B9CF9",
+    "success": "#3FA66B",
     "danger": "#fb7185",
     "highlight": "#fde68a",
     "textOnAccent": "#06131d"
@@ -24467,41 +26503,148 @@
     "rim": "#bfe9ff",
     "shadow": "#000000"
   },
-  "line": { "width": 10, "outline": 4.5, "taper": 0.72, "technique": "crisp", "wobble": 0 },
-  "effects": { "grain": 0.055, "vignette": 0.42, "glow": 0.38, "scanlines": false, "shadowAlpha": 0.36, "paper": false },
+  "line": {
+    "width": 10,
+    "outline": 4.5,
+    "taper": 0.72,
+    "technique": "crisp",
+    "wobble": 0
+  },
+  "effects": {
+    "grain": 0.055,
+    "vignette": 0.42,
+    "glow": 0.38,
+    "scanlines": false,
+    "shadowAlpha": 0.36,
+    "paper": false
+  },
   "typography": {
     "fonts": {
-      "display": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "keyword": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "body": { "en": "SS-Body", "fa": "SS-Fa" },
-      "label": { "en": "SS-Body", "fa": "SS-FaSemi" },
-      "quote": { "en": "SS-Body", "fa": "SS-FaSemi" }
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
     },
     "sizes": {
-      "title": { "en": 100, "fa": 92 },
-      "keyword": { "en": 72, "fa": 68 },
-      "explanation": { "en": 44, "fa": 44 },
-      "quote": { "en": 54, "fa": 52 },
-      "chapter": { "en": 80, "fa": 76 },
-      "takeaway": { "en": 50, "fa": 50 },
-      "body": { "en": 38, "fa": 38 },
-      "label": { "en": 28, "fa": 29 }
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
     },
-    "lineHeights": { "title": 1.08, "keyword": 1.14, "explanation": 1.42, "quote": 1.42, "takeaway": 1.32, "body": 1.42 },
-    "maxLines": { "explanation": 2, "takeaway": 2, "quote": 2, "body": 3 }
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
   },
   "layout": {
-    "width": 1920, "height": 1080, "safeX": 96, "safeTop": 72, "safeBottom": 72,
-    "groundY": 760, "captionTop": 780, "captionWidth": 1420, "gridColumns": 12,
-    "chapterCard": { "x": 160, "y": 270, "w": 1600, "h": 520 }
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1420,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 160,
+      "y": 270,
+      "w": 1600,
+      "h": 520
+    },
+    "safeLeft": 96,
+    "safeRight": 96
   },
   "caption": {
-    "background": "#0e1930", "backgroundAlpha": 0.82, "ink": "#f7f3e8", "muted": "#b9c7e4",
-    "accent": "#5eead4", "border": "#2d4169", "borderAlpha": 0.6, "radius": 26,
-    "shadowAlpha": 0.4, "pillBackground": "#17324c", "pillInk": "#9ff5e6"
+    "background": "#0e1930",
+    "backgroundAlpha": 0.82,
+    "ink": "#f7f3e8",
+    "muted": "#b9c7e4",
+    "accent": "#5eead4",
+    "border": "#2d4169",
+    "borderAlpha": 0.6,
+    "radius": 26,
+    "shadowAlpha": 0.4,
+    "pillBackground": "#17324c",
+    "pillInk": "#9ff5e6"
   },
-  "motion": { "feel": "cinematic", "ease": "easeInOutCubic", "overshoot": 1.06, "tremble": 0, "pacing": 1.0, "cameraDefault": "push", "transitionDefault": "fade" },
-  "variants": ["dusk-cyan", "amber-focus"]
+  "motion": {
+    "feel": "cinematic",
+    "ease": "easeInOutCubic",
+    "overshoot": 1.06,
+    "tremble": 0,
+    "pacing": 1,
+    "cameraDefault": "push",
+    "transitionDefault": "fade"
+  },
+  "variants": [
+    "dusk-cyan",
+    "amber-focus"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
 };
     },
 
@@ -24545,41 +26688,148 @@
     "rim": "#ffffff",
     "shadow": "#3a2e22"
   },
-  "line": { "width": 8, "outline": 4, "taper": 0.7, "technique": "hand_drawn", "wobble": 1.1 },
-  "effects": { "grain": 0.09, "vignette": 0.16, "glow": 0.08, "scanlines": false, "shadowAlpha": 0.2, "paper": true },
+  "line": {
+    "width": 8,
+    "outline": 4,
+    "taper": 0.7,
+    "technique": "hand_drawn",
+    "wobble": 1.1
+  },
+  "effects": {
+    "grain": 0.09,
+    "vignette": 0.16,
+    "glow": 0.08,
+    "scanlines": false,
+    "shadowAlpha": 0.2,
+    "paper": true
+  },
   "typography": {
     "fonts": {
-      "display": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "keyword": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "body": { "en": "SS-Body", "fa": "SS-Fa" },
-      "label": { "en": "SS-Body", "fa": "SS-FaSemi" },
-      "quote": { "en": "SS-Body", "fa": "SS-FaSemi" }
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
     },
     "sizes": {
-      "title": { "en": 100, "fa": 92 },
-      "keyword": { "en": 72, "fa": 68 },
-      "explanation": { "en": 44, "fa": 44 },
-      "quote": { "en": 54, "fa": 52 },
-      "chapter": { "en": 80, "fa": 76 },
-      "takeaway": { "en": 50, "fa": 50 },
-      "body": { "en": 38, "fa": 38 },
-      "label": { "en": 28, "fa": 29 }
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
     },
-    "lineHeights": { "title": 1.08, "keyword": 1.14, "explanation": 1.42, "quote": 1.42, "takeaway": 1.32, "body": 1.42 },
-    "maxLines": { "explanation": 2, "takeaway": 2, "quote": 2, "body": 3 }
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
   },
   "layout": {
-    "width": 1920, "height": 1080, "safeX": 96, "safeTop": 72, "safeBottom": 72,
-    "groundY": 760, "captionTop": 780, "captionWidth": 1400, "gridColumns": 12,
-    "chapterCard": { "x": 160, "y": 270, "w": 1600, "h": 520 }
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1400,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 160,
+      "y": 270,
+      "w": 1600,
+      "h": 520
+    },
+    "safeLeft": 96,
+    "safeRight": 96
   },
   "caption": {
-    "background": "#fffaf0", "backgroundAlpha": 0.94, "ink": "#211c17", "muted": "#6a5e52",
-    "accent": "#d2462a", "border": "#3d352d", "borderAlpha": 0.32, "radius": 20,
-    "shadowAlpha": 0.14, "pillBackground": "#f3d9cf", "pillInk": "#8f2c19"
+    "background": "#fffaf0",
+    "backgroundAlpha": 0.94,
+    "ink": "#211c17",
+    "muted": "#6a5e52",
+    "accent": "#d2462a",
+    "border": "#3d352d",
+    "borderAlpha": 0.32,
+    "radius": 20,
+    "shadowAlpha": 0.14,
+    "pillBackground": "#f3d9cf",
+    "pillInk": "#8f2c19"
   },
-  "motion": { "feel": "editorial", "ease": "easeInOutCubic", "overshoot": 1.03, "tremble": 0, "pacing": 1.0, "cameraDefault": "pan", "transitionDefault": "fade" },
-  "variants": ["manuscript", "sage-note"]
+  "motion": {
+    "feel": "editorial",
+    "ease": "easeInOutCubic",
+    "overshoot": 1.03,
+    "tremble": 0,
+    "pacing": 1,
+    "cameraDefault": "pan",
+    "transitionDefault": "fade"
+  },
+  "variants": [
+    "manuscript",
+    "sage-note"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
 };
     },
 
@@ -24623,41 +26873,148 @@
     "rim": "#ffffff",
     "shadow": "#101733"
   },
-  "line": { "width": 11, "outline": 5, "taper": 0.74, "technique": "bold_ink", "wobble": 0 },
-  "effects": { "grain": 0.03, "vignette": 0.08, "glow": 0.12, "scanlines": false, "shadowAlpha": 0.2, "paper": false },
+  "line": {
+    "width": 11,
+    "outline": 5,
+    "taper": 0.74,
+    "technique": "bold_ink",
+    "wobble": 0
+  },
+  "effects": {
+    "grain": 0.03,
+    "vignette": 0.08,
+    "glow": 0.12,
+    "scanlines": false,
+    "shadowAlpha": 0.2,
+    "paper": false
+  },
   "typography": {
     "fonts": {
-      "display": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "keyword": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "body": { "en": "SS-Body", "fa": "SS-Fa" },
-      "label": { "en": "SS-Body", "fa": "SS-FaSemi" },
-      "quote": { "en": "SS-Body", "fa": "SS-FaSemi" }
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
     },
     "sizes": {
-      "title": { "en": 104, "fa": 94 },
-      "keyword": { "en": 74, "fa": 68 },
-      "explanation": { "en": 45, "fa": 44 },
-      "quote": { "en": 54, "fa": 52 },
-      "chapter": { "en": 82, "fa": 76 },
-      "takeaway": { "en": 52, "fa": 50 },
-      "body": { "en": 38, "fa": 38 },
-      "label": { "en": 28, "fa": 29 }
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
     },
-    "lineHeights": { "title": 1.06, "keyword": 1.12, "explanation": 1.42, "quote": 1.42, "takeaway": 1.3, "body": 1.42 },
-    "maxLines": { "explanation": 2, "takeaway": 2, "quote": 2, "body": 3 }
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
   },
   "layout": {
-    "width": 1920, "height": 1080, "safeX": 96, "safeTop": 72, "safeBottom": 72,
-    "groundY": 760, "captionTop": 780, "captionWidth": 1440, "gridColumns": 12,
-    "chapterCard": { "x": 140, "y": 260, "w": 1640, "h": 540 }
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1420,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 140,
+      "y": 260,
+      "w": 1640,
+      "h": 540
+    },
+    "safeLeft": 96,
+    "safeRight": 96
   },
   "caption": {
-    "background": "#ffffff", "backgroundAlpha": 0.97, "ink": "#101733", "muted": "#4e5878",
-    "accent": "#2148d6", "border": "#101733", "borderAlpha": 0.9, "radius": 16,
-    "shadowAlpha": 0.16, "pillBackground": "#e3e9ff", "pillInk": "#1c3aa8"
+    "background": "#ffffff",
+    "backgroundAlpha": 0.97,
+    "ink": "#101733",
+    "muted": "#4e5878",
+    "accent": "#2148d6",
+    "border": "#101733",
+    "borderAlpha": 0.9,
+    "radius": 16,
+    "shadowAlpha": 0.16,
+    "pillBackground": "#e3e9ff",
+    "pillInk": "#1c3aa8"
   },
-  "motion": { "feel": "snappy", "ease": "easeOutCubic", "overshoot": 1.12, "tremble": 0, "pacing": 1.05, "cameraDefault": "push", "transitionDefault": "wipe" },
-  "variants": ["poster-blue", "mint-flash"]
+  "motion": {
+    "feel": "snappy",
+    "ease": "easeOutCubic",
+    "overshoot": 1.12,
+    "tremble": 0,
+    "pacing": 1.05,
+    "cameraDefault": "push",
+    "transitionDefault": "wipe"
+  },
+  "variants": [
+    "poster-blue",
+    "mint-flash"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
 };
     }
   };

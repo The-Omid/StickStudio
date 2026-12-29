@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "title": "The Clock on the Wall",
+  "thesis": "Alex notices a clock, points at it, and starts the day on time.",
+  "hook": "Notice",
+  "throughline": "Alex notices a clock, points at it, and starts the day on time.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "height": 540,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "Alex notices a clock, points at it, and starts the day on time.",
+      "durationSec": 12.5,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "The Clock on the Wall",
+          "hook": "Notice",
+          "summary": "Notice",
+          "beats": [
+            "Notice",
+            "Point",
+            "Payoff"
+          ],
+          "payoff": "Payoff",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01",
+            "s02",
+            "s03"
+          ],
+          "durationSec": 12.5,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "Alex",
+      "height": 540,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    "clock"
+  ],
+  "locations": [
+    "office"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  }
+}

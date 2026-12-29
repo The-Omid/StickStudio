@@ -52,16 +52,31 @@ async function probe(file) {
 
 function encodeArgs(options) {
   const o = options || {};
-  const args = [
+  const codec = o.codec || 'h264';
+  const base = [
     '-hide_banner', '-loglevel', 'error',
     '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', o.width + 'x' + o.height, '-r', String(o.fps || 30), '-i', '-',
-    '-an',
+    '-an'
+  ];
+  if (codec === 'vp9' || codec === 'webm-alpha') {
+    return base.concat([
+      '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', String(o.crf === undefined ? 30 : o.crf),
+      '-row-mt', '1', '-auto-alt-ref', '0', '-r', String(o.fps || 30),
+      '-y', o.outPath
+    ]);
+  }
+  if (codec === 'prores') {
+    return base.concat([
+      '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0',
+      '-r', String(o.fps || 30), '-y', o.outPath
+    ]);
+  }
+  return base.concat([
     '-c:v', 'libx264', '-preset', o.preset || 'medium', '-crf', String(o.crf === undefined ? 19 : o.crf),
     '-pix_fmt', 'yuv420p', '-r', String(o.fps || 30),
     '-movflags', '+faststart',
     '-y', o.outPath
-  ];
-  return args;
+  ]);
 }
 
 async function encodeRawFrames(options, frameWriter) {

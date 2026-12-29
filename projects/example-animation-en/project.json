@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-animation-en",
   "createdAt": "2026-12-25T23:52:10.309Z",
-  "updatedAt": "2026-12-26T00:22:27.113Z",
+  "updatedAt": "2026-12-28T21:56:48.175Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-animation-en",
@@ -126,14 +126,14 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/output/preview.mp4",
       "locale": "en",
-      "seconds": 16,
+      "seconds": 20,
       "durationSec": 16,
       "frames": 480,
       "verified": true,
       "packetCount": 480,
-      "renderedAt": "2026-12-26T00:22:27.109Z",
+      "renderedAt": "2026-12-28T21:56:48.161Z",
       "accepted": true,
-      "acceptedAt": "2026-12-26T00:22:27.109Z",
+      "acceptedAt": "2026-12-28T21:56:48.161Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/preview-contact-sheet.png",
@@ -147,7 +147,7 @@
     "story": "dd50f9f4f599241d27c67c5f8771122eca1b8b55b67434c1bb56a3e3cdd9c49a",
     "scenes": "9c44865006d79784b52449c5c08ac882a4073c5c10cc7b6145e4a105955af97e",
     "validation": "48e80ad8926d49c9a282b56a613b6277d87c89f2622d4015498c08433bd2fc0e",
-    "preview": "b95d6ceb51b4b506ce7582d18a7cfe14a2377673eac2fe938988bddfe26fb39e"
+    "preview": "4ac6641283f1446c28f25f99401293e995cf7f26a3f571f7c87961d0e8d1a871"
   },
   "directions": [],
   "validation": {
@@ -160,7 +160,7 @@
       "targetSec": 16,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-26T00:21:16.300Z"
+      "generatedAt": "2026-12-28T21:55:16.766Z"
     },
     "checks": {
       "schema": {
@@ -228,6 +228,14 @@
         "scenes": 2
       },
       "dialogue": {
+        "ok": true,
+        "scenes": 2
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "audio": {
         "ok": true,
         "scenes": 2
       },

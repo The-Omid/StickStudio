@@ -28,59 +28,30 @@
   "environment": false,
   "camera": {
     "start": {
-      "x": 450,
-      "y": 880,
-      "zoom": 1.25
+      "x": 540,
+      "y": 960,
+      "zoom": 1
     },
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 0.3,
-        "move": 0.8,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
+        "target": null,
+        "follow": false,
+        "ease": "easeInOutSine"
       },
       {
         "id": "shot-2",
-        "shot": "twoShot",
-        "at": 2,
-        "move": 0.9,
-        "target": [
-          "alex",
-          "shadow"
-        ],
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-3",
-        "shot": "closeUp",
-        "at": 3.7,
+        "shot": "medium",
+        "at": 4.15,
         "move": 0.9,
         "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-4",
-        "shot": "face",
-        "at": 5.3,
-        "move": 1,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "ease": "easeInOutSine"
       }
-    ],
-    "shake": {
-      "amount": 4,
-      "seed": 1127601072
-    }
+    ]
   },
   "actors": [
     {
@@ -94,7 +65,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -103,8 +74,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     },
     {
       "id": "shadow",
@@ -117,7 +87,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 605,
+        "height": 800,
         "scale": 1,
         "z": 3,
         "visible": true

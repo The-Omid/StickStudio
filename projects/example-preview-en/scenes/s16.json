@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -286,7 +286,7 @@
       "text": "So the better question is simpler than willpower.",
       "role": "explanation",
       "start": 0.55,
-      "end": 3.07,
+      "end": 3.35,
       "emphasis": [
         "loop",
         "cue",
@@ -304,8 +304,8 @@
       "lang": "en",
       "text": "What would make the right action easier to repeat?",
       "role": "explanation",
-      "start": 3.29,
-      "end": 6.125,
+      "start": 3.48,
+      "end": 6.32,
       "emphasis": [
         "loop",
         "cue",
@@ -323,8 +323,8 @@
       "lang": "en",
       "text": "Change the room, the time, or the default, and the same person makes a different choice.",
       "role": "explanation",
-      "start": 6.345,
-      "end": 11.385,
+      "start": 6.45,
+      "end": 11.49,
       "emphasis": [
         "loop",
         "cue",
@@ -415,17 +415,6 @@
     }
   ],
   "presentation": [
-    {
-      "id": "s16-p-quote",
-      "type": "quote",
-      "at": 0.9,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 370,
-      "text": "Change the room, the time, or the default, and the same person makes a different choice.",
-      "attribution": "The Environment Trap"
-    },
     {
       "id": "s16-p-takeaway",
       "type": "takeawayStrip",

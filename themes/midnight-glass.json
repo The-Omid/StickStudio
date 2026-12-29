@@ -4,18 +4,18 @@
   "name": "Midnight Glass",
   "description": "Deep blue-black cinematic night with luminous ivory figure, cyan and amber accents, soft glass cards.",
   "palette": {
-    "bg": "#070b16",
-    "bgAlt": "#0d1529",
-    "surface": "#121c31",
+    "bg": "#071017",
+    "bgAlt": "#0B2026",
+    "surface": "#0C1A2C",
     "surfaceAlt": "#1a2844",
-    "ink": "#f7f3e8",
-    "body": "#dbe4f5",
+    "ink": "#FFFFFF",
+    "body": "#E8E3D3",
     "muted": "#8ea0c2",
     "line": "#7f93b8",
-    "accent1": "#5eead4",
-    "accent2": "#fbbf24",
-    "accent3": "#8b9cf9",
-    "success": "#34d399",
+    "accent1": "#5AD8C9",
+    "accent2": "#D9A11A",
+    "accent3": "#8B9CF9",
+    "success": "#3FA66B",
     "danger": "#fb7185",
     "highlight": "#fde68a",
     "textOnAccent": "#06131d"
@@ -37,39 +37,146 @@
     "rim": "#bfe9ff",
     "shadow": "#000000"
   },
-  "line": { "width": 10, "outline": 4.5, "taper": 0.72, "technique": "crisp", "wobble": 0 },
-  "effects": { "grain": 0.055, "vignette": 0.42, "glow": 0.38, "scanlines": false, "shadowAlpha": 0.36, "paper": false },
+  "line": {
+    "width": 10,
+    "outline": 4.5,
+    "taper": 0.72,
+    "technique": "crisp",
+    "wobble": 0
+  },
+  "effects": {
+    "grain": 0.055,
+    "vignette": 0.42,
+    "glow": 0.38,
+    "scanlines": false,
+    "shadowAlpha": 0.36,
+    "paper": false
+  },
   "typography": {
     "fonts": {
-      "display": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "keyword": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "body": { "en": "SS-Body", "fa": "SS-Fa" },
-      "label": { "en": "SS-Body", "fa": "SS-FaSemi" },
-      "quote": { "en": "SS-Body", "fa": "SS-FaSemi" }
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
     },
     "sizes": {
-      "title": { "en": 100, "fa": 92 },
-      "keyword": { "en": 72, "fa": 68 },
-      "explanation": { "en": 44, "fa": 44 },
-      "quote": { "en": 54, "fa": 52 },
-      "chapter": { "en": 80, "fa": 76 },
-      "takeaway": { "en": 50, "fa": 50 },
-      "body": { "en": 38, "fa": 38 },
-      "label": { "en": 28, "fa": 29 }
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
     },
-    "lineHeights": { "title": 1.08, "keyword": 1.14, "explanation": 1.42, "quote": 1.42, "takeaway": 1.32, "body": 1.42 },
-    "maxLines": { "explanation": 2, "takeaway": 2, "quote": 2, "body": 3 }
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
   },
   "layout": {
-    "width": 1920, "height": 1080, "safeX": 96, "safeTop": 72, "safeBottom": 72,
-    "groundY": 760, "captionTop": 780, "captionWidth": 1420, "gridColumns": 12,
-    "chapterCard": { "x": 160, "y": 270, "w": 1600, "h": 520 }
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1420,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 160,
+      "y": 270,
+      "w": 1600,
+      "h": 520
+    },
+    "safeLeft": 96,
+    "safeRight": 96
   },
   "caption": {
-    "background": "#0e1930", "backgroundAlpha": 0.82, "ink": "#f7f3e8", "muted": "#b9c7e4",
-    "accent": "#5eead4", "border": "#2d4169", "borderAlpha": 0.6, "radius": 26,
-    "shadowAlpha": 0.4, "pillBackground": "#17324c", "pillInk": "#9ff5e6"
+    "background": "#0e1930",
+    "backgroundAlpha": 0.82,
+    "ink": "#f7f3e8",
+    "muted": "#b9c7e4",
+    "accent": "#5eead4",
+    "border": "#2d4169",
+    "borderAlpha": 0.6,
+    "radius": 26,
+    "shadowAlpha": 0.4,
+    "pillBackground": "#17324c",
+    "pillInk": "#9ff5e6"
   },
-  "motion": { "feel": "cinematic", "ease": "easeInOutCubic", "overshoot": 1.06, "tremble": 0, "pacing": 1.0, "cameraDefault": "push", "transitionDefault": "fade" },
-  "variants": ["dusk-cyan", "amber-focus"]
+  "motion": {
+    "feel": "cinematic",
+    "ease": "easeInOutCubic",
+    "overshoot": 1.06,
+    "tremble": 0,
+    "pacing": 1,
+    "cameraDefault": "push",
+    "transitionDefault": "fade"
+  },
+  "variants": [
+    "dusk-cyan",
+    "amber-focus"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
 }

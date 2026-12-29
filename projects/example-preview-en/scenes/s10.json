@@ -5,7 +5,7 @@
   "chapterNumber": 3,
   "chapterTitle": "The Routine That Damps the Signal",
   "title": "The Routine That Damps the Signal - How It Works",
-  "duration": 26,
+  "duration": 26.5,
   "summary": "Look at the mechanism hiding inside The Routine That Damps the Signal. the quick relief that keeps the loop alive is the link most people skip.",
   "setting": "room",
   "mood": "calm",
@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -287,7 +287,7 @@
       "text": "Look at the mechanism hiding inside The Routine That Damps the Signal.",
       "role": "explanation",
       "start": 0.55,
-      "end": 4.443,
+      "end": 4.48,
       "emphasis": [
         "loop",
         "cue",
@@ -344,7 +344,7 @@
       "text": "The routine follows quickly, almost without effort.",
       "role": "explanation",
       "start": 12.888,
-      "end": 15.158,
+      "end": 15.89,
       "emphasis": [
         "loop",
         "cue",
@@ -362,8 +362,8 @@
       "lang": "en",
       "text": "A small reward confirms that the loop worked.",
       "role": "explanation",
-      "start": 15.378,
-      "end": 17.974,
+      "start": 16.02,
+      "end": 18.62,
       "emphasis": [
         "loop",
         "cue",
@@ -381,8 +381,8 @@
       "lang": "en",
       "text": "Repeat it, and the path becomes easier to travel.",
       "role": "explanation",
-      "start": 18.194,
-      "end": 21.113,
+      "start": 18.75,
+      "end": 21.67,
       "emphasis": [
         "loop",
         "cue",
@@ -400,8 +400,8 @@
       "lang": "en",
       "text": "Understanding Why habits defeat us and how to means seeing this loop clearly.",
       "role": "explanation",
-      "start": 21.333,
-      "end": 25.55,
+      "start": 21.8,
+      "end": 26.13,
       "emphasis": [
         "loop",
         "cue",
@@ -417,55 +417,6 @@
   ],
   "presentation": [
     {
-      "id": "s10-p-diagram",
-      "type": "diagram",
-      "at": 0.8,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 420,
-      "items": [
-        {
-          "id": "cue",
-          "label": "Cue",
-          "icon": "lightbulb",
-          "x": 0.5,
-          "y": 0.1
-        },
-        {
-          "id": "routine",
-          "label": "Routine",
-          "icon": "clock",
-          "x": 0.15,
-          "y": 0.84
-        },
-        {
-          "id": "reward",
-          "label": "Reward",
-          "icon": "star",
-          "x": 0.85,
-          "y": 0.84
-        }
-      ],
-      "edges": [
-        {
-          "from": "cue",
-          "to": "routine",
-          "at": 0.4
-        },
-        {
-          "from": "routine",
-          "to": "reward",
-          "at": 0.8
-        },
-        {
-          "from": "reward",
-          "to": "cue",
-          "at": 1.2
-        }
-      ]
-    },
-    {
       "id": "s10-p-callout",
       "type": "callout",
       "at": 13,
@@ -474,8 +425,7 @@
       "w": 720,
       "h": 112,
       "icon": "clock",
-      "title": "The loop in one line",
-      "body": "the quick relief that keeps the loop alive"
+      "title": "The loop in one line"
     }
   ],
   "effects": [],
@@ -522,5 +472,6 @@
       }
     ],
     "locked": false
-  }
+  },
+  "chrome": false
 }

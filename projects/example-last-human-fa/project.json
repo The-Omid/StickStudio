@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-last-human-fa",
   "createdAt": "2026-12-27T22:37:03.782Z",
-  "updatedAt": "2026-12-28T01:01:31.562Z",
+  "updatedAt": "2026-12-28T22:03:48.102Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-last-human-fa",
@@ -76,7 +76,7 @@
   "cast": [
     {
       "castId": "Alex",
-      "height": 560,
+      "height": 740,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -159,7 +159,7 @@
       "sceneIds": [
         "s03a"
       ],
-      "durationSec": 8
+      "durationSec": 8.2
     },
     {
       "id": "ch06",
@@ -255,7 +255,7 @@
     "ffmpeg_audio_flag": "-c:a aac"
   },
   "pipeline": {
-    "stage": "rendered",
+    "stage": "previewed",
     "autoMode": true,
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/output/preview.mp4",
@@ -265,9 +265,9 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-28T00:26:52.693Z",
+      "renderedAt": "2026-12-28T22:03:48.096Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T00:26:52.693Z",
+      "acceptedAt": "2026-12-28T22:03:48.096Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/preview-contact-sheet.png",
@@ -301,7 +301,7 @@
     "story": "f16777c261d79a675bf5da07f003ad89e8fd9b7b5769cfa4a8c331d0c5e6e32a",
     "scenes": "856ac01bcb9e8e26917b94835af10f79178be5acf10d5af0d960eae561157994",
     "validation": "336115354ab74aab460e7a89440efe840f65f983bdc2c4766aefadea6e21b561",
-    "preview": "6d45f3863ed4cb13f1117c5637b6716b9077f0837f235de25c1e1761a09ae72c",
+    "preview": "532d1d4431f3b667b8b756f5477a426a1f19f9ed8577dfcae7e7d3a1d7b079fb",
     "film": "b47f56565a3661608c07f0acdfc37adece4e9f23f1b9a1be4a8acde61282942b",
     "filmMeta": "68140ecdb3d62ebb6db8552cbeb804b1724d6365386025b6747cf438f8a39925"
   },
@@ -309,14 +309,14 @@
   "validation": {
     "ok": true,
     "errors": 0,
-    "warnings": 0,
+    "warnings": 1,
     "summary": {
       "scenes": 11,
-      "durationSec": 83.5,
+      "durationSec": 83.7,
       "targetSec": 84,
       "errors": 0,
-      "warnings": 0,
-      "generatedAt": "2026-12-28T00:53:56.277Z"
+      "warnings": 1,
+      "generatedAt": "2026-12-28T22:02:06.140Z"
     },
     "checks": {
       "schema": {
@@ -406,36 +406,23 @@
       },
       "duration": {
         "ok": true,
-        "actual": 83.5,
+        "actual": 83.7,
         "target": 84
       },
       "chapterCoverage": {
         "ok": true
       },
       "ffprobe": {
-        "ok": true,
-        "packetCount": 2505,
-        "expectedFrames": 2505,
-        "durationSec": 83.5,
-        "width": 1080,
-        "height": 1920,
-        "fps": 30,
-        "codec": "h264",
-        "pixFmt": "yuv420p",
-        "audioStreams": 1,
-        "audioCodec": "aac",
-        "loudness": {
-          "integratedLufs": -14,
-          "truePeakDbfs": -2.5,
-          "lra": 4.2
-        },
-        "audioSync": 83.5
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
       },
       "hashes": {
-        "ok": true,
-        "fileHash": "b47f56565a3661608c07f0acdfc37adece4e9f23f1b9a1be4a8acde61282942b"
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
       },
-      "evaluation_mode": "metadata_and_frames"
+      "evaluation_mode": "metadata_only"
     }
   },
   "contextGuide": null,

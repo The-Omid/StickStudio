@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "id": "s03",
+  "chapterId": "ch01",
+  "chapterNumber": 3,
+  "chapterTitle": "The Clock on the Wall",
+  "title": "Payoff",
+  "duration": 5,
+  "summary": "Payoff",
+  "setting": "office",
+  "mood": "happy",
+  "archetype": "character-stage",
+  "seed": 2592051673,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "dir-shot-1",
+        "shot": "closeUp",
+        "at": 0.1,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 620,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 540,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "clock",
+      "kind": "clock",
+      "x": 1160,
+      "y": 430,
+      "scale": 1.2,
+      "z": 4,
+      "mount": "wall"
+    }
+  ],
+  "beats": [
+    {
+      "id": "s03-dir-1",
+      "at": 0.45,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "jumpForJoy",
+      "params": {
+        "intensity": 1.1,
+        "height": 142.56
+      },
+      "description": "alex jumps",
+      "semanticResolved": true
+    },
+    {
+      "id": "s03-dir-2",
+      "at": 1.55,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "wave",
+        "intensity": 1.1
+      },
+      "description": "alex gestures: wave",
+      "semanticResolved": true
+    },
+    {
+      "id": "s03-dir-3",
+      "at": 2.55,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 960,
+        "y": 454
+      },
+      "description": "alex looks camera",
+      "semanticResolved": true
+    },
+    {
+      "id": "s03-dir-4",
+      "at": 3.25,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "happy",
+        "intensity": 1.1
+      },
+      "description": "alex reacts (happy)",
+      "semanticResolved": true
+    }
+  ],
+  "text": [
+    {
+      "id": "s03-dir-caption",
+      "lang": "en",
+      "text": "Today starts right on time.",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 2.28,
+      "emphasis": [
+        "right on time"
+      ],
+      "layout": "auto",
+      "semanticResolved": true
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35,
+    "matchCut": false
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "direction": {
+    "character": "alex",
+    "verb": "jump",
+    "emotion": "happy",
+    "intensity": 1.1,
+    "gesture": "wave",
+    "gaze": "camera",
+    "shot": "closeUp",
+    "lightingMood": "warm",
+    "transition": "fade",
+    "caption": "Today starts right on time.",
+    "emphasis": [
+      "right on time"
+    ],
+    "duration": "auto"
+  },
+  "lighting": {
+    "mood": "warm",
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    }
+  },
+  "markers": [
+    {
+      "at": 0.4,
+      "type": "caption",
+      "label": "s03-dir-caption"
+    },
+    {
+      "at": 0.45,
+      "type": "beat",
+      "label": "jumpForJoy",
+      "actor": "alex"
+    },
+    {
+      "at": 1.55,
+      "type": "beat",
+      "label": "gesture",
+      "actor": "alex"
+    },
+    {
+      "at": 2.55,
+      "type": "beat",
+      "label": "lookAt",
+      "actor": "alex"
+    },
+    {
+      "at": 3.25,
+      "type": "beat",
+      "label": "react",
+      "actor": "alex"
+    }
+  ],
+  "_directionResolved": 3048345496
+}

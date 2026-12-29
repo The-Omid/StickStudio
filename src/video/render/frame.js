@@ -17,6 +17,7 @@ const locations = require('../locations');
 const bubbles = require('../draw/bubbles');
 const format = require('../format');
 const attachments = require('../attachments');
+const lighting = require('../draw/lighting');
 
 
 const DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
@@ -1009,6 +1010,14 @@ function resolvePropAccent(theme, color) {
   return map[c] || pal.accent1;
 }
 
+function localBackgroundLuminance(compiled, theme) {
+  const setting = locations.normalizeLocation(compiled.setting || 'stage');
+  if (isDaySetting(setting, compiled.timeOfDay)) return 0.82;
+  if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen'].includes(setting)) return 0.78;
+  if (setting === 'supermarket' && compiled.timeOfDay !== 'day') return util.luminance('#172530');
+  try { return util.luminance(theme.palette.bg); } catch (e) { return 0.2; }
+}
+
 function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
   const o = options || {};
   const W = compiled.width;
@@ -1070,8 +1079,24 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
       kind: 'prop', z, prop, state: st
     });
   }
+  const heldHands = {};
+  for (const prop of compiled.props || []) {
+    if (!attachments.isHeldAt(prop, t)) continue;
+    const holder = attachments.holderId(prop);
+    if (!holder) continue;
+    const hand = prop.holdHand || (prop.held && prop.held.hand) || 'handF';
+    heldHands[holder] = heldHands[holder] || {};
+    heldHands[holder][hand] = true;
+  }
   for (const st of actorStates) {
-    if (st.visible) worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
+    if (st.visible) {
+      const hands = heldHands[st.id];
+      if (hands) {
+        if (hands.handF) st.handFShape = 'grip';
+        if (hands.handB) st.handBShape = 'grip';
+      }
+      worldItems.push({ kind: 'actor', z: st.z === undefined ? 5 : st.z, state: st });
+    }
   }
 
   camLib.applyCamera(ctx, camera, { width: W, height: H });
@@ -1111,7 +1136,7 @@ function drawWorldLayer(ctx, compiled, theme, t, cache, locale, options) {
       if (st.handTarget) {
         primitives.glowCircle(ctx, st.handTarget.x, st.handTarget.y, 46, theme.palette.accent1, 0.26);
       }
-      character.drawCharacter(ctx, st, theme, { solved, time: t, seed: compiled.seed || 0 });
+      character.drawCharacter(ctx, st, theme, { solved, time: t, seed: compiled.seed || 0, backgroundLuminance: localBackgroundLuminance(compiled, theme), lighting: lighting.resolveLight(theme, compiled) });
     }
   }
   camLib.resetCamera(ctx);
@@ -1128,19 +1153,22 @@ function drawChrome(ctx, compiled, theme, locale, t, dims) {
   const H = dims.height;
   const L = theme.layout || {};
   const portrait = H > W;
-  const safeX = L.safeX || (portrait ? 72 : 96);
-  const barY = portrait ? Math.round(H * 0.042) : 26;
-  const labelY = portrait ? Math.round(H * 0.062) : 54;
+  const safeLeft = L.safeLeft !== undefined ? L.safeLeft : (L.safeX || (portrait ? 65 : 96));
+  const safeRight = L.safeRight !== undefined ? L.safeRight : (L.safeX || (portrait ? 130 : 96));
+  const safeTop = L.safeTop !== undefined ? L.safeTop : (portrait ? 192 : 54);
+  const barY = safeTop + 4;
+  const labelY = safeTop + 34;
   const chrome = compiled.chrome || {};
   const p = util.clamp01(t / Math.max(1, compiled.duration));
   const globalP = chrome.progressStart !== undefined ? util.clamp01((chrome.progressStart + p * (chrome.duration || compiled.duration)) / Math.max(1, chrome.progressTotal || 1)) : p;
   ctx.save();
   ctx.globalAlpha = 0.55;
-  util.roundedRect(ctx, safeX, barY, W - 2 * safeX, portrait ? 5 : 4, 2);
+  const barW = W - safeLeft - safeRight;
+  util.roundedRect(ctx, safeLeft, barY, barW, portrait ? 5 : 4, 2);
   ctx.fillStyle = util.rgba(theme.palette.ink, 0.16);
   ctx.fill();
-  const fillW = (W - 2 * safeX) * globalP;
-  util.roundedRect(ctx, safeX, barY, Math.max(4, fillW), portrait ? 5 : 4, 2);
+  const fillW = barW * globalP;
+  util.roundedRect(ctx, safeLeft, barY, Math.max(4, fillW), portrait ? 5 : 4, 2);
   ctx.fillStyle = theme.palette.accent1;
   ctx.fill();
   ctx.restore();
@@ -1149,7 +1177,7 @@ function drawChrome(ctx, compiled, theme, locale, t, dims) {
     ctx.globalAlpha = 1;
     const rtl = i18n.isRtl(locale);
     const label = i18n.localizeSceneName(chrome.label, locale);
-    textLib.drawBidiText(ctx, label, rtl ? safeX : W - safeX, labelY, {
+    textLib.drawBidiText(ctx, label, rtl ? safeLeft : W - safeRight, labelY, {
       font: textLib.fontString(theme, 'label', portrait ? 34 : 26, locale, compiled.font || null), locale,
       align: rtl ? 'left' : 'right', baseline: 'middle',
       ink: (theme.palette && (theme.palette.chromeInk || (isDarkBg(theme) ? '#ffffff' : theme.palette.ink))) || '#ffffff'
@@ -1164,8 +1192,10 @@ function drawTransitionOverlay(ctx, compiled, t, theme, dims) {
   const bg = theme.palette.bg;
   const trIn = compiled.transitionIn || { type: 'fade', dur: 0.45 };
   const trOut = compiled.transitionOut || { type: 'fade', dur: 0.35 };
-  const inDur = trIn.type === 'cut' ? 0 : Math.min(0.6, trIn.dur === undefined ? 0.4 : trIn.dur);
-  const outDur = trOut.type === 'cut' ? 0 : Math.min(0.5, trOut.dur === undefined ? 0.3 : trOut.dur);
+  const hardIn = trIn.type === 'cut' || trIn.type === 'matchCut';
+  const hardOut = trOut.type === 'cut' || trOut.type === 'matchCut';
+  const inDur = hardIn ? 0 : Math.min(0.6, trIn.dur === undefined ? 0.4 : trIn.dur);
+  const outDur = hardOut ? 0 : Math.min(0.5, trOut.dur === undefined ? 0.3 : trOut.dur);
   if (inDur > 0 && t < inDur) {
     const p = 1 - util.ease('easeOutCubic', util.clamp01(t / inDur));
     ctx.save();
@@ -1198,8 +1228,11 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   const theme = resolveRenderTheme(themeInput, compiled, dims);
   const cache = opts.cache || {};
   const localT = util.clamp(t, 0, compiled.duration);
+  const pixelRatio = Math.max(1, Number(opts.pixelRatio) || 1);
+  const transparent = opts.transparent === true;
   ctx.save();
-  canvasLib.resetTransform(ctx, dims.width, dims.height);
+  canvasLib.resetTransform(ctx, dims.width * pixelRatio, dims.height * pixelRatio);
+  if (pixelRatio !== 1) ctx.scale(pixelRatio, pixelRatio);
   const setting = locations.normalizeLocation(compiled.setting || 'stage');
   const timeOfDay = compiled.timeOfDay || null;
   const actorStates = collectActorStates(compiled, localT, locale);
@@ -1207,31 +1240,39 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   const identityCamera = Math.abs(camera.zoom - 1) < 1e-4 && Math.abs(camera.x - dims.width / 2) < 0.01 && Math.abs(camera.y - dims.height / 2) < 0.01 && !camera.shakeX && !camera.shakeY;
   // The backdrop lives in world space so camera moves feel cinematic; cached
   // bitmaps are used for gentle pushes, vector redraw for crisp close-ups.
-  ctx.fillStyle = theme.palette.bg;
-  ctx.fillRect(0, 0, dims.width, dims.height);
+  if (!transparent) {
+    ctx.fillStyle = theme.palette.bg;
+    ctx.fillRect(0, 0, dims.width, dims.height);
+  }
   camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
   const cacheOk = cache.bgSetting === setting && cache.bgTheme === theme.id && cache.bgTime === timeOfDay;
-  if (identityCamera && cache.bgImageData && cacheOk && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
+  if (transparent) {
+    // transparent export keeps only world/characters/text on a clear canvas
+  } else if (pixelRatio === 1 && identityCamera && cache.bgImageData && cacheOk && cache.bgWidth === dims.width && cache.bgHeight === dims.height) {
     camLib.resetCamera(ctx);
     ctx.putImageData(cache.bgImageData, 0, 0);
     camLib.applyCamera(ctx, camera, { width: dims.width, height: dims.height });
-  } else if (cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
+  } else if (pixelRatio === 1 && cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
     ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
   } else {
     drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
   }
-  drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
+  if (!transparent) {
+    drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
+    const gPlane = format.layoutFor(theme, dims);
+    lighting.drawGroundPool(ctx, { width: dims.width, height: dims.height, groundY: gPlane.groundY || Math.round(dims.height * 0.7), theme, compiled });
+  }
   camLib.resetCamera(ctx);
   const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
   // World-space mood overlays (night dimming, darkness, flicker, light beams,
   // blackout) stay under UI text so captions and pop-ups remain readable.
-  if (compiled.timeOfDay === 'night') {
+  if (compiled.timeOfDay === 'night' && !transparent) {
     ctx.save();
     ctx.fillStyle = util.rgba(theme.palette.bg, 0.18);
     ctx.fillRect(0, 0, dims.width, dims.height);
     ctx.restore();
   }
-  effects.drawScreenEffects(ctx, compiled, localT, theme, dims);
+  if (!transparent) effects.drawScreenEffects(ctx, compiled, localT, theme, dims);
   presentation.drawPresentation(ctx, compiled, theme, locale, localT, compiled.duration, cache, dims);
   bubbles.drawBubbles(ctx, compiled, theme, locale, localT, dims, cache, world.actorStates, camera);
   const cues = (compiled.text || []).slice().sort((a, b) => a.start - b.start);
@@ -1240,9 +1281,11 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
     captions.drawCue(ctx, cue, theme, locale, localT, cache, dims);
   }
   drawChrome(ctx, compiled, theme, locale, localT, dims);
-  effects.drawScanlines(ctx, dims.width, dims.height, theme);
-  effects.drawGrain(ctx, dims.width, dims.height, theme, localT, compiled.seed || 1);
-  drawTransitionOverlay(ctx, compiled, localT, theme, dims);
+  if (!transparent) {
+    effects.drawScanlines(ctx, dims.width, dims.height, theme);
+    effects.drawGrain(ctx, dims.width, dims.height, theme, localT, compiled.seed || 1);
+    drawTransitionOverlay(ctx, compiled, localT, theme, dims);
+  }
   ctx.restore();
   return { world, camera: world.camera };
 }

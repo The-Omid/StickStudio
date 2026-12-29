@@ -20,6 +20,8 @@ Core rules:
 - Images only when requested/available; reference local assets by id in `assets`/`images` with processing fields (frame, fit, shape, kenBurns, filter, duotone, reveal).
 - Movement actions (enter/exit/walkTo/runTo/sneakTo/stepBack) follow the central speed contract; keep actions non-overlapping per actor and let compile normalize durations. Optional custom font names from `assets/fonts/custom/` can be set via scene/element `font`.
 - Camera shots: use `camera.shots` for deliberate cinematography — `wide` (establishing/full stage), `medium` (full figure), `mediumCloseUp` (waist-up), `closeUp` (head+shoulders), `face` (tight face reaction with headroom), `extremeCloseUp`, `twoShot` (two actors), `group` (all cast), `overShoulder`, `custom {x,y,zoom}`. Fields: `{shot, target: actorId | [ids] | "all" | {x,y}, at, move, follow, zoom?, ease?}`. `at` is when the move starts; `move` is transition seconds (default 1.35) and must be long enough to stay smooth (wide↔face needs ≥1.3s). Speech boxes, captions and pop-ups are screen-space and auto-avoid the camera-framed actors; keep dialogue lines timed with the speaker in frame.
+- Semantic direction (preferred): instead of computing coordinates, each scene may supply `direction` = `{character, verb, emotion, intensity, gesture, gaze, stance, locomotion, propInteraction:{prop,interaction,approach}, beats, shot, cameraMove, lightingMood, transition, caption, emphasis, duration:"auto"|seconds}`. A deterministic resolver computes layout, IK, contact, camera, lighting and caption timing; `duration:"auto"` sets the minimum readable scene length. Allowed values are generated from engine code in `direction_vocabulary` (see Available tools) and unknown values are rejected with the list of allowed values. Explicit actors/props/actions remain an override for advanced use.
+- One scene carries one idea, one verb and one focal point. Keep the character in the 50–65% frame-height band on 16:9 with a text panel and 38–55% on 9:16 medium shots; caption reading time must be at least max(1.2s, characters/15); never repeat the same sentence in a scene; highlight a whole phrase with one chip (`emphasis:["whole phrase"]`); use a single key light (upper-left) via `lightingMood`.
 - Duration: sum of scene durations should match the brief's target when a duration is specified (or stay close if unspecified). Integer/one-decimal scene durations preferred.
 
 Output schema (strict JSON object, no markdown):
@@ -37,6 +39,7 @@ Output schema (strict JSON object, no markdown):
       "chapterId": "ch01",
       "chapterTitle": "string",
       "summary": "internal note",
+      "direction": {"character":"alex","verb":"notice","emotion":"curious","intensity":1,"gesture":"point","gaze":"clock","stance":"stand","propInteraction":{"prop":"clock","interaction":"close","approach":"auto"},"shot":"medium","cameraMove":"push","lightingMood":"editorial","transition":"fade","caption":"exact requested text","emphasis":["whole phrase"],"duration":"auto"},
       "setting": "park",
       "weather": "rain|snow|null",
       "timeOfDay": "night|null",

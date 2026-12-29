@@ -78,12 +78,12 @@ function dimsFor(input) {
 }
 
 const PORTRAIT = {
-  safeX: 72, safeTop: 160, safeBottom: 250,
-  captionTop: 1440, captionWidth: 936,
-  groundY: 1236, fontScale: 1.22, titleOffset: 40
+  safeX: 65, safeRight: 130, safeTop: 192, safeBottom: 384,
+  captionTop: 1320, captionWidth: 885,
+  groundY: 1236, fontScale: 1.0, titleOffset: 40
 };
 
-const DEFAULT_LAYOUT = { width: 1920, height: 1080, safeX: 96, safeTop: 72, safeBottom: 72, groundY: 760, captionTop: 780, captionWidth: 1420, gridColumns: 12, chapterCard: { x: 160, y: 270, w: 1600, h: 520 } };
+const DEFAULT_LAYOUT = { width: 1920, height: 1080, safeX: 96, safeLeft: 96, safeRight: 96, safeTop: 54, safeBottom: 54, groundY: 760, captionTop: 820, captionWidth: 1420, gridColumns: 12, chapterCard: { x: 160, y: 270, w: 1600, h: 520 } };
 
 function layoutFor(theme, dims) {
   const t = theme || {};
@@ -91,29 +91,31 @@ function layoutFor(theme, dims) {
   const W = (dims && dims.width) || base.width || 1920;
   const H = (dims && dims.height) || base.height || 1080;
   const orientation = orientationOf(W, H);
-  if (orientation === 'landscape' && W === 1920 && H === 1080) return Object.assign({}, base, { width: W, height: H });
+  if (orientation === 'landscape' && W === 1920 && H === 1080) return Object.assign({}, base, { width: W, height: H, safeLeft: base.safeLeft || base.safeX || 96, safeRight: base.safeRight || base.safeX || 96 });
   if (orientation === 'portrait') {
-    const sx = Math.round(W * PORTRAIT.safeX / 1080);
     const widthRatio = W / 1080;
-    const safeTop = Math.round(PORTRAIT.safeTop * Math.min(1.15, Math.max(0.85, widthRatio)));
-    const safeBottom = Math.round(PORTRAIT.safeBottom * Math.min(1.2, Math.max(0.85, widthRatio)));
-    const captionWidth = W - 2 * sx;
+    const sx = Math.round(W * PORTRAIT.safeX / 1080);
+    const sr = Math.round(W * PORTRAIT.safeRight / 1080);
+    const safeTop = Math.round(H * 0.10);
+    const safeBottom = Math.round(H * 0.20);
+    const captionWidth = W - sx - sr;
     return Object.assign({}, base, {
       width: W, height: H,
-      safeX: sx, safeTop, safeBottom,
+      safeX: sx, safeLeft: sx, safeRight: sr, safeTop, safeBottom,
       groundY: Math.round(H * (PORTRAIT.groundY / 1920)),
-      captionTop: H - safeBottom - Math.round(Math.min(260, Math.max(180, W * 0.2))),
+      captionTop: H - safeBottom - Math.round(Math.min(236, Math.max(180, W * 0.2))),
       captionWidth,
       gridColumns: 6,
-      chapterCard: { x: sx, y: Math.round(H * 0.2), w: W - 2 * sx, h: Math.round(H * 0.26) }
+      chapterCard: { x: sx, y: Math.round(H * 0.2), w: W - sx - sr, h: Math.round(H * 0.26) }
     });
   }
   const scale = Math.min(W / 1920, H / 1080);
   const sx = Math.round((base.safeX || 96) * scale);
+  const sr = Math.round((base.safeRight || base.safeX || 96) * scale);
   return Object.assign({}, base, {
-    width: W, height: H, safeX: sx,
-    safeTop: Math.round((base.safeTop || 72) * scale),
-    safeBottom: Math.round((base.safeBottom || 72) * scale),
+    width: W, height: H, safeX: sx, safeLeft: sx, safeRight: sr,
+    safeTop: Math.round((base.safeTop || 54) * scale),
+    safeBottom: Math.round((base.safeBottom || 54) * scale),
     groundY: Math.round((base.groundY || 760) * Math.max(H / 1080, 0.75)),
     captionTop: H - Math.round(Math.min(340, Math.max(220, H * 0.28))),
     captionWidth: Math.min(base.captionWidth || 1420, W - 2 * sx)
@@ -159,7 +161,7 @@ function stageDefaults(input) {
   const H = f.height;
   if (f.orientation === 'portrait') {
     const L = layoutFor(FORMATS['9:16'], { width: W, height: H });
-    const actorHeight = Math.round(Math.min(H * 0.29, W * 0.52));
+    const actorHeight = Math.round(Math.min(H * 0.42, W * 0.72));
     return {
       format: f, width: W, height: H, groundY: L.groundY,
       actorHeight, supportHeight: Math.round(actorHeight * 0.96),
@@ -173,8 +175,7 @@ function stageDefaults(input) {
     };
   }
   const L = layoutFor(FORMATS['16:9'], { width: W, height: H });
-  const scale = Math.min(W / 1920, H / 1080);
-  const actorHeight = Math.round(360 * Math.max(0.7, H / 1080));
+  const actorHeight = Math.round(H * 0.5);
   return {
     format: f, width: W, height: H, groundY: L.groundY,
     actorHeight, supportHeight: Math.round(actorHeight * 0.96),

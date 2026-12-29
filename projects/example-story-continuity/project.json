@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "id": "example-story-continuity",
+  "createdAt": "2026-12-28T20:14:36.985Z",
+  "updatedAt": "2026-12-28T22:11:17.722Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-story-continuity",
+    "createdAt": "2026-12-28T20:14:36.984Z",
+    "rawPrompt": "Alex notices a clock, points at it, and starts the day on time.",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "The Clock on the Wall",
+    "logline": "Alex notices a clock, points at it, and starts the day on time.",
+    "topic": "Alex notices a clock, points at it, and starts the day on time.",
+    "durationSec": 13,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Composed by the director/agent tools.",
+    "tone": "expressive, visual",
+    "stylePack": "midnight-glass",
+    "theme": "midnight-glass",
+    "audio": true,
+    "voice_over": false,
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    },
+    "inputType": "director",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "director",
+        "why": "Scene composition supplied as a DirectorScript.",
+        "confidence": 1
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-28T20:14:36.984Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    }
+  },
+  "theme": "midnight-glass",
+  "stylePack": "midnight-glass",
+  "cast": [
+    {
+      "castId": "Alex",
+      "height": 540,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "office"
+  ],
+  "props": [
+    "clock"
+  ],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "The Clock on the Wall",
+      "actId": "act1",
+      "sceneIds": [
+        "s01",
+        "s02",
+        "s03"
+      ],
+      "durationSec": 12.5
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02",
+    "s03"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
+    "voice_over": false,
+    "codec": "h264",
+    "codec_audio": "aac",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-c:a aac"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/output/preview.mp4",
+      "locale": "en",
+      "seconds": 20,
+      "durationSec": 12.5,
+      "frames": 375,
+      "verified": true,
+      "packetCount": 375,
+      "renderedAt": "2026-12-28T22:11:17.718Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-28T22:11:17.718Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/review/preview-review.json",
+      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/review/preview-contact-sheet.png",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "1ed0dff808a137f80c49ff6aa023175aac4ba62b9935b566d447d4c1aeb7b6ef",
+    "scenes": "2d9df33432e4c1e330d19b96ff4c0553562f3810acb7209210c048062c9b6bbb",
+    "validation": "b24d3d3b8e8db4e8759ce48903fb1998f8ef7ed36d8a19427bd3ed483b9dd4e2",
+    "preview": "5fb6fb012c53cc1ad9d6135f3e9f1a31771c7ebff3a7dbfe18cb8e1758ed8332"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 3,
+      "durationSec": 12.5,
+      "targetSec": 13,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-28T22:08:57.374Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 3
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 3
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 3
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 3
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 3
+      },
+      "text": {
+        "ok": true,
+        "scenes": 3
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 3
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 3
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 3
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 3
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "story": {
+        "ok": true,
+        "scenes": 3
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 3
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 3
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 3
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 3
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 3
+      },
+      "duration": {
+        "ok": true,
+        "actual": 12.5,
+        "target": 13
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "format": {
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "orientation": "landscape",
+    "label": "Horizontal 16:9"
+  },
+  "attributions": [],
+  "directorScript": {
+    "title": "The Clock on the Wall",
+    "logline": "Alex notices a clock, points at it, and starts the day on time.",
+    "locale": "en",
+    "mode": "explainer",
+    "theme": "midnight-glass",
+    "format": "16:9",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "bubbles": false,
+      "chrome": false
+    },
+    "audio": {
+      "enabled": true
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "title": "Notice",
+        "chapterId": "ch01",
+        "chapterTitle": "The Clock on the Wall",
+        "duration": "auto",
+        "setting": "office",
+        "fillMotion": false,
+        "textless": false,
+        "environment": false,
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 620,
+            "y": 760,
+            "height": 540,
+            "facing": 1,
+            "visible": true,
+            "pose": "stand",
+            "expression": "calm"
+          }
+        ],
+        "props": [
+          {
+            "id": "clock",
+            "kind": "clock",
+            "x": 1160,
+            "y": 430,
+            "scale": 1.2,
+            "mount": "wall",
+            "lockedLayout": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "notice",
+          "emotion": "curious",
+          "intensity": 1,
+          "gaze": "clock",
+          "stance": "stand",
+          "shot": "medium",
+          "lightingMood": "editorial",
+          "transition": "fade",
+          "caption": "Alex notices the clock on the wall.",
+          "emphasis": [
+            "notices the clock"
+          ],
+          "duration": "auto"
+        },
+        "assets": []
+      },
+      {
+        "id": "s02",
+        "title": "Point",
+        "chapterId": "ch01",
+        "chapterTitle": "The Clock on the Wall",
+        "duration": "auto",
+        "setting": "office",
+        "fillMotion": false,
+        "textless": false,
+        "environment": false,
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 620,
+            "y": 760,
+            "height": 540,
+            "facing": 1,
+            "visible": true,
+            "pose": "stand",
+            "expression": "curious"
+          }
+        ],
+        "props": [
+          {
+            "id": "clock",
+            "kind": "clock",
+            "x": 1160,
+            "y": 430,
+            "scale": 1.2,
+            "mount": "wall",
+            "lockedLayout": true,
+            "actions": [
+              {
+                "at": 0.6,
+                "dur": 0.8,
+                "action": "pulse",
+                "params": {
+                  "amount": 0.14
+                }
+              }
+            ]
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "point",
+          "emotion": "determined",
+          "intensity": 1.1,
+          "gaze": "clock",
+          "shot": "medium",
+          "cameraMove": "push",
+          "lightingMood": "editorial",
+          "propInteraction": null,
+          "transition": "wipe",
+          "caption": "He points at the minute hand.",
+          "emphasis": [
+            "minute hand"
+          ],
+          "duration": "auto"
+        },
+        "assets": []
+      },
+      {
+        "id": "s03",
+        "title": "Payoff",
+        "chapterId": "ch01",
+        "chapterTitle": "The Clock on the Wall",
+        "duration": "auto",
+        "setting": "office",
+        "fillMotion": false,
+        "textless": false,
+        "environment": false,
+        "actors": [
+          {
+            "id": "alex",
+            "name": "Alex",
+            "x": 620,
+            "y": 760,
+            "height": 540,
+            "facing": 1,
+            "visible": true,
+            "pose": "stand",
+            "expression": "determined"
+          }
+        ],
+        "props": [
+          {
+            "id": "clock",
+            "kind": "clock",
+            "x": 1160,
+            "y": 430,
+            "scale": 1.2,
+            "mount": "wall",
+            "lockedLayout": true
+          }
+        ],
+        "beats": [],
+        "text": [],
+        "presentation": [],
+        "direction": {
+          "character": "alex",
+          "verb": "jump",
+          "emotion": "happy",
+          "intensity": 1.1,
+          "gesture": "wave",
+          "gaze": "camera",
+          "shot": "closeUp",
+          "lightingMood": "warm",
+          "transition": "fade",
+          "caption": "Today starts right on time.",
+          "emphasis": [
+            "right on time"
+          ],
+          "duration": "auto"
+        },
+        "assets": []
+      }
+    ],
+    "assets": []
+  },
+  "directorWarnings": [],
+  "assets": [],
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "inputType": "director",
+  "story": {
+    "schemaVersion": 1,
+    "title": "The Clock on the Wall",
+    "thesis": "Alex notices a clock, points at it, and starts the day on time.",
+    "hook": "Notice",
+    "throughline": "Alex notices a clock, points at it, and starts the day on time.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "alex",
+        "castId": "Alex",
+        "name": "Alex",
+        "role": "lead",
+        "height": 540,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I",
+        "goal": "Alex notices a clock, points at it, and starts the day on time.",
+        "durationSec": 12.5,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "The Clock on the Wall",
+            "hook": "Notice",
+            "summary": "Notice",
+            "beats": [
+              "Notice",
+              "Point",
+              "Payoff"
+            ],
+            "payoff": "Payoff",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01",
+              "s02",
+              "s03"
+            ],
+            "durationSec": 12.5,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "Alex",
+        "height": 540,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [
+      "clock"
+    ],
+    "locations": [
+      "office"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "director",
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false
+    }
+  },
+  "storyTitle": "The Clock on the Wall",
+  "activeLocale": "en"
+}

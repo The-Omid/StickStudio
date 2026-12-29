@@ -139,7 +139,11 @@ function safeRect(theme, dims) {
   const W = dims.width || 1920;
   const H = dims.height || 1080;
   const sx = L.safeX || 96;
-  return { x: sx, y: L.safeTop || 72, w: W - 2 * sx, h: H - (L.safeTop || 72) - (L.safeBottom || 72) };
+  const sl = L.safeLeft !== undefined ? L.safeLeft : sx;
+  const sr = L.safeRight !== undefined ? L.safeRight : sx;
+  const st = L.safeTop || 72;
+  const sb = L.safeBottom || 72;
+  return { x: sl, y: st, w: W - sl - sr, h: H - st - sb };
 }
 
 function presentationItems(scene, theme, duration, dims) {

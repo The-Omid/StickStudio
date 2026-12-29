@@ -35,23 +35,12 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 0.6,
-        "move": 0.8,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-2",
-        "shot": "face",
-        "at": 1.9,
-        "move": 1.3,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
+        "target": null,
+        "follow": false,
+        "ease": "easeInOutSine"
       }
     ]
   },
@@ -67,7 +56,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true

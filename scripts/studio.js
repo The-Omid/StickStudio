@@ -11,9 +11,9 @@ const parse = StickStudio.video.context.parse;
 
 const VALUE_FLAGS = new Set(['context', 'lang', 'locale', 'duration', 'style', 'theme', 'audience', 'tone', 'title', 'id', 'set', 'seconds', 'workers', 'preset', 'crf', 'output', 'frames', 'mock', 'logline', 'prompt', 'owner',
   'mode', 'narration', 'source', 'director', 'script', 'query', 'limit', 'scene', 'item-id', 'name', 'url', 'file', 'alt', 'license', 'creator', 'fit', 'frame', 'shape', 'reveal', 'filter', 'duotone', 'tint', 'caption', 'label', 'top-text', 'bottom-text',
-  'x', 'y', 'w', 'h', 'at', 'dur', 'rotate', 'op', 'edit', 'nudge', 'delete', 'scene-json', 'source-url', 'timeout', 'project', 'format', 'ratio', 'resolution']);
+    'x', 'y', 'w', 'h', 'at', 'dur', 'rotate', 'op', 'edit', 'nudge', 'delete', 'scene-json', 'source-url', 'timeout', 'project', 'format', 'ratio', 'resolution', 'fps', 'ssaa', 'codec']);
 const BOOL_FLAGS = new Set(['auto', 'json', 'yes', 'accept', 'preview', 'force', 'help', 'version', 'no-cache', 'render-preview', 'render', 'mock',
-  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns', 'no-audio', 'audio', 'silent', 'vertical', 'horizontal', 'no-music', 'no-sfx', 'no-ambience']);
+  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns', 'no-audio', 'audio', 'silent', 'vertical', 'horizontal', 'no-music', 'no-sfx', 'no-ambience', 'draft', '4k', 'transparent', 'png-sequence']);
 
 function parseArgs(argv) {
   const flags = {};
@@ -118,6 +118,7 @@ Common flags:
   --context <file>   --narration <file>   --director <file>   --auto   --yes   --accept   --workers N   --seconds N   --preset fast|medium|veryfast
   --mock   --json   --id <projectId>   --title <title>   --audience <text>   --tone <text>   --allow-network
   --format 9:16|16:9|1:1|4:5   --vertical   --horizontal   --no-audio   --silent   --no-music   --no-sfx   --no-ambience
+  --fps 30|60   --4k   --ssaa 2   --draft   --transparent (VP9 WebM / ProRes 4444 .mov)
 `);
 }
 
@@ -463,6 +464,8 @@ async function cmdPreview(id, flags) {
     locale: flags.lang || flags.locale, seconds: flags.seconds ? Number(flags.seconds) : 20,
     workers: flags.workers ? Number(flags.workers) : 1, accept: Boolean(flags.accept || flags.auto), auto: Boolean(flags.auto),
     crf: flags.crf ? Number(flags.crf) : undefined, preset: flags.preset,
+    fps: flags.fps ? Number(flags.fps) : undefined, ssaa: flags.ssaa ? Number(flags.ssaa) : undefined,
+    draft: Boolean(flags.draft), transparent: Boolean(flags.transparent), '4k': Boolean(flags['4k']),
     format: flags.format || flags.ratio, audio: (flags['no-audio'] || flags.silent) ? false : undefined
   });
   if (flags.json) { out(res, flags); return res.ok ? 0 : 1; }
@@ -470,7 +473,6 @@ async function cmdPreview(id, flags) {
   console.log('Preview: ' + res.output);
   console.log('  Duration: ' + res.durationSec + 's · frames: ' + res.frames + ' · verified: ' + res.verification.ok + ' · packets: ' + (res.verification.info ? res.verification.info.packetCount : '?') + ' · audio streams: ' + (res.verification.info ? res.verification.info.audioStreams : '?') + (res.verification.info && res.verification.info.loudness ? ' · ' + res.verification.info.loudness.integratedLufs + ' LUFS / ' + res.verification.info.loudness.truePeakDbfs + ' dBTP' : ''));
   console.log('  Review: ' + res.review.html);
-  console.log('  Contact sheet: ' + res.review.contactSheet);
   console.log('  Frame metrics: ' + JSON.stringify(res.review.frames));
   console.log('  Validation: ' + (res.validation.ok ? 'PASS' : 'FAIL') + ' · Accepted: ' + res.preview.accepted);
   return 0;
@@ -485,6 +487,8 @@ async function cmdRender(id, flags) {
     outputPath: flags.output && String(flags.output).includes('/') ? path.resolve(process.cwd(), String(flags.output)) : undefined,
     previewWorkers: flags.previewWorkers ? Number(flags.previewWorkers) : 1, previewSeconds: flags.seconds ? Number(flags.seconds) : 20,
     format: flags.format || flags.ratio, audio: (flags['no-audio'] || flags.silent) ? false : undefined,
+    fps: flags.fps ? Number(flags.fps) : undefined, ssaa: flags.ssaa ? Number(flags.ssaa) : undefined,
+    draft: Boolean(flags.draft), transparent: Boolean(flags.transparent), '4k': Boolean(flags['4k']),
     sound: audioOpts(flags).sound, outputName: flags.output && !String(flags.output).includes('/') ? String(flags.output) : undefined,
     outputPath: flags.output && String(flags.output).includes('/') ? path.resolve(process.cwd(), String(flags.output)) : undefined
   });
@@ -496,7 +500,6 @@ async function cmdRender(id, flags) {
   if (res.verification.info.loudness) console.log('  Audio: AES? AAC 48k stereo · loudness ' + res.verification.info.loudness.integratedLufs + ' LUFS · true peak ' + res.verification.info.loudness.truePeakDbfs + ' dBTP');
   console.log('  Verified: ' + res.verification.ok + ' · packets: ' + res.verification.info.packetCount + ' · codec ' + res.verification.info.codec + ' · ' + res.verification.info.width + 'x' + res.verification.info.height + ' · ' + res.verification.info.fps + ' fps · audio streams: ' + res.verification.info.audioStreams + (res.verification.info.audioStreams ? ' (' + res.verification.info.audioCodec + ')' : ''));
   console.log('  Review: ' + res.review.html);
-  console.log('  Contact sheet: ' + res.review.contactSheet);
   console.log('  Validation: ' + (res.validation.ok ? 'PASS' : 'FAIL'));
   return 0;
 }
@@ -597,6 +600,24 @@ async function main() {
     case 'review': { const r = core.reviewInfo(args[0]); out(r, flags); return 0; }
     case 'accept-preview': { const r = core.acceptPreview(args[0]); if (!r.ok) { console.log(r.message); return 1; } if (flags.json) out(r, flags); else console.log('Preview accepted for ' + args[0]); return 0; }
     case 'benchmark': return cmdBenchmark(flags);
+    case 'lint': {
+      const target = args[0];
+      if (!target) { console.error('lint requires a project id'); return 2; }
+      const lintLib = require('../src/video/lint');
+      const projectLib = require('../src/video/project');
+      const bundle = projectLib.loadBundle(target);
+      if (!bundle) { console.error('Project not found: ' + target); return 2; }
+      const dims = { width: bundle.project.render.width || 1920, height: bundle.project.render.height || 1080 };
+      const report = lintLib.lintProject(bundle.project, bundle.scenes, { theme: bundle.project.theme || bundle.brief.theme, dims, locale: bundle.project.activeLocale || bundle.brief.locale || 'en' });
+      const outPath = path.join(bundle.paths.reviewDir, 'lint.json');
+      fs.mkdirSync(bundle.paths.reviewDir, { recursive: true });
+      fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+      if (flags.json) { out(report, flags); return report.ok ? 0 : 1; }
+      console.log('Lint ' + target + ': ' + (report.ok ? 'PASS' : 'FAIL') + ' · errors ' + report.errors + ' · warnings ' + report.warnings);
+      for (const sc of report.scenes) for (const e of sc.errors.slice(0, 20)) console.log('  ERROR ' + sc.sceneId + ' ' + e.code + ': ' + (e.message || '') + (e.id || e.actorId ? ' [' + (e.id || e.actorId) + ']' : ''));
+      console.log('Report: ' + outPath);
+      return report.ok ? 0 : 1;
+    }
     default: console.error('Unknown command: ' + cmd + ' (run with --help)'); return 2;
   }
 }

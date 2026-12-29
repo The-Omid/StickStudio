@@ -1,0 +1,295 @@
+{
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "scenes": [
+    {
+      "sceneId": "s01",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "schema": {
+          "ok": true,
+          "errors": 0
+        },
+        "compile": {
+          "ok": true
+        },
+        "safeArea": {
+          "ok": true,
+          "errors": 0
+        },
+        "glyphs": {
+          "ok": true,
+          "errors": 0
+        },
+        "textContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "duplicateText": {
+          "ok": true,
+          "errors": 0
+        },
+        "characterContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "textCoversFace": {
+          "ok": true,
+          "errors": 0
+        },
+        "joints": {
+          "ok": true,
+          "errors": 0
+        },
+        "poseJumps": {
+          "ok": true,
+          "errors": 0
+        },
+        "occlusion": {
+          "ok": true,
+          "warnings": 0
+        },
+        "contact": {
+          "ok": true,
+          "errors": 0
+        },
+        "plantedFeet": {
+          "ok": true,
+          "errors": 0
+        },
+        "reachability": {
+          "ok": true,
+          "errors": 0
+        },
+        "propContact": {
+          "ok": true,
+          "errors": 0
+        }
+      },
+      "summary": {
+        "errors": 0,
+        "warnings": 0,
+        "scenes": 1
+      }
+    },
+    {
+      "sceneId": "s02",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "schema": {
+          "ok": true,
+          "errors": 0
+        },
+        "compile": {
+          "ok": true
+        },
+        "safeArea": {
+          "ok": true,
+          "errors": 0
+        },
+        "glyphs": {
+          "ok": true,
+          "errors": 0
+        },
+        "textContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "duplicateText": {
+          "ok": true,
+          "errors": 0
+        },
+        "characterContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "textCoversFace": {
+          "ok": true,
+          "errors": 0
+        },
+        "joints": {
+          "ok": true,
+          "errors": 0
+        },
+        "poseJumps": {
+          "ok": true,
+          "errors": 0
+        },
+        "occlusion": {
+          "ok": true,
+          "warnings": 0
+        },
+        "contact": {
+          "ok": true,
+          "errors": 0
+        },
+        "plantedFeet": {
+          "ok": true,
+          "errors": 0
+        },
+        "reachability": {
+          "ok": true,
+          "errors": 0
+        },
+        "propContact": {
+          "ok": true,
+          "errors": 0
+        }
+      },
+      "summary": {
+        "errors": 0,
+        "warnings": 0,
+        "scenes": 1
+      }
+    },
+    {
+      "sceneId": "s03",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "schema": {
+          "ok": true,
+          "errors": 0
+        },
+        "compile": {
+          "ok": true
+        },
+        "safeArea": {
+          "ok": true,
+          "errors": 0
+        },
+        "glyphs": {
+          "ok": true,
+          "errors": 0
+        },
+        "textContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "duplicateText": {
+          "ok": true,
+          "errors": 0
+        },
+        "characterContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "textCoversFace": {
+          "ok": true,
+          "errors": 0
+        },
+        "joints": {
+          "ok": true,
+          "errors": 0
+        },
+        "poseJumps": {
+          "ok": true,
+          "errors": 0
+        },
+        "occlusion": {
+          "ok": true,
+          "warnings": 0
+        },
+        "contact": {
+          "ok": true,
+          "errors": 0
+        },
+        "plantedFeet": {
+          "ok": true,
+          "errors": 0
+        },
+        "reachability": {
+          "ok": true,
+          "errors": 0
+        },
+        "propContact": {
+          "ok": true,
+          "errors": 0
+        }
+      },
+      "summary": {
+        "errors": 0,
+        "warnings": 0,
+        "scenes": 1
+      }
+    },
+    {
+      "sceneId": "s04",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "schema": {
+          "ok": true,
+          "errors": 0
+        },
+        "compile": {
+          "ok": true
+        },
+        "safeArea": {
+          "ok": true,
+          "errors": 0
+        },
+        "glyphs": {
+          "ok": true,
+          "errors": 0
+        },
+        "textContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "duplicateText": {
+          "ok": true,
+          "errors": 0
+        },
+        "characterContrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "textCoversFace": {
+          "ok": true,
+          "errors": 0
+        },
+        "joints": {
+          "ok": true,
+          "errors": 0
+        },
+        "poseJumps": {
+          "ok": true,
+          "errors": 0
+        },
+        "occlusion": {
+          "ok": true,
+          "warnings": 0
+        },
+        "contact": {
+          "ok": true,
+          "errors": 0
+        },
+        "plantedFeet": {
+          "ok": true,
+          "errors": 0
+        },
+        "reachability": {
+          "ok": true,
+          "errors": 0
+        },
+        "propContact": {
+          "ok": true,
+          "errors": 0
+        }
+      },
+      "summary": {
+        "errors": 0,
+        "warnings": 0,
+        "scenes": 1
+      }
+    }
+  ]
+}

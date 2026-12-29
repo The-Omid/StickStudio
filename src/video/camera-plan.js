@@ -150,7 +150,7 @@ function framingForShot(shot, ctx) {
       return { x: info.x, y: info.head.y + info.h * 0.1, zoom };
     }
     if (mode === 'closeUp') {
-      const zoom = util.clamp((H * 0.1852) / (0.21 * info.h), 2.0, 3.4);
+      const zoom = util.clamp((H * 0.1852) / (0.21 * info.h), 2.25, 3.4);
       const targetScreenY = H * 0.40;
       return { x: info.head.x, y: info.head.y + (H / 2 - targetScreenY) / zoom, zoom };
     }

@@ -1,0 +1,90 @@
+{
+  "title": "Acting Showcase",
+  "logline": "Four short scenes showing notice, contact, jump for joy and thinking.",
+  "locale": "en",
+  "mode": "explainer",
+  "theme": "midnight-glass",
+  "format": "16:9",
+  "features": { "captions": true, "popups": false, "bubbles": false, "chrome": false },
+  "audio": { "enabled": true },
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Notice and wave",
+      "chapterId": "ch01",
+      "chapterTitle": "Acting Showcase",
+      "duration": "auto",
+      "setting": "park",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 620, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "calm" }],
+      "props": [{ "id": "bench", "kind": "bench", "x": 1220, "y": 700, "scale": 1.1, "support": "ground", "lockedLayout": true }],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "notice", "emotion": "happy", "intensity": 1,
+        "gesture": "wave", "gaze": "target", "shot": "wide", "lightingMood": "bright",
+        "transition": "fade", "caption": "Notice, then wave hello.", "emphasis": ["wave hello"], "duration": "auto"
+      }
+    },
+    {
+      "id": "s02",
+      "title": "Close and block",
+      "chapterId": "ch01",
+      "chapterTitle": "Acting Showcase",
+      "duration": "auto",
+      "setting": "office",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 420, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "determined" }],
+      "props": [{ "id": "door", "kind": "door", "x": 820, "y": 450, "scale": 2.2, "support": "ground", "lockedLayout": true }],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "close", "emotion": "determined", "intensity": 1.2,
+        "gaze": "door", "propInteraction": { "prop": "door", "interaction": "closeDoor", "approach": "auto" },
+        "shot": "medium", "lightingMood": "night", "transition": "wipe",
+        "caption": "Alex shoves the door shut.", "emphasis": ["shoves the door shut"], "duration": "auto"
+      }
+    },
+    {
+      "id": "s03",
+      "title": "Jump for joy",
+      "chapterId": "ch01",
+      "chapterTitle": "Acting Showcase",
+      "duration": "auto",
+      "setting": "street",
+      "timeOfDay": "day",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 540, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "happy" }],
+      "props": [],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "jump", "emotion": "excited", "intensity": 1.2,
+        "gesture": "celebrate", "shot": "wide", "cameraMove": "push", "lightingMood": "bright",
+        "transition": "fade", "caption": "A real jump for joy with takeoff and landing.", "emphasis": ["jump for joy"], "duration": "auto"
+      }
+    },
+    {
+      "id": "s04",
+      "title": "Think it through",
+      "chapterId": "ch01",
+      "chapterTitle": "Acting Showcase",
+      "duration": "auto",
+      "setting": "library",
+      "fillMotion": false,
+      "textless": false,
+      "environment": false,
+      "actors": [{ "id": "alex", "name": "Alex", "x": 600, "y": 760, "height": 540, "facing": 1, "visible": true, "pose": "stand", "expression": "thinking" }],
+      "props": [],
+      "beats": [], "text": [], "presentation": [],
+      "direction": {
+        "character": "alex", "verb": "think", "emotion": "curious", "intensity": 1,
+        "gesture": "open", "gaze": "up", "shot": "closeUp", "cameraMove": "static", "lightingMood": "warm",
+        "transition": "fade", "caption": "Thinking it through, slowly.", "emphasis": ["Thinking it through"], "duration": "auto"
+      }
+    }
+  ]
+}

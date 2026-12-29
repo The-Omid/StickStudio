@@ -46,7 +46,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -67,7 +67,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 300,
+        "height": 450,
         "scale": 1,
         "z": 4,
         "visible": true
@@ -498,6 +498,25 @@
   ],
   "text": [
     {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت",
+      "role": "explanation",
+      "start": 0.3,
+      "end": 3.97,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-1",
       "lang": "en",
       "text": "Another piece is the developing sense of self.",
@@ -516,6 +535,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "شخصی مربوط می‌شود.",
+      "role": "explanation",
+      "start": 4.03,
+      "end": 5.23,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -542,6 +580,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "برای اینکه بتوانی یک رویداد را به‌عنوان بخشی از زندگی خودت به",
+      "role": "explanation",
+      "start": 5.29,
+      "end": 8.96,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-3",
       "lang": "en",
       "text": "it helps to connect it to a continuing idea of “me”",
@@ -560,6 +617,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-4",
+      "lang": "fa",
+      "text": "یاد بیاوری",
+      "role": "explanation",
+      "start": 9.02,
+      "end": 10.22,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-5",
+      "lang": "fa",
+      "text": "کمک می‌کند آن را به یک تصور نسبتاً پیوسته از «من» متصل",
+      "role": "explanation",
+      "start": 10.28,
+      "end": 13.95,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -586,12 +681,50 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-6",
+      "lang": "fa",
+      "text": "کنی این اتفاق برای من افتاد در آن مکان",
+      "role": "explanation",
+      "start": 14.01,
+      "end": 16.78,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-7",
+      "lang": "fa",
+      "text": "پیش از اتفاق دیگری. این خط زمانی شخصی به‌تدریج شکل می‌گیرد.",
+      "role": "explanation",
+      "start": 16.84,
+      "end": 20.21,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-5",
       "lang": "en",
       "text": "That personal timeline develops gradually. As children grow",
       "role": "explanation",
       "start": 17.971,
-      "end": 21.352,
+      "end": 21.44,
       "emphasis": [
         "memory",
         "brain",
@@ -604,6 +737,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-8",
+      "lang": "fa",
+      "text": "با بزرگ‌ترشدن کودکان",
+      "role": "explanation",
+      "start": 20.27,
+      "end": 21.47,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-9",
+      "lang": "fa",
+      "text": "آن‌ها بهتر می‌توانند خاطرات را در قالب داستانی سازمان‌دهی کنند که گذشته",
+      "role": "explanation",
+      "start": 21.53,
+      "end": 25.53,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -630,6 +801,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-10",
+      "lang": "fa",
+      "text": "حال و فردی را که این دو را به هم پیوند می‌دهد",
+      "role": "explanation",
+      "start": 25.59,
+      "end": 29.26,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-7",
       "lang": "en",
       "text": "a present and a person who links them together.",
@@ -648,6 +838,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-11",
+      "lang": "fa",
+      "text": "در بر می‌گیرد.",
+      "role": "explanation",
+      "start": 29.32,
+      "end": 30.52,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-12",
+      "lang": "fa",
+      "text": "و اینجاست که داستان‌های خانوادگی و عکس‌ها می‌توانند گمراه‌کننده باشند.",
+      "role": "explanation",
+      "start": 30.58,
+      "end": 34.65,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -674,6 +902,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-13",
+      "lang": "fa",
+      "text": "اگر یک عکس از جشن تولدت را صد بار دیده باشی",
+      "role": "explanation",
+      "start": 34.71,
+      "end": 38.08,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-9",
       "lang": "en",
       "text": "If you have seen the same birthday picture a hundred times",
@@ -692,6 +939,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-14",
+      "lang": "fa",
+      "text": "ممکن است احساس کنی خود آن مهمانی را به یاد می‌آوری.",
+      "role": "explanation",
+      "start": 38.14,
+      "end": 41.51,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -718,6 +984,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-15",
+      "lang": "fa",
+      "text": "اما گاهی چیزی که به خاطر داری",
+      "role": "explanation",
+      "start": 41.57,
+      "end": 43.73,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-11",
       "lang": "en",
       "text": "But sometimes what you remember is the photograph",
@@ -736,6 +1021,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-16",
+      "lang": "fa",
+      "text": "خود عکس یا داستانی است که درباره آن تعریف شده است",
+      "role": "explanation",
+      "start": 43.79,
+      "end": 47.16,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-17",
+      "lang": "fa",
+      "text": "نه تجربه اصلی.",
+      "role": "explanation",
+      "start": 47.22,
+      "end": 48.42,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -762,6 +1085,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-18",
+      "lang": "fa",
+      "text": "یک خاطره می‌تواند تحت تأثیر اطلاعاتی قرار بگیرد که بعدها یاد می‌گیری.",
+      "role": "explanation",
+      "start": 48.48,
+      "end": 52.35,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-13",
       "lang": "en",
       "text": "A memory can be shaped by what you learn later.",
@@ -780,6 +1122,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-19",
+      "lang": "fa",
+      "text": "مطمئن‌بودن از یک خاطره",
+      "role": "explanation",
+      "start": 52.41,
+      "end": 53.68,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-20",
+      "lang": "fa",
+      "text": "به این معنی نیست که تمام جزئیات آن یک ضبط دست‌نخورده و",
+      "role": "explanation",
+      "start": 53.74,
+      "end": 57.41,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -806,392 +1186,12 @@
       "layout": "auto"
     },
     {
-      "id": "t-fa-1",
-      "lang": "fa",
-      "text": "بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت",
-      "role": "explanation",
-      "start": 0.55,
-      "end": 4.221,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-2",
-      "lang": "fa",
-      "text": "شخصی مربوط می‌شود.",
-      "role": "explanation",
-      "start": 4.441,
-      "end": 5.621,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-3",
-      "lang": "fa",
-      "text": "برای اینکه بتوانی یک رویداد را به‌عنوان بخشی از زندگی خودت به",
-      "role": "explanation",
-      "start": 5.841,
-      "end": 9.513,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-4",
-      "lang": "fa",
-      "text": "یاد بیاوری",
-      "role": "explanation",
-      "start": 9.733,
-      "end": 10.913,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-5",
-      "lang": "fa",
-      "text": "کمک می‌کند آن را به یک تصور نسبتاً پیوسته از «من» متصل",
-      "role": "explanation",
-      "start": 11.133,
-      "end": 14.804,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-6",
-      "lang": "fa",
-      "text": "کنی این اتفاق برای من افتاد در آن مکان",
-      "role": "explanation",
-      "start": 15.024,
-      "end": 17.792,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-7",
-      "lang": "fa",
-      "text": "پیش از اتفاق دیگری. این خط زمانی شخصی به‌تدریج شکل می‌گیرد.",
-      "role": "explanation",
-      "start": 18.012,
-      "end": 21.382,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-8",
-      "lang": "fa",
-      "text": "با بزرگ‌ترشدن کودکان",
-      "role": "explanation",
-      "start": 21.602,
-      "end": 22.782,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-9",
-      "lang": "fa",
-      "text": "آن‌ها بهتر می‌توانند خاطرات را در قالب داستانی سازمان‌دهی کنند که گذشته",
-      "role": "explanation",
-      "start": 23.002,
-      "end": 26.673,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-10",
-      "lang": "fa",
-      "text": "حال و فردی را که این دو را به هم پیوند می‌دهد",
-      "role": "explanation",
-      "start": 26.893,
-      "end": 30.565,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-11",
-      "lang": "fa",
-      "text": "در بر می‌گیرد.",
-      "role": "explanation",
-      "start": 30.785,
-      "end": 31.965,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-12",
-      "lang": "fa",
-      "text": "و اینجاست که داستان‌های خانوادگی و عکس‌ها می‌توانند گمراه‌کننده باشند.",
-      "role": "explanation",
-      "start": 32.185,
-      "end": 35.253,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-13",
-      "lang": "fa",
-      "text": "اگر یک عکس از جشن تولدت را صد بار دیده باشی",
-      "role": "explanation",
-      "start": 35.473,
-      "end": 38.843,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-14",
-      "lang": "fa",
-      "text": "ممکن است احساس کنی خود آن مهمانی را به یاد می‌آوری.",
-      "role": "explanation",
-      "start": 39.063,
-      "end": 42.433,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-15",
-      "lang": "fa",
-      "text": "اما گاهی چیزی که به خاطر داری",
-      "role": "explanation",
-      "start": 42.653,
-      "end": 44.817,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-16",
-      "lang": "fa",
-      "text": "خود عکس یا داستانی است که درباره آن تعریف شده است",
-      "role": "explanation",
-      "start": 45.037,
-      "end": 48.407,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-17",
-      "lang": "fa",
-      "text": "نه تجربه اصلی.",
-      "role": "explanation",
-      "start": 48.627,
-      "end": 49.807,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-18",
-      "lang": "fa",
-      "text": "یک خاطره می‌تواند تحت تأثیر اطلاعاتی قرار بگیرد که بعدها یاد می‌گیری.",
-      "role": "explanation",
-      "start": 50.027,
-      "end": 53.699,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-19",
-      "lang": "fa",
-      "text": "مطمئن‌بودن از یک خاطره",
-      "role": "explanation",
-      "start": 53.919,
-      "end": 55.179,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-20",
-      "lang": "fa",
-      "text": "به این معنی نیست که تمام جزئیات آن یک ضبط دست‌نخورده و",
-      "role": "explanation",
-      "start": 55.399,
-      "end": 59.07,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
       "id": "t-fa-21",
       "lang": "fa",
       "text": "دقیق از گذشته هستند.",
       "role": "explanation",
-      "start": 59.29,
-      "end": 60.55,
+      "start": 57.47,
+      "end": 58.73,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -1207,53 +1207,6 @@
   ],
   "presentation": [
     {
-      "type": "mirror",
-      "at": 0.85,
-      "x": 1120,
-      "y": 150,
-      "w": 600,
-      "h": 420,
-      "items": [
-        {
-          "icon": "star",
-          "label": "Child"
-        },
-        {
-          "icon": "mirror",
-          "label": "Adult"
-        }
-      ],
-      "label": "Reflection",
-      "id": "s06-pres-1",
-      "dur": 17.021
-    },
-    {
-      "type": "timeline",
-      "at": 17.971,
-      "x": 1010,
-      "y": 150,
-      "w": 800,
-      "h": 330,
-      "items": [
-        {
-          "label": "First year",
-          "icon": "star"
-        },
-        {
-          "label": "Second year",
-          "icon": "star"
-        },
-        {
-          "label": "Third year",
-          "icon": "star",
-          "highlight": true
-        }
-      ],
-      "highlightLast": true,
-      "id": "s06-pres-2",
-      "dur": 12.589
-    },
-    {
       "type": "callout",
       "at": 17.971,
       "x": 1060,
@@ -1265,62 +1218,6 @@
       "body": "Words connect one event to another.",
       "id": "s06-pres-3",
       "dur": 12.589
-    },
-    {
-      "type": "icon",
-      "at": 30.66,
-      "x": 1180,
-      "y": 120,
-      "w": 470,
-      "h": 400,
-      "kind": "cake",
-      "sublabel": "Birthday cake",
-      "id": "s06-pres-4",
-      "dur": 8.203
-    },
-    {
-      "type": "photoStrip",
-      "at": 38.943,
-      "x": 1080,
-      "y": 150,
-      "w": 720,
-      "h": 420,
-      "moveAsideAt": 1.4,
-      "items": [
-        {
-          "icon": "photo"
-        },
-        {
-          "icon": "photo"
-        },
-        {
-          "icon": "photo"
-        }
-      ],
-      "id": "s06-pres-5",
-      "dur": 8.203
-    },
-    {
-      "type": "split",
-      "at": 47.326,
-      "x": 1030,
-      "y": 160,
-      "w": 780,
-      "h": 380,
-      "items": [
-        {
-          "title": "Original Experience",
-          "icon": "photo",
-          "body": "What actually happened."
-        },
-        {
-          "title": "Reconstructed Memory",
-          "icon": "brain",
-          "body": "Shaped by later stories."
-        }
-      ],
-      "id": "s06-pres-6",
-      "dur": 13.674
     }
   ],
   "effects": [],

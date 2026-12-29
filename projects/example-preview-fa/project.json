@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-preview-fa",
   "createdAt": "2026-12-25T21:48:29.336Z",
-  "updatedAt": "2026-12-26T00:31:22.663Z",
+  "updatedAt": "2026-12-28T22:08:56.959Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-preview-fa",
@@ -105,7 +105,7 @@
   "cast": [
     {
       "castId": "alex",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -264,9 +264,9 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-26T00:31:22.651Z",
+      "renderedAt": "2026-12-28T22:08:56.956Z",
       "accepted": true,
-      "acceptedAt": "2026-12-26T00:31:22.651Z",
+      "acceptedAt": "2026-12-28T22:08:56.956Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/review/preview-contact-sheet.png",
@@ -280,7 +280,7 @@
     "story": "dd51ac100730c61bb6210eb36a53a2ec95f60f7f52e9a2f7564a016766b2bb18",
     "scenes": "5ae134137b943acfe2bbf7f16e1f593dfcd3ec07a45ef0585c23a6fba01a857c",
     "validation": "157464dc2c07a35345f747bf52583d17ca133a3609422a48d6bbae9d458d8b7c",
-    "preview": "64a136287f42410e76177094f64b84c47e7adf14deb2600b9571efa7331152bc"
+    "preview": "0af09206e8af70b9a43403e74f9530fc30a3cec623c0c2fc1262629269ab9665"
   },
   "directions": [
     {
@@ -1190,7 +1190,7 @@
       "targetSec": 720,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-26T00:29:28.656Z"
+      "generatedAt": "2026-12-28T22:06:33.642Z"
     },
     "checks": {
       "schema": {
@@ -1258,6 +1258,14 @@
         "scenes": 28
       },
       "dialogue": {
+        "ok": true,
+        "scenes": 28
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 28
+      },
+      "audio": {
         "ok": true,
         "scenes": 28
       },

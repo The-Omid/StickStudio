@@ -53,7 +53,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -74,7 +74,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 350,
+        "height": 525,
         "scale": 1,
         "z": 4,
         "visible": false
@@ -459,27 +459,6 @@
     }
   ],
   "presentation": [
-    {
-      "id": "s19-p-split",
-      "type": "split",
-      "at": 0.8,
-      "x": 130,
-      "y": 140,
-      "w": 750,
-      "h": 360,
-      "items": [
-        {
-          "icon": "target",
-          "title": "فشار بیشتر",
-          "body": "همان شرایط، همان نتیجه."
-        },
-        {
-          "icon": "lightbulb",
-          "title": "طراحی بهتر",
-          "body": "نشانه را عوض کن، قدم را آسان کن."
-        }
-      ]
-    },
     {
       "id": "s19-p-bar",
       "type": "bar",

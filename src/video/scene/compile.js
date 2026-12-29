@@ -130,11 +130,11 @@ function resolveActions(scene, options) {
       } else if (a.action === 'stand') {
         pose = 'stand';
       } else {
-        const tgtActions = ['point', 'reach', 'lookAt', 'grab', 'place', 'press', 'open', 'close', 'push', 'pull', 'throw', 'write', 'draw', 'gesture', 'bang', 'swing', 'kick', 'hug'];
+        const tgtActions = ['point', 'reach', 'lookAt', 'notice', 'gaze', 'grab', 'place', 'press', 'open', 'close', 'closeDoor', 'block', 'push', 'pull', 'throw', 'write', 'draw', 'gesture', 'bang', 'swing', 'kick', 'hug', 'give', 'lift', 'carry'];
         const tgt = targetPoint(scene, p, actor, anchors);
         if (tgt) { p.x = tgt.x; p.y = tgt.y; }
         if (a.action === 'gesture' && p.style === 'offer' && tgt) { p.x = tgt.x; p.y = tgt.y; }
-        if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && p.target) {
+        if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close', 'closeDoor', 'block', 'lift', 'carry', 'give'].includes(a.action) && p.target) {
           const propId = p.target;
           const prop = (scene.props || []).find((pr) => pr.id === propId);
           if (prop) {
@@ -150,6 +150,14 @@ function resolveActions(scene, options) {
               extraPropActions[propId].push({ at: a.at + a.dur * 0.35, dur: 0.5, action: 'pulse', params: { amount: 0.14 } });
               extraPropActions[propId].push({ at: a.at + a.dur * 0.45, dur: 0.4, action: 'open', params: {} });
             }
+            if (a.action === 'closeDoor' || a.action === 'block') {
+              extraPropActions[propId] = extraPropActions[propId] || [];
+              extraPropActions[propId].push({ at: a.at + a.dur * 0.35, dur: Math.max(0.35, a.dur * 0.5), action: a.action === 'block' ? 'close' : 'close', params: {} });
+            }
+            if (a.action === 'open') {
+              extraPropActions[propId] = extraPropActions[propId] || [];
+              extraPropActions[propId].push({ at: a.at + a.dur * 0.35, dur: Math.max(0.35, a.dur * 0.5), action: 'open', params: {} });
+            }
             if (a.action === 'grab') {
               extraPropActions[propId] = extraPropActions[propId] || [];
               extraPropActions[propId].push({ at: a.at + a.dur * 0.8, dur: 0.4, action: 'highlight', params: {} });
@@ -159,7 +167,7 @@ function resolveActions(scene, options) {
             const dist = Math.hypot(anchor.x - shoulder.x, anchor.y - shoulder.y);
             const tgtProp = (scene.props || []).find((pr) => pr.id === propId);
             const heldTarget = tgtProp && (tgtProp.heldBy || tgtProp.held);
-            if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close'].includes(a.action) && !heldTarget && dist > maxReach + 8) {
+            if (['grab', 'place', 'press', 'push', 'pull', 'open', 'close', 'closeDoor', 'block', 'lift', 'carry', 'give'].includes(a.action) && !heldTarget && dist > maxReach + 8) {
               reachIssues.push({
                 code: 'contact_unreachable', sceneId: scene.id, beatId: a.beatId, actorId: actor.id, propId,
                 action: a.action, distance: Math.round(dist), maxReach: Math.round(maxReach)
@@ -288,8 +296,10 @@ function buildCamera(scene, cameraBeats, anchors, props, width, height) {
   keys.sort((a, b) => a.at - b.at);
   const shots = cam.shots ? cameraPlan.normalizeShots(cam.shots, scene.duration) : [];
   if (!keys.length && !shots.length && cam.auto !== false) {
+    const pushDur = Math.min(Math.max(1.5, scene.duration * 0.5), 3, scene.duration);
     keys.push({ at: 0, x: start.x, y: start.y, zoom: start.zoom, ease: 'linear' });
-    keys.push({ at: scene.duration, x: start.x, y: start.y, zoom: start.zoom * 1.035, ease: 'easeInOutSine' });
+    keys.push({ at: Math.round(pushDur * 1000) / 1000, x: start.x, y: start.y, zoom: start.zoom * 1.06, ease: 'easeInOutSine' });
+    if (pushDur < scene.duration) keys.push({ at: scene.duration, x: start.x, y: start.y, zoom: start.zoom * 1.06, ease: 'linear' });
   }
   const out = { start, keyframes: keys };
   if (shots.length) out.shots = shots;
@@ -360,6 +370,12 @@ function compileScene(input, options) {
   const width = opts.width || 1920;
   const height = opts.height || 1080;
   let scene = dsl.normalizeScene(input);
+  if (scene.direction) {
+    const directionLib = require('../direction');
+    const dirErrors = directionLib.validateDirection(scene.direction, scene);
+    if (dirErrors.length) throw new SceneCompileError(scene.id, dirErrors);
+    scene = directionLib.resolveDirection(scene, { width, height, theme: opts.theme || scene.theme || 'midnight-glass' });
+  }
   const elementPass = require('../elements').resolveSceneElements(scene, {});
   scene = elementPass.scene;
   let check = dsl.validateScene(scene);
@@ -459,10 +475,14 @@ function compileScene(input, options) {
     context: scene.context || null,
     layout: scene.layout || null,
     textless: scene.textless === true,
-    chromeEnabled: scene.chrome === false ? false : scene.textless !== true,
+    chromeEnabled: (scene.chrome === false || (scene.features && scene.features.chrome === false)) ? false : scene.textless !== true,
     weather: scene.weather || null,
     timeOfDay: scene.timeOfDay || null,
     mode: scene.mode || null,
+    direction: scene.direction || null,
+    lighting: scene.lighting || null,
+    markers: scene.markers || [],
+    safeArea: scene.safeArea || null,
     features: scene.features || null,
     environment: scene.environment === undefined ? true : scene.environment,
     layoutMoves,

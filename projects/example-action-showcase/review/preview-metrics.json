@@ -1,0 +1,204 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.57,
+        "sceneId": "s01",
+        "localT": 0.57,
+        "meanLuma": 194.81,
+        "contrastStd": 42.89,
+        "centerStd": 61.43,
+        "activityRatio": 0.869,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.678,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0011101011011111110111111101111111011111100100010111111000000000",
+        "frameHash": "cfb6e4873adfdfdfdf917e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 2.28,
+        "sceneId": "s01",
+        "localT": 2.28,
+        "meanLuma": 188.85,
+        "contrastStd": 43.63,
+        "centerStd": 61.15,
+        "activityRatio": 0.87,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.679,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0011101111111111110111111101111111011111110100110000000000000000",
+        "frameHash": "de40b0c23bffdfdfdfd30000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 4.94,
+        "sceneId": "s02",
+        "localT": 0.44,
+        "meanLuma": 37.75,
+        "contrastStd": 44.1,
+        "centerStd": 64.75,
+        "activityRatio": 0.243,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.044,
+        "issues": [],
+        "fingerprint": "0000000000110010001110100011100000111000001100000001000000000000",
+        "frameHash": "868e28f200323a3838301000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-03-s02.png"
+      },
+      {
+        "t": 7.98,
+        "sceneId": "s02",
+        "localT": 3.48,
+        "meanLuma": 35.83,
+        "contrastStd": 42.17,
+        "centerStd": 70.07,
+        "activityRatio": 0.219,
+        "bottomSafeRatio": 0.001,
+        "edgeRatio": 0.187,
+        "issues": [],
+        "fingerprint": "0001101100011011000110110001100000011000000110000000000000000000",
+        "frameHash": "abd7d2ea1b1b1b1818180000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-04-s02.png"
+      },
+      {
+        "t": 11.02,
+        "sceneId": "s03",
+        "localT": 1.52,
+        "meanLuma": 196.87,
+        "contrastStd": 42.93,
+        "centerStd": 36.18,
+        "activityRatio": 0.861,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.675,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0000000011011111110111111101111111011111110111110111111000000000",
+        "frameHash": "24283e4100dfdfdfdfdf7e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-05-s03.png"
+      },
+      {
+        "t": 14.06,
+        "sceneId": "s04",
+        "localT": 0.06,
+        "meanLuma": 21.33,
+        "contrastStd": 11.27,
+        "centerStd": 19.21,
+        "activityRatio": 0.024,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0,
+        "issues": [],
+        "fingerprint": "0000010000101110001011100010010000100100011111000111100000000000",
+        "frameHash": "e2f473f1042e2e24247c7800",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-06-s04.png"
+      },
+      {
+        "t": 17.1,
+        "sceneId": "s04",
+        "localT": 3.1,
+        "meanLuma": 37.32,
+        "contrastStd": 48.1,
+        "centerStd": 84.61,
+        "activityRatio": 0.227,
+        "bottomSafeRatio": 0.315,
+        "edgeRatio": 0.199,
+        "issues": [],
+        "fingerprint": "0000000000000000000110000001100000011000000110000001100000011000",
+        "frameHash": "6e68fc6c0000181818181818",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/keyframes/preview-07-s04.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 0.57,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 2.28,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.02,
+        "sceneId": "s03",
+        "issue": "bottom_safe_area_crowding"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 101.82,
+      "meanContrast": 39.3,
+      "meanActivity": 0.47,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 1,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 1,
+          "text": 1,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 0,
+          "text": 1,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 0,
+          "text": 1,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-28T21:51:56.493Z"
+}

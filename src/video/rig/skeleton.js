@@ -7,7 +7,7 @@ const RIG = {
   torsoLength: 0.255,
   neckLength: 0.075,
   headOffset: 0.115,
-  headRadius: 0.105,
+  headRadius: 0.135,
   shoulderHalf: 0.018,
   hipHalf: 0.03,
   upperArm: 0.16,
@@ -16,8 +16,11 @@ const RIG = {
   shin: 0.23,
   ankleHeight: 0.035,
   footLength: 0.105,
-  handRadius: 0.032,
-  limbWidth: 0.062
+  handRadius: 0.044,
+  limbWidth: 0.05,
+  outlineRatio: 0.008,
+  characterCanonVersion: 2,
+  handStyleDefault: 'simple'
 };
 
 function solveSkeleton(state) {
@@ -115,6 +118,13 @@ function solveSkeleton(state) {
     joints,
     feet,
     head: { x: joints.head.x, y: joints.head.y, r: RIG.headRadius * H, angle: headTilt + (state.rotate || 0) },
+    sockets: {
+      handF: { x: joints.handF.x, y: joints.handF.y, angle: Math.atan2(joints.handF.y - joints.elbowF.y, joints.handF.x - joints.elbowF.x) },
+      handB: { x: joints.handB.x, y: joints.handB.y, angle: Math.atan2(joints.handB.y - joints.elbowB.y, joints.handB.x - joints.elbowB.x) },
+      head: { x: joints.head.x, y: joints.head.y - RIG.headRadius * H * 1.05 },
+      chest: { x: joints.chest.x, y: joints.chest.y },
+      back: { x: joints.chest.x - facing * RIG.shoulderHalf * H * 2, y: joints.chest.y }
+    },
     clamped,
     reachable: clamped.length === 0,
     world: W,

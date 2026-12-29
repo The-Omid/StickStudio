@@ -3,41 +3,57 @@
   "id": "s01",
   "chapterId": "ch01",
   "chapterNumber": 1,
-  "chapterTitle": "لحظه‌ای که تکرار می‌شود",
-  "title": "لحظه‌ای که تکرار می‌شود - دیدن الگو",
+  "chapterTitle": "شناخت الگو",
+  "title": "لحظه‌ای که تکرار می‌شود — دیدن نشانه",
   "duration": 26,
-  "summary": "لحظه‌ای کوچک در یک روز معمولی را تصور کن. «لحظه‌ای که تکرار می‌شود» دقیقاً از همین‌جا شروع می‌شود.",
+  "summary": "الکس نشانه تکرارشونده (ساعت) را می‌بیند، شگفت‌زده می‌شود، به آن اشاره می‌کند و الگو را می‌شناسد.",
   "setting": "stage",
   "mood": "calm",
   "archetype": "character-stage",
   "seed": 2285515022,
   "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false
+  },
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "lighting": {
+    "mood": "night",
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    }
+  },
+  "safeArea": "default",
   "camera": {
     "start": {
       "x": 960,
       "y": 540,
       "zoom": 1
     },
-    "keyframes": [
+    "shots": [
       {
-        "at": 0,
-        "x": 960,
-        "y": 540,
-        "zoom": 1,
-        "ease": "linear"
+        "id": "shot-1",
+        "shot": "wide",
+        "at": 0.1,
+        "move": 0.6,
+        "target": null,
+        "follow": false
       },
       {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.045,
-        "ease": "easeInOutSine"
-      },
-      {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.03,
+        "id": "shot-2",
+        "shot": "medium",
+        "at": 7.4,
+        "move": 1.4,
+        "target": "alex",
+        "follow": true,
         "ease": "easeInOutSine"
       }
     ]
@@ -46,17 +62,18 @@
     {
       "id": "alex",
       "castId": "alex",
+      "name": "Alex",
       "role": "lead",
       "start": {
-        "x": 1240,
+        "x": 1320,
         "y": 760,
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
         "scarf": false,
@@ -69,66 +86,154 @@
     {
       "id": "prop1",
       "kind": "clock",
-      "x": 990,
-      "y": 650,
-      "scale": 0.9,
+      "x": 900,
+      "y": 470,
+      "scale": 1.25,
       "z": 4,
-      "at": 1.2
+      "at": 0.3,
+      "mount": "wall",
+      "actions": [
+        {
+          "at": 1.2,
+          "dur": 0.8,
+          "action": "pulse",
+          "params": {
+            "amount": 0.3
+          }
+        },
+        {
+          "at": 6.3,
+          "dur": 0.8,
+          "action": "pulse",
+          "params": {
+            "amount": 0.3
+          }
+        },
+        {
+          "at": 11.2,
+          "dur": 0.8,
+          "action": "pulse",
+          "params": {
+            "amount": 0.3
+          }
+        },
+        {
+          "at": 16,
+          "dur": 0.8,
+          "action": "pulse",
+          "params": {
+            "amount": 0.3
+          }
+        },
+        {
+          "at": 20.6,
+          "dur": 0.8,
+          "action": "pulse",
+          "params": {
+            "amount": 0.3
+          }
+        }
+      ]
     }
   ],
   "beats": [
     {
-      "at": 0.25,
-      "dur": 1.4,
+      "id": "b1",
+      "at": 1.15,
+      "dur": 1.15,
       "kind": "action",
       "actor": "alex",
-      "action": "enter",
+      "action": "notice",
       "params": {
-        "from": "right",
-        "x": 1380,
-        "y": 760
+        "target": "prop1"
       },
-      "description": "Alex enters the stage and arrives at the mark.",
-      "id": "s01-b1"
+      "description": "Alex notices the clock cue pulsing."
     },
     {
-      "at": 5.48,
-      "dur": 1.4,
+      "id": "b2",
+      "at": 2.55,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "surprised"
+      },
+      "description": "Alex reacts, surprised the cue repeats."
+    },
+    {
+      "id": "b3",
+      "at": 4.2,
+      "dur": 1.3,
       "kind": "action",
       "actor": "alex",
       "action": "lookAt",
       "params": {
         "target": "prop1"
       },
-      "description": "Alex looks at the object that anchors the idea.",
-      "id": "s01-b2"
+      "description": "Alex studies the clock."
     },
     {
-      "at": 8.48,
-      "dur": 1.6,
+      "id": "b4",
+      "at": 6.2,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "point",
+      "params": {
+        "target": "prop1"
+      },
+      "description": "Alex points at the repeating cue."
+    },
+    {
+      "id": "b5",
+      "at": 8,
+      "dur": 1.2,
       "kind": "action",
       "actor": "alex",
       "action": "gesture",
       "params": {
         "style": "open"
       },
-      "description": "Alex opens the idea with an open gesture.",
-      "id": "s01-b3"
+      "description": "Alex opens the idea with a clear gesture."
     },
     {
-      "id": "s01-bprop",
-      "at": 14.3,
-      "dur": 0.8,
-      "kind": "prop",
-      "target": "prop1",
-      "action": "pulse",
+      "id": "b6",
+      "at": 10.2,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "notice",
       "params": {
-        "amount": 0.12
+        "target": "prop1"
       },
-      "description": "The anchoring prop pulses as the idea lands."
+      "description": "The cue pulses and Alex notices again."
     },
     {
-      "at": 2.7,
+      "id": "b7",
+      "at": 12,
+      "dur": 1.3,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "Alex connects the cue to the habit."
+    },
+    {
+      "id": "b9",
+      "at": 16,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "alex",
+      "action": "notice",
+      "params": {
+        "target": "prop1"
+      },
+      "description": "The clock pulses; Alex sees the pattern."
+    },
+    {
+      "id": "b10",
+      "at": 18,
       "dur": 1.4,
       "kind": "action",
       "actor": "alex",
@@ -136,139 +241,41 @@
       "params": {
         "style": "consider"
       },
-      "description": "Alex gestures while the idea develops.",
-      "id": "s01-b4"
+      "description": "Alex considers the pattern."
     },
     {
-      "at": 12.5,
-      "dur": 1.4,
+      "id": "b11",
+      "at": 20.5,
+      "dur": 1.3,
       "kind": "action",
       "actor": "alex",
-      "action": "react",
+      "action": "point",
       "params": {
-        "expression": "curious"
+        "target": "prop1"
       },
-      "description": "Alex reacts while the idea develops.",
-      "id": "s01-b5"
+      "description": "Alex points at the cue again."
     },
     {
-      "at": 14.95,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "think",
-      "params": {},
-      "description": "Alex thinks while the idea develops.",
-      "id": "s01-b6"
-    },
-    {
-      "at": 17.4,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "shrug",
-      "params": {},
-      "description": "Alex shrugs while the idea develops.",
-      "id": "s01-b7"
-    },
-    {
-      "at": 19.85,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "wave",
-      "params": {},
-      "description": "Alex waves while the idea develops.",
-      "id": "s01-b8"
-    },
-    {
-      "at": 22.3,
+      "id": "b12",
+      "at": 22.5,
       "dur": 1.4,
       "kind": "action",
       "actor": "alex",
       "action": "reflect",
       "params": {},
-      "description": "Alex reflects while the idea develops.",
-      "id": "s01-b9"
+      "description": "Alex reflects on seeing the loop."
     },
     {
-      "id": "s01-txt-1",
-      "at": 0.55,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "لحظه‌ای کوچک در یک روز معمولی را تصور کن."
-      },
-      "description": "Caption reveal: لحظه‌ای کوچک در یک روز معمولی را…"
-    },
-    {
-      "id": "s01-txt-2",
-      "at": 4.479,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "«لحظه‌ای که تکرار می‌شود» دقیقاً از همین‌جا شروع می‌شود."
-      },
-      "description": "Caption reveal: «لحظه‌ای که تکرار می‌شود» دقیقاً…"
-    },
-    {
-      "id": "s01-txt-3",
-      "at": 8.407,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "به‌راحتی می‌شود این را یک ضعف شخصی نامید."
-      },
-      "description": "Caption reveal: به‌راحتی می‌شود این را یک ضعف شخصی…"
-    },
-    {
-      "id": "s01-txt-4",
-      "at": 11.924,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "اما چرا عادت‌ها ما را شکست می‌دهند معمولاً با یک تصمیم آغاز نمی‌شود."
-      },
-      "description": "Caption reveal: اما چرا عادت‌ها ما را شکست می‌دهند…"
-    },
-    {
-      "id": "s01-txt-5",
-      "at": 17.501,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "با نشانه‌ای شروع می‌شود که پیش از توجه تو می‌رسد."
-      },
-      "description": "Caption reveal: با نشانه‌ای شروع می‌شود که پیش از…"
-    },
-    {
-      "id": "s01-txt-6",
-      "at": 21.841,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "وقتی نشانه را ببینی، الگو دیگر شبیه تقدیر نیست."
-      },
-      "description": "Caption reveal: وقتی نشانه را ببینی، الگو دیگر…"
-    },
-    {
-      "id": "s01-fx-1",
-      "at": 24.8,
+      "id": "b13",
+      "at": 24.3,
       "dur": 1,
-      "kind": "effect",
-      "action": "particles",
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
       "params": {
-        "x": 1460,
-        "y": 420,
-        "count": 14
+        "expression": "determined"
       },
-      "description": "Sustaining visual accent keeps the picture in motion."
+      "description": "Alex decides to act on the cue."
     }
   ],
   "text": [
@@ -278,31 +285,21 @@
       "text": "لحظه‌ای کوچک در یک روز معمولی را تصور کن.",
       "role": "explanation",
       "start": 0.55,
-      "end": 4.259,
+      "end": 4.2,
       "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
+        "لحظه‌ای کوچک"
       ],
       "layout": "auto"
     },
     {
       "id": "t2",
       "lang": "fa",
-      "text": "«لحظه‌ای که تکرار می‌شود» دقیقاً از همین‌جا شروع می‌شود.",
+      "text": "این لحظه، از همین‌جا شروع می‌شود.",
       "role": "explanation",
-      "start": 4.479,
-      "end": 8.187,
+      "start": 4.5,
+      "end": 7.2,
       "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
+        "همین‌جا"
       ],
       "layout": "auto"
     },
@@ -311,32 +308,22 @@
       "lang": "fa",
       "text": "به‌راحتی می‌شود این را یک ضعف شخصی نامید.",
       "role": "explanation",
-      "start": 8.407,
-      "end": 11.704,
+      "start": 8.4,
+      "end": 11.6,
       "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
+        "ضعف شخصی"
       ],
       "layout": "auto"
     },
     {
       "id": "t4",
       "lang": "fa",
-      "text": "اما چرا عادت‌ها ما را شکست می‌دهند معمولاً با یک تصمیم آغاز نمی‌شود.",
+      "text": "اما عادت‌ها معمولاً با یک تصمیم آغاز نمی‌شوند.",
       "role": "explanation",
-      "start": 11.924,
-      "end": 17.281,
+      "start": 11.9,
+      "end": 17,
       "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
+        "یک تصمیم"
       ],
       "layout": "auto"
     },
@@ -345,15 +332,10 @@
       "lang": "fa",
       "text": "با نشانه‌ای شروع می‌شود که پیش از توجه تو می‌رسد.",
       "role": "explanation",
-      "start": 17.501,
-      "end": 21.621,
+      "start": 17.3,
+      "end": 21.3,
       "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
+        "نشانه‌ای"
       ],
       "layout": "auto"
     },
@@ -362,29 +344,26 @@
       "lang": "fa",
       "text": "وقتی نشانه را ببینی، الگو دیگر شبیه تقدیر نیست.",
       "role": "explanation",
-      "start": 21.841,
-      "end": 25.55,
+      "start": 21.6,
+      "end": 25.5,
       "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
+        "الگو"
       ],
       "layout": "auto"
     }
   ],
+  "dialogue": [],
+  "assets": [],
   "presentation": [
     {
       "id": "s01-p-chapter",
       "type": "chapterCard",
       "at": 0.12,
-      "dur": 2.6,
-      "x": 200,
-      "y": 86,
-      "w": 1520,
-      "h": 300,
+      "dur": 2.8,
+      "x": 120,
+      "y": 90,
+      "w": 700,
+      "h": 250,
       "number": 1,
       "title": "لحظه‌ای که تکرار می‌شود",
       "subtitle": "فصل ۱"
@@ -392,28 +371,26 @@
     {
       "id": "s01-p-card",
       "type": "card",
-      "at": 2.75,
-      "x": 130,
-      "y": 140,
-      "w": 740,
-      "h": 340,
-      "title": "لحظه‌ای که تکرار می‌شود",
-      "body": "پیش از قضاوت رفتار، نشانه را ببین.",
-      "icon": "clock",
-      "badge": "شروع"
+      "at": 3.1,
+      "dur": 3.4,
+      "x": 120,
+      "y": 90,
+      "w": 700,
+      "h": 230,
+      "title": "پیش از قضاوت رفتار"
     }
   ],
   "effects": [],
   "transitionIn": {
     "type": "fade",
-    "dur": 0.5
+    "dur": 0.45
   },
   "transitionOut": {
     "type": "fade",
     "dur": 0.3
   },
   "continuity": {},
-  "motif": "habit",
+  "motif": "clock",
   "directionChoice": {
     "id": "balanced-left",
     "label": "Lead on left third, presentation right",

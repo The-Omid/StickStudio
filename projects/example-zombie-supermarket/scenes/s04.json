@@ -28,65 +28,30 @@
   "environment": false,
   "camera": {
     "start": {
-      "x": 180,
-      "y": 420,
-      "zoom": 1.75
+      "x": 540,
+      "y": 960,
+      "zoom": 1
     },
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 1.55,
-        "move": 1.2,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
+        "target": null,
+        "follow": false,
+        "ease": "easeInOutSine"
       },
       {
         "id": "shot-2",
-        "shot": "custom",
-        "at": 5.05,
-        "move": 1,
-        "target": null,
+        "shot": "medium",
+        "at": 4.2,
+        "move": 0.9,
+        "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.12,
-        "x": 540,
-        "y": 900
-      },
-      {
-        "id": "shot-3",
-        "shot": "custom",
-        "at": 7.9,
-        "move": 1.6,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.55,
-        "x": 740,
-        "y": 920
-      },
-      {
-        "id": "shot-4",
-        "shot": "custom",
-        "at": 9.5,
-        "move": 2,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 2,
-        "x": 760,
-        "y": 930
+        "ease": "easeInOutSine"
       }
-    ],
-    "shake": {
-      "amount": 4,
-      "seed": 2673076460
-    }
+    ]
   },
   "actors": [
     {
@@ -100,7 +65,7 @@
         "facing": 1,
         "pose": "sit",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -109,8 +74,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [

@@ -3,14 +3,14 @@
   "id": "s02a",
   "chapterId": "ch02",
   "chapterNumber": 2,
-  "chapterTitle": "I Survived 3 Days in a Zombie Supermarket... Then THIS Happened",
+  "chapterTitle": "سه روز در سوپرمارکت وسط آخرالزمان زامبی‌ها زنده ماندم... بعد این اتفاق افتاد",
   "title": "Rule One",
   "duration": 7,
-  "summary": "Alex pushes a shopping cart in front of the automatic doors and stacks boxes at the side door.",
+  "summary": "Alex blocks the automatic doors and closes the side door to barricade every entrance.",
   "setting": "supermarket",
   "mood": "tense",
   "archetype": "character-stage",
-  "seed": 1667303819,
+  "seed": 594112862,
   "locked": false,
   "mode": "explainer",
   "features": {
@@ -35,65 +35,20 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "custom",
-        "at": 0.25,
-        "move": 0.8,
+        "shot": "wide",
+        "at": 0.1,
+        "move": 0.55,
         "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.04,
-        "x": 540,
-        "y": 960
+        "follow": false
       },
       {
         "id": "shot-2",
         "shot": "medium",
-        "at": 1.15,
+        "at": 4,
         "move": 0.8,
         "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-3",
-        "shot": "custom",
-        "at": 2.4,
-        "move": 0.9,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.28,
-        "x": 470,
-        "y": 960
-      },
-      {
-        "id": "shot-4",
-        "shot": "custom",
-        "at": 4.55,
-        "move": 1.2,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.38,
-        "x": 380,
-        "y": 980
-      },
-      {
-        "id": "shot-5",
-        "shot": "custom",
-        "at": 6.2,
-        "move": 0.75,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.42,
-        "x": 400,
-        "y": 970
+        "ease": "easeInOutSine"
       }
     ]
   },
@@ -104,12 +59,12 @@
       "name": "Alex",
       "role": "lead",
       "start": {
-        "x": 127,
+        "x": 300,
         "y": 1236,
         "facing": 1,
         "pose": "stand",
-        "expression": "calm",
-        "height": 560,
+        "expression": "determined",
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -118,167 +73,152 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [
     {
       "id": "slidingDoor",
       "kind": "slidingDoor",
-      "x": 610,
-      "y": 1036,
-      "scale": 1,
+      "x": 560,
+      "y": 876,
+      "scale": 1.8,
       "z": 2,
       "allowOverlap": true,
-      "open": false
+      "support": "ground",
+      "open": false,
+      "lockedLayout": true
     },
     {
       "id": "sideDoor",
       "kind": "door",
       "x": 170,
-      "y": 1131,
-      "scale": 0.75,
+      "y": 900,
+      "scale": 2.4,
       "z": 2,
       "allowOverlap": true,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "cart",
       "kind": "shoppingCart",
-      "x": 330,
-      "y": 1064,
-      "scale": 1.15,
-      "z": 5,
+      "x": 560,
+      "y": 1086,
+      "scale": 2,
+      "z": 6,
       "allowOverlap": true,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "box1",
       "kind": "box",
-      "x": 270,
-      "y": 1150,
-      "scale": 0.82,
+      "x": 120,
+      "y": 1074,
+      "scale": 1.4,
       "z": 6,
       "allowOverlap": true,
-      "actions": [
-        {
-          "action": "moveTo",
-          "at": 3.45,
-          "dur": 1.05,
-          "params": {
-            "x": 130,
-            "y": 1150
-          }
-        }
-      ],
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "box2",
       "kind": "box",
-      "x": 400,
-      "y": 1150,
-      "scale": 0.82,
+      "x": 236,
+      "y": 1074,
+      "scale": 1.4,
       "z": 6,
       "allowOverlap": true,
-      "actions": [
-        {
-          "action": "moveTo",
-          "at": 3.6,
-          "dur": 1.05,
-          "params": {
-            "x": 255,
-            "y": 1150
-          }
-        }
-      ],
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     }
   ],
   "beats": [
     {
       "id": "s02a-b1",
-      "at": 0.35,
-      "dur": 1.85,
+      "at": 0.3,
+      "dur": 0.8,
       "kind": "action",
       "actor": "alex",
-      "action": "push",
+      "action": "notice",
       "params": {
-        "target": "cart",
-        "dx": 280
+        "target": "slidingDoor"
       },
-      "description": "Alex shoves the cart in front of the automatic doors."
+      "description": "Alex sees the automatic doors are still open."
     },
     {
       "id": "s02a-b2",
-      "at": 2.3,
-      "dur": 0.75,
+      "at": 1.05,
+      "dur": 0.85,
       "kind": "action",
       "actor": "alex",
       "action": "walkTo",
       "params": {
-        "x": 360
+        "x": 420
       },
-      "description": "Alex walks to the boxes by the side door."
+      "description": "Alex runs over to the automatic doors."
     },
     {
       "id": "s02a-b3",
-      "at": 3.1,
-      "dur": 0.35,
-      "kind": "action",
+      "at": 1.9,
+      "dur": 1.15,
+      "kind": "contact",
       "actor": "alex",
-      "action": "turn",
-      "params": {},
-      "description": "Alex turns toward the boxes."
+      "action": "block",
+      "params": {
+        "target": "slidingDoor",
+        "intensity": 1.1
+      },
+      "description": "Alex leans in and forces the sliding doors shut."
     },
     {
       "id": "s02a-b4",
-      "at": 3.45,
-      "dur": 1,
+      "at": 3.15,
+      "dur": 0.9,
       "kind": "action",
       "actor": "alex",
-      "action": "lookAt",
+      "action": "walkTo",
       "params": {
-        "target": "box2"
+        "x": 248
       },
-      "description": "Alex shoves the boxes against the side door."
+      "description": "Alex backs across to the side door."
     },
     {
       "id": "s02a-b5",
-      "at": 3.5,
-      "dur": 1.1,
-      "kind": "action",
+      "at": 4.1,
+      "dur": 0.95,
+      "kind": "contact",
       "actor": "alex",
-      "action": "push",
+      "action": "closeDoor",
       "params": {
-        "dx": -26
+        "target": "sideDoor"
       },
-      "description": "Alex pushes the boxes into place."
+      "description": "Alex pulls the side door closed."
     },
     {
       "id": "s02a-b6",
-      "at": 4.75,
-      "dur": 0.8,
+      "at": 5.15,
+      "dur": 0.6,
       "kind": "action",
       "actor": "alex",
       "action": "lookAt",
       "params": {
         "target": "slidingDoor"
       },
-      "description": "Alex checks the barricaded doors."
+      "description": "Alex checks the barricaded entrance."
     },
     {
       "id": "s02a-b7",
-      "at": 5.65,
-      "dur": 0.7,
+      "at": 5.8,
+      "dur": 0.55,
       "kind": "action",
       "actor": "alex",
       "action": "nod",
       "params": {
         "times": 1
       },
-      "description": "Alex nods, satisfied for now."
+      "description": "Alex nods: every entrance is blocked."
     },
     {
       "id": "s02a-b8",
@@ -286,38 +226,23 @@
       "dur": 0.55,
       "kind": "action",
       "actor": "alex",
-      "action": "lookAt",
+      "action": "react",
       "params": {
-        "x": 650,
-        "y": 900
+        "expression": "determined"
       },
-      "description": "Alex glances toward the dark aisle."
+      "description": "Alex braces for what comes next."
     }
   ],
   "text": [
-    {
-      "id": "s02a-t1",
-      "lang": "en",
-      "text": "Rule one:",
-      "role": "explanation",
-      "start": 0.4,
-      "end": 1.7,
-      "emphasis": [
-        "rule",
-        "one"
-      ],
-      "layout": "auto"
-    },
     {
       "id": "s02a-t2",
       "lang": "en",
       "text": "Block every entrance.",
       "role": "explanation",
-      "start": 2.05,
-      "end": 4.75,
+      "start": 1.75,
+      "end": 5.4,
       "emphasis": [
-        "block",
-        "entrance"
+        "Block every entrance"
       ],
       "layout": "auto"
     }
@@ -328,14 +253,14 @@
     {
       "id": "s02a-pop1",
       "type": "popText",
-      "at": 0.5,
-      "dur": 3.8,
-      "text": "RULE 1: BLOCK THE DOORS",
-      "size": 82,
-      "x": 72,
-      "y": 230,
-      "w": 936,
-      "h": 230,
+      "at": 0.35,
+      "dur": 3,
+      "text": "RULE 1",
+      "size": 84,
+      "x": 65,
+      "y": 200,
+      "w": 885,
+      "h": 180,
       "align": "center"
     }
   ],
@@ -418,5 +343,6 @@
         "pan": 0.5
       }
     ]
-  }
+  },
+  "safeArea": "phone"
 }

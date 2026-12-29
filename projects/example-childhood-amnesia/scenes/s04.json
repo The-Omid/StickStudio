@@ -46,7 +46,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -67,7 +67,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 300,
+        "height": 450,
         "scale": 1,
         "z": 4,
         "visible": true
@@ -444,6 +444,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "اما یک نکته شگفت‌انگیز وجود دارد",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 2.639,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-2",
       "lang": "en",
       "text": "young children can remember events that adults later struggle to recall.",
@@ -466,12 +485,50 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در",
+      "role": "explanation",
+      "start": 2.859,
+      "end": 7.037,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "بزرگسالی برای یادآوری آن‌ها دچار مشکل می‌شوند.",
+      "role": "explanation",
+      "start": 7.257,
+      "end": 9.92,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-3",
       "lang": "en",
       "text": "In research on children's earliest memories",
       "role": "explanation",
       "start": 7.47,
-      "end": 9.903,
+      "end": 10,
       "emphasis": [
         "memory",
         "brain",
@@ -484,6 +541,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-4",
+      "lang": "fa",
+      "text": "در پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده",
+      "role": "explanation",
+      "start": 10.05,
+      "end": 13.18,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -510,6 +586,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-5",
+      "lang": "fa",
+      "text": "گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند",
+      "role": "explanation",
+      "start": 13.268,
+      "end": 17.33,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-5",
       "lang": "en",
       "text": "but those memories can shift or become harder to retrieve as the",
@@ -528,6 +623,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-6",
+      "lang": "fa",
+      "text": "اما با بزرگ‌ترشدن آن‌ها",
+      "role": "explanation",
+      "start": 17.46,
+      "end": 18.85,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-7",
+      "lang": "fa",
+      "text": "این خاطرات ممکن است تغییر کنند یا بازیابی‌شان دشوارتر شود.",
+      "role": "explanation",
+      "start": 18.931,
+      "end": 22.412,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -576,6 +709,44 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-8",
+      "lang": "fa",
+      "text": "خاطره‌ای که کودک در یک سن گزارش می‌کند",
+      "role": "explanation",
+      "start": 22.632,
+      "end": 25.418,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-9",
+      "lang": "fa",
+      "text": "ممکن است چند سال بعد به همان شکل گزارش نشود.",
+      "role": "explanation",
+      "start": 25.638,
+      "end": 29.119,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-8",
       "lang": "en",
       "text": "same way a few years later.",
@@ -620,6 +791,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-10",
+      "lang": "fa",
+      "text": "بنابراین، سال‌های گمشده زندگی مانند پاک‌شدن ساده یک هارددیسک نیستند.",
+      "role": "explanation",
+      "start": 29.339,
+      "end": 33.27,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-10",
       "lang": "en",
       "text": "Memory changes as the brain develops",
@@ -638,6 +828,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-11",
+      "lang": "fa",
+      "text": "حافظه هم‌زمان با رشد مغز تغییر می‌کند و اینکه فرد چه چیزی",
+      "role": "explanation",
+      "start": 33.4,
+      "end": 37.58,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -664,6 +873,44 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-12",
+      "lang": "fa",
+      "text": "را می‌تواند به یاد بیاورد",
+      "role": "explanation",
+      "start": 37.71,
+      "end": 39.45,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-13",
+      "lang": "fa",
+      "text": "به چیزی فراتر از ذخیره‌شدن اولیه یک تجربه بستگی دارد.",
+      "role": "explanation",
+      "start": 39.58,
+      "end": 43.06,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-12",
       "lang": "en",
       "text": "experience was stored in the first place. The question becomes",
@@ -686,303 +933,12 @@
       "layout": "auto"
     },
     {
-      "id": "t-en-13",
-      "lang": "en",
-      "text": "what helps a memory become part of the story you can tell",
-      "role": "explanation",
-      "start": 45.297,
-      "end": 50.15,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-14",
-      "lang": "en",
-      "text": "about yourself?",
-      "role": "explanation",
-      "start": 50.37,
-      "end": 51.55,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-1",
-      "lang": "fa",
-      "text": "اما یک نکته شگفت‌انگیز وجود دارد",
-      "role": "explanation",
-      "start": 0.55,
-      "end": 2.639,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-2",
-      "lang": "fa",
-      "text": "کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در",
-      "role": "explanation",
-      "start": 2.859,
-      "end": 7.037,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-3",
-      "lang": "fa",
-      "text": "بزرگسالی برای یادآوری آن‌ها دچار مشکل می‌شوند.",
-      "role": "explanation",
-      "start": 7.257,
-      "end": 9.694,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-4",
-      "lang": "fa",
-      "text": "در پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده",
-      "role": "explanation",
-      "start": 9.914,
-      "end": 13.048,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-5",
-      "lang": "fa",
-      "text": "گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند",
-      "role": "explanation",
-      "start": 13.268,
-      "end": 17.098,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-6",
-      "lang": "fa",
-      "text": "اما با بزرگ‌ترشدن آن‌ها",
-      "role": "explanation",
-      "start": 17.318,
-      "end": 18.711,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-7",
-      "lang": "fa",
-      "text": "این خاطرات ممکن است تغییر کنند یا بازیابی‌شان دشوارتر شود.",
-      "role": "explanation",
-      "start": 18.931,
-      "end": 22.412,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-8",
-      "lang": "fa",
-      "text": "خاطره‌ای که کودک در یک سن گزارش می‌کند",
-      "role": "explanation",
-      "start": 22.632,
-      "end": 25.418,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-9",
-      "lang": "fa",
-      "text": "ممکن است چند سال بعد به همان شکل گزارش نشود.",
-      "role": "explanation",
-      "start": 25.638,
-      "end": 29.119,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-10",
-      "lang": "fa",
-      "text": "بنابراین، سال‌های گمشده زندگی مانند پاک‌شدن ساده یک هارددیسک نیستند.",
-      "role": "explanation",
-      "start": 29.339,
-      "end": 32.821,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-11",
-      "lang": "fa",
-      "text": "حافظه هم‌زمان با رشد مغز تغییر می‌کند و اینکه فرد چه چیزی",
-      "role": "explanation",
-      "start": 33.041,
-      "end": 37.219,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-12",
-      "lang": "fa",
-      "text": "را می‌تواند به یاد بیاورد",
-      "role": "explanation",
-      "start": 37.439,
-      "end": 39.18,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-13",
-      "lang": "fa",
-      "text": "به چیزی فراتر از ذخیره‌شدن اولیه یک تجربه بستگی دارد.",
-      "role": "explanation",
-      "start": 39.4,
-      "end": 42.882,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
       "id": "t-fa-14",
       "lang": "fa",
       "text": "حالا سؤال اصلی این است",
       "role": "explanation",
-      "start": 43.102,
-      "end": 44.843,
+      "start": 43.19,
+      "end": 44.93,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -1015,6 +971,28 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-13",
+      "lang": "en",
+      "text": "what helps a memory become part of the story you can tell",
+      "role": "explanation",
+      "start": 45.297,
+      "end": 50.15,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-16",
       "lang": "fa",
       "text": "که می‌توانی درباره خودت تعریف کنی؟",
@@ -1032,6 +1010,28 @@
         "پازل"
       ],
       "layout": "auto"
+    },
+    {
+      "id": "t-en-14",
+      "lang": "en",
+      "text": "about yourself?",
+      "role": "explanation",
+      "start": 50.37,
+      "end": 51.55,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
     }
   ],
   "presentation": [
@@ -1047,32 +1047,6 @@
       "body": "Visual beat from the context guide.",
       "id": "s04-pres-1",
       "dur": 9.173
-    },
-    {
-      "type": "timeline",
-      "at": 10.123,
-      "x": 1010,
-      "y": 150,
-      "w": 800,
-      "h": 330,
-      "items": [
-        {
-          "label": "First year",
-          "icon": "star"
-        },
-        {
-          "label": "Second year",
-          "icon": "star"
-        },
-        {
-          "label": "Third year",
-          "icon": "star",
-          "highlight": true
-        }
-      ],
-      "highlightLast": true,
-      "id": "s04-pres-2",
-      "dur": 18.41
     },
     {
       "type": "callout",
@@ -1096,22 +1070,8 @@
       "h": 124,
       "icon": "orb",
       "title": "Some images change shape or drift out of…",
-      "body": "Visual beat from the context guide.",
       "id": "s04-pres-4",
       "dur": 7.224
-    },
-    {
-      "type": "icon",
-      "at": 35.957,
-      "x": 1180,
-      "y": 120,
-      "w": 470,
-      "h": 400,
-      "kind": "hardDrive",
-      "crossed": true,
-      "sublabel": "Not a simple wipe",
-      "id": "s04-pres-5",
-      "dur": 16.043
     }
   ],
   "effects": [],

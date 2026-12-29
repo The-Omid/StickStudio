@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch01",
+  "chapterNumber": 2,
+  "chapterTitle": "Acting Showcase",
+  "title": "Close and block",
+  "duration": 5,
+  "summary": "Close and block",
+  "setting": "office",
+  "mood": "determined",
+  "archetype": "character-stage",
+  "seed": 3981462125,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "dir-shot-1",
+        "shot": "medium",
+        "at": 0.1,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 420,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "determined",
+        "height": 540,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "door",
+      "kind": "door",
+      "x": 820,
+      "y": 450,
+      "scale": 2.2,
+      "z": 4,
+      "support": "ground",
+      "actions": [
+        {
+          "at": 1.855,
+          "dur": 0.5,
+          "action": "close",
+          "params": {}
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02-dir-1",
+      "at": 0.25,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "walkTo",
+      "params": {
+        "x": 773,
+        "y": 760
+      },
+      "description": "alex approaches door",
+      "semanticResolved": true,
+      "travelApproach": true
+    },
+    {
+      "id": "s02-dir-2",
+      "at": 1.25,
+      "dur": 1.1,
+      "kind": "contact",
+      "actor": "alex",
+      "action": "closeDoor",
+      "params": {
+        "target": "door",
+        "intensity": 1.2
+      },
+      "description": "alex closes with door",
+      "semanticResolved": true
+    },
+    {
+      "id": "s02-dir-3",
+      "at": 2.35,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "door"
+      },
+      "description": "alex looks door",
+      "semanticResolved": true
+    },
+    {
+      "id": "s02-dir-4",
+      "at": 3.05,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "determined",
+        "intensity": 1.2
+      },
+      "description": "alex reacts (determined)",
+      "semanticResolved": true
+    }
+  ],
+  "text": [
+    {
+      "id": "s02-dir-caption",
+      "lang": "en",
+      "text": "Alex shoves the door shut.",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 2.22,
+      "emphasis": [
+        "shoves the door shut"
+      ],
+      "layout": "auto",
+      "semanticResolved": true
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "wipe",
+    "dur": 0.35,
+    "matchCut": false
+  },
+  "transitionOut": {
+    "type": "wipe",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "direction": {
+    "character": "alex",
+    "verb": "close",
+    "emotion": "determined",
+    "intensity": 1.2,
+    "gaze": "door",
+    "propInteraction": {
+      "prop": "door",
+      "interaction": "closeDoor",
+      "approach": "auto"
+    },
+    "shot": "medium",
+    "lightingMood": "night",
+    "transition": "wipe",
+    "caption": "Alex shoves the door shut.",
+    "emphasis": [
+      "shoves the door shut"
+    ],
+    "duration": "auto"
+  },
+  "lighting": {
+    "mood": "night",
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    }
+  },
+  "markers": [
+    {
+      "at": 0.25,
+      "type": "beat",
+      "label": "walkTo",
+      "actor": "alex"
+    },
+    {
+      "at": 0.4,
+      "type": "caption",
+      "label": "s02-dir-caption"
+    },
+    {
+      "at": 1.25,
+      "type": "impact",
+      "label": "closeDoor",
+      "actor": "alex"
+    },
+    {
+      "at": 2.35,
+      "type": "beat",
+      "label": "lookAt",
+      "actor": "alex"
+    },
+    {
+      "at": 3.05,
+      "type": "beat",
+      "label": "react",
+      "actor": "alex"
+    }
+  ],
+  "_directionResolved": 3655732920
+}

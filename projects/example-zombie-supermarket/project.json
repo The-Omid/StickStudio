@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-zombie-supermarket",
   "createdAt": "2026-12-27T22:37:02.017Z",
-  "updatedAt": "2026-12-28T00:39:47.915Z",
+  "updatedAt": "2026-12-28T22:13:19.445Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-zombie-supermarket",
@@ -76,7 +76,7 @@
   "cast": [
     {
       "castId": "Alex",
-      "height": 560,
+      "height": 740,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -219,7 +219,7 @@
     "ffmpeg_audio_flag": "-c:a aac"
   },
   "pipeline": {
-    "stage": "rendered",
+    "stage": "previewed",
     "autoMode": true,
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/output/preview.mp4",
@@ -229,9 +229,9 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-28T00:30:30.282Z",
+      "renderedAt": "2026-12-28T22:13:19.442Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T00:30:30.282Z",
+      "acceptedAt": "2026-12-28T22:13:19.442Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/preview-contact-sheet.png",
@@ -265,7 +265,7 @@
     "story": "6ae7f669d3d2f14cf5faa957d3ce12fe482db0178dee336cf70a2e919460e1fc",
     "scenes": "d9da51cf990f6212fa893ad73bbc3c739327fab7eeafa912ac24ec94e8db8778",
     "validation": "dfadd64ac803491f2206880954f35699400acbbeaa96c3fde61fee12cbfb096d",
-    "preview": "69f8f047796bfb6db1b7db4a98e6ff47a4b058613f85622ed55ef1e759996486",
+    "preview": "b22dcc81e53834ed7ca1004e18fbc4b464a68a71de0bbe05a6947ab0f9e2f4d7",
     "film": "8681b789619b7bba34c70a0de146132b6ddaf4bbaf5487cfaeadf5a16a4cead3",
     "filmMeta": "c2b649a845ffe4e9ecbac1432b981a1672c4809491caab34edd8cfd8cf268f96"
   },
@@ -280,7 +280,7 @@
       "targetSec": 65,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T00:32:53.675Z"
+      "generatedAt": "2026-12-28T22:11:18.617Z"
     },
     "checks": {
       "schema": {
@@ -377,29 +377,16 @@
         "ok": true
       },
       "ffprobe": {
-        "ok": true,
-        "packetCount": 1935,
-        "expectedFrames": 1935,
-        "durationSec": 64.5,
-        "width": 1080,
-        "height": 1920,
-        "fps": 30,
-        "codec": "h264",
-        "pixFmt": "yuv420p",
-        "audioStreams": 1,
-        "audioCodec": "aac",
-        "loudness": {
-          "integratedLufs": -14,
-          "truePeakDbfs": -1.6,
-          "lra": 2.3
-        },
-        "audioSync": 64.5
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
       },
       "hashes": {
-        "ok": true,
-        "fileHash": "8681b789619b7bba34c70a0de146132b6ddaf4bbaf5487cfaeadf5a16a4cead3"
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
       },
-      "evaluation_mode": "metadata_and_frames"
+      "evaluation_mode": "metadata_only"
     }
   },
   "contextGuide": null,

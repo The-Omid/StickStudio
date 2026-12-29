@@ -25,7 +25,9 @@ const DEFAULT_SAMPLES = [
   { id: 'example-zombie-supermarket', scene: 's01', time: 2.8, locale: 'en' },
   { id: 'example-zombie-supermarket-fa', scene: 's01', time: 2.8, locale: 'fa' },
   { id: 'example-last-human', scene: 's01b', time: 2.2, locale: 'en' },
-  { id: 'example-last-human-fa', scene: 's01b', time: 2.2, locale: 'fa' }
+  { id: 'example-last-human-fa', scene: 's01b', time: 2.2, locale: 'fa' },
+  { id: 'example-story-continuity', scene: 's02', time: 2.0, locale: 'en' },
+  { id: 'example-action-showcase', scene: 's02', time: 2.2, locale: 'en' }
 ];
 
 function parseArgs(argv) {

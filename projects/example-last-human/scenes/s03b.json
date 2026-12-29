@@ -6,7 +6,7 @@
   "chapterTitle": "What If You Were the Last Human on Earth?",
   "title": "Best Day Ever",
   "duration": 7,
-  "summary": "Alex bursts out with groceries, jumps onto a luxury car, and celebrates — then the music cuts dead.",
+  "summary": "Alex bursts out with groceries, jumps for joy with the bag gripped in hand, and celebrates — then the music cuts dead.",
   "setting": "street",
   "mood": "happy funny",
   "archetype": "character-stage",
@@ -35,56 +35,20 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 0.35,
-        "move": 0.9,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "shot": "wide",
+        "at": 0.1,
+        "move": 0.55,
+        "target": null,
+        "follow": false
       },
       {
         "id": "shot-2",
-        "shot": "custom",
-        "at": 1.5,
-        "move": 1,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.3,
-        "x": 560,
-        "y": 880
-      },
-      {
-        "id": "shot-3",
         "shot": "medium",
-        "at": 2.9,
-        "move": 0.8,
+        "at": 4.2,
+        "move": 0.9,
         "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-4",
-        "shot": "closeUp",
-        "at": 3.9,
-        "move": 0.8,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-5",
-        "shot": "face",
-        "at": 5,
-        "move": 1,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "ease": "easeInOutSine"
       }
     ]
   },
@@ -95,12 +59,12 @@
       "name": "Alex",
       "role": "lead",
       "start": {
-        "x": 150,
+        "x": 300,
         "y": 1236,
         "facing": 1,
         "pose": "stand",
-        "expression": "calm",
-        "height": 560,
+        "expression": "happy",
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -109,39 +73,41 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [
     {
       "id": "luxCar",
       "kind": "car",
-      "x": 650,
+      "x": 720,
       "y": 1111,
       "scale": 1,
       "z": 4,
       "color": "#fbbf24",
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "light",
       "kind": "trafficLight",
-      "x": 990,
+      "x": 980,
       "y": 1086,
       "scale": 0.7,
       "z": 2,
       "allowOverlap": true,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "bagGround",
       "kind": "shoppingBag",
-      "x": 300,
+      "x": 180,
       "y": 1173,
       "scale": 0.55,
       "z": 3,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "bagHeld",
@@ -159,59 +125,60 @@
       ],
       "holdUpright": true,
       "holdTilt": 0,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     }
   ],
   "beats": [
     {
       "id": "s03b-b1",
-      "at": 0.25,
-      "dur": 1.35,
+      "at": 0.2,
+      "dur": 0.75,
       "kind": "action",
       "actor": "alex",
       "action": "runTo",
       "params": {
         "x": 420
       },
-      "description": "Alex bursts out of the store with shopping bags."
+      "description": "Alex bursts out of the store with the grocery bag."
     },
     {
       "id": "s03b-b2",
-      "at": 1.75,
-      "dur": 1.15,
+      "at": 1.5,
+      "dur": 0.2,
       "kind": "action",
       "actor": "alex",
-      "action": "jump",
-      "params": {
-        "x": 650,
-        "toY": 1041,
-        "height": 150
-      },
-      "description": "Alex hops up onto the luxury car."
+      "action": "crouch",
+      "params": {},
+      "description": "Alex dips into the takeoff."
     },
     {
       "id": "s03b-b3",
-      "at": 3,
-      "dur": 0.45,
+      "at": 1.7,
+      "dur": 1.15,
       "kind": "action",
       "actor": "alex",
-      "action": "sit",
-      "params": {},
-      "description": "Alex settles on top of the car."
+      "action": "jumpForJoy",
+      "params": {
+        "x": 470,
+        "height": 150,
+        "intensity": 1.1
+      },
+      "description": "Alex takes off and lands a real jump for joy, still gripping the bag."
     },
     {
       "id": "s03b-b4",
-      "at": 3.55,
+      "at": 2.9,
       "dur": 1.35,
       "kind": "action",
       "actor": "alex",
       "action": "cheer",
       "params": {},
-      "description": "Alex throws both hands up in joy."
+      "description": "Alex throws a hand up in celebration."
     },
     {
       "id": "s03b-b5",
-      "at": 4.95,
+      "at": 4.8,
       "dur": 0.8,
       "kind": "action",
       "actor": "alex",
@@ -223,16 +190,26 @@
     },
     {
       "id": "s03b-b6",
-      "at": 5.9,
-      "dur": 0.7,
+      "at": 5.7,
+      "dur": 0.65,
       "kind": "action",
       "actor": "alex",
       "action": "lookAt",
       "params": {
         "x": 880,
-        "y": 900
+        "y": 960
       },
       "description": "Alex glances around, uneasy."
+    },
+    {
+      "id": "s03b-b7",
+      "at": 6.4,
+      "dur": 0.5,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Alex feels the silence."
     }
   ],
   "text": [],
@@ -242,14 +219,14 @@
     {
       "id": "s03b-pop1",
       "type": "popText",
-      "at": 0.6,
-      "dur": 3.7,
+      "at": 0.35,
+      "dur": 1.25,
       "text": "BEST. DAY. EVER.",
-      "size": 100,
-      "x": 72,
-      "y": 230,
-      "w": 936,
-      "h": 220,
+      "size": 82,
+      "x": 65,
+      "y": 200,
+      "w": 885,
+      "h": 180,
       "align": "center",
       "color": "#ffd166"
     }
@@ -339,5 +316,6 @@
         "gain": 0.25
       }
     ]
-  }
+  },
+  "safeArea": "phone"
 }

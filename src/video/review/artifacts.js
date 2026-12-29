@@ -94,7 +94,7 @@ function selectSamples(compiledScenes, mode, previewSeconds) {
 }
 
 function writeReviewHtml(opts) {
-  const { reviewDir, review, outputPath, contactSheet, keyframes } = opts;
+  const { reviewDir, review, outputPath, keyframes } = opts;
   const rel = (p) => path.relative(reviewDir, p).replace(/\\/g, '/');
   const checks = review.validation && review.validation.checks ? review.validation.checks : {};
   const checkRows = Object.keys(checks).map((k) => {
@@ -112,7 +112,6 @@ function writeReviewHtml(opts) {
 <p><span class="muted">${esc(review.output.durationSec)}s · ${esc(review.output.width)}×${esc(review.output.height)} · ${esc(review.output.fps)} fps · silent</span></p>
 <div class="banner">Encoded output verification: ${review.output.verification && review.output.verification.ok ? 'PASS' : 'FAIL'} · Validation: ${review.validation && review.validation.ok ? 'PASS' : 'FAIL'} · Frame metrics issues: ${esc(review.frames && review.frames.issues ? review.frames.issues.length : 0)}</div>
 <h2>Encoded output</h2><video controls preload="metadata" src="${esc(rel(outputPath))}"></video><p class="muted">File: <a href="${esc(rel(outputPath))}">${esc(path.basename(outputPath))}</a> · packet count ${esc(review.output.packetCount)}</p>
-<h2>Contact sheet</h2><img class="sheet" src="${esc(rel(contactSheet))}" alt="contact sheet">
 <h2>Frame metrics <span class="muted">(${esc(review.frames && review.frames.evaluation_mode || 'metadata_only')})</span></h2>
 <table><thead><tr><th>t</th><th>Scene</th><th>Mean luma</th><th>Contrast std</th><th>Activity</th><th>Issues</th></tr></thead><tbody>${frameRows}</tbody></table>
 <h2>Validation checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>${checkRows}</tbody></table>
@@ -171,30 +170,6 @@ function buildReviewPacket(opts) {
       distinctFrameHashes: new Set(samples.map((s) => s.frameHash)).size
     }
   };
-  // Contact sheet
-  const cols = Math.min(4, samples.length || 1);
-  const rows = Math.ceil(samples.length / cols);
-  const tileW = 480;
-  const tileH = Math.round((tileW * dims.height) / dims.width);
-  const sheetCanvas = nodeRenderer.getCanvas(cols * tileW, rows * (tileH + 34));
-  const sheetCtx = sheetCanvas.getContext('2d');
-  sheetCtx.fillStyle = theme.palette.bg || '#0b1020';
-  sheetCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
-  for (let i = 0; i < samples.length; i++) {
-    const s = samples[i];
-    const cx = (i % cols) * tileW;
-    const cy = Math.floor(i / cols) * (tileH + 34);
-    try { sheetCtx.drawImage(s.keyPath, cx, cy, tileW, tileH); } catch (e) { /* ignore */ }
-    sheetCtx.fillStyle = 'rgba(4,8,18,0.82)';
-    sheetCtx.fillRect(cx, cy + tileH, tileW, 34);
-    sheetCtx.fillStyle = '#ffffff';
-    sheetCtx.font = '16px "SS-Body"';
-    sheetCtx.textBaseline = 'middle';
-    sheetCtx.fillText(s.sceneId + '  ·  ' + s.t.toFixed(1) + 's  ·  L' + s.meanLuma.toFixed(0) + ' C' + s.contrastStd.toFixed(0), cx + 10, cy + tileH + 17);
-  }
-  const contactSheet = path.join(reviewDir, prefix + '-contact-sheet.png');
-  fs.writeFileSync(contactSheet, sheetCanvas.toBuffer('image/png'));
-
   // Metadata critic per scene
   const metadata = compiledScenes.map((c) => metricsLib.metadataCritique(c, { theme: theme.id }));
   const metadataIssues = metadata.flatMap((m) => (m.issues || []).map((x) => Object.assign({ sceneId: m.sceneId }, x)));
@@ -226,7 +201,7 @@ function buildReviewPacket(opts) {
     directionChoices: project.directions || [],
     honest_limits: [
       'Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.',
-      'The implementation agent could not view images directly; human review of the contact sheet, keyframes, and encoded video is required for visual acceptance.',
+      'Automated checks cannot replace human viewing; human review of the keyframes and encoded video is required for visual acceptance.',
       'ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality.'
     ],
     artifacts: {}
@@ -234,12 +209,12 @@ function buildReviewPacket(opts) {
   const jsonPath = path.join(reviewDir, prefix + '-review.json');
   const htmlPath = path.join(reviewDir, prefix + '-review.html');
   review.jsonPath = jsonPath;
-  review.artifacts = { contactSheet, keyframes: samples.map((s) => s.keyPath), reviewJson: jsonPath, reviewHtml: htmlPath, metrics: path.join(reviewDir, prefix + '-metrics.json') };
+  review.artifacts = { keyframes: samples.map((s) => s.keyPath), reviewJson: jsonPath, reviewHtml: htmlPath, metrics: path.join(reviewDir, prefix + '-metrics.json') };
   fs.writeFileSync(path.join(reviewDir, prefix + '-metrics.json'), JSON.stringify({ evaluation_mode: 'metadata_and_frames', frames: framesSummary, metadata: review.metadata, generatedAt: review.generatedAt }, null, 2));
   fs.writeFileSync(jsonPath, JSON.stringify(review, null, 2));
-  writeReviewHtml({ reviewDir, review, outputPath, contactSheet, keyframes: samples.map((s) => ({ path: s.keyPath, sceneId: s.sceneId, t: s.t })), htmlPath });
+  writeReviewHtml({ reviewDir, review, outputPath, keyframes: samples.map((s) => ({ path: s.keyPath, sceneId: s.sceneId, t: s.t })), htmlPath });
   writeLandingReview(reviewDir, project);
-  return { dir: reviewDir, reviewJson: jsonPath, reviewHtml: htmlPath, contactSheet, keyframes: samples.map((s) => s.keyPath), metrics: review.artifacts.metrics, review };
+  return { dir: reviewDir, reviewJson: jsonPath, reviewHtml: htmlPath, keyframes: samples.map((s) => s.keyPath), metrics: review.artifacts.metrics, review };
 }
 
 function writeLandingReview(reviewDir, project) {
@@ -247,9 +222,9 @@ function writeLandingReview(reviewDir, project) {
   const files = fs.existsSync(reviewDir) ? fs.readdirSync(reviewDir).filter((f) => /^(preview|film)(-[a-z]{2})?-review\.html$/.test(f)).sort() : [];
   for (const f of files) {
     const label = f.replace(/-review\.html$/, '').replace(/-/g, ' ');
-    links.push('<li><a href="' + f + '">' + label.charAt(0).toUpperCase() + label.slice(1) + ' review</a> — contact sheet, sampled frame metrics, verification</li>');
+    links.push('<li><a href="' + f + '">' + label.charAt(0).toUpperCase() + label.slice(1) + ' review</a> — keyframes, sampled frame metrics, verification</li>');
   }
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(project.brief && project.brief.title || project.id)} — Review</title><style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e9eefb;padding:40px;line-height:1.6}a{color:#7dd3fc}code{color:#7dd3fc}</style></head><body><h1>Review packet — ${esc(project.brief && project.brief.title || project.id)}</h1><ul>${links.join('')}<li><a href="validation.json">validation.json</a> — automated gate report</li><li><a href="../storyboard.html">storyboard.html</a> — story, beats, cues, coverage</li></ul><p style="opacity:.7">Technical gates and sampled frame metrics are evidence, not visual approval. Watch the encoded MP4 and inspect the contact sheets before accepting the film.</p></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(project.brief && project.brief.title || project.id)} — Review</title><style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e9eefb;padding:40px;line-height:1.6}a{color:#7dd3fc}code{color:#7dd3fc}</style></head><body><h1>Review packet — ${esc(project.brief && project.brief.title || project.id)}</h1><ul>${links.join('')}<li><a href="validation.json">validation.json</a> — automated gate report</li><li><a href="../storyboard.html">storyboard.html</a> — story, beats, cues, coverage</li></ul><p style="opacity:.7">Technical gates and sampled frame metrics are evidence, not visual approval. Watch the encoded MP4 and inspect the keyframes before accepting the film.</p></body></html>`;
   fs.writeFileSync(path.join(reviewDir, 'index.html'), html);
 }
 

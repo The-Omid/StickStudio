@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -286,7 +286,7 @@
       "text": "So the better question is simpler than willpower.",
       "role": "explanation",
       "start": 0.55,
-      "end": 3.299,
+      "end": 3.35,
       "emphasis": [
         "loop",
         "cue",
@@ -324,7 +324,7 @@
       "text": "When the cue becomes visible, the routine stops being automatic.",
       "role": "explanation",
       "start": 6.832,
-      "end": 10.268,
+      "end": 10.5,
       "emphasis": [
         "loop",
         "cue",
@@ -342,8 +342,8 @@
       "lang": "en",
       "text": "Keep the loop visible, and keep the next step small.",
       "role": "explanation",
-      "start": 10.488,
-      "end": 13.925,
+      "start": 10.63,
+      "end": 14.07,
       "emphasis": [
         "loop",
         "cue",
@@ -415,17 +415,6 @@
     }
   ],
   "presentation": [
-    {
-      "id": "s08-p-quote",
-      "type": "quote",
-      "at": 0.9,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 370,
-      "text": "When the cue becomes visible, the routine stops being automatic.",
-      "attribution": "The Cue You Miss"
-    },
     {
       "id": "s08-p-takeaway",
       "type": "takeawayStrip",

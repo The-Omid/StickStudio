@@ -28,7 +28,7 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-28T00:26:52.722Z",
+      "completedAt": "2026-12-28T22:03:48.153Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/output/preview.mp4",
       "locale": "fa",
       "frames": 600,
@@ -46,5 +46,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-28T01:01:31.575Z"
+  "updatedAt": "2026-12-28T22:03:48.153Z"
 }

@@ -11,7 +11,7 @@
       "castId": "Alex",
       "name": "Alex",
       "role": "lead",
-      "height": 560,
+      "height": 740,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -23,7 +23,7 @@
       "castId": "Stranger",
       "name": "Stranger",
       "role": "support",
-      "height": 570,
+      "height": 753,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -115,7 +115,7 @@
           "sceneIds": [
             "s03a"
           ],
-          "durationSec": 8,
+          "durationSec": 8.2,
           "guideSceneId": null
         },
         {
@@ -220,7 +220,7 @@
   "castStatePlan": [
     {
       "castId": "Alex",
-      "height": 560,
+      "height": 740,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -229,7 +229,7 @@
     },
     {
       "castId": "Stranger",
-      "height": 570,
+      "height": 753,
       "accessories": {
         "scarf": false,
         "hair": true,

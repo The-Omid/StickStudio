@@ -35,49 +35,21 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 0.45,
-        "move": 0.9,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
+        "target": null,
+        "follow": false,
+        "ease": "easeInOutSine"
       },
       {
         "id": "shot-2",
-        "shot": "closeUp",
-        "at": 2.35,
+        "shot": "medium",
+        "at": 4.45,
         "move": 0.9,
         "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-3",
-        "shot": "custom",
-        "at": 4.35,
-        "move": 1,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.28,
-        "x": 470,
-        "y": 1030
-      },
-      {
-        "id": "shot-4",
-        "shot": "custom",
-        "at": 5.75,
-        "move": 1.7,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.6,
-        "x": 860,
-        "y": 950
+        "ease": "easeInOutSine"
       }
     ]
   },
@@ -93,7 +65,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -102,8 +74,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [

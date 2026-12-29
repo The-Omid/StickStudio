@@ -46,7 +46,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -67,7 +67,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 300,
+        "height": 450,
         "scale": 1,
         "z": 4,
         "visible": true
@@ -92,11 +92,13 @@
     {
       "id": "prop-hand-2",
       "kind": "hand",
-      "x": 1320,
-      "y": 658,
+      "x": 640,
+      "y": 545,
       "scale": 0.82,
       "z": 3,
-      "at": 1.5
+      "at": 1.5,
+      "allowFloat": true,
+      "support": "interaction"
     }
   ],
   "beats": [
@@ -465,6 +467,44 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند.",
+      "role": "explanation",
+      "start": 0.55,
+      "end": 3.874,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "تو با سرعتی شگفت‌انگیز در حال یادگیری بودی. در همان زمان",
+      "role": "explanation",
+      "start": 4.094,
+      "end": 8.152,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-2",
       "lang": "en",
       "text": "You were learning at astonishing speed.",
@@ -509,6 +549,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "سیستم‌هایی را می‌ساختی که بعدها به تو کمک می‌کردند خاطراتت را به",
+      "role": "explanation",
+      "start": 8.372,
+      "end": 12.796,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-4",
       "lang": "en",
       "text": "You may not be able to replay your third birthday.",
@@ -527,217 +586,6 @@
         "missing",
         "learned",
         "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-5",
-      "lang": "en",
-      "text": "But the person who learned to walk recognize a parent",
-      "role": "explanation",
-      "start": 17.401,
-      "end": 21.687,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-6",
-      "lang": "en",
-      "text": "and make sense of the world did not disappear.",
-      "role": "explanation",
-      "start": 21.907,
-      "end": 25.802,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-7",
-      "lang": "en",
-      "text": "That early learning became part of the foundation you stand on.",
-      "role": "explanation",
-      "start": 26.022,
-      "end": 30.699,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-8",
-      "lang": "en",
-      "text": "Your first memories may be missing. Your first experiences were not.",
-      "role": "explanation",
-      "start": 30.919,
-      "end": 35.597,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-9",
-      "lang": "en",
-      "text": "And that is the remarkable part",
-      "role": "explanation",
-      "start": 35.817,
-      "end": 38.538,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-10",
-      "lang": "en",
-      "text": "before you could tell the story of who you were",
-      "role": "explanation",
-      "start": 38.758,
-      "end": 43.044,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-11",
-      "lang": "en",
-      "text": "your brain was already helping you become who you are.",
-      "role": "explanation",
-      "start": 43.264,
-      "end": 47.55,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-1",
-      "lang": "fa",
-      "text": "پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند.",
-      "role": "explanation",
-      "start": 0.55,
-      "end": 3.874,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-2",
-      "lang": "fa",
-      "text": "تو با سرعتی شگفت‌انگیز در حال یادگیری بودی. در همان زمان",
-      "role": "explanation",
-      "start": 4.094,
-      "end": 8.152,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-3",
-      "lang": "fa",
-      "text": "سیستم‌هایی را می‌ساختی که بعدها به تو کمک می‌کردند خاطراتت را به",
-      "role": "explanation",
-      "start": 8.372,
-      "end": 12.796,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
       ],
       "layout": "auto"
     },
@@ -780,6 +628,28 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-5",
+      "lang": "en",
+      "text": "But the person who learned to walk recognize a parent",
+      "role": "explanation",
+      "start": 17.401,
+      "end": 21.687,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-6",
       "lang": "fa",
       "text": "اما آن فردی که راه‌رفتن",
@@ -818,6 +688,28 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-6",
+      "lang": "en",
+      "text": "and make sense of the world did not disappear.",
+      "role": "explanation",
+      "start": 21.907,
+      "end": 25.802,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-8",
       "lang": "fa",
       "text": "آن یادگیری‌های اولیه به بخشی از بنیادی تبدیل شدند که امروز بر",
@@ -837,6 +729,28 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-7",
+      "lang": "en",
+      "text": "That early learning became part of the foundation you stand on.",
+      "role": "explanation",
+      "start": 26.022,
+      "end": 30.699,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-9",
       "lang": "fa",
       "text": "روی آن ایستاده‌ای.",
@@ -852,6 +766,28 @@
         "کودک",
         "آینه",
         "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-8",
+      "lang": "en",
+      "text": "Your first memories may be missing. Your first experiences were not.",
+      "role": "explanation",
+      "start": 30.919,
+      "end": 35.597,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
       ],
       "layout": "auto"
     },
@@ -894,6 +830,28 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-9",
+      "lang": "en",
+      "text": "And that is the remarkable part",
+      "role": "explanation",
+      "start": 35.817,
+      "end": 38.538,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-12",
       "lang": "fa",
       "text": "پیش از آنکه بتوانی داستان اینکه چه کسی بودی را تعریف کنی",
@@ -913,6 +871,28 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-10",
+      "lang": "en",
+      "text": "before you could tell the story of who you were",
+      "role": "explanation",
+      "start": 38.758,
+      "end": 43.044,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-13",
       "lang": "fa",
       "text": "مغزت از قبل به تو کمک می‌کرد تا به کسی تبدیل شوی",
@@ -928,6 +908,28 @@
         "کودک",
         "آینه",
         "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-11",
+      "lang": "en",
+      "text": "your brain was already helping you become who you are.",
+      "role": "explanation",
+      "start": 43.264,
+      "end": 47.55,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
       ],
       "layout": "auto"
     },
@@ -966,32 +968,6 @@
       "dur": 7.047
     },
     {
-      "type": "timeline",
-      "at": 7.997,
-      "x": 1010,
-      "y": 150,
-      "w": 800,
-      "h": 330,
-      "items": [
-        {
-          "label": "First year",
-          "icon": "star"
-        },
-        {
-          "label": "Second year",
-          "icon": "star"
-        },
-        {
-          "label": "Third year",
-          "icon": "star",
-          "highlight": true
-        }
-      ],
-      "highlightLast": true,
-      "id": "s08-pres-2",
-      "dur": 4.798
-    },
-    {
       "type": "callout",
       "at": 7.997,
       "x": 1060,
@@ -1003,40 +979,6 @@
       "body": "Words connect one event to another.",
       "id": "s08-pres-3",
       "dur": 4.798
-    },
-    {
-      "type": "photoStrip",
-      "at": 12.895,
-      "x": 1080,
-      "y": 150,
-      "w": 720,
-      "h": 420,
-      "moveAsideAt": 9,
-      "items": [
-        {
-          "icon": "photo"
-        },
-        {
-          "icon": "photo"
-        },
-        {
-          "icon": "photo"
-        }
-      ],
-      "id": "s08-pres-4",
-      "dur": 22.822
-    },
-    {
-      "type": "icon",
-      "at": 35.817,
-      "x": 1180,
-      "y": 120,
-      "w": 470,
-      "h": 400,
-      "kind": "lightbulb",
-      "sublabel": "Toward the light",
-      "id": "s08-pres-5",
-      "dur": 6.883
     },
     {
       "type": "takeawayStrip",

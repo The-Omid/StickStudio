@@ -104,7 +104,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -113,8 +113,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     },
     {
       "id": "stranger",
@@ -127,7 +126,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 570,
+        "height": 753,
         "scale": 1,
         "z": 4,
         "visible": true
@@ -136,8 +135,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#43517a"
+      }
     }
   ],
   "props": [

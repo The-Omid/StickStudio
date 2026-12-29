@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -286,7 +286,7 @@
       "text": "So the better question is simpler than willpower.",
       "role": "explanation",
       "start": 0.55,
-      "end": 3.105,
+      "end": 3.35,
       "emphasis": [
         "loop",
         "cue",
@@ -304,8 +304,8 @@
       "lang": "en",
       "text": "What would make the right action easier to repeat?",
       "role": "explanation",
-      "start": 3.325,
-      "end": 6.2,
+      "start": 3.48,
+      "end": 6.36,
       "emphasis": [
         "loop",
         "cue",
@@ -415,17 +415,6 @@
     }
   ],
   "presentation": [
-    {
-      "id": "s12-p-quote",
-      "type": "quote",
-      "at": 0.9,
-      "x": 1040,
-      "y": 130,
-      "w": 750,
-      "h": 370,
-      "text": "Replace the job, not just the behavior, and the loop has less reason to return.",
-      "attribution": "The Routine That Damps the Signal"
-    },
     {
       "id": "s12-p-takeaway",
       "type": "takeawayStrip",

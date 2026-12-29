@@ -57,7 +57,6 @@ async function main() {
         record(id + ' preview ffprobe valid', pv.ok, pv.ok ? pv.info.packetCount + ' frames, ' + pv.info.audioStreams + ' audio' : pv.errors.map((e) => e.code).join(','));
       }
       record(id + ' preview review html', fs.existsSync(path.join(dir, 'review', 'preview-review.html')), '');
-      record(id + ' preview contact sheet', fs.existsSync(path.join(dir, 'review', 'preview-contact-sheet.png')), '');
     } else {
       record(id + ' has preview', false, 'no preview recorded');
     }

@@ -53,7 +53,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -74,7 +74,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 350,
+        "height": 525,
         "scale": 1,
         "z": 4,
         "visible": false
@@ -391,7 +391,7 @@
       "text": "the identity that keeps the loop honest keeps the old response close at hand.",
       "role": "explanation",
       "start": 4.667,
-      "end": 8.863,
+      "end": 8.93,
       "emphasis": [
         "loop",
         "cue",
@@ -467,7 +467,7 @@
       "text": "Make the next step slightly smaller, and easier to start.",
       "role": "explanation",
       "start": 19.335,
-      "end": 22.333,
+      "end": 22.54,
       "emphasis": [
         "loop",
         "cue",
@@ -485,8 +485,8 @@
       "lang": "en",
       "text": "That is the design move that turns insight into change.",
       "role": "explanation",
-      "start": 22.553,
-      "end": 25.55,
+      "start": 22.67,
+      "end": 25.74,
       "emphasis": [
         "loop",
         "cue",
@@ -500,41 +500,7 @@
       "layout": "auto"
     }
   ],
-  "presentation": [
-    {
-      "id": "s23-p-split",
-      "type": "split",
-      "at": 0.8,
-      "x": 1040,
-      "y": 140,
-      "w": 750,
-      "h": 360,
-      "items": [
-        {
-          "icon": "target",
-          "title": "More force",
-          "body": "Same setup, same result."
-        },
-        {
-          "icon": "lightbulb",
-          "title": "Better design",
-          "body": "Change the cue, ease the step."
-        }
-      ]
-    },
-    {
-      "id": "s23-p-bar",
-      "type": "bar",
-      "at": 12.48,
-      "x": 1060,
-      "y": 555,
-      "w": 720,
-      "h": 150,
-      "title": "Effort in the same setup",
-      "value": 0.32,
-      "caption": "Willpower alone, illustrated"
-    }
-  ],
+  "presentation": [],
   "effects": [],
   "transitionIn": {
     "type": "fade",

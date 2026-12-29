@@ -5,7 +5,7 @@
   "chapterNumber": 5,
   "chapterTitle": "اگر آخرین انسان روی زمین باشی چه می‌شود؟",
   "title": "روز بهترین",
-  "duration": 8,
+  "duration": 8.2,
   "summary": "Alex smiles, picks up a shopping basket, and collects snacks from the shelves.",
   "setting": "supermarket",
   "mood": "happy funny",
@@ -93,7 +93,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -102,8 +102,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [
@@ -115,7 +114,8 @@
       "scale": 0.85,
       "z": 2,
       "allowOverlap": true,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "shelfR",
@@ -125,7 +125,8 @@
       "scale": 0.85,
       "z": 2,
       "allowOverlap": true,
-      "support": "ground"
+      "support": "ground",
+      "lockedLayout": true
     },
     {
       "id": "basket",
@@ -135,122 +136,81 @@
       "scale": 0.8,
       "z": 8,
       "heldBy": "alex",
-      "heldFrom": 0.85,
+      "heldFrom": 0,
       "holdHand": "handB",
       "grip": [
         0.5,
-        0.08
+        0.4
       ],
-      "holdUpright": true,
+      "holdUpright": false,
       "holdTilt": 0,
-      "support": "ground"
-    },
-    {
-      "id": "snackA",
-      "kind": "can",
-      "x": 200,
-      "y": 960,
-      "scale": 0.38,
-      "z": 7,
-      "heldBy": "alex",
-      "heldFrom": 1.95,
-      "heldTo": 3.8,
-      "holdHand": "handF",
-      "grip": [
-        0.5,
-        0.5
-      ],
-      "holdUpright": true,
-      "holdTilt": 0,
-      "row": 1,
-      "col": 3,
-      "on": "shelfL",
-      "hideAfterHold": true
-    },
-    {
-      "id": "snackB",
-      "kind": "can",
-      "x": 890,
-      "y": 960,
-      "scale": 0.38,
-      "z": 7,
-      "heldBy": "alex",
-      "heldFrom": 6.25,
-      "holdHand": "handF",
-      "grip": [
-        0.5,
-        0.5
-      ],
-      "holdUpright": true,
-      "holdTilt": 0,
-      "row": 1,
-      "col": 2,
-      "on": "shelfR"
+      "support": "ground",
+      "lockedLayout": true
     }
   ],
   "beats": [
     {
       "id": "s03a-b1",
       "at": 0.3,
-      "dur": 0.95,
+      "dur": 0.9,
       "kind": "action",
       "actor": "alex",
       "action": "smile",
-      "params": {
-        "intensity": 1
-      },
+      "params": {},
       "description": "A sudden smile spreads across Alex's face."
     },
     {
       "id": "s03a-b2",
-      "at": 0.45,
-      "dur": 0.9,
+      "at": 0.55,
+      "dur": 0.8,
       "kind": "action",
       "actor": "alex",
-      "action": "grab",
+      "action": "lookAt",
       "params": {
-        "target": "basket"
+        "target": "shelfL"
       },
-      "description": "Alex picks up a shopping basket."
+      "description": "Alex eyes the snacks on the left shelf."
     },
     {
       "id": "s03a-b3",
-      "at": 1.4,
-      "dur": 0.45,
+      "at": 1.45,
+      "dur": 0.85,
       "kind": "action",
       "actor": "alex",
-      "action": "turn",
-      "params": {},
-      "description": "Alex turns to the snacks on the shelf."
+      "action": "point",
+      "params": {
+        "target": "shelfL"
+      },
+      "description": "Alex points at a snack on the shelf."
     },
     {
       "id": "s03a-b4",
-      "at": 1.95,
-      "dur": 0.75,
+      "at": 2.5,
+      "dur": 0.8,
       "kind": "action",
       "actor": "alex",
-      "action": "grab",
+      "action": "react",
       "params": {
-        "target": "snackA"
+        "expression": "excited"
       },
-      "description": "Alex takes a snack from the shelf."
+      "description": "Alex grins, thrilled by the choice."
     },
     {
       "id": "s03a-b5",
-      "at": 2.8,
-      "dur": 1.15,
+      "at": 3.4,
+      "dur": 1.2,
       "kind": "action",
       "actor": "alex",
       "action": "walkTo",
       "params": {
         "x": 490
       },
-      "description": "Alex drops the snack into the basket."
+      "description": "Alex hops over with the basket."
     },
     {
       "id": "s03a-b6",
-      "at": 4.1,
-      "dur": 0.6,
+      "at": 4.7,
+      "dur": 0.65,
       "kind": "action",
       "actor": "alex",
       "action": "lookAt",
@@ -261,8 +221,8 @@
     },
     {
       "id": "s03a-b7",
-      "at": 4.75,
-      "dur": 1.45,
+      "at": 5.45,
+      "dur": 1.35,
       "kind": "action",
       "actor": "alex",
       "action": "walkTo",
@@ -273,25 +233,25 @@
     },
     {
       "id": "s03a-b8",
-      "at": 6.25,
-      "dur": 0.75,
-      "kind": "action",
-      "actor": "alex",
-      "action": "grab",
-      "params": {
-        "target": "snackB"
-      },
-      "description": "Alex grabs a second snack."
-    },
-    {
-      "id": "s03a-b9",
-      "at": 7.15,
-      "dur": 0.8,
+      "at": 6.9,
+      "dur": 0.85,
       "kind": "action",
       "actor": "alex",
       "action": "cheer",
       "params": {},
       "description": "Alex celebrates with a full basket."
+    },
+    {
+      "id": "s03a-b9",
+      "at": 7.85,
+      "dur": 0.3,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "happy"
+      },
+      "description": "Alex beams with the haul."
     }
   ],
   "text": [

@@ -231,6 +231,48 @@ function alignOffset(layout, maxWidth, align) {
   return 0;
 }
 
+function normalizeEmphasisWord(word) {
+  return String(word || '')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[‌‏‎]/g, '')
+    .replace(/[ً-ْ]/g, '')
+    .replace(/^[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+|[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+$/g, '')
+    .toLowerCase();
+}
+
+// Resolve emphasized words as phrase ranges (logical words), merging gaps of
+// one connecting word (e.g. "ورودی‌ها رو مسدود") so a phrase gets one chip.
+function emphasizedWordIndices(layout, emphasis) {
+  const words = (layout && layout.words) || [];
+  const normWords = words.map((w) => normalizeEmphasisWord(w.replace(/^[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+|[\s«»"'“”‘’.,!?;:()\[\]{}—–\-]+$/g, '')));
+  const hot = new Set();
+  for (const term of emphasis || []) {
+    const parts = String(term || '').trim().split(/\s+/).map(normalizeEmphasisWord).filter(Boolean);
+    if (!parts.length) continue;
+    if (parts.length === 1) {
+      for (let i = 0; i < normWords.length; i++) {
+        const w = normWords[i];
+        if (!w) continue;
+        if (w === parts[0] || (w.indexOf(parts[0]) !== -1 && parts[0].length >= 3)) hot.add(i);
+      }
+      continue;
+    }
+    for (let i = 0; i + parts.length <= normWords.length; i++) {
+      let ok = true;
+      for (let j = 0; j < parts.length; j++) if (normWords[i + j] !== parts[j]) { ok = false; break; }
+      if (ok) for (let j = 0; j < parts.length; j++) hot.add(i + j);
+    }
+  }
+  if (hot.size > 1) {
+    const sorted = Array.from(hot).sort((a, b) => a - b);
+    for (let k = 0; k + 1 < sorted.length; k++) {
+      if (sorted[k + 1] - sorted[k] === 2) hot.add(sorted[k] + 1);
+    }
+  }
+  return hot;
+}
+
 function drawLine(ctx, layout, x, y, options) {
   const opts = options || {};
   const ink = opts.ink || '#ffffff';
@@ -239,31 +281,61 @@ function drawLine(ctx, layout, x, y, options) {
   const highlight = opts.highlight;
   const highlightBg = opts.highlightBg || 'rgba(255,255,255,0.18)';
   const lineHeight = opts.lineHeight || 0;
+  const hotWords = highlightedWordSet(layout, emphasis);
   ctx.save();
   if (layout.font) ctx.font = layout.font;
   ctx.textBaseline = opts.baseline || 'top';
   ctx.textAlign = 'left';
   ctx.direction = 'ltr';
-  for (const tok of layout.tokens) {
-    const hot = Boolean(emphasis && emphasis.length && tokenMatches(tok.emphasisWord, emphasis));
-    if (hot && highlight) {
+  const isHot = (tok) => Boolean(emphasis && emphasis.length && (hotWords.has(tok.wordIndex) || tokenMatches(tok.emphasisWord, emphasis)));
+  if (highlight) {
+    const padX = opts.highlightPadX === undefined ? 5 : opts.highlightPadX;
+    const padY = opts.highlightPadY === undefined ? 2 : opts.highlightPadY;
+    const h = opts.highlightHeight || Math.max(1, lineHeight || 0) * 0.96;
+    const gapTol = Math.max(2, (layout.spaceW || 0) * 1.35);
+    let group = null;
+    const flush = () => {
+      if (!group) return;
       ctx.save();
       ctx.fillStyle = highlightBg;
-      const padX = opts.highlightPadX === undefined ? 5 : opts.highlightPadX;
-      const padY = opts.highlightPadY === undefined ? 2 : opts.highlightPadY;
-      const h = opts.highlightHeight || Math.max(1, lineHeight || 0) * 0.96;
       ctx.beginPath();
-      const rx = x + tok.x - padX, ry = y - padY, rw = tok.width + padX * 2, rh = h;
+      const rx = x + group.x - padX, ry = y - padY, rw = group.w + padX * 2, rh = h;
       const r = Math.min(8, rh / 2);
       if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r); else ctx.rect(rx, ry, rw, rh);
       ctx.fill();
       ctx.restore();
+      group = null;
+    };
+    for (const tok of layout.tokens) {
+      if (!isHot(tok)) { flush(); continue; }
+      if (group && tok.x - (group.x + group.w) <= gapTol) {
+        group.w = tok.x + tok.width - group.x;
+      } else {
+        flush();
+        group = { x: tok.x, w: tok.width };
+      }
     }
+    flush();
+  }
+  for (const tok of layout.tokens) {
+    const hot = isHot(tok);
     ctx.fillStyle = hot ? accent : ink;
     ctx.fillText(tok.text, x + tok.x, y);
   }
   ctx.restore();
   return layout.width;
+}
+
+let cachedWordKey = '';
+let cachedWordMap = {};
+function highlightedWordSet(layout, emphasis) {
+  if (!emphasis || !emphasis.length) return new Set();
+  const key = (layout.line || layout.words && layout.words.join(' ')) + '|' + emphasis.join('|');
+  if (key !== cachedWordKey) {
+    cachedWordKey = key;
+    cachedWordMap = emphasizedWordIndices(layout, emphasis);
+  }
+  return cachedWordMap;
 }
 
 function drawText(ctx, text, x, y, options) {
@@ -307,5 +379,5 @@ function normalizeSpaces(text) {
 module.exports = {
   isRtlCode, charKind, charClassOfWord, segmentWord, wordChunks, buildTokens,
   resolveNeutrals, visualOrder, layoutLine, drawLine, drawText, alignOffset,
-  tokenMatches, directionOf, normalizeSpaces, BRACKET_MIRROR
+  tokenMatches, directionOf, normalizeSpaces, emphasizedWordIndices, normalizeEmphasisWord, BRACKET_MIRROR
 };

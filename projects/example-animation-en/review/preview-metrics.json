@@ -8,95 +8,95 @@
         "t": 0.48,
         "sceneId": "s01",
         "localT": 0.48,
-        "meanLuma": 191.56,
-        "contrastStd": 39.86,
-        "centerStd": 34.46,
-        "activityRatio": 0.868,
+        "meanLuma": 187.88,
+        "contrastStd": 44.66,
+        "centerStd": 48.18,
+        "activityRatio": 0.867,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.692,
+        "edgeRatio": 0.69,
         "issues": [
           "bottom_safe_area_crowding"
         ],
-        "fingerprint": "0000001111111111111111111111111111111111000100010000000000000000",
-        "frameHash": "7664070803ffffffff110000",
+        "fingerprint": "0000001111111111111111111101101111111011000110010000000000000000",
+        "frameHash": "045e663003ffffdbfb190000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-01-s01.png"
       },
       {
         "t": 1.92,
         "sceneId": "s01",
         "localT": 1.92,
-        "meanLuma": 191.68,
-        "contrastStd": 39.64,
-        "centerStd": 40.41,
-        "activityRatio": 0.869,
+        "meanLuma": 188.47,
+        "contrastStd": 43.79,
+        "centerStd": 53.87,
+        "activityRatio": 0.868,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.692,
+        "edgeRatio": 0.69,
         "issues": [
           "bottom_safe_area_crowding"
         ],
-        "fingerprint": "0000001111111111111111111111111111111111000100010000000000000000",
-        "frameHash": "57d1c42403ffffffff110000",
+        "fingerprint": "0000001111111111111111111111111111111011001000010000000000000000",
+        "frameHash": "f06654b503fffffffb210000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-02-s01.png"
       },
       {
         "t": 4.16,
         "sceneId": "s01",
         "localT": 4.16,
-        "meanLuma": 199.87,
-        "contrastStd": 41.62,
-        "centerStd": 60.94,
-        "activityRatio": 0.701,
+        "meanLuma": 194.56,
+        "contrastStd": 50.53,
+        "centerStd": 85.63,
+        "activityRatio": 0.71,
         "bottomSafeRatio": 1,
         "edgeRatio": 0.585,
         "issues": [
           "bottom_safe_area_crowding"
         ],
-        "fingerprint": "1111111111111111111111111101101111111111000100100000000000000000",
-        "frameHash": "49e67b94ffffffdbff120000",
+        "fingerprint": "1111111111110111110110111101101111100011110000100000000000001000",
+        "frameHash": "f4036c84fff7dbdbe3c20008",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-03-s01.png"
       },
       {
         "t": 6.72,
         "sceneId": "s01",
         "localT": 6.72,
-        "meanLuma": 194.69,
-        "contrastStd": 42.37,
-        "centerStd": 48.06,
-        "activityRatio": 0.72,
+        "meanLuma": 189.53,
+        "contrastStd": 50.24,
+        "centerStd": 64.67,
+        "activityRatio": 0.727,
         "bottomSafeRatio": 1,
         "edgeRatio": 0.597,
         "issues": [
           "bottom_safe_area_crowding"
         ],
-        "fingerprint": "1111111111111111111111111111111111110011000000000000100000000000",
-        "frameHash": "36a480c2fffffffff3000800",
+        "fingerprint": "1111111111111111111011111111010101110011000000000000100000000000",
+        "frameHash": "b9c0c7a1ffffeff573000800",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-04-s01.png"
       },
       {
         "t": 9.28,
         "sceneId": "s02",
         "localT": 1.28,
-        "meanLuma": 32.46,
-        "contrastStd": 44.14,
-        "centerStd": 70.3,
-        "activityRatio": 0.961,
-        "bottomSafeRatio": 1,
-        "edgeRatio": 0.835,
+        "meanLuma": 36.29,
+        "contrastStd": 42.5,
+        "centerStd": 66.14,
+        "activityRatio": 0.891,
+        "bottomSafeRatio": 0.98,
+        "edgeRatio": 0.829,
         "issues": [
           "bottom_safe_area_crowding",
           "edge_crowding"
         ],
-        "fingerprint": "1100000011011000000110000001110010011100100110000000000000000000",
-        "frameHash": "20bd2beac0d8181c9c980000",
+        "fingerprint": "1100000011011000000010000001110010001100100110000000000000000000",
+        "frameHash": "f763c1ffc0d8081c8c980000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-05-s02.png"
       },
       {
         "t": 11.84,
         "sceneId": "s02",
         "localT": 3.84,
-        "meanLuma": 34.06,
-        "contrastStd": 46.51,
-        "centerStd": 74.16,
+        "meanLuma": 37.52,
+        "contrastStd": 44.63,
+        "centerStd": 71.76,
         "activityRatio": 0.997,
         "bottomSafeRatio": 1,
         "edgeRatio": 0.998,
@@ -105,22 +105,22 @@
           "edge_crowding"
         ],
         "fingerprint": "1100000011011000000110000001100000001100100111001000000000000000",
-        "frameHash": "2c2c019ec0d818180c9c8000",
+        "frameHash": "0d5fa106c0d818180c9c8000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-06-s02.png"
       },
       {
         "t": 14.4,
         "sceneId": "s02",
         "localT": 6.4,
-        "meanLuma": 34.96,
-        "contrastStd": 48.66,
-        "centerStd": 66.53,
-        "activityRatio": 0.127,
-        "bottomSafeRatio": 0.129,
-        "edgeRatio": 0.201,
+        "meanLuma": 36.65,
+        "contrastStd": 47.74,
+        "centerStd": 68.27,
+        "activityRatio": 0.132,
+        "bottomSafeRatio": 0.148,
+        "edgeRatio": 0.221,
         "issues": [],
-        "fingerprint": "1000000010000000110000001001100000011000000111000000110010011100",
-        "frameHash": "160a31258080c098181c0c9c",
+        "fingerprint": "1000000010000000110000001001100000011000000111000000110000011100",
+        "frameHash": "c87bb44a8080c098181c0c1c",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-animation-en/review/keyframes/preview-07-s02.png"
       }
     ],
@@ -168,9 +168,9 @@
     ],
     "summary": {
       "frameCount": 7,
-      "meanLuma": 125.61,
-      "meanContrast": 43.26,
-      "meanActivity": 0.75,
+      "meanLuma": 124.41,
+      "meanContrast": 46.3,
+      "meanActivity": 0.74,
       "distinctFrameHashes": 7
     }
   },
@@ -186,7 +186,7 @@
         ],
         "entityCounts": {
           "actors": 2,
-          "props": 6,
+          "props": 5,
           "text": 0,
           "presentation": 0
         },
@@ -211,5 +211,5 @@
     "issues": [],
     "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
   },
-  "generatedAt": "2026-12-26T00:22:27.094Z"
+  "generatedAt": "2026-12-28T21:56:48.134Z"
 }

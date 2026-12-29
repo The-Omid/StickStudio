@@ -37,39 +37,146 @@
     "rim": "#ffffff",
     "shadow": "#3a2e22"
   },
-  "line": { "width": 8, "outline": 4, "taper": 0.7, "technique": "hand_drawn", "wobble": 1.1 },
-  "effects": { "grain": 0.09, "vignette": 0.16, "glow": 0.08, "scanlines": false, "shadowAlpha": 0.2, "paper": true },
+  "line": {
+    "width": 8,
+    "outline": 4,
+    "taper": 0.7,
+    "technique": "hand_drawn",
+    "wobble": 1.1
+  },
+  "effects": {
+    "grain": 0.09,
+    "vignette": 0.16,
+    "glow": 0.08,
+    "scanlines": false,
+    "shadowAlpha": 0.2,
+    "paper": true
+  },
   "typography": {
     "fonts": {
-      "display": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "keyword": { "en": "SS-Display", "fa": "SS-FaBold" },
-      "body": { "en": "SS-Body", "fa": "SS-Fa" },
-      "label": { "en": "SS-Body", "fa": "SS-FaSemi" },
-      "quote": { "en": "SS-Body", "fa": "SS-FaSemi" }
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
     },
     "sizes": {
-      "title": { "en": 100, "fa": 92 },
-      "keyword": { "en": 72, "fa": 68 },
-      "explanation": { "en": 44, "fa": 44 },
-      "quote": { "en": 54, "fa": 52 },
-      "chapter": { "en": 80, "fa": 76 },
-      "takeaway": { "en": 50, "fa": 50 },
-      "body": { "en": 38, "fa": 38 },
-      "label": { "en": 28, "fa": 29 }
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
     },
-    "lineHeights": { "title": 1.08, "keyword": 1.14, "explanation": 1.42, "quote": 1.42, "takeaway": 1.32, "body": 1.42 },
-    "maxLines": { "explanation": 2, "takeaway": 2, "quote": 2, "body": 3 }
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
   },
   "layout": {
-    "width": 1920, "height": 1080, "safeX": 96, "safeTop": 72, "safeBottom": 72,
-    "groundY": 760, "captionTop": 780, "captionWidth": 1400, "gridColumns": 12,
-    "chapterCard": { "x": 160, "y": 270, "w": 1600, "h": 520 }
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1400,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 160,
+      "y": 270,
+      "w": 1600,
+      "h": 520
+    },
+    "safeLeft": 96,
+    "safeRight": 96
   },
   "caption": {
-    "background": "#fffaf0", "backgroundAlpha": 0.94, "ink": "#211c17", "muted": "#6a5e52",
-    "accent": "#d2462a", "border": "#3d352d", "borderAlpha": 0.32, "radius": 20,
-    "shadowAlpha": 0.14, "pillBackground": "#f3d9cf", "pillInk": "#8f2c19"
+    "background": "#fffaf0",
+    "backgroundAlpha": 0.94,
+    "ink": "#211c17",
+    "muted": "#6a5e52",
+    "accent": "#d2462a",
+    "border": "#3d352d",
+    "borderAlpha": 0.32,
+    "radius": 20,
+    "shadowAlpha": 0.14,
+    "pillBackground": "#f3d9cf",
+    "pillInk": "#8f2c19"
   },
-  "motion": { "feel": "editorial", "ease": "easeInOutCubic", "overshoot": 1.03, "tremble": 0, "pacing": 1.0, "cameraDefault": "pan", "transitionDefault": "fade" },
-  "variants": ["manuscript", "sage-note"]
+  "motion": {
+    "feel": "editorial",
+    "ease": "easeInOutCubic",
+    "overshoot": 1.03,
+    "tremble": 0,
+    "pacing": 1,
+    "cameraDefault": "pan",
+    "transitionDefault": "fade"
+  },
+  "variants": [
+    "manuscript",
+    "sage-note"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
 }

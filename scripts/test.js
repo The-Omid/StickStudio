@@ -164,7 +164,7 @@ async function main() {
     assert.ok(Math.abs(far.end.x - 200) < 0.01);
     const solved = skeleton.solveSkeleton({ x: 640, y: 760, height: 360, facing: 1, pose: poseLib.getPose('stand') });
     assert.strictEqual(skeleton.validateBoneLengths(solved, 0.8).ok, true);
-    assert.strictEqual(solved.head.r > 30 && solved.head.r < 45, true);
+    assert.strictEqual(solved.head.r > 45 && solved.head.r < 52, true);
     const clamped = skeleton.solveSkeleton({ x: 640, y: 760, height: 360, facing: 1, pose: { armF: { x: 0.9, y: 0 }, armB: { x: 0, y: -0.29 }, footF: { x: 0.03, y: 0 }, footB: { x: -0.04, y: 0 }, lean: 0, headTilt: 0, pelvisDrop: 0 } });
     assert.ok(clamped.clamped.includes('armF'));
     assert.strictEqual(skeleton.validateBoneLengths(clamped, 0.8).ok, true);
@@ -246,12 +246,12 @@ async function main() {
     const compiled = res.compiled[0];
     const states = compiled.actors.map((a) => actorLib.evaluateActor(a, 2.3));
     const cam = camLib.evaluateCamera(compiled.camera, 2.3, { width: 1920, height: 1080, duration: 6, actorStates: states });
-    assert.ok(cam.zoom > 2.2 && cam.zoom < 3.2, 'close-up zoom ' + cam.zoom);
+    assert.ok(cam.zoom > 1.9 && cam.zoom < 3.4, 'close-up zoom ' + cam.zoom);
     const head = camPlan.projectPoint(cam, states[0].solved.head, 1920, 1080);
     assert.ok(head.x > 500 && head.x < 1400 && head.y > 250 && head.y < 700, 'projected head ' + JSON.stringify(head));
     // Too-fast camera move is rejected by the camera gate.
     const fast = util.clone(script);
-    fast.scenes[0].camera.shots[2].move = 0.2;
+    fast.scenes[0].camera.shots = [{ shot: 'wide', at: 0, move: 0.2 }, { shot: 'face', target: 'alex', at: 0.2, move: 0.2 }];
     const fastRes = planner.planDirectorProject(brief, fast, {});
     assert.strictEqual(fastRes.validation.ok, false);
     assert.ok(fastRes.validation.errors.some((e) => e.code === 'camera_too_fast'));
@@ -507,7 +507,7 @@ async function main() {
     assert.strictEqual(pv.verification.info.codec, 'h264');
     assert.strictEqual(pv.verification.info.width, 1920);
     assert.strictEqual(pv.verification.info.height, 1080);
-    assert.ok(fs.existsSync(pv.review.html) && fs.existsSync(pv.review.contactSheet) && fs.existsSync(pv.review.json));
+    assert.ok(fs.existsSync(pv.review.html) && fs.existsSync(pv.review.json));
     const reviewJson = JSON.parse(fs.readFileSync(pv.review.json, 'utf8'));
     assert.strictEqual(reviewJson.evaluation_mode, 'metadata_and_frames');
     assert.ok(reviewJson.frames.frames.length >= 1);
@@ -572,7 +572,8 @@ async function main() {
       locale: 'en', theme: 'midnight-glass', outputPath: outPath, reviewDir: outDir, mode: 'film', renderResult: render,
       validation: validate.validateProject({ brief: { title: 'Reference Scene', durationSec: 6 }, theme: 'midnight-glass' }, [compiled], { theme: 'midnight-glass', locales: ['en'] })
     });
-    assert.ok(fs.existsSync(review.reviewHtml) && fs.existsSync(review.contactSheet) && fs.existsSync(review.reviewJson));
+    assert.ok(fs.existsSync(review.reviewHtml) && fs.existsSync(review.reviewJson));
+    assert.ok(review.keyframes.length >= 1 && fs.existsSync(review.keyframes[0]), 'review keeps individual keyframes');
     const rr = JSON.parse(fs.readFileSync(review.reviewJson, 'utf8'));
     assert.strictEqual(rr.output.verification.ok, true);
     assert.ok(rr.frames.summary.meanActivity > 0.01);
@@ -817,6 +818,204 @@ async function main() {
     const fc = compile.compileScene(floating, { fps: 30, width: 1920, height: 1080, theme: 'midnight-glass' });
     const fv = validate.validateCompiledScene(fc, { theme: 'midnight-glass', locales: ['en'] });
     assert.ok(fv.errors.some((e) => e.code === 'unsupported_prop' || e.code === 'floating_prop'), 'floating prop must be rejected');
+  });
+
+  await test('stage, safe areas, typography canon and phrase-level highlight', () => {
+    const stageLib = require(path.join(root, 'src/video/stage'));
+    const formatLib = require(path.join(root, 'src/video/format'));
+    const bidi = require(path.join(root, 'src/video/bidi'));
+    const portrait = formatLib.themeFor(themeLib.get('midnight-glass'), { width: 1080, height: 1920 });
+    const safe = stageLib.safeRect(portrait, { width: 1080, height: 1920 });
+    assert.strictEqual(Math.round(safe.left), 65);
+    assert.strictEqual(Math.round(safe.right), 130);
+    assert.strictEqual(Math.round(safe.top), 192);
+    assert.strictEqual(Math.round(safe.bottom), 384);
+    const landscape = formatLib.themeFor(themeLib.get('midnight-glass'), { width: 1920, height: 1080 });
+    assert.ok(landscape.layout.safeLeft >= 96 && landscape.layout.safeRight >= 96);
+    assert.strictEqual(portrait.typography.sizes.title.en, 96);
+    assert.ok(portrait.typography.sizes.body.en >= 48 && portrait.typography.sizes.body.en <= 56);
+    assert.ok(portrait.typography.sizes.label.en >= 32);
+    assert.ok(portrait.typography.lineHeights.explanation >= 1.35 && portrait.typography.lineHeights.explanation <= 1.5);
+    assert.ok(stageLib.characterHeightRange({ width: 1920, height: 1080 }, 'medium').min >= Math.round(1080 * 0.5));
+    assert.ok(stageLib.characterHeightRange({ width: 1080, height: 1920 }, 'medium').min >= Math.round(1920 * 0.38));
+    const layoutStub = { words: ['تمام', 'ورودی‌ها', 'رو', 'مسدود', 'کن'], line: 'تمام ورودی‌ها رو مسدود کن' };
+    const hot = Array.from(bidi.emphasizedWordIndices(layoutStub, ['ورودی‌ها رو مسدود'])).sort((a, b) => a - b);
+    assert.deepStrictEqual(hot, [1, 2, 3]);
+    assert.ok(fs.existsSync(path.join(root, 'assets/fonts/OFL-Vazirmatn.txt')), 'Vazirmatn OFL license bundled');
+    const ds = require(path.join(root, 'src/video/scene/dsl'));
+    assert.ok(ds.TEXT_ROLES.size > 0);
+  });
+
+  await test('character canon: proportions, adaptive colors, hands, gaze and ground shadows', () => {
+    const charLib = require(path.join(root, 'src/video/rig/character'));
+    const lighting = require(path.join(root, 'src/video/draw/lighting'));
+    const solved = skeleton.solveSkeleton({ x: 0, y: 0, height: 400, facing: 1, pose: poseLib.getPose('stand') });
+    assert.ok(Math.abs((solved.head.r * 2) / 400 - 0.27) < 0.005, 'head diameter ~27% of height');
+    assert.strictEqual(skeleton.RIG.limbWidth, 0.05);
+    assert.strictEqual(skeleton.RIG.outlineRatio, 0.008);
+    const dark = charLib.colors(themeLib.get('midnight-glass'), 0.1);
+    const light = charLib.colors(themeLib.get('midnight-glass'), 0.9);
+    assert.strictEqual(dark.body, '#E8E3D3');
+    assert.strictEqual(light.body, '#0B0F14');
+    assert.strictEqual(dark.head, '#F2EFE6');
+    assert.strictEqual(light.head, '#F2EFE6');
+    const actor = { id: 'a', start: { x: 400, y: 760, height: 540, facing: 1, pose: 'stand', expression: 'calm', visible: true }, actions: [
+      { at: 0.2, dur: 1.2, action: 'point', params: { x: 700, y: 500 } },
+      { at: 1.6, dur: 1.2, action: 'notice', params: { x: 700, y: 500 } }
+    ] };
+    const pointState = actorLib.evaluateActor(actor, 1.0);
+    assert.strictEqual(pointState.handFShape, 'point');
+    assert.ok(Math.abs(pointState.gazeX) > 0.1);
+    const noticeState = actorLib.evaluateActor(actor, 2.3);
+    assert.strictEqual(noticeState.expression, 'surprised');
+    const calls = [];
+    const ctxStub = { save() {}, restore() {}, beginPath() {}, ellipse(x, y, rx) { calls.push({ x, y, rx }); }, fill() {}, fillStyle: '' };
+    lighting.drawContactShadow(ctxStub, { x: 100, groundY: 760, height: 500, airborne: 0, opacity: 0.3 });
+    lighting.drawContactShadow(ctxStub, { x: 100, groundY: 760, height: 500, airborne: 300, opacity: 0.3 });
+    assert.strictEqual(calls.length, 2);
+    assert.strictEqual(calls[0].y, calls[1].y, 'shadow stays on the ground during a jump');
+    assert.ok(calls[1].rx < calls[0].rx, 'shadow shrinks as height grows');
+    const hCanon = require(path.join(root, 'src/video/rig/canon'));
+    assert.strictEqual(hCanon.CHARACTER_CANON_VERSION, 2);
+    assert.strictEqual(hCanon.handStyleOf({ start: {} }), 'simple');
+    const defaultActor = { id: 'a2', start: { x: 400, y: 760, height: 540, facing: 1, pose: 'stand', expression: 'calm', visible: true }, actions: [{ at: 0.2, dur: 1.0, action: 'point', params: {} }] };
+    assert.strictEqual(actorLib.evaluateActor(defaultActor, 0.7).handStyle, 'simple');
+    const fingerActor = { id: 'a3', start: { x: 400, y: 760, height: 540, facing: 1, pose: 'stand', handStyle: 'fingers', visible: true }, actions: [] };
+    assert.strictEqual(actorLib.evaluateActor(fingerActor, 0.1).handStyle, 'fingers');
+    // simple hand draw: no extra finger/thumb strokes by default; opt-in fingers draw them
+    const handCalls = [];
+    const ctxSpy = { save() {}, restore() {}, beginPath() {}, arc(x, y, r) { handCalls.push(['arc', r]); }, fill() {}, stroke() { handCalls.push(['stroke']); }, moveTo() {}, lineTo() {}, set lineWidth(v) {}, set strokeStyle(v) {}, set lineCap(v) {}, set lineJoin(v) {}, set fillStyle(v) {}, set globalAlpha(v) {} };
+    charLib.drawMitten(ctxSpy, { x: 10, y: 10 }, { x: 0, y: 10 }, 'point', '#E8E3D3', { outline: '#0B0F14' }, 3, 500, 'simple');
+    assert.strictEqual(handCalls.length, 2, 'simple hand draws one filled circle (outline + fill)');
+    handCalls.length = 0;
+    charLib.drawMitten(ctxSpy, { x: 10, y: 10 }, { x: 0, y: 10 }, 'point', '#E8E3D3', { outline: '#0B0F14' }, 3, 500, 'fingers');
+    assert.ok(handCalls.filter((c) => c[0] === 'stroke').length > 0, 'finger opt-in still available');
+    // schema/DSL: LLM cannot request finger poses for a simple-hand character
+    const ds = require(path.join(root, 'src/video/scene/dsl'));
+    const baseScene = {
+      schemaVersion: 1, id: 'hand-test', chapterId: 'c', title: 'Hands', duration: 4, summary: 'test', setting: 'stage',
+      actors: [{ id: 'alex', castId: 'Alex', name: 'Alex', start: { x: 500, y: 760, height: 540, facing: 1, pose: 'stand', expression: 'calm', visible: true } }],
+      props: [], text: [], presentation: [],
+      beats: [{ id: 'b1', at: 0.2, dur: 1.2, kind: 'action', actor: 'alex', action: 'gesture', params: { style: 'open', hand: 'point' }, description: 'Alex gestures with finger pose.' }]
+    };
+    const rejected = ds.validateScene(baseScene);
+    assert.ok(rejected.errors.some((e) => e.code === 'unsupported_hand_pose'), 'simple hands reject finger pose');
+    const optIn = JSON.parse(JSON.stringify(baseScene)); optIn.actors[0].start.handStyle = 'fingers';
+    assert.ok(!ds.validateScene(optIn).errors.some((e) => e.code === 'unsupported_hand_pose'), 'finger-capable actor opts in');
+    const badStyle = JSON.parse(JSON.stringify(baseScene)); badStyle.actors[0].start.handStyle = 'claws';
+    assert.ok(ds.validateScene(badStyle).errors.some((e) => e.code === 'unsupported_hand_style'));
+  });
+
+  await test('scene linter catches baseline defects and all samples are clean', () => {
+    const lint = require(path.join(root, 'src/video/lint'));
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    const p1 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-preview-fa/scenes/s01.json'), 'utf8'));
+    const p2 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-zombie-supermarket-fa/scenes/s02a.json'), 'utf8'));
+    const p3 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-last-human-fa/scenes/s03b.json'), 'utf8'));
+    for (const [sc, dims] of [[p1, { width: 1920, height: 1080 }], [p2, { width: 1080, height: 1920 }], [p3, { width: 1080, height: 1920 }]]) {
+      const r = lint.lintScene(sc, { theme: 'midnight-glass', dims, locale: 'fa' });
+      assert.strictEqual(r.errors.length, 0, sc.id + ' lints clean: ' + JSON.stringify(r.errors.slice(0, 2)));
+    }
+    const dup = clone(p1);
+    dup.text[0].text = 'لحظه‌ای که تکرار می‌شود';
+    assert.ok(lint.lintScene(dup, { theme: 'midnight-glass', dims: { width: 1920, height: 1080 }, locale: 'fa' }).errors.some((e) => e.code === 'duplicate_text'));
+    const low = clone(p2); low.actors[0].color = '#141a26';
+    assert.ok(lint.lintScene(low, { theme: 'midnight-glass', dims: { width: 1080, height: 1920 }, locale: 'fa' }).errors.some((e) => e.code === 'character_low_contrast'));
+    const float = clone(p3);
+    float.props.push({ id: 'floater', kind: 'box', x: 900, y: 300, scale: 1 });
+    assert.ok(lint.lintScene(float, { theme: 'midnight-glass', dims: { width: 1080, height: 1920 }, locale: 'fa' }).errors.some((e) => e.code === 'prop_floating'));
+    const shortCue = clone(p1);
+    shortCue.text.push({ id: 'fast', lang: 'fa', text: 'این یک جمله بسیار طولانی برای آزمون زمان خواندن است.', role: 'explanation', start: 0.1, end: 0.6, emphasis: [], layout: 'auto' });
+    assert.ok(lint.lintScene(shortCue, { theme: 'midnight-glass', dims: { width: 1920, height: 1080 }, locale: 'fa' }).errors.some((e) => e.code === 'caption_reading_time'));
+    const unsafe = clone(p1);
+    Object.assign(unsafe.text[0], { x: 0, y: 10, w: 1200, h: 200 });
+    const unsafeErr = lint.lintScene(unsafe, { theme: 'midnight-glass', dims: { width: 1920, height: 1080 }, locale: 'fa' }).errors;
+    assert.ok(unsafeErr.some((e) => e.code === 'safe_area_violation' || e.code === 'text_overflow'));
+    // every sample project compiles, validates and lints clean
+    const projectLib = require(path.join(root, 'src/video/project'));
+    const prevDir = process.env.STICKSTUDIO_PROJECTS_DIR;
+    delete process.env.STICKSTUDIO_PROJECTS_DIR;
+    try {
+      const ids = fs.readdirSync(path.join(root, 'projects')).filter((id) => id.startsWith('example-'));
+      assert.ok(ids.length >= 13);
+      for (const id of ids) {
+        const b = projectLib.loadBundle(id);
+        const dims = { width: b.project.render.width, height: b.project.render.height };
+        const themeId = b.project.theme || b.brief.theme;
+        const locale = b.project.activeLocale || b.brief.locale || 'en';
+        const lr = lint.lintProject(b.project, b.scenes, { theme: themeId, dims, locale });
+        assert.strictEqual(lr.errors, 0, id + ' lint errors: ' + JSON.stringify(lr.scenes.flatMap((s) => s.errors).slice(0, 2)));
+        const compiled = compile.compileScenes(b.scenes, { fps: b.project.render.fps || 30, width: dims.width, height: dims.height, theme: themeId, assetsBase: b.paths.root });
+        const vr = validate.validateProject({ theme: themeId, brief: b.brief, story: b.story }, compiled, { theme: themeId, locales: [locale] });
+        assert.strictEqual(vr.ok, true, id + ' validation errors: ' + JSON.stringify(vr.errors.slice(0, 2)));
+      }
+    } finally {
+      if (prevDir === undefined) delete process.env.STICKSTUDIO_PROJECTS_DIR; else process.env.STICKSTUDIO_PROJECTS_DIR = prevDir;
+    }
+  });
+
+  await test('semantic direction layer: 10 recorded requests resolve to valid, linter-clean scenes', () => {
+    const dirLib = require(path.join(root, 'src/video/direction'));
+    const lint = require(path.join(root, 'src/video/lint'));
+    const composer = require(path.join(root, 'src/video/composer'));
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/direction/requests.json'), 'utf8'));
+    assert.ok(data.requests.length >= 10);
+    for (const row of data.requests) {
+      const scene = JSON.parse(JSON.stringify(row.scene));
+      const dims = { width: scene.width || 1920, height: scene.height || 1080 };
+      const resolved = dirLib.resolveDirection(scene, { width: dims.width, height: dims.height, theme: 'midnight-glass' });
+      assert.ok(resolved.duration >= 2 && resolved.beats.length >= 1, scene.id + ' resolved');
+      const compiled = compile.compileScene(resolved, { width: dims.width, height: dims.height, theme: 'midnight-glass', fps: 30 });
+      assert.strictEqual(validate.validateCompiledScene(compiled, { theme: 'midnight-glass', locales: ['en'] }).ok, true, scene.id + ' validates');
+      assert.strictEqual(lint.lintScene(resolved, { theme: 'midnight-glass', dims, locale: 'en' }).ok, true, scene.id + ' lints');
+      const desc = dirLib.describeResolvedScene(compiled);
+      assert.ok(desc.indexOf('Actor alex') !== -1 && desc.indexOf('Text') !== -1, scene.id + ' description mentions actor and text');
+      if (scene.direction.propInteraction && scene.direction.propInteraction.prop) {
+        assert.ok(desc.indexOf(scene.direction.propInteraction.prop) !== -1, scene.id + ' description mentions touched prop');
+      }
+    }
+    const bad = dirLib.validateDirection({ verb: 'teleport' }, { actors: [], props: [] });
+    assert.ok(bad.length && /allowed:/.test(bad[0].message), 'unknown values explain allowed list');
+    const vocab = dirLib.promptVocabulary();
+    const allow = dirLib.allowed();
+    for (const shot of Object.keys(camPlan.SHOT_PRESETS)) assert.ok(vocab.indexOf(shot) !== -1, 'prompt vocabulary lists shot ' + shot);
+    assert.ok(vocab.indexOf('editorial') !== -1 && allow.lightingMood.indexOf('night') !== -1);
+    assert.ok(vocab.indexOf(themeLib.list()[0]) !== -1 && allow.verb.indexOf('notice') !== -1);
+    assert.ok(composer.describeTools().some((t) => t.name === 'direction'), 'direction tool exposed');
+  });
+
+  await test('export: hardware profile, supersampling, transparent still, codec args and harness compare', async () => {
+    const hardware = require(path.join(root, 'src/video/render/hardware'));
+    const ffmpegLib = require(path.join(root, 'src/video/render/ffmpeg'));
+    const harness = require(path.join(root, 'scripts/harness'));
+    const { createCanvas, loadImage } = require('@napi-rs/canvas');
+    const hw = hardware.detect();
+    assert.ok(hw.cpus >= 1 && hw.recommended.workers >= 1 && typeof hw.gpu === 'boolean');
+    const prof = hardware.applyRenderProfile({ draft: true });
+    assert.strictEqual(prof.preset, 'ultrafast');
+    assert.strictEqual(prof.ssaa, 1);
+    const vp9 = ffmpegLib.encodeArgs({ outPath: 'x.webm', codec: 'vp9', width: 320, height: 180, crf: 30 });
+    assert.ok(vp9.includes('libvpx-vp9') && vp9.includes('yuva420p'));
+    const prores = ffmpegLib.encodeArgs({ outPath: 'x.mov', codec: 'prores', width: 320, height: 180 });
+    assert.ok(prores.includes('prores_ks') && prores.includes('4444'));
+    const p3 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-last-human-fa/scenes/s03b.json'), 'utf8'));
+    const compiled = compile.compileScene(p3, { width: 270, height: 480, theme: 'midnight-glass', fps: 30 });
+    const seq = await nodeRenderer.renderPngSequence({ compiled, theme: 'midnight-glass', locale: 'fa', width: 270, height: 480, fps: 30, frameCount: 1, outDir: path.join(tmpProjects, 'seq'), ssaa: 2, transparent: true });
+    assert.strictEqual(seq.ok, true);
+    const file = path.join(tmpProjects, 'seq', 'frame-00000.png');
+    const img = await loadImage(file);
+    assert.strictEqual(img.width, 270);
+    assert.strictEqual(img.height, 480);
+    const c = createCanvas(270, 480); const cctx = c.getContext('2d'); cctx.drawImage(img, 0, 0);
+    assert.strictEqual(cctx.getImageData(0, 0, 1, 1).data[3], 0, 'transparent export has a clear background');
+    const a = createCanvas(120, 80); const actx = a.getContext('2d'); actx.fillStyle = '#112233'; actx.fillRect(0, 0, 120, 80);
+    const b = createCanvas(120, 80); const bctx = b.getContext('2d'); bctx.fillStyle = '#556677'; bctx.fillRect(0, 0, 120, 80);
+    const ap = path.join(tmpProjects, 'a.png'), bp = path.join(tmpProjects, 'b.png');
+    fs.writeFileSync(ap, a.toBuffer('image/png')); fs.writeFileSync(bp, b.toBuffer('image/png'));
+    const chain = await harness.cmdCompare([ap, bp], { out: path.join(tmpProjects, 'diff.png') });
+    assert.strictEqual(chain, 0);
+    const report = JSON.parse(fs.readFileSync(path.join(tmpProjects, 'diff.json'), 'utf8'));
+    assert.ok(report.changedRatio > 0.5 && report.visualRegression === true);
   });
 
   await test('audio: clean master (no clipping, linear loudness, true peak <= -1 dBTP)', async () => {

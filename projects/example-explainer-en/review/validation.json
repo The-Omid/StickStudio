@@ -72,6 +72,14 @@
       "ok": true,
       "scenes": 3
     },
+    "composition": {
+      "ok": true,
+      "scenes": 3
+    },
+    "audio": {
+      "ok": true,
+      "scenes": 3
+    },
     "continuity": {
       "ok": true,
       "errors": 0,
@@ -156,9 +164,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 9
+          "activityIntervals": 11
         },
         "timeline": {
           "ok": true,
@@ -185,6 +193,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -249,9 +268,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 9
+          "activityIntervals": 13
         },
         "timeline": {
           "ok": true,
@@ -278,6 +297,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 1
         },
         "schema": {
           "ok": true
@@ -342,9 +372,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 10
+          "activityIntervals": 14
         },
         "timeline": {
           "ok": true,
@@ -371,6 +401,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -535,13 +576,6 @@
               "x": 620,
               "y": 190,
               "lit": false
-            },
-            {
-              "id": "env-park-sun",
-              "kind": "sun",
-              "x": 1640,
-              "y": 150,
-              "lit": false
             }
           ],
           "location": "park",
@@ -660,6 +694,6 @@
     "targetSec": 18,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-26T00:24:04.078Z"
+    "generatedAt": "2026-12-28T21:58:51.346Z"
   }
 }

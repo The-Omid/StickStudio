@@ -28,7 +28,7 @@
       "directionMemory": 24
     },
     "preview": {
-      "completedAt": "2026-12-26T00:31:22.770Z",
+      "completedAt": "2026-12-28T22:08:57.073Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-fa/output/preview.mp4",
       "locale": "fa",
       "frames": 600,
@@ -37,5 +37,5 @@
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-26T00:31:22.771Z"
+  "updatedAt": "2026-12-28T22:08:57.074Z"
 }

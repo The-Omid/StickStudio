@@ -23,7 +23,9 @@ const ACTION_ALIASES = {
   smile: 'smile', frown: 'frown', grieve: 'grieve', sigh: 'sigh', cheer: 'cheer', clap: 'clap',
   tremble: 'tremble', pace: 'pace', kneel: 'kneel', bow: 'bow', stretch: 'stretch', yawn: 'yawn',
   dance: 'dance', kick: 'kick', read: 'read', eat: 'eat', drink: 'drink', listen: 'listen',
-  whisper: 'whisper', give: 'give', take: 'take', search: 'search', sleep: 'sleep', wake: 'wake'
+  whisper: 'whisper', give: 'give', take: 'take', search: 'search', sleep: 'sleep', wake: 'wake',
+  block: 'block', closeDoor: 'closeDoor', 'close door': 'closeDoor', jumpForJoy: 'jumpForJoy', 'jump for joy': 'jumpForJoy',
+  notice: 'notice', gaze: 'gaze', 'react': 'react'
 };
 
 const EMOTION_ACTION = {
@@ -57,6 +59,7 @@ function coerceParams(action, params) {
   const out = {};
   if (!def || !params || typeof params !== 'object') return out;
   for (const key of Object.keys(params)) {
+    if (key === 'intensity') { const v = asNumber(params.intensity, undefined); if (v !== undefined) out.intensity = v; continue; }
     const spec = def.params && def.params[key];
     if (spec === undefined) continue;
     let value = params[key];
@@ -117,6 +120,8 @@ class SceneBuilder {
     this.assets = [];
     this.effects = [];
     this.cameraSpec = o.camera || null;
+    this.directionSpec = o.direction || null;
+    this.lightingSpec = o.lighting || null;
     this.transitionIn = o.transitionIn || { type: 'fade', dur: o.isFirst ? 0.45 : 0.3 };
     this.transitionOut = o.transitionOut || { type: 'fade', dur: 0.28 };
     this._seq = 0;
@@ -173,6 +178,8 @@ class SceneBuilder {
       },
       accessories: Object.assign({ scarf: false, hair: true, bag: false }, s.accessories || {})
     };
+    const handStyle = s.handStyle || (s.start && s.start.handStyle);
+    if (handStyle) actor.start.handStyle = handStyle;
     if (s.variant || s.kind === 'zombie' || s.zombie) actor.variant = 'zombie';
     if (s.color && /^#[0-9a-fA-F]{6}$/.test(s.color)) actor.color = s.color;
     this.actors.push(actor);
@@ -456,6 +463,16 @@ class SceneBuilder {
     return this;
   }
 
+  direction(spec) {
+    this.directionSpec = Object.assign({}, this.directionSpec || {}, typeof spec === 'string' ? { verb: spec } : (spec || {}));
+    return this;
+  }
+
+  lighting(spec) {
+    this.lightingSpec = Object.assign({}, this.lightingSpec || {}, typeof spec === 'string' ? { mood: spec } : (spec || {}));
+    return this;
+  }
+
   shot(shotType, target, options) {
     const o = options || {};
     if (!this.cameraSpec || typeof this.cameraSpec !== 'object') this.cameraSpec = {};
@@ -703,6 +720,8 @@ class SceneBuilder {
       motif: null
     };
     if (this.audioSpec) scene.audio = this.audioSpec;
+    if (this.directionSpec) scene.direction = this.directionSpec;
+    if (this.lightingSpec) scene.lighting = this.lightingSpec;
     return scene;
   }
 }
@@ -842,6 +861,8 @@ function buildSceneFromSpec(spec, options) {
   }
   for (const img of s.images || []) builder.addImage(img);
 
+  if (s.direction) builder.direction(s.direction);
+  if (s.lighting) builder.lighting(s.lighting);
   if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
   if (s.camera) builder.camera(s.camera);
   if (s.shots && !(s.camera && s.camera.shots)) builder.shots(s.shots);
@@ -936,6 +957,18 @@ function compileDirector(input, options) {
         if (!scene.assets.some((x) => x.id === a.id)) scene.assets.push(Object.assign({}, a));
       }
     }
+    if (scene.direction) {
+      try {
+        const directionLib = require('./direction');
+        const dirFormat = scene.format || {
+          width: scene.width || (script.format && script.format.width) || 1920,
+          height: scene.height || (script.format && script.format.height) || 1080
+        };
+        directionLib.resolveDirection(scene, { width: dirFormat.width || 1920, height: dirFormat.height || 1080, theme: script.theme || opts.theme || 'midnight-glass' });
+      } catch (error) {
+        warnings.push(scene.id + ': ' + (error.message || String(error)));
+      }
+    }
     scenes.push(scene);
   }
   // inherit chapter metadata when scenes belong to same chapter
@@ -965,7 +998,8 @@ function compileDirector(input, options) {
 }
 
 const TOOLS = {
-  actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236).',
+  direction: 'scene.direction = {character, verb, emotion, intensity, gesture, gaze, stance, locomotion, propInteraction:{prop,interaction,approach}, beats, shot, cameraMove, lightingMood, transition, caption, emphasis, duration:"auto"|seconds} — semantic direction; a deterministic resolver computes poses, IK, contact, camera and light. Allowed values are generated from engine code (see promptVocabulary).',
+  actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie",handStyle:"simple"|"fingers"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236). Stickman hands are simple rounded ends with no visible fingers by default; finger hand poses (open/fist/grip/point/palmOut) require the explicit opt-in handStyle:"fingers" on a finger-capable character model.',
   setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, room, stage. Adds readable background props.',
   prop: 'SceneBuilder.addProp({kind,x,y,scale,color}) — bench, lampPost, monitor, laptop, keyboard, chair, table, sofa, bed, whiteboard, cup, ball, mountain, sun, moon, building, sign, guitar, microphone, trophy, flag, umbrella, backpack, tree, box, lightbulb, heart, clock, target, chart, book, phone, plant, car, house, door, window, etc.',
   act: 'SceneBuilder.act(actorId, action, {at,dur,params,expression,description}) — locomotion/acting/emotion actions: enter, exit, walkTo, runTo, jump, sit, stand, lookAt, point, gesture, reach, grab, push, pull, press, open, close, react, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, dance, read, eat, drink, listen, whisper, give, take, celebrate, think, reflect, facepalm, cry, laugh, type, write, draw, etc.',
@@ -984,7 +1018,12 @@ const TOOLS = {
 };
 
 function describeTools() {
-  return Object.keys(TOOLS).map((k) => ({ name: k, description: TOOLS[k] }));
+  const tools = Object.keys(TOOLS).map((k) => ({ name: k, description: TOOLS[k] }));
+  try {
+    const directionLib = require('./direction');
+    tools.push({ name: 'direction_vocabulary', description: directionLib.promptVocabulary() });
+  } catch (e) { /* direction layer optional in legacy bundles */ }
+  return tools;
 }
 
 module.exports = { SceneBuilder, buildSceneFromSpec, compileDirector, buildStory, TOOLS, describeTools, ACTION_ALIASES, EMOTION_ACTION, coerceParams };

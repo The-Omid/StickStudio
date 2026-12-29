@@ -46,7 +46,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 300,
+        "height": 450,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -415,6 +415,25 @@
   ],
   "text": [
     {
+      "id": "t-fa-1",
+      "lang": "fa",
+      "text": "سعی کن سومین سالگرد تولدت را به یاد بیاوری. نه عکس‌ها را.",
+      "role": "explanation",
+      "start": 0.3,
+      "end": 3.89,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-1",
       "lang": "en",
       "text": "Try to remember your third birthday. Not the photos.",
@@ -433,6 +452,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-2",
+      "lang": "fa",
+      "text": "نه داستانی را که خانواده‌ات مدام تعریف می‌کند. خود آن روز را.",
+      "role": "explanation",
+      "start": 3.95,
+      "end": 7.54,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -459,6 +497,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-3",
+      "lang": "fa",
+      "text": "اتاق را. کیک را. آدم‌هایی را که برایت آواز می‌خواندند.",
+      "role": "explanation",
+      "start": 7.6,
+      "end": 10.6,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-3",
       "lang": "en",
       "text": "The cake. The people singing.",
@@ -477,6 +534,25 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-4",
+      "lang": "fa",
+      "text": "چه حسی داشت که خودت، همان کودک آن روز بودی؟",
+      "role": "explanation",
+      "start": 10.66,
+      "end": 13.66,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -503,6 +579,44 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-5",
+      "lang": "fa",
+      "text": "برای بیشتر بزرگسالان",
+      "role": "explanation",
+      "start": 13.72,
+      "end": 14.92,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-6",
+      "lang": "fa",
+      "text": "دسترسی به آن سال‌های ابتدایی زندگی به شکل عجیبی دشوار است.",
+      "role": "explanation",
+      "start": 14.98,
+      "end": 18.27,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-5",
       "lang": "en",
       "text": "For most adults, those first years are strangely hard to reach.",
@@ -521,6 +635,44 @@
         "missing",
         "learned",
         "story"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-7",
+      "lang": "fa",
+      "text": "تو راه‌رفتن حرف‌زدن",
+      "role": "explanation",
+      "start": 18.33,
+      "end": 19.53,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-fa-8",
+      "lang": "fa",
+      "text": "تشخیص چهره‌ها و کشف یک دنیای کامل را یاد گرفتی.",
+      "role": "explanation",
+      "start": 19.59,
+      "end": 22.59,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
       ],
       "layout": "auto"
     },
@@ -547,6 +699,25 @@
       "layout": "auto"
     },
     {
+      "id": "t-fa-9",
+      "lang": "fa",
+      "text": "اما خاطراتی که باید به تو نشان دهند آن دوران چگونه بوده",
+      "role": "explanation",
+      "start": 22.65,
+      "end": 26.24,
+      "emphasis": [
+        "حافظه",
+        "مغز",
+        "خاطره",
+        "تجربه",
+        "زبان",
+        "کودک",
+        "آینه",
+        "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-en-7",
       "lang": "en",
       "text": "But the memories that should show you what it was like are",
@@ -569,293 +740,12 @@
       "layout": "auto"
     },
     {
-      "id": "t-en-8",
-      "lang": "en",
-      "text": "mostly missing. Scientists call this childhood amnesia.",
-      "role": "explanation",
-      "start": 29.817,
-      "end": 32.638,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-9",
-      "lang": "en",
-      "text": "And the strange part is not simply that babies forget.",
-      "role": "explanation",
-      "start": 32.858,
-      "end": 36.876,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-10",
-      "lang": "en",
-      "text": "It is that babies can remember things sometimes for months",
-      "role": "explanation",
-      "start": 37.096,
-      "end": 41.114,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-11",
-      "lang": "en",
-      "text": "while the adults they become may have almost no conscious memory of",
-      "role": "explanation",
-      "start": 41.334,
-      "end": 46.15,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-en-12",
-      "lang": "en",
-      "text": "them.",
-      "role": "explanation",
-      "start": 46.37,
-      "end": 47.55,
-      "emphasis": [
-        "memory",
-        "brain",
-        "hippocampus",
-        "experience",
-        "language",
-        "child",
-        "mirror",
-        "photo",
-        "missing",
-        "learned",
-        "story"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-1",
-      "lang": "fa",
-      "text": "سعی کن سومین سالگرد تولدت را به یاد بیاوری. نه عکس‌ها را.",
-      "role": "explanation",
-      "start": 0.55,
-      "end": 4.139,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-2",
-      "lang": "fa",
-      "text": "نه داستانی را که خانواده‌ات مدام تعریف می‌کند. خود آن روز را.",
-      "role": "explanation",
-      "start": 4.359,
-      "end": 7.949,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-3",
-      "lang": "fa",
-      "text": "اتاق را. کیک را. آدم‌هایی را که برایت آواز می‌خواندند.",
-      "role": "explanation",
-      "start": 8.169,
-      "end": 11.164,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-4",
-      "lang": "fa",
-      "text": "چه حسی داشت که خودت، همان کودک آن روز بودی؟",
-      "role": "explanation",
-      "start": 11.384,
-      "end": 14.379,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-5",
-      "lang": "fa",
-      "text": "برای بیشتر بزرگسالان",
-      "role": "explanation",
-      "start": 14.599,
-      "end": 15.779,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-6",
-      "lang": "fa",
-      "text": "دسترسی به آن سال‌های ابتدایی زندگی به شکل عجیبی دشوار است.",
-      "role": "explanation",
-      "start": 15.999,
-      "end": 19.292,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-7",
-      "lang": "fa",
-      "text": "تو راه‌رفتن حرف‌زدن",
-      "role": "explanation",
-      "start": 19.512,
-      "end": 20.692,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-8",
-      "lang": "fa",
-      "text": "تشخیص چهره‌ها و کشف یک دنیای کامل را یاد گرفتی.",
-      "role": "explanation",
-      "start": 20.912,
-      "end": 23.907,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t-fa-9",
-      "lang": "fa",
-      "text": "اما خاطراتی که باید به تو نشان دهند آن دوران چگونه بوده",
-      "role": "explanation",
-      "start": 24.127,
-      "end": 27.716,
-      "emphasis": [
-        "حافظه",
-        "مغز",
-        "خاطره",
-        "تجربه",
-        "زبان",
-        "کودک",
-        "آینه",
-        "پازل"
-      ],
-      "layout": "auto"
-    },
-    {
       "id": "t-fa-10",
       "lang": "fa",
       "text": "عمدتاً وجود ندارند یا در دسترس نیستند.",
       "role": "explanation",
-      "start": 27.936,
-      "end": 30.04,
+      "start": 26.3,
+      "end": 28.43,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -873,8 +763,8 @@
       "lang": "fa",
       "text": "دانشمندان به این پدیده فراموشی دوران کودکی می‌گویند.",
       "role": "explanation",
-      "start": 30.26,
-      "end": 32.662,
+      "start": 28.49,
+      "end": 31.49,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -884,6 +774,28 @@
         "کودک",
         "آینه",
         "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-8",
+      "lang": "en",
+      "text": "mostly missing. Scientists call this childhood amnesia.",
+      "role": "explanation",
+      "start": 29.817,
+      "end": 33.08,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
       ],
       "layout": "auto"
     },
@@ -892,8 +804,8 @@
       "lang": "fa",
       "text": "اما بخش عجیب ماجرا صرفاً این نیست که نوزادان فراموش می‌کنند.",
       "role": "explanation",
-      "start": 32.882,
-      "end": 36.174,
+      "start": 31.55,
+      "end": 34.88,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -903,6 +815,28 @@
         "کودک",
         "آینه",
         "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-9",
+      "lang": "en",
+      "text": "And the strange part is not simply that babies forget.",
+      "role": "explanation",
+      "start": 33.21,
+      "end": 37.23,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
       ],
       "layout": "auto"
     },
@@ -911,8 +845,8 @@
       "lang": "fa",
       "text": "مسئله این است که نوزادان می‌توانند چیزهایی را به خاطر بسپارند",
       "role": "explanation",
-      "start": 36.394,
-      "end": 39.686,
+      "start": 34.94,
+      "end": 38.34,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -926,12 +860,34 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-10",
+      "lang": "en",
+      "text": "It is that babies can remember things sometimes for months",
+      "role": "explanation",
+      "start": 37.36,
+      "end": 41.38,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-14",
       "lang": "fa",
       "text": "گاهی حتی برای چندین ماه",
       "role": "explanation",
-      "start": 39.906,
-      "end": 41.416,
+      "start": 38.4,
+      "end": 39.91,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -949,8 +905,8 @@
       "lang": "fa",
       "text": "در حالی که همان افراد وقتی بزرگ می‌شوند",
       "role": "explanation",
-      "start": 41.636,
-      "end": 44.038,
+      "start": 39.97,
+      "end": 42.37,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -964,12 +920,34 @@
       "layout": "auto"
     },
     {
+      "id": "t-en-11",
+      "lang": "en",
+      "text": "while the adults they become may have almost no conscious memory of",
+      "role": "explanation",
+      "start": 41.51,
+      "end": 46.33,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
+      ],
+      "layout": "auto"
+    },
+    {
       "id": "t-fa-16",
       "lang": "fa",
       "text": "ممکن است تقریباً هیچ خاطره آگاهانه‌ای از آن تجربه‌ها نداشته باشند.",
       "role": "explanation",
-      "start": 44.258,
-      "end": 47.55,
+      "start": 42.43,
+      "end": 46.16,
       "emphasis": [
         "حافظه",
         "مغز",
@@ -979,6 +957,28 @@
         "کودک",
         "آینه",
         "پازل"
+      ],
+      "layout": "auto"
+    },
+    {
+      "id": "t-en-12",
+      "lang": "en",
+      "text": "them.",
+      "role": "explanation",
+      "start": 46.46,
+      "end": 47.66,
+      "emphasis": [
+        "memory",
+        "brain",
+        "hippocampus",
+        "experience",
+        "language",
+        "child",
+        "mirror",
+        "photo",
+        "missing",
+        "learned",
+        "story"
       ],
       "layout": "auto"
     }
@@ -996,66 +996,6 @@
       "body": "Visual beat from the context guide.",
       "id": "s01-pres-1",
       "dur": 8.475
-    },
-    {
-      "type": "icon",
-      "at": 9.425,
-      "x": 1180,
-      "y": 120,
-      "w": 470,
-      "h": 400,
-      "kind": "cake",
-      "sublabel": "Birthday cake",
-      "id": "s01-pres-2",
-      "dur": 5.584
-    },
-    {
-      "type": "photoStrip",
-      "at": 15.109,
-      "x": 1080,
-      "y": 150,
-      "w": 720,
-      "h": 420,
-      "moveAsideAt": 1.4,
-      "items": [
-        {
-          "icon": "photo"
-        },
-        {
-          "icon": "photo"
-        },
-        {
-          "icon": "photo"
-        }
-      ],
-      "id": "s01-pres-3",
-      "dur": 21.887
-    },
-    {
-      "type": "timeline",
-      "at": 37.096,
-      "x": 1010,
-      "y": 150,
-      "w": 800,
-      "h": 330,
-      "items": [
-        {
-          "label": "First year",
-          "icon": "star"
-        },
-        {
-          "label": "Second year",
-          "icon": "star"
-        },
-        {
-          "label": "Third year",
-          "icon": "star",
-          "highlight": true
-        }
-      ],
-      "highlightLast": true,
-      "id": "s01-pres-4",
-      "dur": 9.004
     },
     {
       "type": "callout",
@@ -1079,7 +1019,6 @@
       "h": 124,
       "icon": "monitor",
       "title": "When Childhood Amnesia is introduced, show…",
-      "body": "Visual beat from the context guide.",
       "id": "s01-pres-6",
       "dur": 1.8
     }

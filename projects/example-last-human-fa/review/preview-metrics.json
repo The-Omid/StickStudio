@@ -8,122 +8,124 @@
         "t": 0.6,
         "sceneId": "s01a",
         "localT": 0.6,
-        "meanLuma": 197.23,
-        "contrastStd": 65.28,
-        "centerStd": 76.29,
-        "activityRatio": 0.548,
+        "meanLuma": 166.82,
+        "contrastStd": 93.09,
+        "centerStd": 98.69,
+        "activityRatio": 0.821,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.508,
+        "edgeRatio": 0.562,
         "issues": [
           "bottom_safe_area_crowding"
         ],
-        "fingerprint": "1111111111111111111111111110011110100111111101111100111110000001",
-        "frameHash": "99bde413ffffffe7a7f7cf81",
+        "fingerprint": "1111001111110011111100111111111111000111110001110000000010000000",
+        "frameHash": "2e321133f3f3f3ffc7c70080",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-01-s01a.png"
       },
       {
         "t": 2.4,
         "sceneId": "s01a",
         "localT": 2.4,
-        "meanLuma": 199.7,
-        "contrastStd": 52.34,
-        "centerStd": 71.26,
+        "meanLuma": 194.55,
+        "contrastStd": 58.91,
+        "centerStd": 83.67,
         "activityRatio": 0.484,
         "bottomSafeRatio": 1,
         "edgeRatio": 0.5,
         "issues": [
           "bottom_safe_area_crowding"
         ],
-        "fingerprint": "1111111111111111111111111111011111110001000000000000000000000000",
-        "frameHash": "b759485efffffff7f1000000",
+        "fingerprint": "1111111111111011111101111111001111110001111101100000000000000000",
+        "frameHash": "bfbeae34fffbf7f3f1f60000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-02-s01a.png"
       },
       {
         "t": 5.2,
         "sceneId": "s01b",
         "localT": 0.7,
-        "meanLuma": 189.34,
-        "contrastStd": 46.2,
-        "centerStd": 66.13,
-        "activityRatio": 0.918,
+        "meanLuma": 183.03,
+        "contrastStd": 52.25,
+        "centerStd": 80.18,
+        "activityRatio": 0.913,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.773,
+        "edgeRatio": 0.746,
         "issues": [
           "bottom_safe_area_crowding",
           "edge_crowding"
         ],
-        "fingerprint": "1111111111111111111111111110011100100000000000000111111000000000",
-        "frameHash": "ad8cafe5ffffffe720007e00",
+        "fingerprint": "1111111111111111111101111110011110100001111101100000000000000000",
+        "frameHash": "3453fb0efffff7e7a1f60000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-03-s01b.png"
       },
       {
         "t": 8.4,
         "sceneId": "s01b",
         "localT": 3.9,
-        "meanLuma": 194.43,
-        "contrastStd": 66,
-        "centerStd": 94.92,
-        "activityRatio": 0.424,
+        "meanLuma": 180.5,
+        "contrastStd": 50.51,
+        "centerStd": 75.15,
+        "activityRatio": 0.913,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.376,
+        "edgeRatio": 0.746,
         "issues": [
-          "bottom_safe_area_crowding"
+          "bottom_safe_area_crowding",
+          "edge_crowding"
         ],
-        "fingerprint": "1111111111111111111100111111001111111111110001111100011110000111",
-        "frameHash": "c688bd25fffff3f3ffc7c787",
+        "fingerprint": "1111111111111111111101111110011110100001111001100000000000000000",
+        "frameHash": "94b926cefffff7e7a1e60000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-04-s01b.png"
       },
       {
         "t": 11.6,
         "sceneId": "s02a",
         "localT": 2.1,
-        "meanLuma": 191.57,
-        "contrastStd": 55.6,
-        "centerStd": 86.4,
-        "activityRatio": 0.751,
+        "meanLuma": 184.89,
+        "contrastStd": 50.66,
+        "centerStd": 74.8,
+        "activityRatio": 0.913,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.622,
+        "edgeRatio": 0.738,
         "issues": [
-          "bottom_safe_area_crowding"
+          "bottom_safe_area_crowding",
+          "edge_crowding"
         ],
-        "fingerprint": "1111111111110111111001110110011101110100011000000111111000000000",
-        "frameHash": "fe894fbffff7e76774607e00",
+        "fingerprint": "1111111111111111111111111110111110100001111011100000000000000000",
+        "frameHash": "0a82432affffffefa1ee0000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-05-s02a.png"
       },
       {
         "t": 14.8,
         "sceneId": "s02a",
         "localT": 5.3,
-        "meanLuma": 179.79,
-        "contrastStd": 66.41,
-        "centerStd": 88.35,
-        "activityRatio": 0.936,
+        "meanLuma": 173.05,
+        "contrastStd": 55.16,
+        "centerStd": 84.26,
+        "activityRatio": 0.913,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.91,
+        "edgeRatio": 0.738,
         "issues": [
           "bottom_safe_area_crowding",
           "edge_crowding"
         ],
-        "fingerprint": "1111111111111111111000111110001111000011110011001100100000000000",
-        "frameHash": "840829eaffffe3e3c3ccc800",
+        "fingerprint": "1111111111111111111101111110001110100001111000110000000000000000",
+        "frameHash": "91e8dec0fffff7e3a1e30000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-06-s02a.png"
       },
       {
         "t": 18,
         "sceneId": "s02b",
         "localT": 1.5,
-        "meanLuma": 174.18,
-        "contrastStd": 64.71,
-        "centerStd": 67.12,
-        "activityRatio": 0.997,
+        "meanLuma": 179.62,
+        "contrastStd": 69.55,
+        "centerStd": 73.99,
+        "activityRatio": 0.911,
         "bottomSafeRatio": 1,
-        "edgeRatio": 0.981,
+        "edgeRatio": 0.715,
         "issues": [
           "bottom_safe_area_crowding",
           "edge_crowding"
         ],
-        "fingerprint": "1111111111110111001001100000000000000000000000001111111111111111",
-        "frameHash": "72b4ac4ffff726000000ffff",
+        "fingerprint": "1111111111110111111001110000000000000000000000001111111111111111",
+        "frameHash": "3f0f2827fff7e7000000ffff",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-last-human-fa/review/keyframes/preview-07-s02b.png"
       }
     ],
@@ -154,9 +156,19 @@
         "issue": "bottom_safe_area_crowding"
       },
       {
+        "t": 8.4,
+        "sceneId": "s01b",
+        "issue": "edge_crowding"
+      },
+      {
         "t": 11.6,
         "sceneId": "s02a",
         "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 11.6,
+        "sceneId": "s02a",
+        "issue": "edge_crowding"
       },
       {
         "t": 14.8,
@@ -181,9 +193,9 @@
     ],
     "summary": {
       "frameCount": 7,
-      "meanLuma": 189.46,
-      "meanContrast": 59.51,
-      "meanActivity": 0.72,
+      "meanLuma": 180.35,
+      "meanContrast": 61.45,
+      "meanActivity": 0.84,
       "distinctFrameHashes": 7
     }
   },
@@ -251,7 +263,7 @@
         "notices": [],
         "entityCounts": {
           "actors": 1,
-          "props": 5,
+          "props": 3,
           "text": 2,
           "presentation": 0
         },
@@ -259,19 +271,8 @@
       },
       {
         "evaluation_mode": "metadata_only",
-        "ok": false,
-        "issues": [
-          {
-            "code": "prop_out_of_bounds",
-            "propId": "luxCar",
-            "kind": "car"
-          },
-          {
-            "code": "prop_out_of_bounds",
-            "propId": "bagGround",
-            "kind": "shoppingBag"
-          }
-        ],
+        "ok": true,
+        "issues": [],
         "notices": [],
         "entityCounts": {
           "actors": 1,
@@ -360,21 +361,11 @@
     "issues": [
       {
         "code": "prop_out_of_bounds",
-        "propId": "luxCar",
-        "kind": "car"
-      },
-      {
-        "code": "prop_out_of_bounds",
-        "propId": "bagGround",
-        "kind": "shoppingBag"
-      },
-      {
-        "code": "prop_out_of_bounds",
         "propId": "door",
         "kind": "roomDoor"
       }
     ],
     "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
   },
-  "generatedAt": "2026-12-28T00:26:52.673Z"
+  "generatedAt": "2026-12-28T22:03:48.059Z"
 }

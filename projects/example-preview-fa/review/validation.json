@@ -72,6 +72,14 @@
       "ok": true,
       "scenes": 28
     },
+    "composition": {
+      "ok": true,
+      "scenes": 28
+    },
+    "audio": {
+      "ok": true,
+      "scenes": 28
+    },
     "continuity": {
       "ok": true,
       "errors": 0,
@@ -132,7 +140,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 0
+          "shots": 2
         },
         "text": {
           "ok": true,
@@ -156,20 +164,20 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 30
         },
         "timeline": {
           "ok": true,
-          "maxContentEnd": 25.8,
+          "maxContentEnd": 25.5,
           "duration": 26,
-          "wordCount": 58
+          "wordCount": 50
         },
         "story": {
           "ok": true,
           "hasCausalAction": true,
-          "beats": 17,
+          "beats": 12,
           "presentation": 2
         },
         "sanitize": {
@@ -185,6 +193,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -249,9 +268,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -263,7 +282,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -278,6 +297,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -342,9 +372,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 37
+          "activityIntervals": 36
         },
         "timeline": {
           "ok": true,
@@ -356,7 +386,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 22,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -371,6 +401,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -435,7 +476,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -464,6 +505,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -528,9 +580,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 27
         },
         "timeline": {
           "ok": true,
@@ -542,7 +594,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 17,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -557,6 +609,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -621,9 +684,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -635,7 +698,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -650,6 +713,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -714,9 +788,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 37
+          "activityIntervals": 36
         },
         "timeline": {
           "ok": true,
@@ -728,7 +802,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 22,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -743,6 +817,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -807,7 +892,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -836,6 +921,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -900,9 +996,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 27
         },
         "timeline": {
           "ok": true,
@@ -914,7 +1010,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 17,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -929,6 +1025,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -993,9 +1100,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -1007,7 +1114,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1022,6 +1129,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1086,9 +1204,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 37
+          "activityIntervals": 36
         },
         "timeline": {
           "ok": true,
@@ -1100,7 +1218,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 22,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1115,6 +1233,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1179,7 +1308,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -1208,6 +1337,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1272,9 +1412,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 27
         },
         "timeline": {
           "ok": true,
@@ -1286,7 +1426,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 17,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1301,6 +1441,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1365,9 +1516,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -1379,7 +1530,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1394,6 +1545,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1458,9 +1620,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 37
+          "activityIntervals": 36
         },
         "timeline": {
           "ok": true,
@@ -1472,7 +1634,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 22,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1487,6 +1649,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1551,7 +1724,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -1580,6 +1753,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1644,9 +1828,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 27
         },
         "timeline": {
           "ok": true,
@@ -1658,7 +1842,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 17,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1673,6 +1857,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1737,9 +1932,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -1751,7 +1946,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1766,6 +1961,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1830,9 +2036,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 37
+          "activityIntervals": 36
         },
         "timeline": {
           "ok": true,
@@ -1844,7 +2050,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 22,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -1859,6 +2065,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -1923,7 +2140,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -1952,6 +2169,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2016,9 +2244,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 27
         },
         "timeline": {
           "ok": true,
@@ -2030,7 +2258,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 17,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -2045,6 +2273,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2109,9 +2348,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -2123,7 +2362,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -2138,6 +2377,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2202,9 +2452,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 37
+          "activityIntervals": 36
         },
         "timeline": {
           "ok": true,
@@ -2216,7 +2466,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 22,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -2231,6 +2481,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2295,7 +2556,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -2324,6 +2585,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2388,9 +2660,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 27
         },
         "timeline": {
           "ok": true,
@@ -2402,7 +2674,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 17,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -2417,6 +2689,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2481,9 +2764,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 30
+          "activityIntervals": 29
         },
         "timeline": {
           "ok": true,
@@ -2495,7 +2778,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 18,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -2510,6 +2793,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2574,9 +2868,9 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 34
+          "activityIntervals": 33
         },
         "timeline": {
           "ok": true,
@@ -2588,7 +2882,7 @@
           "ok": true,
           "hasCausalAction": true,
           "beats": 20,
-          "presentation": 2
+          "presentation": 1
         },
         "sanitize": {
           "ok": true,
@@ -2603,6 +2897,17 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -2667,7 +2972,7 @@
         },
         "motion": {
           "ok": true,
-          "maxStaticGap": 2.5,
+          "maxStaticGap": 4.5,
           "gaps": [],
           "activityIntervals": 30
         },
@@ -2697,6 +3002,17 @@
           "warnings": 0,
           "issues": 0
         },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
+        },
         "schema": {
           "ok": true
         },
@@ -2717,7 +3033,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -2730,9 +3046,9 @@
             {
               "id": "alex",
               "castId": "alex",
-              "x": 1380,
+              "x": 1320,
               "y": 760,
-              "facing": 1,
+              "facing": -1,
               "pose": "stand",
               "accessories": {
                 "scarf": false,
@@ -2745,13 +3061,13 @@
             {
               "id": "prop1",
               "kind": "clock",
-              "x": 990,
-              "y": 650,
+              "x": 900,
+              "y": 470,
               "lit": false
             }
           ],
           "location": "stage",
-          "motif": "habit"
+          "motif": "clock"
         }
       },
       {
@@ -2759,7 +3075,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -2801,7 +3117,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -2865,7 +3181,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -2907,7 +3223,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -2949,7 +3265,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -2991,7 +3307,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3055,7 +3371,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3097,7 +3413,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3139,7 +3455,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3181,7 +3497,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3245,7 +3561,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3287,7 +3603,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3329,7 +3645,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3371,7 +3687,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3435,7 +3751,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3477,7 +3793,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3519,7 +3835,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3561,7 +3877,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3625,7 +3941,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3667,7 +3983,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3709,7 +4025,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3751,7 +4067,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3815,7 +4131,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3857,7 +4173,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3899,7 +4215,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -3941,7 +4257,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -4005,7 +4321,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -4047,7 +4363,7 @@
       "alex": {
         "id": "alex",
         "castId": "alex",
-        "height": 360,
+        "height": 540,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -4074,6 +4390,6 @@
     "targetSec": 720,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-26T00:29:28.656Z"
+    "generatedAt": "2026-12-28T22:06:33.642Z"
   }
 }

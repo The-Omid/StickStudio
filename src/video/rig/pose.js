@@ -17,16 +17,16 @@ function def(extra) {
 const POSES = {
   stand: def({ expression: 'neutral' }),
   idle: def({ expression: 'calm' }),
-  point: def({ lean: 0.05, armF: { x: 0.30, y: 0.03 }, armB: { x: -0.03, y: -0.28 }, expression: 'focused' }),
+  point: def({ lean: 0.06, armF: { x: 0.34, y: 0.02 }, armB: { x: -0.06, y: -0.28 }, expression: 'focused' }),
   think: def({ lean: 0.02, headTilt: 0.10, armF: { x: 0.11, y: 0.005 }, armB: { x: -0.12, y: -0.14 }, expression: 'thinking' }),
-  reach: def({ lean: 0.07, armF: { x: 0.29, y: 0.09 }, armB: { x: -0.02, y: -0.27 }, expression: 'focused' }),
+  reach: def({ lean: 0.08, armF: { x: 0.33, y: 0.08 }, armB: { x: -0.04, y: -0.27 }, expression: 'focused' }),
   carry: def({ lean: 0.04, armF: { x: 0.20, y: -0.06 }, armB: { x: 0.16, y: -0.08 }, expression: 'focused' }),
   sit: def({ pelvisDrop: 0.23, footF: { x: 0.14, y: 0 }, footB: { x: 0.10, y: 0 }, armF: { x: 0.09, y: -0.22 }, armB: { x: 0.02, y: -0.23 }, expression: 'calm' }),
   surprise: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
   surprised: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
   slump: def({ lean: 0.12, headTilt: 0.16, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'sad' }),
-  celebrate: def({ lean: -0.02, headTilt: -0.04, armF: { x: 0.18, y: 0.26 }, armB: { x: -0.18, y: 0.26 }, expression: 'excited' }),
-  wave: def({ lean: 0, armF: { x: 0.19, y: 0.16 }, armB: REST_B, expression: 'happy' }),
+  celebrate: def({ lean: -0.03, headTilt: -0.05, armF: { x: 0.22, y: 0.31 }, armB: { x: -0.22, y: 0.31 }, expression: 'excited' }),
+  wave: def({ lean: -0.02, armF: { x: 0.22, y: 0.22 }, armB: REST_B, expression: 'happy' }),
   shrug: def({ armF: { x: 0.24, y: -0.06 }, armB: { x: -0.24, y: -0.06 }, expression: 'confused' }),
   confused: def({ headTilt: 0.12, armF: { x: 0.12, y: 0.05 }, armB: REST_B, expression: 'confused' }),
   facepalm: def({ lean: 0.05, headTilt: 0.08, armF: { x: 0.11, y: 0.10 }, armB: REST_B, expression: 'worried' }),
@@ -43,9 +43,9 @@ const POSES = {
   climb: def({ lean: 0.14, armF: { x: 0.25, y: 0.16 }, armB: { x: -0.16, y: 0.06 }, footF: { x: 0.12, y: 0.06 }, footB: { x: -0.06, y: 0.02 }, expression: 'focused' }),
   hug: def({ armF: { x: 0.26, y: 0.02 }, armB: { x: 0.22, y: -0.02 }, expression: 'happy' }),
   reflect: def({ lean: 0.03, headTilt: 0.08, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'calm' }),
-  offer: def({ lean: 0.05, armF: { x: 0.27, y: -0.04 }, armB: REST_B, expression: 'calm' }),
-  openHands: def({ armF: { x: 0.22, y: 0.05 }, armB: { x: -0.22, y: 0.05 }, expression: 'calm' }),
-  explain: def({ lean: 0.04, armF: { x: 0.24, y: 0.02 }, armB: { x: 0.02, y: -0.20 }, expression: 'calm' }),
+  offer: def({ lean: 0.06, armF: { x: 0.31, y: -0.03 }, armB: REST_B, expression: 'calm' }),
+  openHands: def({ armF: { x: 0.27, y: 0.08 }, armB: { x: -0.27, y: 0.08 }, expression: 'calm' }),
+  explain: def({ lean: 0.05, armF: { x: 0.29, y: 0.02 }, armB: { x: -0.02, y: -0.22 }, expression: 'calm' }),
   thinkHand: def({ lean: 0.02, headTilt: 0.10, armF: { x: 0.11, y: 0.005 }, armB: { x: -0.10, y: -0.16 }, expression: 'thinking' })
 };
 

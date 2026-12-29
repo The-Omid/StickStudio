@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-agent-en",
   "createdAt": "2026-12-25T23:52:08.492Z",
-  "updatedAt": "2026-12-26T00:24:00.800Z",
+  "updatedAt": "2026-12-28T21:53:47.020Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-agent-en",
@@ -129,9 +129,9 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-26T00:24:00.789Z",
+      "renderedAt": "2026-12-28T21:53:47.015Z",
       "accepted": true,
-      "acceptedAt": "2026-12-26T00:24:00.789Z",
+      "acceptedAt": "2026-12-28T21:53:47.015Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/preview-contact-sheet.png",
@@ -145,7 +145,7 @@
     "story": "114654c1fb9e81cce6fc3fa959172c95b643a7dd77514403c274be3da1e8864a",
     "scenes": "2233b8a37642977121282898556ebfaf5f3d1d803659dc8216484dba74d54b9c",
     "validation": "f64143c23fd13987c12a27983187f3efa7d57abeceac3b888bc81e91cb1a7119",
-    "preview": "e3f92aabf17c3882ca9f5d6c7a6a25c161acd3c49ec297ab84f1cac8b4784163"
+    "preview": "7076a81f24b06ac3501af675198f48b4086c66c0fcec0b8ac746472c4e866acf"
   },
   "directions": [],
   "validation": {
@@ -158,7 +158,7 @@
       "targetSec": 20,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-26T00:22:30.534Z"
+      "generatedAt": "2026-12-28T21:51:57.131Z"
     },
     "checks": {
       "schema": {
@@ -226,6 +226,14 @@
         "scenes": 2
       },
       "dialogue": {
+        "ok": true,
+        "scenes": 2
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "audio": {
         "ok": true,
         "scenes": 2
       },

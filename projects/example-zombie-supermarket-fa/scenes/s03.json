@@ -35,55 +35,23 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "custom",
-        "at": 0.35,
-        "move": 1,
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
         "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.25,
-        "x": 520,
-        "y": 950
+        "follow": false,
+        "ease": "easeInOutSine"
       },
       {
         "id": "shot-2",
-        "shot": "custom",
-        "at": 2.25,
-        "move": 1.2,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.55,
-        "x": 700,
-        "y": 910
-      },
-      {
-        "id": "shot-3",
-        "shot": "closeUp",
-        "at": 4.6,
-        "move": 0.95,
+        "shot": "medium",
+        "at": 4.5,
+        "move": 0.9,
         "target": "alex",
         "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-4",
-        "shot": "face",
-        "at": 6.45,
-        "move": 1.05,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "ease": "easeInOutSine"
       }
-    ],
-    "shake": {
-      "amount": 4,
-      "seed": 3283728415
-    }
+    ]
   },
   "actors": [
     {
@@ -97,7 +65,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -106,8 +74,7 @@
         "scarf": false,
         "hair": true,
         "bag": false
-      },
-      "color": "#141a26"
+      }
     }
   ],
   "props": [

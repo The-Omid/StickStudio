@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "The Clock on the Wall",
+  "title": "Notice",
+  "duration": 3.5,
+  "summary": "Notice",
+  "setting": "office",
+  "mood": "curious",
+  "archetype": "character-stage",
+  "seed": 4221099392,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "dir-shot-1",
+        "shot": "medium",
+        "at": 0.1,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 620,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "curious",
+        "height": 540,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "clock",
+      "kind": "clock",
+      "x": 1160,
+      "y": 430,
+      "scale": 1.2,
+      "z": 4,
+      "mount": "wall"
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-dir-1",
+      "at": 0.45,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "notice",
+      "params": {},
+      "description": "alex notices",
+      "semanticResolved": true
+    },
+    {
+      "id": "s01-dir-2",
+      "at": 1.55,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "clock"
+      },
+      "description": "alex looks clock",
+      "semanticResolved": true
+    }
+  ],
+  "text": [
+    {
+      "id": "s01-dir-caption",
+      "lang": "en",
+      "text": "Alex notices the clock on the wall.",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 2.68,
+      "emphasis": [
+        "notices the clock"
+      ],
+      "layout": "auto",
+      "semanticResolved": true
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35,
+    "matchCut": false
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "direction": {
+    "character": "alex",
+    "verb": "notice",
+    "emotion": "curious",
+    "intensity": 1,
+    "gaze": "clock",
+    "stance": "stand",
+    "shot": "medium",
+    "lightingMood": "editorial",
+    "transition": "fade",
+    "caption": "Alex notices the clock on the wall.",
+    "emphasis": [
+      "notices the clock"
+    ],
+    "duration": "auto"
+  },
+  "lighting": {
+    "mood": "editorial",
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    }
+  },
+  "markers": [
+    {
+      "at": 0.4,
+      "type": "caption",
+      "label": "s01-dir-caption"
+    },
+    {
+      "at": 0.45,
+      "type": "beat",
+      "label": "notice",
+      "actor": "alex"
+    },
+    {
+      "at": 1.55,
+      "type": "beat",
+      "label": "lookAt",
+      "actor": "alex"
+    }
+  ],
+  "_directionResolved": 470771604
+}

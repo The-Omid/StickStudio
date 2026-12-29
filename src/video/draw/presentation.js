@@ -16,7 +16,18 @@ function resolveRect(item, themeInput, type, sceneDuration, dims) {
   const W = dimsUse.width || L.width || 1920;
   const H = dimsUse.height || L.height || 1080;
   if (item.x !== undefined || item.y !== undefined) {
-    return { x: item.x || 0, y: item.y || 0, w: item.w || Math.round(Math.min(620, W * 0.8)), h: item.h || Math.round(Math.min(300, H * 0.24)) };
+    const fullBleed = ['connector', 'spotlight', 'progress'].includes(type);
+    const raw = { x: item.x || 0, y: item.y || 0, w: item.w || Math.round(Math.min(620, W * 0.8)), h: item.h || Math.round(Math.min(300, H * 0.24)) };
+    if (fullBleed) return raw;
+    const sl = L.safeLeft !== undefined ? L.safeLeft : (L.safeX !== undefined ? L.safeX : Math.round(W * 0.05));
+    const sr = L.safeRight !== undefined ? L.safeRight : (L.safeX !== undefined ? L.safeX : Math.round(W * 0.05));
+    const st = L.safeTop !== undefined ? L.safeTop : Math.round(H * 0.05);
+    const sb = L.safeBottom !== undefined ? L.safeBottom : Math.round(H * 0.05);
+    const w = Math.min(raw.w, W - sl - sr);
+    const h = Math.min(raw.h, H - st - sb);
+    const x = Math.min(Math.max(raw.x, sl), W - sr - w);
+    const y = Math.min(Math.max(raw.y, st), H - sb - h);
+    return { x, y, w, h };
   }
   if (H > W * 1.05) {
     const sx = L.safeX || Math.round(W * 0.07);

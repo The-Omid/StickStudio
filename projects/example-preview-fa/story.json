@@ -15,7 +15,7 @@
       "castId": "alex",
       "name": "Alex",
       "role": "lead",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -206,7 +206,7 @@
   "castStatePlan": [
     {
       "castId": "alex",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,

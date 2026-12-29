@@ -35,36 +35,12 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
-        "at": 0.35,
-        "move": 0.8,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-2",
-        "shot": "custom",
-        "at": 2.45,
-        "move": 0.8,
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
         "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true,
-        "zoom": 1.55,
-        "x": 600,
-        "y": 840
-      },
-      {
-        "id": "shot-3",
-        "shot": "medium",
-        "at": 5.2,
-        "move": 0.8,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "follow": false,
+        "ease": "easeInOutSine"
       }
     ]
   },
@@ -80,7 +56,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 560,
+        "height": 740,
         "scale": 1,
         "z": 5,
         "visible": true

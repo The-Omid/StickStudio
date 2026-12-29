@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-explainer-en",
   "createdAt": "2026-12-25T23:52:11.392Z",
-  "updatedAt": "2026-12-26T00:25:20.998Z",
+  "updatedAt": "2026-12-28T22:00:23.248Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-explainer-en",
@@ -117,14 +117,14 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/output/preview.mp4",
       "locale": "en",
-      "seconds": 18,
+      "seconds": 20,
       "durationSec": 18,
       "frames": 540,
       "verified": true,
       "packetCount": 540,
-      "renderedAt": "2026-12-26T00:25:20.996Z",
+      "renderedAt": "2026-12-28T22:00:23.244Z",
       "accepted": true,
-      "acceptedAt": "2026-12-26T00:25:20.996Z",
+      "acceptedAt": "2026-12-28T22:00:23.244Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-contact-sheet.png",
@@ -138,7 +138,7 @@
     "story": "de1ce6f4b44435c22eeff5605545a53d19a1fbd3ba0af55632a43fdd2291eef9",
     "scenes": "144a6c29d2280eeb83bc65280f2e4fb35e5f24d74511a8c39b5ab133992d824a",
     "validation": "7ebec9beb8014fca338c383f0282081353e0c09ae9d8e9f35b1cd1cbc6b9af39",
-    "preview": "791878cc0d7affe52a73db206c0631f2f321c416d325c2227511e4128d4db6f5"
+    "preview": "78e0315c5e5c79fb2baafdc8c17977f464c59c493156f7c28e11474b34bbf58a"
   },
   "directions": [],
   "validation": {
@@ -151,7 +151,7 @@
       "targetSec": 18,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-26T00:24:04.078Z"
+      "generatedAt": "2026-12-28T21:58:51.346Z"
     },
     "checks": {
       "schema": {
@@ -219,6 +219,14 @@
         "scenes": 3
       },
       "dialogue": {
+        "ok": true,
+        "scenes": 3
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "audio": {
         "ok": true,
         "scenes": 3
       },

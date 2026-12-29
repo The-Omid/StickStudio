@@ -18,26 +18,23 @@
       "y": 540,
       "zoom": 1
     },
-    "keyframes": [
+    "shots": [
       {
-        "at": 0,
-        "x": 960,
-        "y": 540,
-        "zoom": 1,
-        "ease": "linear"
-      },
-      {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.045,
+        "id": "shot-1",
+        "shot": "wide",
+        "at": 0.05,
+        "move": 0.5,
+        "target": null,
+        "follow": false,
         "ease": "easeInOutSine"
       },
       {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.03,
+        "id": "shot-2",
+        "shot": "medium",
+        "at": 2.92,
+        "move": 0.9,
+        "target": "alex",
+        "follow": true,
         "ease": "easeInOutSine"
       }
     ]
@@ -53,7 +50,7 @@
         "facing": 1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -405,10 +402,10 @@
       "type": "chapterCard",
       "at": 0.12,
       "dur": 2.6,
-      "x": 200,
-      "y": 86,
-      "w": 1520,
-      "h": 300,
+      "x": 900,
+      "y": 120,
+      "w": 900,
+      "h": 260,
       "number": 1,
       "title": "The Moment You Repeat",
       "subtitle": "Chapter 1"
@@ -421,7 +418,6 @@
       "y": 140,
       "w": 740,
       "h": 340,
-      "title": "The Moment You Repeat",
       "body": "Notice the cue before you judge the routine.",
       "icon": "clock",
       "badge": "START HERE"
@@ -471,5 +467,6 @@
       }
     ],
     "locked": false
-  }
+  },
+  "chrome": false
 }

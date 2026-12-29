@@ -6,7 +6,7 @@
   "mode": "preview",
   "locale": "en",
   "theme": "midnight-glass",
-  "generatedAt": "2026-12-28T00:30:30.262Z",
+  "generatedAt": "2026-12-28T22:13:19.396Z",
   "output": {
     "path": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/output/preview.mp4",
     "durationSec": 20,
@@ -22,7 +22,7 @@
           "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
           "start_time": "0.000000",
           "duration": "20.000000",
-          "size": "14010074"
+          "size": "3773355"
         },
         "video": {
           "index": 0,
@@ -32,10 +32,10 @@
           "height": 1920,
           "pix_fmt": "yuv420p",
           "r_frame_rate": "30/1",
-          "avg_frame_rate": "9000/301",
+          "avg_frame_rate": "30/1",
           "start_time": "0.000000",
           "duration": "20.000000",
-          "bit_rate": "5402899",
+          "bit_rate": "1307106",
           "nb_read_packets": "600"
         },
         "audioStreams": 1,
@@ -69,7 +69,7 @@
       "targetSec": 65,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T00:30:08.774Z"
+      "generatedAt": "2026-12-28T22:11:18.617Z"
     },
     "checks": {
       "schema": {
@@ -180,148 +180,120 @@
   },
   "frames": {
     "evaluation_mode": "metadata_and_frames",
-    "ok": false,
+    "ok": true,
     "frames": [
       {
         "t": 0.6,
         "sceneId": "s01",
         "localT": 0.6,
-        "meanLuma": 55.44,
-        "contrastStd": 44.39,
-        "centerStd": 60.09,
-        "activityRatio": 0.41,
-        "bottomSafeRatio": 0.027,
-        "edgeRatio": 0.363,
+        "meanLuma": 57.64,
+        "contrastStd": 48.51,
+        "centerStd": 68.32,
+        "activityRatio": 0.482,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.379,
         "issues": [],
-        "fingerprint": "0010010000011100001111001011111100110011000000000001100000000000",
-        "frameHash": "91c98f3d241c3cbf33001800",
+        "fingerprint": "0000000000111100001111001011111100111011001111000000000000000000",
+        "frameHash": "f738031d003c3cbf3b3c0000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-01-s01.png"
       },
       {
         "t": 2.4,
         "sceneId": "s01",
         "localT": 2.4,
-        "meanLuma": 69.88,
-        "contrastStd": 53.59,
-        "centerStd": 44.3,
-        "activityRatio": 0.614,
-        "bottomSafeRatio": 0.225,
-        "edgeRatio": 0.478,
+        "meanLuma": 60.74,
+        "contrastStd": 52.03,
+        "centerStd": 57.72,
+        "activityRatio": 0.514,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.379,
         "issues": [],
-        "fingerprint": "0100010011111100111100001111000011110010111000000000000000000000",
-        "frameHash": "e16cfde844fcf0f0f2e00000",
+        "fingerprint": "0000000000111100001111101011111000111110001111000000000000000000",
+        "frameHash": "a684fde3003c3ebe3e3c0000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-02-s01.png"
       },
       {
         "t": 5.2,
         "sceneId": "s01",
         "localT": 5.2,
-        "meanLuma": 73.55,
-        "contrastStd": 54.03,
-        "centerStd": 69.25,
-        "activityRatio": 0.526,
-        "bottomSafeRatio": 0.743,
-        "edgeRatio": 0.471,
+        "meanLuma": 73.97,
+        "contrastStd": 56.54,
+        "centerStd": 61.91,
+        "activityRatio": 0.377,
+        "bottomSafeRatio": 0.009,
+        "edgeRatio": 0.155,
         "issues": [],
-        "fingerprint": "0000000011000000111010001111100011000000111000111110000011001011",
-        "frameHash": "38d616f900c0e8f8c0e3e0cb",
+        "fingerprint": "0000000000000110111111001111110011111100101011000000000000000000",
+        "frameHash": "70fceb4e0006fcfcfcac0000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-03-s01.png"
       },
       {
         "t": 8.4,
         "sceneId": "s02a",
         "localT": 1.4,
-        "meanLuma": 66.26,
-        "contrastStd": 53.5,
-        "centerStd": 54.17,
-        "activityRatio": 0.813,
-        "bottomSafeRatio": 0.959,
-        "edgeRatio": 0.572,
-        "issues": [
-          "bottom_safe_area_crowding"
-        ],
-        "fingerprint": "0001001000011000011111100011111001111110001100000000000000000000",
-        "frameHash": "d5b0c22212187e3e7e300000",
+        "meanLuma": 64.01,
+        "contrastStd": 47.51,
+        "centerStd": 54.52,
+        "activityRatio": 0.614,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.379,
+        "issues": [],
+        "fingerprint": "0000000000000000111111101111111011111110000000000000000000000000",
+        "frameHash": "222a41760000fefefe000000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-04-s02a.png"
       },
       {
         "t": 11.6,
         "sceneId": "s02a",
         "localT": 4.6,
-        "meanLuma": 64.2,
-        "contrastStd": 48.67,
-        "centerStd": 57.45,
-        "activityRatio": 0.906,
-        "bottomSafeRatio": 0.969,
-        "edgeRatio": 0.813,
-        "issues": [
-          "bottom_safe_area_crowding",
-          "edge_crowding"
-        ],
-        "fingerprint": "0000000000000000001111100001111011011110111011100000000000000000",
-        "frameHash": "d0353bee00003e1edeee0000",
+        "meanLuma": 79.56,
+        "contrastStd": 54.49,
+        "centerStd": 47.51,
+        "activityRatio": 0.537,
+        "bottomSafeRatio": 0.002,
+        "edgeRatio": 0.185,
+        "issues": [],
+        "fingerprint": "0000000001100000111111111111111111111111011100000000000000000000",
+        "frameHash": "5000ac8c0060ffffff700000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-05-s02a.png"
       },
       {
         "t": 14.8,
         "sceneId": "s02b",
         "localT": 0.8,
-        "meanLuma": 61.86,
-        "contrastStd": 49.02,
-        "centerStd": 59.88,
-        "activityRatio": 0.835,
-        "bottomSafeRatio": 0.967,
-        "edgeRatio": 0.636,
-        "issues": [
-          "bottom_safe_area_crowding"
-        ],
-        "fingerprint": "0000000000000000001111100011111000101111001001000000000000000000",
-        "frameHash": "4e96717f00003e3e2f240000",
+        "meanLuma": 57.88,
+        "contrastStd": 47.41,
+        "centerStd": 63.46,
+        "activityRatio": 0.505,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.379,
+        "issues": [],
+        "fingerprint": "0000000000000100001111001011110000111111000110000000000000000000",
+        "frameHash": "d513325500043cbc3f180000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-06-s02b.png"
       },
       {
         "t": 18,
         "sceneId": "s02b",
         "localT": 4,
-        "meanLuma": 89.8,
-        "contrastStd": 67.65,
-        "centerStd": 74.57,
-        "activityRatio": 0.59,
-        "bottomSafeRatio": 0.772,
-        "edgeRatio": 0.373,
+        "meanLuma": 58.69,
+        "contrastStd": 48.9,
+        "centerStd": 62.72,
+        "activityRatio": 0.512,
+        "bottomSafeRatio": 0.03,
+        "edgeRatio": 0.379,
         "issues": [],
-        "fingerprint": "0000000000000000011111110111111101110111011001110010000101110011",
-        "frameHash": "54676d2b00007f7f77672173",
+        "fingerprint": "0000000001001100001111001011110000111111001110000000000000000000",
+        "frameHash": "146df6f4004c3cbc3f380000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-zombie-supermarket/review/keyframes/preview-07-s02b.png"
       }
     ],
-    "issues": [
-      {
-        "t": 8.4,
-        "sceneId": "s02a",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 11.6,
-        "sceneId": "s02a",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 11.6,
-        "sceneId": "s02a",
-        "issue": "edge_crowding"
-      },
-      {
-        "t": 14.8,
-        "sceneId": "s02b",
-        "issue": "bottom_safe_area_crowding"
-      }
-    ],
+    "issues": [],
     "summary": {
       "frameCount": 7,
-      "meanLuma": 68.71,
-      "meanContrast": 52.98,
-      "meanActivity": 0.67,
+      "meanLuma": 64.64,
+      "meanContrast": 50.77,
+      "meanActivity": 0.51,
       "distinctFrameHashes": 7
     }
   },
@@ -354,7 +326,7 @@
         "entityCounts": {
           "actors": 1,
           "props": 5,
-          "text": 2,
+          "text": 1,
           "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
@@ -407,7 +379,7 @@
           "actors": 1,
           "props": 3,
           "text": 3,
-          "presentation": 1
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       },

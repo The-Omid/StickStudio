@@ -1,0 +1,273 @@
+{
+  "generatedAt": "2026-12-28T18:15:07.985Z",
+  "environment": {
+    "os": "Linux 6.8.0 x86_64",
+    "cpu": "4 cores",
+    "gpu": "none detected (CPU Canvas2D)",
+    "ram": "7.7 GiB",
+    "diskFree": "59G",
+    "node": "v18.19.1",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "projects": [
+    {
+      "id": "example-agent-en",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 10521813,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-agent-fa",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview.mp4": {
+          "duration": 24,
+          "bytes": 9829914,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-animation-en",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview.mp4": {
+          "duration": 16,
+          "bytes": 10161161,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-childhood-amnesia",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview-fa.mp4": {
+          "duration": 20,
+          "bytes": 14920121,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        },
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 15054910,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-explainer-en",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview.mp4": {
+          "duration": 18,
+          "bytes": 8036228,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-last-human",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "audio": true,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 8316787,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1080,
+              "height": 1920,
+              "avg_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "avg_frame_rate": "0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-last-human-fa",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "audio": true,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 8274882,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1080,
+              "height": 1920,
+              "avg_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "avg_frame_rate": "0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-preview-en",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 6402124,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-preview-fa",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "audio": false,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 5766166,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1920,
+              "height": 1080,
+              "avg_frame_rate": "30/1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-zombie-supermarket",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "audio": true,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 14010074,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1080,
+              "height": 1920,
+              "avg_frame_rate": "9000/301"
+            },
+            {
+              "codec_name": "aac",
+              "avg_frame_rate": "0/0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-zombie-supermarket-fa",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "audio": true,
+      "previews": {
+        "preview.mp4": {
+          "duration": 20,
+          "bytes": 13943411,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 1080,
+              "height": 1920,
+              "avg_frame_rate": "9000/301"
+            },
+            {
+              "codec_name": "aac",
+              "avg_frame_rate": "0/0"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

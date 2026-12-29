@@ -2,6 +2,7 @@
 
 const util = require('../util');
 const actions = require('../registry/actions');
+const handCanon = require('../rig/canon');
 const sanitize = require('../review/sanitize-text');
 
 const BEAT_KINDS = new Set(['action', 'prop', 'camera', 'text', 'stage', 'effect', 'pause', 'contact']);
@@ -98,8 +99,10 @@ function validateScene(scene, options) {
     if (!actor.castId) push('actor_cast', 'actor castId required', { sceneId: scene.id, actorId: actor.id });
     if (!actor.start || typeof actor.start.x !== 'number' || typeof actor.start.y !== 'number') push('actor_start', 'actor start x/y required', { sceneId: scene.id, actorId: actor.id });
     if (actor.start && (actor.start.x < -400 || actor.start.x > 2400)) push('actor_bounds', 'actor start x out of stage', { sceneId: scene.id, actorId: actor.id });
-    if (actor.start && actor.height !== undefined && (actor.start.height < 120 || actor.start.height > 700)) push('actor_height', 'unreasonable actor height', { sceneId: scene.id, actorId: actor.id });
+    if (actor.start && actor.height !== undefined && (actor.start.height < 120 || actor.start.height > 1200)) push('actor_height', 'unreasonable actor height', { sceneId: scene.id, actorId: actor.id });
     if (actor.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(actor.color))) push('actor_color', 'actor color must be #RRGGBB', { sceneId: scene.id, actorId: actor.id });
+    const hs = (actor.start && actor.start.handStyle) !== undefined ? actor.start.handStyle : actor.handStyle;
+    if (hs !== undefined && !handCanon.HAND_STYLES.includes(hs)) push('unsupported_hand_style', 'handStyle must be one of: ' + handCanon.HAND_STYLES.join(', '), { sceneId: scene.id, actorId: actor.id });
   }
   const propIds = new Set();
   for (const prop of scene.props) {
@@ -147,6 +150,11 @@ function validateScene(scene, options) {
     if (!file || typeof file !== 'string') push('asset_file', 'asset needs a local file path', { sceneId: scene.id, assetId: asset && asset.id });
     else if (/^[a-z]+:|^\/\/|(^|\/)\.\.(\/|$)/i.test(file) || !SAFE_ASSET_PATH.test(file)) push('asset_path_unsafe', 'asset path must be a safe relative path', { sceneId: scene.id, assetId: asset.id });
     else if (!IMAGE_EXT.test(file)) push('asset_type', 'asset must be a raster image (png/jpg/webp/gif/bmp)', { sceneId: scene.id, assetId: asset.id });
+  }
+  if (scene.direction !== undefined && scene.direction !== null) {
+    const directionLib = require('../direction');
+    const derr = directionLib.validateDirection(scene.direction, scene);
+    for (const e of derr) errors.push(Object.assign({ sceneId: scene.id }, e));
   }
   if (scene.dialogue !== undefined && !Array.isArray(scene.dialogue)) push('dialogue_array', 'dialogue must be an array', { sceneId: scene.id });
   const bubbleIds = new Set();
@@ -198,6 +206,12 @@ function validateScene(scene, options) {
       const aid = b.actor || b.actorId || (b.params && b.params.actor);
       if (aid && !actorIds.has(aid)) push('beat_actor', 'beat references unknown actor ' + aid, { sceneId: scene.id, beatId: b.id });
       if (!aid) push('beat_actor', 'action beat requires actor', { sceneId: scene.id, beatId: b.id });
+      if (b.params && b.params.hand !== undefined && !handCanon.SIMPLE_HAND_POSES.includes(b.params.hand)) {
+        const actor = (scene.actors || []).find((a) => a && a.id === aid);
+        if (!handCanon.supportsFingers(actor)) {
+          push('unsupported_hand_pose', 'character ' + aid + ' uses simple hands (no visible fingers); hand pose "' + b.params.hand + '" is not supported. Allowed for simple hands: ' + handCanon.SIMPLE_HAND_POSES.join(', ') + '. Opt in with actor handStyle:"fingers" only for a finger-capable character model.', { sceneId: scene.id, beatId: b.id, actorId: aid, hand: b.params.hand });
+        }
+      }
       if (b.action !== 'pause' && b.action !== 'nod' && b.action !== 'shakeHead') causalBeats++;
     }
     if (b.kind === 'action' && b.action === 'point' && b.params && b.params.target && !propIds.has(b.params.target) && !actorIds.has(b.params.target)) {
@@ -313,6 +327,7 @@ function normalizeScene(scene) {
   s.actors = s.actors || [];
   s.props = s.props || [];
   s.beats = (s.beats || []).map(normalizeBeat);
+  if (s.direction && s.markers === undefined) s.markers = [];
   s.text = s.text || [];
   s.dialogue = s.dialogue || [];
   s.assets = s.assets || [];

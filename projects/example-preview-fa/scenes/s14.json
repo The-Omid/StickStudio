@@ -53,7 +53,7 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 360,
+        "height": 540,
         "scale": 1,
         "z": 5,
         "visible": false
@@ -338,7 +338,7 @@
       "text": "رفتار تقریباً بی‌تلاش دنبال می‌شود.",
       "role": "explanation",
       "start": 12.08,
-      "end": 14.02,
+      "end": 14.15,
       "emphasis": [
         "حلقه",
         "نشانه",
@@ -403,55 +403,6 @@
   ],
   "presentation": [
     {
-      "id": "s14-p-diagram",
-      "type": "diagram",
-      "at": 0.8,
-      "x": 130,
-      "y": 130,
-      "w": 750,
-      "h": 420,
-      "items": [
-        {
-          "id": "cue",
-          "label": "نشانه",
-          "icon": "lightbulb",
-          "x": 0.5,
-          "y": 0.1
-        },
-        {
-          "id": "routine",
-          "label": "رفتار",
-          "icon": "clock",
-          "x": 0.15,
-          "y": 0.84
-        },
-        {
-          "id": "reward",
-          "label": "پاداش",
-          "icon": "star",
-          "x": 0.85,
-          "y": 0.84
-        }
-      ],
-      "edges": [
-        {
-          "from": "cue",
-          "to": "routine",
-          "at": 0.4
-        },
-        {
-          "from": "routine",
-          "to": "reward",
-          "at": 0.8
-        },
-        {
-          "from": "reward",
-          "to": "cue",
-          "at": 1.2
-        }
-      ]
-    },
-    {
       "id": "s14-p-callout",
       "type": "callout",
       "at": 13,
@@ -508,5 +459,6 @@
       }
     ],
     "locked": false
-  }
+  },
+  "chrome": false
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-preview-en",
   "createdAt": "2026-12-25T21:48:25.428Z",
-  "updatedAt": "2026-12-26T00:29:20.032Z",
+  "updatedAt": "2026-12-28T22:06:29.446Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-preview-en",
@@ -13,7 +13,7 @@
     "title": "Why habits defeat us and how to build focus",
     "logline": "A silent visual essay about Why habits defeat us and how to build focus.",
     "topic": "Why habits defeat us and how to build focus",
-    "durationSec": 720,
+    "durationSec": 721.5,
     "ratio": "16:9",
     "resolution": {
       "width": 1920,
@@ -103,7 +103,7 @@
   "cast": [
     {
       "castId": "alex",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -156,7 +156,7 @@
         "s11",
         "s12"
       ],
-      "durationSec": 103
+      "durationSec": 103.5
     },
     {
       "id": "ch04",
@@ -204,7 +204,7 @@
         "s27",
         "s28"
       ],
-      "durationSec": 102
+      "durationSec": 103
     }
   ],
   "sceneIds": [
@@ -262,9 +262,9 @@
       "frames": 600,
       "verified": true,
       "packetCount": 600,
-      "renderedAt": "2026-12-26T00:29:20.012Z",
+      "renderedAt": "2026-12-28T22:06:29.430Z",
       "accepted": true,
-      "acceptedAt": "2026-12-26T00:29:20.012Z",
+      "acceptedAt": "2026-12-28T22:06:29.430Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-review.json",
       "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-contact-sheet.png",
@@ -278,7 +278,7 @@
     "story": "642b3d34256341ec670c879faa9875fcdfb5e5f594894161baadfe71fb5a8c2e",
     "scenes": "14c6da6fb9c0727c2a6c7ac6defef02346a21816303d509668df91ee99c16e8c",
     "validation": "3ef9e8391ea10b7dd86ca6e28bd1b0dffb863d9df76ddf21628e7c95da7bec30",
-    "preview": "9c7d705c0004f4c0e94f041436aae68c459542515e99729469ed24078615488f"
+    "preview": "55a908d2fa00734cc4ee0054e788f11114266ab62c359e391e0d8198a89c63f8"
   },
   "directions": [
     {
@@ -1184,11 +1184,11 @@
     "warnings": 0,
     "summary": {
       "scenes": 28,
-      "durationSec": 720,
-      "targetSec": 720,
+      "durationSec": 721.5,
+      "targetSec": 721.5,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-26T00:27:08.556Z"
+      "generatedAt": "2026-12-28T22:03:53.199Z"
     },
     "checks": {
       "schema": {
@@ -1259,6 +1259,14 @@
         "ok": true,
         "scenes": 28
       },
+      "composition": {
+        "ok": true,
+        "scenes": 28
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 28
+      },
       "continuity": {
         "ok": true,
         "errors": 0,
@@ -1270,8 +1278,8 @@
       },
       "duration": {
         "ok": true,
-        "actual": 720,
-        "target": 720
+        "actual": 721.5,
+        "target": 721.5
       },
       "chapterCoverage": {
         "ok": true

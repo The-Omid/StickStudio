@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "id": "s04",
+  "chapterId": "ch01",
+  "chapterNumber": 4,
+  "chapterTitle": "Acting Showcase",
+  "title": "Think it through",
+  "duration": 5,
+  "summary": "Think it through",
+  "setting": "library",
+  "mood": "curious",
+  "archetype": "character-stage",
+  "seed": 82121699,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": false,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "shots": [
+      {
+        "id": "dir-shot-1",
+        "shot": "closeUp",
+        "at": 0.1,
+        "move": 0.8,
+        "target": "alex",
+        "follow": true,
+        "ease": "easeInOutSine"
+      }
+    ],
+    "auto": false
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "castId": "Alex",
+      "name": "Alex",
+      "role": "lead",
+      "start": {
+        "x": 600,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "curious",
+        "height": 540,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "beats": [
+    {
+      "id": "s04-dir-1",
+      "at": 0.45,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "think",
+      "params": {},
+      "description": "alex thinks",
+      "semanticResolved": true
+    },
+    {
+      "id": "s04-dir-2",
+      "at": 1.55,
+      "dur": 1,
+      "kind": "action",
+      "actor": "alex",
+      "action": "gesture",
+      "params": {
+        "style": "open",
+        "intensity": 1
+      },
+      "description": "alex gestures: open",
+      "semanticResolved": true
+    },
+    {
+      "id": "s04-dir-3",
+      "at": 2.55,
+      "dur": 0.7,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "x": 600,
+        "y": 112
+      },
+      "description": "alex looks up",
+      "semanticResolved": true
+    },
+    {
+      "id": "s04-dir-4",
+      "at": 3.25,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "alex",
+      "action": "react",
+      "params": {
+        "expression": "curious",
+        "intensity": 1
+      },
+      "description": "alex reacts (curious)",
+      "semanticResolved": true
+    }
+  ],
+  "text": [
+    {
+      "id": "s04-dir-caption",
+      "lang": "en",
+      "text": "Thinking it through, slowly.",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 2.42,
+      "emphasis": [
+        "Thinking it through"
+      ],
+      "layout": "auto",
+      "semanticResolved": true
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.35,
+    "matchCut": false
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null,
+  "direction": {
+    "character": "alex",
+    "verb": "think",
+    "emotion": "curious",
+    "intensity": 1,
+    "gesture": "open",
+    "gaze": "up",
+    "shot": "closeUp",
+    "cameraMove": "static",
+    "lightingMood": "warm",
+    "transition": "fade",
+    "caption": "Thinking it through, slowly.",
+    "emphasis": [
+      "Thinking it through"
+    ],
+    "duration": "auto"
+  },
+  "lighting": {
+    "mood": "warm",
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    }
+  },
+  "markers": [
+    {
+      "at": 0.4,
+      "type": "caption",
+      "label": "s04-dir-caption"
+    },
+    {
+      "at": 0.45,
+      "type": "beat",
+      "label": "think",
+      "actor": "alex"
+    },
+    {
+      "at": 1.55,
+      "type": "beat",
+      "label": "gesture",
+      "actor": "alex"
+    },
+    {
+      "at": 2.55,
+      "type": "beat",
+      "label": "lookAt",
+      "actor": "alex"
+    },
+    {
+      "at": 3.25,
+      "type": "beat",
+      "label": "react",
+      "actor": "alex"
+    }
+  ],
+  "_directionResolved": 3265287628
+}
