@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-29T20:53:24.417Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-29T20:53:25.158Z",
+      "scenes": 1,
+      "durationSec": 35,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 0
+    },
+    "preview": {
+      "completedAt": "2026-12-30T00:37:39.091Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/output/preview.mp4",
+      "locale": "en",
+      "frames": 300,
+      "verified": true,
+      "accepted": true
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-30T00:37:39.092Z"
+}

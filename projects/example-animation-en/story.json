@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "title": "Play Break",
-  "thesis": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
-  "hook": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
-  "throughline": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+  "thesis": "Pure animation: two friends meet in a sunny park, play with a ball, then head home as the light turns warm.",
+  "hook": "Park Play",
+  "throughline": "Pure animation: two friends meet in a sunny park, play with a ball, then head home as the light turns warm.",
   "motifs": [],
   "characters": [
     {
-      "id": "alex",
-      "castId": "Alex",
-      "name": "Alex",
+      "id": "kian",
+      "castId": "kian",
+      "name": "Kian",
       "role": "lead",
-      "height": 540,
+      "height": 330,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -19,11 +19,11 @@
       }
     },
     {
-      "id": "sam",
-      "castId": "Sam",
-      "name": "Sam",
+      "id": "setareh",
+      "castId": "setareh",
+      "name": "Setareh",
       "role": "support",
-      "height": 518,
+      "height": 320,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -35,25 +35,39 @@
     {
       "id": "act1",
       "title": "Act I",
-      "goal": "Pure animation: two friends meet in a sunny park, play, and celebrate; then a focused desk moment ends in a cheer.",
+      "goal": "Pure animation: two friends meet in a sunny park, play with a ball, then head home as the light turns warm.",
       "durationSec": 16,
       "chapters": [
         {
           "id": "ch01",
           "title": "Play Break",
-          "hook": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
-          "summary": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+          "hook": "Park Play",
+          "summary": "Park Play",
           "beats": [
-            "Park Play",
-            "Focused Finish"
+            "Park Play"
           ],
-          "payoff": "Back at the computer, Alex types, thinks, stretches, and celebrates finishing a small task.",
+          "payoff": "Park Play",
           "transitionOut": "fade",
           "sceneIds": [
-            "s01",
+            "s01"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "Play Break",
+          "hook": "Home as Light Turns Warm",
+          "summary": "Home as Light Turns Warm",
+          "beats": [
+            "Home as Light Turns Warm"
+          ],
+          "payoff": "Home as Light Turns Warm",
+          "transitionOut": "fade",
+          "sceneIds": [
             "s02"
           ],
-          "durationSec": 16,
+          "durationSec": 8,
           "guideSceneId": null
         }
       ]
@@ -61,8 +75,8 @@
   ],
   "castStatePlan": [
     {
-      "castId": "Alex",
-      "height": 540,
+      "castId": "kian",
+      "height": 330,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -70,8 +84,8 @@
       }
     },
     {
-      "castId": "Sam",
-      "height": 518,
+      "castId": "setareh",
+      "height": 320,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -83,12 +97,12 @@
     "ball"
   ],
   "locations": [
-    "park",
-    "office"
+    "park"
   ],
   "continuityNotes": [],
   "reconciliation": null,
   "blueprint": "director",
+  "storyShape": "adventure",
   "mode": "animation",
   "features": {
     "captions": false,

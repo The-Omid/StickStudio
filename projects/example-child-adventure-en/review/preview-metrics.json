@@ -1,0 +1,219 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "localT": 0.4,
+        "meanLuma": 188.71,
+        "contrastStd": 37.99,
+        "centerStd": 31.82,
+        "activityRatio": 0.84,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.661,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0110001111111111111111111111111111111111000110010000000000000000",
+        "frameHash": "549ce9f363ffffffff190000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "localT": 1.2,
+        "meanLuma": 197.57,
+        "contrastStd": 37.96,
+        "centerStd": 32.04,
+        "activityRatio": 0.837,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.658,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0000000011111011111111111111111111111111000100000111111000000000",
+        "frameHash": "dd108bf800fbffffff107e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "localT": 2.6,
+        "meanLuma": 197.31,
+        "contrastStd": 38.58,
+        "centerStd": 32.48,
+        "activityRatio": 0.839,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.659,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0000000011111111111111111111111111111111000100000111111000000000",
+        "frameHash": "066e6c0300ffffffff107e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "localT": 4.2,
+        "meanLuma": 198,
+        "contrastStd": 37.98,
+        "centerStd": 32.29,
+        "activityRatio": 0.839,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.664,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0000000011111111111111111111111111111111000100000111111000000000",
+        "frameHash": "87e763ce00ffffffff107e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 197.64,
+        "contrastStd": 38.56,
+        "centerStd": 32.28,
+        "activityRatio": 0.843,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.672,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0100000011111111111111111111111111111111000100000111111000000000",
+        "frameHash": "c9c0956e40ffffffff107e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 198.03,
+        "contrastStd": 38.1,
+        "centerStd": 32.56,
+        "activityRatio": 0.844,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.676,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "0100000011111111111111111111111111111111000100000111111000000000",
+        "frameHash": "5fd4377b40ffffffff107e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 9,
+        "sceneId": "s02",
+        "localT": 1,
+        "meanLuma": 197.9,
+        "contrastStd": 37.95,
+        "centerStd": 32.22,
+        "activityRatio": 0.856,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.674,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1001000011111011111111111111111111111111000100000111111000000000",
+        "frameHash": "26dd928490fbffffff107e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/keyframes/preview-07-s02.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 9,
+        "sceneId": "s02",
+        "issue": "bottom_safe_area_crowding"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 196.45,
+      "meanContrast": 38.16,
+      "meanActivity": 0.84,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 4,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 4,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 3,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-30T00:35:27.052Z"
+}

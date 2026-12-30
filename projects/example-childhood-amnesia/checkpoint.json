@@ -28,14 +28,14 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-28T21:58:51.223Z",
+      "completedAt": "2026-12-30T00:56:04.629Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/output/preview-fa.mp4",
       "locale": "fa",
-      "frames": 600,
+      "frames": 300,
       "verified": true,
       "accepted": true
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-28T21:58:51.223Z"
+  "updatedAt": "2026-12-30T00:56:04.629Z"
 }

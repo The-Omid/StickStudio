@@ -4,6 +4,10 @@ const util = require('../util');
 const actions = require('../registry/actions');
 const handCanon = require('../rig/canon');
 const sanitize = require('../review/sanitize-text');
+const storyShapes = require('../story-shapes');
+const expressionsLib = require('../rig/expressions');
+const castLib = require('../rig/cast');
+const outfitsLib = require('../rig/outfits');
 
 const BEAT_KINDS = new Set(['action', 'prop', 'camera', 'text', 'stage', 'effect', 'pause', 'contact']);
 const TEXT_ROLES = new Set(['title', 'keyword', 'explanation', 'quote', 'chapter', 'takeaway', 'body', 'pop', 'caption']);
@@ -86,6 +90,14 @@ function validateScene(scene, options) {
   if (!Array.isArray(scene.text)) push('text_missing', 'text array required', { sceneId: scene.id });
   if (!Array.isArray(scene.presentation)) push('presentation_missing', 'presentation array required', { sceneId: scene.id });
   errors.push(...scanAudioFields(scene));
+  if (scene.mood !== undefined && (typeof scene.mood !== 'string' || scene.mood.length > 60)) push('scene_mood', 'scene mood must be a short string', { sceneId: scene.id });
+  if (scene.storyShape !== undefined && scene.storyShape !== null) {
+    const shape = storyShapes.get(scene.storyShape);
+    if (!shape) push('story_shape_invalid', 'unknown storyShape "' + scene.storyShape + '"; allowed: ' + storyShapes.list().map((x) => x.id).join(', '), { sceneId: scene.id });
+  }
+  if (scene.symbol !== undefined && scene.symbol !== null && !(typeof scene.symbol === 'string' || (typeof scene.symbol === 'object' && (scene.symbol.kind || scene.symbol.label || scene.symbol.icon)))) {
+    push('scene_symbol_invalid', 'scene symbol must be a string or {kind,label,icon}', { sceneId: scene.id });
+  }
   if (scene.audio !== undefined && scene.audio !== null) {
     const audioCheck = require('../audio/registry').normalizeAudioSpec(scene.audio, scene.duration);
     if (!audioCheck.ok) for (const e of audioCheck.errors) errors.push({ code: e.code, message: e.message, path: e.path || ('scene.audio.' + (e.layer || '')) });
@@ -103,7 +115,18 @@ function validateScene(scene, options) {
     if (actor.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(actor.color))) push('actor_color', 'actor color must be #RRGGBB', { sceneId: scene.id, actorId: actor.id });
     const hs = (actor.start && actor.start.handStyle) !== undefined ? actor.start.handStyle : actor.handStyle;
     if (hs !== undefined && !handCanon.HAND_STYLES.includes(hs)) push('unsupported_hand_style', 'handStyle must be one of: ' + handCanon.HAND_STYLES.join(', '), { sceneId: scene.id, actorId: actor.id });
+    const expr = (actor.start && actor.start.expression) || actor.expression;
+    if (expr !== undefined && expr !== null && typeof expr === 'string' && !expressionsLib.EXPRESSIONS[expr]) {
+      push('unknown_expression', 'unknown expression "' + expr + '"; allowed: ' + expressionsLib.list().join(', '), { sceneId: scene.id, actorId: actor.id });
+    }
+    if (actor.cast !== undefined && typeof actor.cast !== 'string') push('actor_cast', 'actor cast must be a cast id string', { sceneId: scene.id, actorId: actor.id });
+    if (actor.pack !== undefined && typeof actor.pack === 'string' && !outfitsLib.isKnownPack(actor.pack)) push('unknown_pack', 'unknown outfit pack "' + actor.pack + '"', { sceneId: scene.id, actorId: actor.id });
+    if (actor.profession !== undefined && actor.profession !== null && !outfitsLib.normalizeProfession(actor.profession)) push('unknown_profession', 'unknown profession "' + actor.profession + '"; allowed: ' + outfitsLib.listProfessions().join(', '), { sceneId: scene.id, actorId: actor.id });
+    if (actor.outfit !== undefined && actor.outfit !== null && !outfitsLib.hasOutfit(actor.outfit)) push('unknown_outfit', 'unknown outfit "' + actor.outfit + '"', { sceneId: scene.id, actorId: actor.id });
+    if (actor.skinTone !== undefined && actor.skinTone !== null && !outfitsLib.SKIN_TONES.some((t) => t.id === actor.skinTone || t.hex === actor.skinTone)) push('unknown_skin_tone', 'unknown skin tone "' + actor.skinTone + '"', { sceneId: scene.id, actorId: actor.id });
+    if (actor.accessories && actor.accessories.scarf) warnings.push({ code: 'legacy_scarf_ignored', sceneId: scene.id, actorId: actor.id, message: 'Scarf/head-wrap is not drawn; use a normal hairstyle and an outfit.' });
   }
+  if (scene.pack !== undefined && !outfitsLib.isKnownPack(scene.pack)) push('unknown_pack', 'unknown scene pack "' + scene.pack + '"', { sceneId: scene.id });
   const propIds = new Set();
   for (const prop of scene.props) {
     if (!prop.id || propIds.has(prop.id)) push('prop_id', 'duplicate or missing prop id', { sceneId: scene.id, propId: prop.id });
@@ -202,6 +225,9 @@ function validateScene(scene, options) {
         for (const e of aerrs) push(e.code, e.message, { sceneId: scene.id, beatId: b.id });
       }
     }
+    if (b.params && b.params.expression !== undefined && b.params.expression !== null && !expressionsLib.EXPRESSIONS[b.params.expression]) {
+      push('unknown_expression', 'unknown expression "' + b.params.expression + '"; allowed: ' + expressionsLib.list().join(', '), { sceneId: scene.id, beatId: b.id });
+    }
     if (b.kind === 'action' || b.kind === 'contact') {
       const aid = b.actor || b.actorId || (b.params && b.params.actor);
       if (aid && !actorIds.has(aid)) push('beat_actor', 'beat references unknown actor ' + aid, { sceneId: scene.id, beatId: b.id });
@@ -238,6 +264,27 @@ function validateScene(scene, options) {
     if (!clean.ok) push('cue_text_rejected', clean.reason || 'text rejected', { sceneId: scene.id, cueId: cue.id });
     if (clean.removed.length) warnings.push({ code: 'cue_text_sanitized', sceneId: scene.id, cueId: cue.id, removed: clean.removed });
     if (cue.emphasis && !Array.isArray(cue.emphasis)) push('cue_emphasis', 'emphasis must be array', { sceneId: scene.id, cueId: cue.id });
+    if (cue.reveal !== undefined && !['word', 'line', 'none'].includes(cue.reveal)) push('cue_reveal', 'cue reveal must be word|line|none', { sceneId: scene.id, cueId: cue.id });
+    if (cue.wordReveal !== undefined && typeof cue.wordReveal !== 'boolean') push('cue_word_reveal', 'wordReveal must be boolean', { sceneId: scene.id, cueId: cue.id });
+    if (cue.wordTimings !== undefined) {
+      if (!Array.isArray(cue.wordTimings)) push('cue_word_timings', 'wordTimings must be an array of {start,end}', { sceneId: scene.id, cueId: cue.id });
+      else {
+        let prev = -Infinity;
+        for (let wi = 0; wi < cue.wordTimings.length; wi++) {
+          const wt = cue.wordTimings[wi];
+          if (!wt || typeof wt.start !== 'number' || typeof wt.end !== 'number' || !Number.isFinite(wt.start) || !Number.isFinite(wt.end) || wt.end < wt.start) {
+            push('cue_word_timing_invalid', 'each word timing needs finite start <= end', { sceneId: scene.id, cueId: cue.id, wordIndex: wi });
+            break;
+          }
+          if (wt.start < prev - 0.02) { push('cue_word_timing_order', 'word timings must be in reading order', { sceneId: scene.id, cueId: cue.id, wordIndex: wi }); break; }
+          prev = wt.start;
+          if (typeof cue.start === 'number' && typeof cue.end === 'number' && (wt.start < cue.start - 0.3 || wt.end > cue.end + 0.3)) {
+            push('cue_word_timing_bounds', 'word timing outside cue bounds', { sceneId: scene.id, cueId: cue.id, wordIndex: wi });
+            break;
+          }
+        }
+      }
+    }
   }
   for (const lang of ['en', 'fa']) {
     const cues = sortedText.filter((c) => c.lang === lang || c.lang === 'both');
@@ -321,7 +368,9 @@ function normalizeScene(scene) {
   s.title = s.title || 'Untitled scene';
   s.summary = s.summary || s.title;
   s.setting = s.setting || 'stage';
-  s.mood = s.mood || 'calm';
+  s.mood = s.mood || 'bright';
+  s.storyShape = s.storyShape || null;
+  s.symbol = s.symbol || null;
   s.seed = s.seed === undefined ? util.hashString(String(s.id || s.title)) : s.seed;
   s.camera = s.camera || {};
   s.actors = s.actors || [];

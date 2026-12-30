@@ -51,7 +51,7 @@
       "name": "Alex",
       "role": "lead",
       "start": {
-        "x": 420,
+        "x": 660,
         "y": 760,
         "facing": 1,
         "pose": "stand",
@@ -72,9 +72,9 @@
     {
       "id": "door",
       "kind": "door",
-      "x": 820,
-      "y": 450,
-      "scale": 2.2,
+      "x": 790,
+      "y": 508,
+      "scale": 1.8,
       "z": 4,
       "support": "ground",
       "actions": [
@@ -84,7 +84,8 @@
           "action": "close",
           "params": {}
         }
-      ]
+      ],
+      "background": true
     }
   ],
   "beats": [

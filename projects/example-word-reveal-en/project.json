@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "id": "example-word-reveal-en",
+  "createdAt": "2026-12-29T20:53:24.401Z",
+  "updatedAt": "2026-12-30T00:37:39.060Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-word-reveal-en",
+    "createdAt": "2026-12-29T20:53:24.400Z",
+    "rawPrompt": "# Why small steps grow\n\nA single acorn looks too small to matter. So does one five minute walk, or one page read before bed. Yet a forest is built from acorns, and a calm mind is built from small steps.\n\nStart with a step so small that it feels almost easy. Repeat it on an ordinary day. When you miss a day, return without a fight.\n\nThe goal is not a perfect week. The goal is a direction you can ke",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "Why small steps grow",
+    "logline": "Narration-first story with light silent visuals.",
+    "topic": "Why small steps grow",
+    "durationSec": 35,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Narration-first: follow the supplied material verbatim.",
+    "tone": "clear, engaging",
+    "stylePack": "storybook-bright",
+    "theme": "storybook-bright",
+    "audio": true,
+    "voice_over": false,
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "inputType": "narration",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "narration",
+        "why": "Complete narration/source text supplied; captions stay verbatim and in order.",
+        "confidence": 1
+      },
+      {
+        "field": "durationSec",
+        "value": "estimated",
+        "why": "Duration is estimated from the supplied material (no padding).",
+        "confidence": 0.9
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-29T20:53:24.400Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "contribution": {
+      "angle": "A short visual essay that reframes habit building as direction rather than perfection.",
+      "sources": [],
+      "editorialDecisions": [
+        "Original text written for this sample; no statistics or external claims."
+      ]
+    },
+    "storyShape": "problem-solution",
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
+    "narration": {
+      "source": "narration",
+      "sections": 1,
+      "cues": 6,
+      "words": 78,
+      "estimatedDurationSec": 35,
+      "wordReveal": true,
+      "timing": null,
+      "exactTextPreserved": true,
+      "note": "Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten."
+    }
+  },
+  "theme": "storybook-bright",
+  "stylePack": "storybook-bright",
+  "cast": [
+    {
+      "castId": "dara",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "bedroom"
+  ],
+  "props": [],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "Why small steps grow",
+      "actId": "act1",
+      "sceneIds": [
+        "s01"
+      ],
+      "durationSec": 35
+    }
+  ],
+  "sceneIds": [
+    "s01"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
+    "voice_over": false,
+    "codec": "h264",
+    "codec_audio": "aac",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-c:a aac"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/output/preview.mp4",
+      "locale": "en",
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
+      "verified": true,
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:37:39.044Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-30T00:37:39.044Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/preview-review.json",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "61fa8df7b705d6e4403cf51493af1923564204ed38d499c2a09b16db05875a12",
+    "scenes": "7a5badf42f2909426f3a7df63004d9ba42d85d8f13c12f39282c21b57e9fba59",
+    "validation": "e12b6b671f4c08adacf8d09a44c245318c50722576c13cb213b259690372da94",
+    "preview": "a0fce90edbc9d9ddc60e2052fd6be61e84d652590a0ea1f82a4b08e91747b808"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 1,
+      "durationSec": 35,
+      "targetSec": 35,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:57.432Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 1
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 1
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 1
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 1
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 1
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 1
+      },
+      "text": {
+        "ok": true,
+        "scenes": 1
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 1
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 1
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 1
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 1
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 1
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 1
+      },
+      "story": {
+        "ok": true,
+        "scenes": 1
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 1
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 1
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 1
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 1
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 1
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 1
+      },
+      "duration": {
+        "ok": true,
+        "actual": 35,
+        "target": 35
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "format": {
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "orientation": "landscape",
+    "label": "Horizontal 16:9"
+  },
+  "narration": "# Why small steps grow\n\nA single acorn looks too small to matter. So does one five minute walk, or one page read before bed. Yet a forest is built from acorns, and a calm mind is built from small steps.\n\nStart with a step so small that it feels almost easy. Repeat it on an ordinary day. When you miss a day, return without a fight.\n\nThe goal is not a perfect week. The goal is a direction you can keep choosing.",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "narration",
+  "narrationMeta": {
+    "source": "narration",
+    "sections": 1,
+    "cues": 6,
+    "words": 78,
+    "estimatedDurationSec": 35,
+    "wordReveal": true,
+    "timing": null,
+    "exactTextPreserved": true,
+    "note": "Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten."
+  },
+  "story": {
+    "schemaVersion": 1,
+    "title": "Why small steps grow",
+    "thesis": "Narration-first story with light silent visuals.",
+    "hook": "A single acorn looks too small to matter.",
+    "throughline": "Narration-first story with light silent visuals.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "alex",
+        "castId": "dara",
+        "name": "Alex",
+        "role": "lead",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I",
+        "goal": "Narration-first story with light silent visuals.",
+        "durationSec": 35,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "Why small steps grow",
+            "hook": "A single acorn looks too small to matter.",
+            "summary": "Why small steps grow",
+            "beats": [
+              "A single acorn looks too small to matter.",
+              "So does one five minute walk, or one page read before bed.",
+              "Yet a forest is built from acorns, and a calm mind is built from small steps.",
+              "Start with a step so small that it feels almost easy."
+            ],
+            "payoff": "The goal is not a perfect week. The goal is a direction you can keep choosing.",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01"
+            ],
+            "durationSec": 35,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "dara",
+        "height": 360,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [],
+    "locations": [
+      "bedroom"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "narration",
+    "storyShape": "problem-solution",
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": false,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    }
+  },
+  "storyTitle": "Why small steps grow",
+  "activeLocale": "en"
+}

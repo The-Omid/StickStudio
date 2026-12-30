@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-childhood-amnesia",
+  "generatedAt": "2026-12-30T00:48:48.428Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 121,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s03",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s04",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 121,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s05",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 121,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s06",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 121,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s07",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 121,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s08",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 121,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": false,
+    "maxGapSec": 3.5,
+    "longestStillSec": 4.05,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 48,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 52,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 56,
+        "maxStillnessSec": 4.05,
+        "gaps": [
+          {
+            "from": 5.06,
+            "to": 9.11,
+            "length": 4.05
+          }
+        ],
+        "okay": false
+      },
+      {
+        "sceneId": "s04",
+        "duration": 52,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s05",
+        "duration": 48,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s06",
+        "duration": 61,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s07",
+        "duration": 53,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s08",
+        "duration": 48,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [
+      {
+        "code": "stillness_gap",
+        "severity": "warning",
+        "sceneId": "s03",
+        "from": 5.06,
+        "to": 9.11,
+        "length": 4.05,
+        "message": "No meaningful picture change for 4.05s (camera drift and filters do not count). Add an action, prop beat, presentation reveal or on-the-word text reveal."
+      }
+    ],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 8,
+      "durationSec": 418,
+      "targetSec": 418,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:45.301Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"Hook\" (48s, fa)\nt=0.50s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, gesture · props: none · text: caption \"سعی کن سومین سالگرد تولدت را به یاد بیاوری. نه عکس‌ها را.\"\nt=0.78s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, gesture · props: none · text: caption \"سعی کن سومین سالگرد تولدت را به یاد بیاوری. نه عکس‌ها را.\"\nt=0.85s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, gesture · props: none · text: caption \"سعی کن سومین سالگرد تولدت را به یاد بیاوری. نه عکس‌ها را.\"; presentation:callout \"Start on a white page with a Baby Stickman…\"\nt=3.47s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"سعی کن سومین سالگرد تولدت را به یاد بیاوری. نه عکس‌ها را.\"; presentation:callout \"Start on a white page with a Baby Stickman…\"\nt=4.69s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"نه داستانی را که خانواده‌ات مدام تعریف می‌کند. خود آن روز را.\"; presentation:callout \"Start on a white page with a Baby Stickman…\"\nt=6.67s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"نه داستانی را که خانواده‌ات مدام تعریف می‌کند. خود آن روز را.\"; presentation:callout \"Start on a white page with a Baby Stickman…\"\nt=7.76s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"اتاق را. کیک را. آدم‌هایی را که برایت آواز می‌خواندند.\"; presentation:callout \"Start on a white page with a Baby Stickman…\"\nt=9.73s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"اتاق را. کیک را. آدم‌هایی را که برایت آواز می‌خواندند.\"\nt=11.97s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"چه حسی داشت که خودت، همان کودک آن روز بودی؟\"\nt=12.00s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"چه حسی داشت که خودت، همان کودک آن روز بودی؟\"\nt=14.24s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"برای بیشتر بزرگسالان\"\nt=15.41s · room · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: cake, photos · text: caption \"دسترسی به آن سال‌های ابتدایی زندگی به شکل عجیبی دشوار است.\""
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"Story Development\" (52s, fa)\nt=0.50s · room · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"یک آدمک کوچک به نام الکس را تصور کن.\"\nt=0.78s · room · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"یک آدمک کوچک به نام الکس را تصور کن.\"\nt=0.85s · room · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"یک آدمک کوچک به نام الکس را تصور کن.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=1.00s · room · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: box · text: caption \"یک آدمک کوچک به نام الکس را تصور کن.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=3.89s · room · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"الکس در دو سالگی وارد اتاقی می‌شود که یک اسباب‌بازی عجیب در\"; presentation:callout \"Introduce Alex as the main character.\"\nt=5.52s · room · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"الکس در دو سالگی وارد اتاقی می‌شود که یک اسباب‌بازی عجیب در\"; presentation:callout \"Introduce Alex as the main character.\"\nt=7.80s · room · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"آن قرار دارد جعبه‌ای که با فشردن یک دکمه روشن می‌شود.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=8.98s · room · mood calm · actors: alex [alex] left (540) facing right, focused, press, touching prop-box; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"آن قرار دارد جعبه‌ای که با فشردن یک دکمه روشن می‌شود.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=9.28s · room · mood calm · actors: alex [alex] left (540) facing right, focused, press, touching prop-box; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"آن قرار دارد جعبه‌ای که با فشردن یک دکمه روشن می‌شود.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=9.58s · room · mood calm · actors: alex [alex] left (540) facing right, focused, press, touching prop-box; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"آن قرار دارد جعبه‌ای که با فشردن یک دکمه روشن می‌شود.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=11.13s · room · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"الکس یاد می‌گیرد دقیقاً چه کاری باید انجام دهد.\"; presentation:callout \"Introduce Alex as the main character.\"\nt=13.00s · room · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: box, lightbulb · text: caption \"الکس یاد می‌گیرد دقیقاً چه کاری باید انجام دهد.\"; presentation:callout \"Introduce Alex as the main character.\""
+    },
+    {
+      "sceneId": "s03",
+      "text": "Scene s03 \"Scientific Explanation\" (56s, fa)\nt=0.50s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, gesture · props: none · text: none\nt=0.78s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, gesture · props: none · text: caption \"یکی از بخش‌های مهم این معما هیپوکامپ است\"\nt=0.85s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, gesture · props: none · text: caption \"یکی از بخش‌های مهم این معما هیپوکامپ است\"\nt=3.53s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: caption \"یکی از بخش‌های مهم این معما هیپوکامپ است\"\nt=4.81s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: caption \"ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.\"\nt=7.71s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: caption \"ساختاری در مغز که در شکل‌گیری و سازمان‌دهی خاطرات رویدادها نقش دارد.\"\nt=9.52s · library · mood calm · actors: alex [alex-young] left (540) facing right, focused, point, touching prop-book · props: book, lightbulb · text: caption \"در دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند.\"\nt=9.82s · library · mood calm · actors: alex [alex-young] left (540) facing right, focused, point, touching prop-book · props: book, lightbulb · text: caption \"در دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند.\"\nt=13.01s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: caption \"در دوران کودکی، سیستم‌های مغزی پشتیبان حافظه هنوز در حال رشد هستند.\"\nt=14.00s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: none\nt=14.60s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: caption \"هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز\"\nt=16.76s · library · mood calm · actors: alex [alex-young] left (540) facing right, calm, stand · props: book, lightbulb · text: caption \"هیپوکامپ و ارتباطات آن در حال تغییرند و بخش‌های دیگر مغز نیز\""
+    },
+    {
+      "sceneId": "s04",
+      "text": "Scene s04 \"Rehook + Evidence\" (52s, fa)\nt=0.50s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: none\nt=0.78s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"اما یک نکته شگفت‌انگیز وجود دارد\"\nt=0.85s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"اما یک نکته شگفت‌انگیز وجود دارد\"; presentation:callout \"Show Alex at two ages: child and adult.\"\nt=1.00s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: lightbulb · text: caption \"اما یک نکته شگفت‌انگیز وجود دارد\"; presentation:callout \"Show Alex at two ages: child and adult.\"\nt=3.10s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در\"; presentation:callout \"Show Alex at two ages: child and adult.\"\nt=5.99s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"کودکان خردسال می‌توانند رویدادهایی را به یاد بیاورند که همان افراد در\"; presentation:callout \"Show Alex at two ages: child and adult.\"\nt=7.77s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"بزرگسالی برای یادآوری آن‌ها دچار مشکل می‌شوند.\"; presentation:callout \"Show Alex at two ages: child and adult.\"\nt=10.42s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"در پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده\"; presentation:callout \"Language organizes experience\"\nt=13.00s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"در پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده\"; presentation:callout \"Language organizes experience\"\nt=13.11s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"در پژوهش‌هایی که درباره نخستین خاطرات کودکان انجام شده\"; presentation:callout \"Language organizes experience\"\nt=14.69s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند\"; presentation:callout \"Language organizes experience\"\nt=16.68s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: lightbulb · text: caption \"گاهی کودکان رویدادهایی را از سال‌های بسیار ابتدایی زندگی توصیف کرده‌اند\"; presentation:callout \"Language organizes experience\""
+    },
+    {
+      "sceneId": "s05",
+      "text": "Scene s05 \"Story Development\" (48s, fa)\nt=0.50s · park · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"زبان می‌تواند یکی از بخش‌های پاسخ این معما باشد.\"\nt=0.78s · park · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"زبان می‌تواند یکی از بخش‌های پاسخ این معما باشد.\"\nt=0.85s · park · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"زبان می‌تواند یکی از بخش‌های پاسخ این معما باشد.\"; presentation:callout \"Language organizes experience\"\nt=1.00s · park · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: tree · text: caption \"زبان می‌تواند یکی از بخش‌های پاسخ این معما باشد.\"; presentation:callout \"Language organizes experience\"\nt=4.09s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"پیش از آنکه بتوانی صحبت کنی\"; presentation:callout \"Language organizes experience\"\nt=5.93s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"یک تجربه لزوماً به شکل یک جمله منظم مانند «شنبه با بابا\"; presentation:callout \"Language organizes experience\"\nt=8.64s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"یک تجربه لزوماً به شکل یک جمله منظم مانند «شنبه با بابا\"; presentation:callout \"Language organizes experience\"\nt=10.25s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"به پارک رفتم» سازمان‌دهی نمی‌شود. ممکن است آن تجربه از طریق تصاویر\"\nt=12.00s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"به پارک رفتم» سازمان‌دهی نمی‌شود. ممکن است آن تجربه از طریق تصاویر\"\nt=12.25s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"به پارک رفتم» سازمان‌دهی نمی‌شود. ممکن است آن تجربه از طریق تصاویر\"\nt=13.34s · park · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"به پارک رفتم» سازمان‌دهی نمی‌شود. ممکن است آن تجربه از طریق تصاویر\"\nt=15.33s · park · mood calm · actors: alex [alex] left (540) facing right, focused, lookAt; young [alex-young] center (820) facing left, calm, stand · props: tree, bird · text: caption \"صداها احساسات و الگوهای رفتاری بازنمایی شده باشد. با رشد زبان\""
+    },
+    {
+      "sceneId": "s06",
+      "text": "Scene s06 \"Emotional + Curiosity\" (61s, fa)\nt=0.50s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت\"\nt=0.78s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت\"\nt=0.85s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت\"\nt=1.00s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: cake · text: caption \"بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت\"\nt=3.35s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"بخش دیگری از این معما به شکل‌گیری تدریجی احساس خود یا هویت\"\nt=4.45s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"شخصی مربوط می‌شود.\"\nt=7.18s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"برای اینکه بتوانی یک رویداد را به‌عنوان بخشی از زندگی خودت به\"\nt=8.81s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, reflect; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"برای اینکه بتوانی یک رویداد را به‌عنوان بخشی از زندگی خودت به\"\nt=9.11s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, reflect; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"یاد بیاوری\"\nt=12.12s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"کمک می‌کند آن را به یک تصور نسبتاً پیوسته از «من» متصل\"\nt=13.54s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"کمک می‌کند آن را به یک تصور نسبتاً پیوسته از «من» متصل\"\nt=15.25s · mirror · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, photos · text: caption \"کنی این اتفاق برای من افتاد در آن مکان\""
+    },
+    {
+      "sceneId": "s07",
+      "text": "Scene s07 \"Final Reveal\" (53s, fa)\nt=0.50s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: none\nt=0.78s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"پس چرا نمی‌توانی دوران نوزادی خودت را به یاد بیاوری؟\"\nt=0.85s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"پس چرا نمی‌توانی دوران نوزادی خودت را به یاد بیاوری؟\"\nt=1.00s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: key · text: caption \"پس چرا نمی‌توانی دوران نوزادی خودت را به یاد بیاوری؟\"\nt=4.50s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: none\nt=7.26s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"هیچ کلید واحدی وجود ندارد که خاطرات اولیه زندگی را خاموش کند.\"\nt=8.92s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"هیچ کلید واحدی وجود ندارد که خاطرات اولیه زندگی را خاموش کند.\"\nt=11.48s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"پژوهشگران به چند عامل مرتبط با یکدیگر اشاره می‌کنند رشد سیستم‌های مغزی\"\nt=12.95s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"پژوهشگران به چند عامل مرتبط با یکدیگر اشاره می‌کنند رشد سیستم‌های مغزی\"\nt=13.25s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"پژوهشگران به چند عامل مرتبط با یکدیگر اشاره می‌کنند رشد سیستم‌های مغزی\"\nt=14.97s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"تغییر در نحوه سازمان‌دهی و بازیابی خاطرات\"\nt=16.09s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: key, lightbulb · text: caption \"تغییر در نحوه سازمان‌دهی و بازیابی خاطرات\""
+    },
+    {
+      "sceneId": "s08",
+      "text": "Scene s08 \"Resolution + Ending\" (48s, fa)\nt=0.50s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: none\nt=0.78s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند.\"\nt=0.85s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: none · text: caption \"پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند.\"; presentation:callout \"Adult Alex stands beside his child self.\"\nt=1.00s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, gesture; young [alex-young] center (820) facing left, focused, lookAt · props: cake · text: caption \"پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند.\"; presentation:callout \"Adult Alex stands beside his child self.\"\nt=3.80s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"پس سال‌های ابتدایی زندگی تو خالی و بی‌اتفاق نبوده‌اند.\"; presentation:callout \"Adult Alex stands beside his child self.\"\nt=5.36s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"تو با سرعتی شگفت‌انگیز در حال یادگیری بودی. در همان زمان\"; presentation:callout \"Adult Alex stands beside his child self.\"\nt=7.38s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"تو با سرعتی شگفت‌انگیز در حال یادگیری بودی. در همان زمان\"; presentation:callout \"Adult Alex stands beside his child self.\"\nt=8.30s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: presentation:callout \"Language organizes experience\"\nt=11.30s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"سیستم‌هایی را می‌ساختی که بعدها به تو کمک می‌کردند خاطراتت را به\"; presentation:callout \"Language organizes experience\"\nt=12.00s · stage · mood calm · actors: alex [alex] left (540) facing right, calm, stand; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"سیستم‌هایی را می‌ساختی که بعدها به تو کمک می‌کردند خاطراتت را به\"; presentation:callout \"Language organizes experience\"\nt=13.20s · stage · mood calm · actors: alex [alex] left (540) facing right, curious, react; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"یاد بیاوری.\"\nt=13.50s · stage · mood calm · actors: alex [alex] left (540) facing right, curious, react; young [alex-young] center (820) facing left, calm, stand · props: cake, hand · text: caption \"یاد بیاوری.\""
+    }
+  ]
+}

@@ -566,7 +566,7 @@
               "id": "bench",
               "kind": "bench",
               "x": 1220,
-              "y": 661,
+              "y": 683.5,
               "lit": false
             }
           ],
@@ -607,8 +607,8 @@
             {
               "id": "door",
               "kind": "door",
-              "x": 820,
-              "y": 452,
+              "x": 790,
+              "y": 508,
               "lit": false
             }
           ],
@@ -705,6 +705,6 @@
     "targetSec": 19,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-28T21:50:11.757Z"
+    "generatedAt": "2026-12-30T00:45:41.756Z"
   }
 }

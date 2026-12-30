@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-child-adventure-en",
+  "title": "The Kite in the Clover",
+  "locale": "en",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:35:27.397Z",
+  "evaluation_mode": "metadata_and_frames_planning",
+  "disclaimer": "These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.",
+  "originalityQuestion": "Without my channel name, why would someone choose this over ten similar videos?",
+  "originality": {
+    "question": "Without my channel name, why would someone choose this over ten similar videos?",
+    "storyShape": "adventure",
+    "storyShapeLabel": {
+      "en": "Adventure",
+      "fa": "ماجراجویی"
+    },
+    "uniqueAngleNow": false,
+    "castUsed": [
+      "setareh",
+      "kian"
+    ],
+    "sets": [
+      "park"
+    ],
+    "distinctStructure": true,
+    "checklist": [
+      "State your own angle in the creator contribution record.",
+      "Cite sources for factual claims; never present guesses as facts.",
+      "Vary the opening image, sets, shot order and ending from your previous uploads.",
+      "Make motion serve the story (on-the-word reveals, actions, prop participation).",
+      "Ensure the title and thumbnail honestly describe the video."
+    ]
+  },
+  "contribution": {
+    "angle": "",
+    "research": [],
+    "sources": [],
+    "editorialDecisions": [],
+    "personalPerspective": ""
+  },
+  "contributionMissing": [
+    "angle",
+    "sources",
+    "editorialDecisions"
+  ],
+  "stillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "sameness": {
+    "ok": false,
+    "checkedProjects": 12,
+    "reference": {
+      "id": "example-child-adventure-en",
+      "title": "The Kite in the Clover",
+      "topic": "friendship and play",
+      "opening": "A Find in the Clover",
+      "ending": "Home Before Sunset",
+      "structure": "adventure",
+      "sceneCount": 3,
+      "settings": [
+        "park"
+      ],
+      "shotOrder": [],
+      "sceneOrder": [
+        "s01",
+        "s02",
+        "s03"
+      ],
+      "castIds": [
+        "setareh",
+        "kian"
+      ],
+      "mood": "bright|warm-evening",
+      "thumbnailCue": "park|bright|setareh|Look what we found!"
+    },
+    "matches": [
+      {
+        "projectId": "example-animation-en",
+        "title": "Play Break",
+        "flags": [
+          {
+            "dimension": "topic",
+            "similarity": 1
+          }
+        ],
+        "similarity": {
+          "topic": 1,
+          "title": 0,
+          "opening": 0,
+          "structure": 0.75,
+          "sets": 1,
+          "shotOrder": 0,
+          "ending": 0.17,
+          "thumbnail": 0.29
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "sameness_topic",
+        "severity": "warning",
+        "otherProject": "example-animation-en",
+        "dimension": "topic",
+        "similarity": 1,
+        "message": "This project is similar to \"example-animation-en\" on topic (100%). Vary the topic so episodes feel distinct."
+      }
+    ],
+    "thresholds": {
+      "topic": 0.5,
+      "title": 0.65,
+      "opening": 0.55,
+      "structure": 0.8,
+      "sets": 0.85,
+      "shotOrder": 0.75,
+      "ending": 0.55,
+      "thumbnail": 0.75
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "safety": {
+    "ok": true,
+    "evaluation_mode": "metadata_only",
+    "safeDefaults": "No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.",
+    "findings": [],
+    "errors": [],
+    "warnings": []
+  },
+  "sensitiveTopics": [],
+  "honestTitleThumbnail": {
+    "title": "The Kite in the Clover",
+    "clickbaitWarnings": [],
+    "checks": [
+      "Title matches the actual content",
+      "Thumbnail uses an original frame/character from this video",
+      "No misleading numbers or promises",
+      "Text on the thumbnail is legible and not copied from another channel"
+    ]
+  },
+  "assetLicenses": {
+    "bundled": [
+      {
+        "name": "StickStudio source code",
+        "type": "code",
+        "license": "MIT",
+        "source": "LICENSE (this repository)",
+        "commercialUse": true
+      },
+      {
+        "name": "Poppins (Bold, SemiBold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Poppins-*.ttf + OFL-Poppins.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Archivo Black",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Noto Sans",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/NotoSans.ttf + OFL-NotoSans.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Vazirmatn (Regular, SemiBold, Bold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Font Awesome Free icons",
+        "type": "icons",
+        "license": "CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)",
+        "source": "assets/icons/fontawesome + THIRD_PARTY_NOTICES.md",
+        "commercialUse": true,
+        "attribution": "Font Awesome Free by Fonticons, Inc."
+      },
+      {
+        "name": "Procedural characters, sets, props, samples and sounds",
+        "type": "original content",
+        "license": "Original work created for StickStudio (MIT project license)",
+        "source": "src/video, projects/*, fixtures/*",
+        "commercialUse": true
+      },
+      {
+        "name": "Custom fonts (optional, user supplied)",
+        "type": "font",
+        "license": "Must be documented by the user before commercial use",
+        "source": "assets/fonts/custom/",
+        "commercialUse": false,
+        "note": "Only add fonts whose license permits commercial use."
+      }
+    ],
+    "projectAssets": [],
+    "fontsUsed": [
+      "SS-Display",
+      "SS-FaBold",
+      "SS-Body",
+      "SS-Fa",
+      "SS-FaSemi"
+    ],
+    "customFonts": [],
+    "unknownLicenses": [],
+    "note": "Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing."
+  },
+  "madeForKidsReminder": "Set the \"made for kids\" audience setting truthfully in YouTube Studio; it changes features and ads.",
+  "aiDisclosureReminder": "If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.",
+  "storyboard": {
+    "storyShape": "adventure",
+    "beats": [
+      "playful start",
+      "surprise",
+      "plan",
+      "explore",
+      "small snag",
+      "teamwork",
+      "celebration"
+    ],
+    "descriptions": [
+      {
+        "sceneId": "s01",
+        "text": "Scene s01 \"A Find in the Clover\" (8s, en)\nt=0.50s · park · mood bright · actors: setareh [setareh] center (680) facing right, happy, wave; kian [kian] center (1260) facing left, happy, stand · props: ball · text: caption \"Look\"\nt=0.75s · park · mood bright · actors: setareh [setareh] center (680) facing right, happy, wave; kian [kian] center (1260) facing left, happy, stand · props: ball · text: caption \"Look\"\nt=1.90s · park · mood bright · actors: setareh [setareh] center (680) facing right, curious, stand; kian [kian] center (1150) facing left, happy, walkTo · props: ball · text: caption \"Look what we\"\nt=2.00s · park · mood bright · actors: setareh [setareh] center (680) facing right, curious, stand; kian [kian] center (1132) facing left, happy, walkTo · props: ball · text: caption \"Look what we\"\nt=3.30s · park · mood bright · actors: setareh [setareh] center (680) facing right, focused, point; kian [kian] center (1040) facing left, happy, stand · props: ball · text: caption \"A\"\nt=4.00s · park · mood bright · actors: setareh [setareh] center (680) facing right, curious, stand; kian [kian] center (1040) facing left, happy, crouch · props: ball · text: caption \"A bright\"\nt=4.45s · park · mood bright · actors: setareh [setareh] center (680) facing right, curious, stand; kian [kian] center (1040) facing left, happy, crouch · props: ball · text: caption \"A bright ball\"\nt=5.65s · park · mood bright · actors: setareh [setareh] center (680) facing right, excited, cheer; kian [kian] center (1040) facing left, happy, stand · props: ball · text: caption \"A bright ball in the clover!\"\nt=6.00s · park · mood bright · actors: setareh [setareh] center (680) facing right, excited, cheer; kian [kian] center (1040) facing left, happy, stand · props: ball · text: caption \"A bright ball in the clover!\"\nt=6.70s · park · mood bright · actors: setareh [setareh] center (680) facing right, curious, stand; kian [kian] center (1040) facing left, excited, jumpForJoy · props: ball · text: caption \"Let us\"\nt=7.50s · park · mood bright · actors: setareh [setareh] center (680) facing right, curious, stand; kian [kian] center (1040) facing left, happy, stand · props: ball · text: caption \"Let us play together.\""
+      },
+      {
+        "sceneId": "s02",
+        "text": "Scene s02 \"One Big Kick\" (8s, en)\nt=0.50s · park · mood bright · actors: setareh [setareh] center (720) facing right, happy, stand; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"Ready,\"\nt=1.00s · park · mood bright · actors: setareh [setareh] center (720) facing right, happy, stand; kian [kian] center (1200) facing left, determined, kick · props: ball · text: caption \"Ready,\"\nt=2.00s · park · mood bright · actors: setareh [setareh] center (780) facing right, happy, runTo; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"Ready, set, kick!\"\nt=2.20s · park · mood bright · actors: setareh [setareh] center (810) facing right, happy, runTo; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"Ready, set, kick!\"\nt=3.40s · park · mood bright · actors: setareh [setareh] center (900) facing right, determined, kick; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"It bounces\"\nt=4.00s · park · mood bright · actors: setareh [setareh] center (900) facing right, happy, stand; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"It bounces\"\nt=4.60s · park · mood bright · actors: setareh [setareh] center (900) facing right, happy, stand; kian [kian] center (1200) facing left, excited, celebrate · props: ball · text: caption \"It bounces high\"\nt=6.00s · park · mood bright · actors: setareh [setareh] center (900) facing right, happy, stand; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"Your\"\nt=6.80s · park · mood bright · actors: setareh [setareh] center (900) facing right, happy, stand; kian [kian] center (1200) facing left, excited, jumpForJoy · props: ball · text: caption \"Your turn now,\"\nt=7.40s · park · mood bright · actors: setareh [setareh] center (900) facing right, happy, clap; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"Your turn now, Setareh.\"\nt=7.50s · park · mood bright · actors: setareh [setareh] center (900) facing right, happy, clap; kian [kian] center (1200) facing left, determined, stand · props: ball · text: caption \"Your turn now, Setareh.\""
+      },
+      {
+        "sceneId": "s03",
+        "text": "Scene s03 \"Home Before Sunset\" (8s, en)\nt=0.50s · park · mood warm-evening · actors: setareh [setareh] left (640) facing right, happy, wave; kian [kian] right (1280) facing left, happy, stand · props: none · text: caption \"The\"\nt=0.85s · park · mood warm-evening · actors: setareh [setareh] left (640) facing right, happy, wave; kian [kian] right (1280) facing left, happy, stand · props: none · text: caption \"The\"\nt=1.80s · park · mood warm-evening · actors: setareh [setareh] center (708) facing right, happy, walkTo; kian [kian] center (1169) facing left, happy, walkTo · props: none · text: caption \"The sky turns\"\nt=2.00s · park · mood warm-evening · actors: setareh [setareh] center (742) facing right, happy, walkTo; kian [kian] center (1131) facing left, happy, walkTo · props: none · text: caption \"The sky turns\"\nt=3.70s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, stand; kian [kian] center (1020) facing left, calm, gesture · props: none · text: caption \"Time to\"\nt=4.00s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, stand; kian [kian] center (1020) facing left, calm, gesture · props: none · text: caption \"Time to carry\"\nt=5.10s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, clap; kian [kian] center (1020) facing left, happy, stand · props: none · text: caption \"Time to carry the ball\"\nt=6.00s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, stand; kian [kian] center (1020) facing left, excited, cheer · props: none · text: caption \"Same\"\nt=6.35s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, stand; kian [kian] center (1020) facing left, excited, cheer · props: none · text: caption \"Same place\"\nt=7.30s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, smile; kian [kian] center (1020) facing left, happy, stand · props: none · text: caption \"Same place tomorrow!\"\nt=7.50s · park · mood warm-evening · actors: setareh [setareh] center (860) facing right, happy, smile; kian [kian] center (1020) facing left, happy, stand · props: none · text: caption \"Same place tomorrow!\""
+      }
+    ],
+    "cast": [
+      {
+        "id": "setareh",
+        "name": "Setareh",
+        "ageGroup": "child",
+        "signature": "outlined-eye-ring"
+      },
+      {
+        "id": "kian",
+        "name": "Kian",
+        "ageGroup": "child",
+        "signature": "outlined-eye-ring"
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 3,
+      "durationSec": 24,
+      "targetSec": 24,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:27.308Z"
+    }
+  },
+  "warnings": [
+    {
+      "code": "sameness_topic",
+      "severity": "warning",
+      "otherProject": "example-animation-en",
+      "dimension": "topic",
+      "similarity": 1,
+      "message": "This project is similar to \"example-animation-en\" on topic (100%). Vary the topic so episodes feel distinct."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "angle",
+      "message": "Creator contribution record is missing \"angle\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "sources",
+      "message": "Creator contribution record is missing \"sources\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "editorialDecisions",
+      "message": "Creator contribution record is missing \"editorialDecisions\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

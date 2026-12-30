@@ -1,0 +1,262 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "localT": 0.4,
+        "meanLuma": 193.54,
+        "contrastStd": 51.82,
+        "centerStd": 39.2,
+        "activityRatio": 0.617,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.506,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111110111101000000000000000000000000",
+        "frameHash": "186023a1ffffffffbd000000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "localT": 1.2,
+        "meanLuma": 198.8,
+        "contrastStd": 51.57,
+        "centerStd": 34.49,
+        "activityRatio": 0.557,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.506,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111110011101001100000000000000000000",
+        "frameHash": "7422a3acffffffff9d300000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "localT": 2.6,
+        "meanLuma": 198.71,
+        "contrastStd": 51.5,
+        "centerStd": 35.15,
+        "activityRatio": 0.563,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.505,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111110011101001000000000000000000000",
+        "frameHash": "c9fcc3d9ffffffff9d200000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "localT": 4.2,
+        "meanLuma": 199.08,
+        "contrastStd": 51.2,
+        "centerStd": 34.28,
+        "activityRatio": 0.56,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.504,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111110011101001100000000000000000000",
+        "frameHash": "dfb83781ffffffff9d300000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 198.35,
+        "contrastStd": 50.94,
+        "centerStd": 34.53,
+        "activityRatio": 0.613,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.5,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111110011101000000000000000000000000",
+        "frameHash": "2df85640ffffffff9d000000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 198.99,
+        "contrastStd": 51.26,
+        "centerStd": 35.87,
+        "activityRatio": 0.562,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.498,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111110011101001101000000000000000000",
+        "frameHash": "3ba5cbffffffffff9d340000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 9,
+        "sceneId": "s02",
+        "localT": 1,
+        "meanLuma": 199.15,
+        "contrastStd": 52.82,
+        "centerStd": 37.23,
+        "activityRatio": 0.522,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.506,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111111111111111111111111111111111111001001110000000000000000000",
+        "frameHash": "f714e669fffffffff9380000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/keyframes/preview-07-s02.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      },
+      {
+        "t": 9,
+        "sceneId": "s02",
+        "issue": "bottom_safe_area_crowding"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 198.09,
+      "meanContrast": 51.59,
+      "meanActivity": 0.57,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 3,
+          "props": 0,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-home-window",
+            "kind": "window"
+          },
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-home-sofa",
+            "kind": "sofa"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 3,
+          "props": 5,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-home-window",
+            "kind": "window"
+          },
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-home-sofa",
+            "kind": "sofa"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 3,
+          "props": 5,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-home-window",
+        "kind": "window"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-home-sofa",
+        "kind": "sofa"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-home-window",
+        "kind": "window"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-home-sofa",
+        "kind": "sofa"
+      }
+    ],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-30T00:35:56.862Z"
+}

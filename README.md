@@ -8,32 +8,35 @@
 
 ## See what it makes
 
-**Two upload-ready vertical Shorts (English + Persian, 1080×1920, H.264 + AAC, sound on):**
+**A warm, expressive storybook stage:** original layered characters in living places. All characters, sets, props, texts and sounds are original procedural work; no image/video generation models and no paid APIs.
 
-| **Zombie Supermarket — EN** · 64.5 s | **Zombie Supermarket — فارسی** · 64.5 s | **Last Human — EN** · 83.5 s | **Last Human — فارسی** · 83.5 s |
+| **Persian family story (9:16, فارسی)** | **Gentle night mystery (9:16)** | **Bright child adventure (16:9)** | **16:9 explainer with on-the-word reveal** |
 |:---:|:---:|:---:|:---:|
-| [![Zombie Supermarket EN](docs/previews/example-zombie-supermarket.jpg)](projects/example-zombie-supermarket/output/preview.mp4) | [![Zombie Supermarket FA](docs/previews/example-zombie-supermarket-fa.jpg)](projects/example-zombie-supermarket-fa/output/preview.mp4) | [![Last Human EN](docs/previews/example-last-human.jpg)](projects/example-last-human/output/preview.mp4) | [![Last Human FA](docs/previews/example-last-human-fa.jpg)](projects/example-last-human-fa/output/preview.mp4) |
-| [▶ 20 s preview](projects/example-zombie-supermarket/output/preview.mp4) · final `output/film.mp4` | [▶ 20 s preview](projects/example-zombie-supermarket-fa/output/preview.mp4) · final `output/film.mp4` | [▶ 20 s preview](projects/example-last-human/output/preview.mp4) · final `output/film.mp4` | [▶ 20 s preview](projects/example-last-human-fa/output/preview.mp4) · final `output/film.mp4` |
+| [![Persian family story](docs/previews/example-persian-family-fa.jpg)](projects/example-persian-family-fa/output/preview.mp4) | [![Night mystery](docs/previews/example-night-mystery-en.jpg)](projects/example-night-mystery-en/output/preview.mp4) | [![Child adventure](docs/previews/example-child-adventure-en.jpg)](projects/example-child-adventure-en/output/preview.mp4) | [![Word reveal explainer](docs/previews/example-word-reveal-en.jpg)](projects/example-word-reveal-en/output/preview.mp4) |
+| Woman, child and grandfather · [▶ Watch](projects/example-persian-family-fa/output/preview.mp4) · [Review](projects/example-persian-family-fa/review/preview-review.html) | Night palette, one warm light · [▶ Watch](projects/example-night-mystery-en/output/preview.mp4) · [Review](projects/example-night-mystery-en/review/preview-review.html) | Park play, warm evening · [▶ Watch](projects/example-child-adventure-en/output/preview.mp4) · [Review](projects/example-child-adventure-en/review/preview-review.html) | Narration-first word reveal · [▶ Watch](projects/example-word-reveal-en/output/preview.mp4) · [Review](projects/example-word-reveal-en/review/preview-review.html) |
 
-
-| **Pure animation** — no text, day park + office | **Dialogue** — minimal speech boxes, emotions, image processing | **Explainer** — situational story, props carry meaning |
+| **Dialogue (16:9)** | **Explainer (16:9)** | **Pure animation (16:9)** |
 |:---:|:---:|:---:|
-| [![Pure animation preview](docs/previews/example-animation-en.jpg)](projects/example-animation-en/output/preview.mp4) | [![Dialogue preview](docs/previews/example-agent-en.jpg)](projects/example-agent-en/output/preview.mp4) | [![Explainer preview](docs/previews/example-explainer-en.jpg)](projects/example-explainer-en/output/preview.mp4) |
-| **Animation + camera** · 16 s · [▶ Watch](projects/example-animation-en/output/preview.mp4) · [Review](projects/example-animation-en/review/preview-review.html) | **Dialogue + camera** · 20 s · [▶ Watch](projects/example-agent-en/output/preview.mp4) · [Review](projects/example-agent-en/review/preview-review.html) | **Explainer + camera** · 18 s · [▶ Watch](projects/example-explainer-en/output/preview.mp4) · [Review](projects/example-explainer-en/review/preview-review.html) |
+| [![Dialogue preview](docs/previews/example-agent-en.jpg)](projects/example-agent-en/output/preview.mp4) | [![Explainer preview](docs/previews/example-explainer-en.jpg)](projects/example-explainer-en/output/preview.mp4) | [![Animation preview](docs/previews/example-animation-en.jpg)](projects/example-animation-en/output/preview.mp4) |
+| Minimal speech boxes · [▶ Watch](projects/example-agent-en/output/preview.mp4) | Problem → small fix → result · [▶ Watch](projects/example-explainer-en/output/preview.mp4) | No text, acting and props · [▶ Watch](projects/example-animation-en/output/preview.mp4) |
 
-| **Narration-first (فارسی)** — verbatim RTL captions + source headings | **Presentation (EN)** — pop-ups + captions | **Presentation (فارسی)** — RTL white top title |
+| **Narration-first (فارسی)** | **Presentation (EN)** | **Presentation (فارسی)** |
 |:---:|:---:|:---:|
 | [![Narration-first Persian preview](docs/previews/example-agent-fa.jpg)](projects/example-agent-fa/output/preview.mp4) | [![Presentation EN preview](docs/previews/example-preview-en.jpg)](projects/example-preview-en/output/preview.mp4) | [![Presentation FA preview](docs/previews/example-preview-fa.jpg)](projects/example-preview-fa/output/preview.mp4) |
-| **Narration-first FA** · 24 s · camera grammar · [▶ Watch](projects/example-agent-fa/output/preview.mp4) · [Review](projects/example-agent-fa/review/preview-review.html) | **Presentation EN** · 20 s · [▶ Watch](projects/example-preview-en/output/preview.mp4) · [Review](projects/example-preview-en/review/preview-review.html) | **Presentation FA** · 20 s · [▶ Watch](projects/example-preview-fa/output/preview.mp4) · [Review](projects/example-preview-fa/review/preview-review.html) |
+| Verbatim RTL captions, word reveal · [▶ Watch](projects/example-agent-fa/output/preview.mp4) | Clean explainer cards · [▶ Watch](projects/example-preview-en/output/preview.mp4) | RTL cards · [▶ Watch](projects/example-preview-fa/output/preview.mp4) |
 
-| **Context guide (EN)** — 418 s bilingual guide | **Context guide (فارسی)** — same guide, RTL | **Themes** — 3 complete StylePacks |
+| **Original cast lineup** | **Context guide (EN)** | **Context guide (فارسی)** |
 |:---:|:---:|:---:|
-| [![Context guide preview](docs/previews/example-childhood-amnesia.jpg)](projects/example-childhood-amnesia/output/preview.mp4) | [![Context guide Persian preview](projects/example-childhood-amnesia/review/keyframes/preview-fa-01-s01.png)](projects/example-childhood-amnesia/output/preview-fa.mp4) | [![Midnight Glass](projects/theme-demos/midnight-glass.png)](projects/theme-demos/midnight-glass.png) |
-| **Context guide** · 20 s · [▶ Watch EN](projects/example-childhood-amnesia/output/preview.mp4) · [▶ فارسی](projects/example-childhood-amnesia/output/preview-fa.mp4) | **Context guide FA** · 20 s · [Review](projects/example-childhood-amnesia/review/preview-review.html) | [Midnight Glass](projects/theme-demos/midnight-glass.png) · [Ink & Paper](projects/theme-demos/ink-paper.png) · [Signal Pop](projects/theme-demos/signal-pop.png) |
+| [![Cast lineup](docs/previews/cast-lineup.png)](docs/previews/cast-lineup.png) | [![Context guide preview](docs/previews/example-childhood-amnesia.jpg)](projects/example-childhood-amnesia/output/preview.mp4) | [![Context guide Persian preview](projects/example-childhood-amnesia/review/keyframes/preview-fa-01-s01.png)](projects/example-childhood-amnesia/output/preview-fa.mp4) |
+| Twelve original cast members · [Character guide](docs/character-guide.md) | 418 s bilingual guide · [▶ Watch EN](projects/example-childhood-amnesia/output/preview.mp4) | [▶ فارسی](projects/example-childhood-amnesia/output/preview-fa.mp4) |
 
-Posters are generated from the actual compiled preview scenes with `npm run posters`. Full films and caches are git-ignored.
+All previews are 10 s light clips (1080p, H.264 + AAC) rendered from the project scenes; full films and caches are git-ignored. Posters, cast lineup and the review list live in [`docs/previews/`](docs/previews/) and [`docs/review-list.md`](docs/review-list.md).
 
 ---
+
+## Documentation map
+
+[Style guide](docs/style-guide.md) · [Character guide](docs/character-guide.md) · [Content rules](docs/content-rules.md) · [Licenses](docs/licenses.md) · [Review list](docs/review-list.md) · [Usage guide](docs/usage-guide.md) · [Changelog](docs/CHANGELOG.md)
 
 ## What is new and different
 
@@ -44,7 +47,9 @@ Posters are generated from the actual compiled preview scenes with `npm run post
 - **Nothing appears unless you ask.** Four user-controlled modes: **animation** (pure visuals), **dialogue** (minimal speech boxes above speakers), **explainer** (situational story), **presentation** (captions + pop-ups explicitly requested). No invented facts, quotes, captions or titles. If animation-mode text is requested it is large, outlined, pop-styled and collision-free.
 - **Cinematography — camera as a first-class animation tool.** Add `camera.shots` to direct `wide`, `medium`, `mediumCloseUp`, `closeUp`, `face`, `extremeCloseUp`, `twoShot`, `group`, `overShoulder` or `custom` shots with actor targets, following, smooth speed-validated transitions and face-preserving framing. The world and backdrop move under the camera while captions, titles, pop-ups and speech boxes stay crisp in screen space and collision-checked against the projected actors. Edit shots in the studio, CLI/API or DirectorScript; narration adds a light medium → close-up shot grammar.
 - **Smooth, managed movement.** One movement contract (`src/video/movement.js`) controls walk/run/sneak speeds; compile caps too-fast travel, removes overlapping actor actions and validation rejects teleporting or uneven speed. No more rushing in and stalling.
-- **Plain, readable characters.** Simple capsule stickmen with expressive faces, speaking mouths and clean silhouettes — no scarf/cape or extra collar accessories. Grief, joy, fear, hope, determination and more are expressed through pose and face.
+- **A warm, expressive storybook stage.** Every character uses one plain white fill (`#FFFFFF`, classic stickman tradition) with named, layered parts: proportions from character landmarks (adult: head 38%, neck 4%, torso 31%, legs 27%; child: 44/3/30/23), outlined eye rings and paired catchlights, light minimal lines in one setting (`LINE_STYLE`), cute cartoon hair library (side part, textured crop, quiff, child tuft, high ponytail, top bun, pigtails, short bob, elder side tufts; one global hair on/off setting), thin black legs, rounded mitten hands with a thumb, 30 expressions and real clothes. Characters are separate from swappable outfits and professions (one universal outfit pack; no skin-tone settings, ethnic features, culture-specific packs or head coverings/wraps/hoods). The original twelve-member cast includes four main story leads and spans women, men, girls, boys, young adults and elderly people; variety comes from age, gender, silhouette, expression, outfit, profession, hair and simple accessories (see [Character guide](docs/character-guide.md)); finger hands remain an explicit opt-in.
+- **Worlds and moods.** Layered, recombinable sets (home, street, school, office, shop, park/nature, night exterior, clean white explainer space) plus five mood palettes: bright day (default), warm evening, calm night, dramatic and clean explainer. Characters separate from backgrounds by colour, brightness and thin ink outlines (no rim strokes or halos). Objects are sized from character landmarks (chair near knee, table near hip/waist, door taller than an adult) and anchored to floor, wall, surface or hand; automated checks flag floating, intersecting, off-screen, out-of-scale and face-blocking props.
+- **Original-content safeguards.** On-the-word caption reveal tied to estimated or supplied human-voice timing (`--word-reveal`, `--timing`), a stillness check that ignores camera drift/filters, a sameness check across previous projects, eleven story shapes, a creator contribution record, a pre-publish report (originality question, honest title/thumbnail, sensitive topics, licenses, made-for-kids and AI disclosure reminders) and safe defaults. Checks advise; they never guarantee monetization or legal safety. See [Content rules](docs/content-rules.md).
 - **Minimal speech boxes.** Cloud bubbles were replaced by crisp cut-corner boxes with a slim tail that always stops above the speaker's head — never covering the face.
 - **Collision-free in motion.** A deterministic layout engine samples characters along their moving paths and camera-projected positions and places pop-ups, captions, speech boxes, props and images together. Validation samples densely and fails overlaps across every pair, including speech-box tails crossing the speaker's head.
 - **Themes never override the scene.** Outdoor daytime locations (park, beach, forest, mountain, street) use a bright daylight look even under dark themes; `timeOfDay: "night"` restores night. Titles are contrast-safe in every theme — pure white on dark backgrounds, including Persian top labels.
@@ -149,6 +154,7 @@ Point an agent at [`skills/stickstudio/SKILL.md`](skills/stickstudio/SKILL.md). 
 npm test              # build bundle + legacy viewer smoke + test suite
 npm run verify:done   # tests + docs check + sample artifact/ffprobe checks
 npm run posters       # regenerate README posters from sample projects
+node scripts/make-cast-lineup.js # regenerate docs/previews/cast-lineup.png
 npm run benchmark     # 1080p render speed
 node scripts/build.js # rebuild dist/stickstudio.js after changing shared modules
 ```
@@ -159,17 +165,19 @@ Maintainer context lives in [`AGENTS.md`](AGENTS.md) and [`skills/stickstudio-ma
 
 | Project | Type | Preview |
 |---|---|---|
+| [`example-child-adventure-en`](projects/example-child-adventure-en/) | Bright child-friendly adventure, 16:9, word-reveal captions, setareh + kian | [preview.mp4](projects/example-child-adventure-en/output/preview.mp4) |
+| [`example-night-mystery-en`](projects/example-night-mystery-en/) | Gentle night mystery, 9:16, night mood, tara + hossein | [preview.mp4](projects/example-night-mystery-en/output/preview.mp4) |
+| [`example-persian-family-fa`](projects/example-persian-family-fa/) | Persian everyday family story, 9:16, woman + child + grandfather, RTL word reveal | [preview.mp4](projects/example-persian-family-fa/output/preview.mp4) |
+| [`example-word-reveal-en`](projects/example-word-reveal-en/) | 16:9 narration-first explainer with on-the-word reveal | [preview.mp4](projects/example-word-reveal-en/output/preview.mp4) |
+| [`example-agent-en`](projects/example-agent-en/) | Dialogue with minimal speech boxes (cafe, warm evening) | [preview.mp4](projects/example-agent-en/output/preview.mp4) |
+| [`example-explainer-en`](projects/example-explainer-en/) | Situational problem/solution explainer with word reveal | [preview.mp4](projects/example-explainer-en/output/preview.mp4) |
 | [`example-animation-en`](projects/example-animation-en/) | Pure animation, no text | [preview.mp4](projects/example-animation-en/output/preview.mp4) |
-| [`example-agent-en`](projects/example-agent-en/) | Dialogue with speech boxes, image processing, pop text | [preview.mp4](projects/example-agent-en/output/preview.mp4) |
-| [`example-explainer-en`](projects/example-explainer-en/) | Situational explainer, no text | [preview.mp4](projects/example-explainer-en/output/preview.mp4) |
-| [`example-agent-fa`](projects/example-agent-fa/) | Narration-first Persian RTL with verbatim captions + source headings | [preview.mp4](projects/example-agent-fa/output/preview.mp4) |
-| [`example-preview-en`](projects/example-preview-en/) | Presentation EN | [preview.mp4](projects/example-preview-en/output/preview.mp4) |
-| [`example-preview-fa`](projects/example-preview-fa/) | Presentation فارسی | [preview.mp4](projects/example-preview-fa/output/preview.mp4) |
+| [`example-agent-fa`](projects/example-agent-fa/) | Narration-first Persian RTL, verbatim word-reveal captions | [preview.mp4](projects/example-agent-fa/output/preview.mp4) |
+| [`example-preview-en`](projects/example-preview-en/) | Presentation EN, clean explainer mood | [preview.mp4](projects/example-preview-en/output/preview.mp4) |
+| [`example-preview-fa`](projects/example-preview-fa/) | Presentation فارسی, clean explainer mood | [preview.mp4](projects/example-preview-fa/output/preview.mp4) |
 | [`example-childhood-amnesia`](projects/example-childhood-amnesia/) | Golden bilingual context guide (418 s) | [EN preview](projects/example-childhood-amnesia/output/preview.mp4) · [FA preview](projects/example-childhood-amnesia/output/preview-fa.mp4) |
-| [`example-zombie-supermarket`](projects/example-zombie-supermarket/) | Vertical Short, EN, 64.5 s, H.264 + AAC, held props + sound | [film.mp4](projects/example-zombie-supermarket/output/preview.mp4) · [preview](projects/example-zombie-supermarket/output/preview.mp4) |
-| [`example-zombie-supermarket-fa`](projects/example-zombie-supermarket-fa/) | Vertical Short, فارسی, 64.5 s, RTL | [film.mp4](projects/example-zombie-supermarket-fa/output/preview.mp4) |
-| [`example-last-human`](projects/example-last-human/) | Vertical Short, EN, 83.5 s, H.264 + AAC | [film.mp4](projects/example-last-human/output/preview.mp4) · [preview](projects/example-last-human/output/preview.mp4) |
-| [`example-last-human-fa`](projects/example-last-human-fa/) | Vertical Short, فارسی, 83.5 s, RTL | [film.mp4](projects/example-last-human-fa/output/preview.mp4) |
+| [`example-story-continuity`](projects/example-story-continuity/) | Story continuity and motif carry-over | [preview.mp4](projects/example-story-continuity/output/preview.mp4) |
+| [`example-action-showcase`](projects/example-action-showcase/) | Action showcase | [preview.mp4](projects/example-action-showcase/output/preview.mp4) |
 | [`theme-demos`](projects/theme-demos/) | Three theme stills + contrast audit | [PNGs](projects/theme-demos/) |
 
-MIT licensed. Third-party notices and OFL font licenses: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+MIT licensed. License inventory: [`docs/licenses.md`](docs/licenses.md) · Third-party notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

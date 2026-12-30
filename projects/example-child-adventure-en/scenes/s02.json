@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "The Kite in the Clover",
+  "title": "One Big Kick",
+  "duration": 8,
+  "summary": "One Big Kick",
+  "setting": "park",
+  "mood": "bright",
+  "storyShape": "adventure",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 1450352551,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 8,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "setareh",
+      "castId": "setareh",
+      "name": "Setareh",
+      "role": "lead",
+      "start": {
+        "x": 720,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 300,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "Kian",
+      "role": "support",
+      "start": {
+        "x": 1200,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "determined",
+        "height": 310,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "ball",
+      "kind": "ball",
+      "x": 960,
+      "y": 730,
+      "scale": 0.5,
+      "z": 4,
+      "color": "accent1"
+    },
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02-b1",
+      "at": 0.6,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "kian",
+      "action": "kick",
+      "params": {},
+      "description": "kian kicks"
+    },
+    {
+      "id": "s02-b2",
+      "at": 1.6,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "setareh",
+      "action": "runTo",
+      "params": {
+        "x": 900
+      },
+      "description": "setareh runTos"
+    },
+    {
+      "id": "s02-b3",
+      "at": 3,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "setareh",
+      "action": "kick",
+      "params": {},
+      "description": "setareh kicks"
+    },
+    {
+      "id": "s02-b4",
+      "at": 4.1,
+      "dur": 1,
+      "kind": "action",
+      "actor": "kian",
+      "action": "celebrate",
+      "params": {},
+      "description": "kian celebrates"
+    },
+    {
+      "id": "s02-b5",
+      "at": 6.4,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "kian",
+      "action": "jumpForJoy",
+      "params": {},
+      "description": "kian jumpForJoys"
+    },
+    {
+      "id": "s02-b6",
+      "at": 7,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "setareh",
+      "action": "clap",
+      "params": {},
+      "description": "setareh claps"
+    }
+  ],
+  "text": [
+    {
+      "id": "s02-t1",
+      "lang": "en",
+      "text": "Ready, set, kick!",
+      "role": "explanation",
+      "start": 0.4,
+      "end": 2.8,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.4,
+          "end": 1.374
+        },
+        {
+          "start": 1.374,
+          "end": 2
+        },
+        {
+          "start": 2,
+          "end": 2.8
+        }
+      ]
+    },
+    {
+      "id": "s02-t2",
+      "lang": "en",
+      "text": "It bounces high and far.",
+      "role": "explanation",
+      "start": 3,
+      "end": 5.6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3,
+          "end": 3.307
+        },
+        {
+          "start": 3.307,
+          "end": 4.205
+        },
+        {
+          "start": 4.205,
+          "end": 4.749
+        },
+        {
+          "start": 4.749,
+          "end": 5.175
+        },
+        {
+          "start": 5.175,
+          "end": 5.6
+        }
+      ]
+    },
+    {
+      "id": "s02-t3",
+      "lang": "en",
+      "text": "Your turn now, Setareh.",
+      "role": "explanation",
+      "start": 5.8,
+      "end": 7.9,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 5.8,
+          "end": 6.274
+        },
+        {
+          "start": 6.274,
+          "end": 6.747
+        },
+        {
+          "start": 6.747,
+          "end": 7.118
+        },
+        {
+          "start": 7.118,
+          "end": 7.9
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

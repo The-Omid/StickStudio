@@ -21,7 +21,7 @@ const POSES = {
   think: def({ lean: 0.02, headTilt: 0.10, armF: { x: 0.11, y: 0.005 }, armB: { x: -0.12, y: -0.14 }, expression: 'thinking' }),
   reach: def({ lean: 0.08, armF: { x: 0.33, y: 0.08 }, armB: { x: -0.04, y: -0.27 }, expression: 'focused' }),
   carry: def({ lean: 0.04, armF: { x: 0.20, y: -0.06 }, armB: { x: 0.16, y: -0.08 }, expression: 'focused' }),
-  sit: def({ pelvisDrop: 0.23, footF: { x: 0.14, y: 0 }, footB: { x: 0.10, y: 0 }, armF: { x: 0.09, y: -0.22 }, armB: { x: 0.02, y: -0.23 }, expression: 'calm' }),
+  sit: def({ pelvisDrop: 0.13, footF: { x: 0.14, y: 0 }, footB: { x: 0.10, y: 0 }, armF: { x: 0.09, y: -0.22 }, armB: { x: 0.02, y: -0.23 }, expression: 'calm' }),
   surprise: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
   surprised: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
   slump: def({ lean: 0.12, headTilt: 0.16, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'sad' }),
@@ -35,11 +35,11 @@ const POSES = {
   draw: def({ lean: 0.09, armF: { x: 0.26, y: 0.0 }, armB: { x: 0.14, y: -0.12 }, expression: 'focused' }),
   laugh: def({ lean: -0.05, headTilt: -0.06, armF: { x: 0.10, y: -0.16 }, armB: { x: 0.05, y: -0.22 }, expression: 'happy' }),
   cry: def({ lean: 0.08, headTilt: 0.10, armF: { x: 0.10, y: 0.12 }, armB: { x: 0.06, y: 0.10 }, expression: 'sad' }),
-  crouch: def({ pelvisDrop: 0.15, lean: 0.14, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.12, y: -0.16 }, armB: { x: -0.05, y: -0.20 }, expression: 'focused' }),
+  crouch: def({ pelvisDrop: 0.09, lean: 0.14, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.12, y: -0.16 }, armB: { x: -0.05, y: -0.20 }, expression: 'focused' }),
   fall: def({ lean: -0.12, headTilt: -0.10, armF: { x: 0.24, y: 0.18 }, armB: { x: -0.22, y: 0.14 }, footF: { x: 0.14, y: 0.05 }, footB: { x: -0.12, y: 0.08 }, expression: 'surprised' }),
-  land: def({ pelvisDrop: 0.10, lean: 0.10, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.10, y: -0.18 }, armB: { x: -0.08, y: -0.20 }, expression: 'focused' }),
+  land: def({ pelvisDrop: 0.06, lean: 0.10, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.10, y: -0.18 }, armB: { x: -0.08, y: -0.20 }, expression: 'focused' }),
   jump: def({ lean: 0.03, armF: { x: 0.16, y: 0.18 }, armB: { x: -0.14, y: 0.15 }, footF: { x: 0.05, y: 0.08 }, footB: { x: -0.05, y: 0.06 }, expression: 'excited' }),
-  ride: def({ lean: 0.06, armF: { x: 0.27, y: -0.03 }, armB: { x: 0.23, y: -0.05 }, footF: { x: 0.10, y: 0.02 }, footB: { x: 0.05, y: 0 }, pelvisDrop: 0.10, expression: 'focused' }),
+  ride: def({ lean: 0.06, armF: { x: 0.27, y: -0.03 }, armB: { x: 0.23, y: -0.05 }, footF: { x: 0.10, y: 0.02 }, footB: { x: 0.05, y: 0 }, pelvisDrop: 0.08, expression: 'focused' }),
   climb: def({ lean: 0.14, armF: { x: 0.25, y: 0.16 }, armB: { x: -0.16, y: 0.06 }, footF: { x: 0.12, y: 0.06 }, footB: { x: -0.06, y: 0.02 }, expression: 'focused' }),
   hug: def({ armF: { x: 0.26, y: 0.02 }, armB: { x: 0.22, y: -0.02 }, expression: 'happy' }),
   reflect: def({ lean: 0.03, headTilt: 0.08, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'calm' }),
@@ -180,14 +180,15 @@ function poseReachToward(state, basePose, target, options) {
   const H = state.height || 360;
   const facing = state.facing === -1 ? -1 : 1;
   const base = clonePose(basePose);
-  const shoulderLocalX = Math.sin(base.lean) * skeleton.RIG.torsoLength + skeleton.RIG.shoulderHalf;
-  const shoulderLocalY = skeleton.RIG.hipHeight - base.pelvisDrop + Math.cos(base.lean) * skeleton.RIG.torsoLength + 0.008;
+  const rig = skeleton.rigFor(state);
+  const shoulderLocalX = Math.sin(base.lean) * rig.torsoLength + rig.shoulderHalf;
+  const shoulderLocalY = rig.hipHeight - base.pelvisDrop + Math.cos(base.lean) * rig.torsoLength + 0.008;
   const shoulderWorld = { x: state.x + facing * shoulderLocalX * H, y: state.y - shoulderLocalY * H };
   const dx = target && isFinite(target.x) ? target.x - shoulderWorld.x : facing * H * 0.3;
   const dy = target && isFinite(target.y) ? target.y - shoulderWorld.y : -H * 0.02;
   const lx = (dx / H) * facing;
   const ly = -(dy / H);
-  const maxArm = (skeleton.RIG.upperArm + skeleton.RIG.forearm) * 0.97;
+  const maxArm = (rig.upperArm + rig.forearm) * 0.97;
   const len = Math.hypot(lx, ly);
   const scale = len > maxArm ? maxArm / len : 1;
   const armF = { x: lx * scale, y: ly * scale };

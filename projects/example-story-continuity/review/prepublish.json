@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-story-continuity",
+  "title": "The Clock on the Wall",
+  "locale": "en",
+  "theme": "midnight-glass",
+  "generatedAt": "2026-12-30T00:45:41.666Z",
+  "evaluation_mode": "metadata_and_frames_planning",
+  "disclaimer": "These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.",
+  "originalityQuestion": "Without my channel name, why would someone choose this over ten similar videos?",
+  "originality": {
+    "question": "Without my channel name, why would someone choose this over ten similar videos?",
+    "storyShape": "day-in-life",
+    "storyShapeLabel": {
+      "en": "Day in a life",
+      "fa": "یک روز از زندگی"
+    },
+    "uniqueAngleNow": false,
+    "castUsed": [
+      "Alex"
+    ],
+    "sets": [
+      "office"
+    ],
+    "distinctStructure": true,
+    "checklist": [
+      "State your own angle in the creator contribution record.",
+      "Cite sources for factual claims; never present guesses as facts.",
+      "Vary the opening image, sets, shot order and ending from your previous uploads.",
+      "Make motion serve the story (on-the-word reveals, actions, prop participation).",
+      "Ensure the title and thumbnail honestly describe the video."
+    ]
+  },
+  "contribution": {
+    "angle": "",
+    "research": [],
+    "sources": [],
+    "editorialDecisions": [],
+    "personalPerspective": ""
+  },
+  "contributionMissing": [
+    "angle",
+    "sources",
+    "editorialDecisions"
+  ],
+  "stillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 3.5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 4,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "sameness": {
+    "ok": false,
+    "checkedProjects": 12,
+    "reference": {
+      "id": "example-story-continuity",
+      "title": "The Clock on the Wall",
+      "topic": "Alex notices a clock, points at it, and starts the day on time.",
+      "opening": "Notice",
+      "ending": "Payoff",
+      "structure": "",
+      "sceneCount": 3,
+      "settings": [
+        "office"
+      ],
+      "shotOrder": [
+        "medium",
+        "medium",
+        "closeUp"
+      ],
+      "sceneOrder": [
+        "s01",
+        "s02",
+        "s03"
+      ],
+      "castIds": [
+        "Alex"
+      ],
+      "mood": "curious|determined|happy",
+      "thumbnailCue": "office|curious|Alex|Alex notices the clock on the wall."
+    },
+    "matches": [
+      {
+        "projectId": "example-action-showcase",
+        "title": "Acting Showcase",
+        "flags": [
+          {
+            "dimension": "shotOrder",
+            "similarity": 0.75
+          }
+        ],
+        "similarity": {
+          "topic": 0.05,
+          "title": 0,
+          "opening": 0.33,
+          "structure": 0.25,
+          "sets": 0.25,
+          "shotOrder": 0.75,
+          "ending": 0,
+          "thumbnail": 0.08
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "sameness_shotOrder",
+        "severity": "warning",
+        "otherProject": "example-action-showcase",
+        "dimension": "shotOrder",
+        "similarity": 0.75,
+        "message": "This project is similar to \"example-action-showcase\" on shotOrder (75%). Vary the shotOrder so episodes feel distinct."
+      }
+    ],
+    "thresholds": {
+      "topic": 0.5,
+      "title": 0.65,
+      "opening": 0.55,
+      "structure": 0.8,
+      "sets": 0.85,
+      "shotOrder": 0.75,
+      "ending": 0.55,
+      "thumbnail": 0.75
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "safety": {
+    "ok": true,
+    "evaluation_mode": "metadata_only",
+    "safeDefaults": "No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.",
+    "findings": [],
+    "errors": [],
+    "warnings": []
+  },
+  "sensitiveTopics": [],
+  "honestTitleThumbnail": {
+    "title": "The Clock on the Wall",
+    "clickbaitWarnings": [],
+    "checks": [
+      "Title matches the actual content",
+      "Thumbnail uses an original frame/character from this video",
+      "No misleading numbers or promises",
+      "Text on the thumbnail is legible and not copied from another channel"
+    ]
+  },
+  "assetLicenses": {
+    "bundled": [
+      {
+        "name": "StickStudio source code",
+        "type": "code",
+        "license": "MIT",
+        "source": "LICENSE (this repository)",
+        "commercialUse": true
+      },
+      {
+        "name": "Poppins (Bold, SemiBold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Poppins-*.ttf + OFL-Poppins.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Archivo Black",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Noto Sans",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/NotoSans.ttf + OFL-NotoSans.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Vazirmatn (Regular, SemiBold, Bold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Font Awesome Free icons",
+        "type": "icons",
+        "license": "CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)",
+        "source": "assets/icons/fontawesome + THIRD_PARTY_NOTICES.md",
+        "commercialUse": true,
+        "attribution": "Font Awesome Free by Fonticons, Inc."
+      },
+      {
+        "name": "Procedural characters, sets, props, samples and sounds",
+        "type": "original content",
+        "license": "Original work created for StickStudio (MIT project license)",
+        "source": "src/video, projects/*, fixtures/*",
+        "commercialUse": true
+      },
+      {
+        "name": "Custom fonts (optional, user supplied)",
+        "type": "font",
+        "license": "Must be documented by the user before commercial use",
+        "source": "assets/fonts/custom/",
+        "commercialUse": false,
+        "note": "Only add fonts whose license permits commercial use."
+      }
+    ],
+    "projectAssets": [],
+    "fontsUsed": [
+      "SS-Display",
+      "SS-FaBold",
+      "SS-Body",
+      "SS-Fa",
+      "SS-FaSemi"
+    ],
+    "customFonts": [],
+    "unknownLicenses": [],
+    "note": "Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing."
+  },
+  "madeForKidsReminder": "Set the \"made for kids\" audience setting truthfully in YouTube Studio; it changes features and ads.",
+  "aiDisclosureReminder": "If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.",
+  "storyboard": {
+    "storyShape": "day-in-life",
+    "beats": [
+      "morning routine",
+      "first small choice",
+      "friction",
+      "someone helps",
+      "small change",
+      "evening reflection",
+      "next morning"
+    ],
+    "descriptions": [
+      {
+        "sceneId": "s01",
+        "text": "Scene s01 \"Notice\" (3.5s, en)\nt=0.50s · office · mood curious · actors: alex [Alex] left (620) facing right, curious, notice · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=0.88s · office · mood curious · actors: alex [Alex] left (620) facing right, surprised, notice · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=1.00s · office · mood curious · actors: alex [Alex] left (620) facing right, surprised, notice · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=1.75s · office · mood curious · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=1.90s · office · mood curious · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=2.63s · office · mood curious · actors: alex [Alex] left (620) facing right, curious, stand · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=3.00s · office · mood curious · actors: alex [Alex] left (620) facing right, curious, stand · props: clock · text: none"
+      },
+      {
+        "sceneId": "s02",
+        "text": "Scene s02 \"Point\" (4s, en)\nt=0.50s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, point · props: clock · text: caption \"He points at the minute hand.\"\nt=0.90s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, point · props: clock · text: caption \"He points at the minute hand.\"\nt=1.00s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, point · props: clock · text: caption \"He points at the minute hand.\"\nt=1.70s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"He points at the minute hand.\"\nt=2.00s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"He points at the minute hand.\"\nt=2.50s · office · mood determined · actors: alex [Alex] left (620) facing right, determined, react · props: clock · text: none\nt=3.00s · office · mood determined · actors: alex [Alex] left (620) facing right, determined, stand · props: clock · text: none\nt=3.50s · office · mood determined · actors: alex [Alex] left (620) facing right, determined, stand · props: clock · text: none"
+      },
+      {
+        "sceneId": "s03",
+        "text": "Scene s03 \"Payoff\" (5s, en)\nt=0.50s · office · mood happy · actors: alex [Alex] left (620) facing right, excited, jumpForJoy · props: clock · text: caption \"Today starts right on time.\"\nt=1.00s · office · mood happy · actors: alex [Alex] left (620) facing right, excited, jumpForJoy · props: clock · text: caption \"Today starts right on time.\"\nt=1.25s · office · mood happy · actors: alex [Alex] left (620) facing right, excited, jumpForJoy · props: clock · text: caption \"Today starts right on time.\"\nt=2.05s · office · mood happy · actors: alex [Alex] left (620) facing right, calm, gesture · props: clock · text: caption \"Today starts right on time.\"\nt=2.50s · office · mood happy · actors: alex [Alex] left (620) facing right, calm, gesture · props: clock · text: none\nt=2.90s · office · mood happy · actors: alex [Alex] left (620) facing right, focused, lookAt · props: clock · text: none\nt=3.70s · office · mood happy · actors: alex [Alex] left (620) facing right, happy, react · props: clock · text: none\nt=3.75s · office · mood happy · actors: alex [Alex] left (620) facing right, happy, react · props: clock · text: none\nt=4.50s · office · mood happy · actors: alex [Alex] left (620) facing right, happy, stand · props: clock · text: none"
+      }
+    ],
+    "cast": [
+      {
+        "id": "Alex",
+        "name": "Dara",
+        "ageGroup": "young-adult",
+        "signature": "outlined-eye-ring"
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 3,
+      "durationSec": 12.5,
+      "targetSec": 13,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:45:41.633Z"
+    }
+  },
+  "warnings": [
+    {
+      "code": "sameness_shotOrder",
+      "severity": "warning",
+      "otherProject": "example-action-showcase",
+      "dimension": "shotOrder",
+      "similarity": 0.75,
+      "message": "This project is similar to \"example-action-showcase\" on shotOrder (75%). Vary the shotOrder so episodes feel distinct."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "angle",
+      "message": "Creator contribution record is missing \"angle\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "sources",
+      "message": "Creator contribution record is missing \"sources\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "editorialDecisions",
+      "message": "Creator contribution record is missing \"editorialDecisions\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

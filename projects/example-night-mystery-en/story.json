@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "title": "The Tiny Light",
+  "thesis": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+  "hook": "Where Did the Light Go?",
+  "throughline": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "tara",
+      "castId": "tara",
+      "name": "Tara",
+      "role": "lead",
+      "height": 470,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "Hossein",
+      "role": "support",
+      "height": 440,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+      "durationSec": 18,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "The Tiny Light",
+          "hook": "Where Did the Light Go?",
+          "summary": "Where Did the Light Go?",
+          "beats": [
+            "Where Did the Light Go?"
+          ],
+          "payoff": "Where Did the Light Go?",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01"
+          ],
+          "durationSec": 9,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "The Tiny Light",
+          "hook": "Under the Leaves",
+          "summary": "Under the Leaves",
+          "beats": [
+            "Under the Leaves"
+          ],
+          "payoff": "Under the Leaves",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s02"
+          ],
+          "durationSec": 9,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "tara",
+      "height": 470,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "hossein",
+      "height": 440,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "locations": [
+    "park"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "storyShape": "mystery",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  }
+}

@@ -3432,7 +3432,13 @@
         ctx.textBaseline = opts.baseline || 'top';
         ctx.textAlign = 'left';
         ctx.direction = 'ltr';
-        const isHot = (tok) => Boolean(emphasis && emphasis.length && (hotWords.has(tok.wordIndex) || tokenMatches(tok.emphasisWord, emphasis)));
+        const stateFn = typeof opts.tokenState === 'function' ? opts.tokenState : null;
+        const stateOf = (tok) => stateFn ? stateFn(tok) : 'done';
+        const isHidden = (tok) => stateOf(tok) === 'hidden';
+        const isHot = (tok) => {
+          if (stateFn) return stateOf(tok) === 'current';
+          return Boolean(emphasis && emphasis.length && (hotWords.has(tok.wordIndex) || tokenMatches(tok.emphasisWord, emphasis)));
+        };
         if (highlight) {
           const padX = opts.highlightPadX === undefined ? 5 : opts.highlightPadX;
           const padY = opts.highlightPadY === undefined ? 2 : opts.highlightPadY;
@@ -3452,7 +3458,7 @@
             group = null;
           };
           for (const tok of layout.tokens) {
-            if (!isHot(tok)) { flush(); continue; }
+            if (isHidden(tok) || !isHot(tok)) { flush(); continue; }
             if (group && tok.x - (group.x + group.w) <= gapTol) {
               group.w = tok.x + tok.width - group.x;
             } else {
@@ -3463,6 +3469,7 @@
           flush();
         }
         for (const tok of layout.tokens) {
+          if (isHidden(tok)) continue;
           const hot = isHot(tok);
           ctx.fillStyle = hot ? accent : ink;
           ctx.fillText(tok.text, x + tok.x, y);
@@ -3611,7 +3618,7 @@
       };
       const rig = {
         ik: require('./rig/ik'), skeleton: require('./rig/skeleton'), constraints: require('./rig/constraints'), contacts: require('./rig/contacts'),
-        gait: require('./rig/gait'), pose: require('./rig/pose'), character: require('./rig/character'), expressions: require('./rig/expressions'), actor: require('./rig/actor')
+        gait: require('./rig/gait'), pose: require('./rig/pose'), character: require('./rig/character'), expressions: require('./rig/expressions'), actor: require('./rig/actor'), cast: require('./rig/cast')
       };
       const draw = {
         canvas: require('./draw/canvas'), primitives: require('./draw/primitives'), vector: require('./draw/vector'), camera: require('./draw/camera'),
@@ -3619,7 +3626,7 @@
         bubbles: require('./draw/bubbles'), image: require('./draw/image')
       };
       const scene = { dsl: require('./scene/dsl'), compile: require('./scene/compile'), graph: require('./scene/graph'), transition: require('./scene/transition') };
-      const review = { metrics: require('./review/metrics'), frameMetrics: require('./review/frame-metrics'), direction: require('./review/direction'), sanitizeText: require('./review/sanitize-text') };
+      const review = { metrics: require('./review/metrics'), frameMetrics: require('./review/frame-metrics'), direction: require('./review/direction'), sanitizeText: require('./review/sanitize-text'), describe: require('./review/describe-scene'), contentChecks: require('./review/content-checks') };
       const frame = require('./render/frame');
       const bidi = require('./bidi');
       const layout = require('./layout');
@@ -3629,11 +3636,15 @@
       const composer = require('./composer');
       const narration = require('./narration');
       const wizard = { questions: require('./wizard/questions') };
+      const cast = require('./rig/cast');
+      const moods = require('./moods');
+      const storyShapes = require('./story-shapes');
+      const licenses = require('./licenses');
 
       module.exports = {
         version: '2.0.0',
         util, i18n, text, theme, schema, timing, continuity, validate, planner, story, context, registry, rig, draw, scene, review, wizard,
-        bidi, layout, cameraPlan, modes, locations, composer, narration,
+        bidi, layout, cameraPlan, modes, locations, composer, narration, cast, moods, storyShapes, licenses,
         render: { frame, evaluateCamera: draw.camera.evaluateCamera, renderSceneFrame: frame.renderSceneFrame, drawStaticBackdrop: frame.drawStaticBackdrop },
         compileScene: scene.compile.compileScene,
         compileScenes: scene.compile.compileScenes
@@ -3992,6 +4003,9 @@
       const cameraPlan = require('./camera-plan');
       const dsl = require('./scene/dsl');
       const format = require('./format');
+      const castLib = require('./rig/cast');
+      const storyShapes = require('./story-shapes');
+      const propFit = require('./prop-fit');
 
       const ACTION_ALIASES = {
         walk: 'walkTo', run: 'runTo', sneak: 'sneakTo', look: 'lookAt', lookat: 'lookAt', turn: 'turn',
@@ -4077,7 +4091,10 @@
           this.summary = o.summary || this.title;
           this.duration = asNumber(o.duration, null);
           this.seed = o.seed === undefined ? util.seedFrom(this.id, this.title, o.topic || '') : o.seed;
-          this.mood = o.mood || 'calm';
+          this.mood = o.mood || 'bright';
+          this.pack = o.pack || null;
+          this.storyShape = o.storyShape || null;
+          this.symbol = o.symbol || null;
           this.archetype = o.archetype || 'character-stage';
           this.setting = locations.normalizeLocation(o.setting || o.location || 'stage');
           this.environment = o.environment === undefined ? true : o.environment;
@@ -4140,10 +4157,14 @@
           const nonFaX = pair ? (idx === 0 ? st.pairLeadX : st.pairSupportX) : st.leadX;
           const defaultX = fa ? Math.round(st.width - nonFaX) : nonFaX;
           const defaultFacing = idx === 0 ? (fa ? -1 : 1) : (fa ? 1 : -1);
+          const castKey = s.castId || s.cast || s.name || id;
+          const castMember = castLib.resolve(castKey, s.name, id);
+          const baseStageHeight = idx === 0 ? st.actorHeight : st.supportHeight;
+          const defaultHeight = castMember && castMember.height ? Math.round(baseStageHeight * (castMember.height / 360)) : baseStageHeight;
           const actor = {
             id,
-            castId: s.castId || s.cast || s.name || id,
-            name: s.name || id,
+            castId: castKey,
+            name: s.name || castMember.name || id,
             role: s.role || (idx === 0 ? 'lead' : 'support'),
             start: {
               x: asNumber(s.x, defaultX),
@@ -4151,7 +4172,7 @@
               facing: s.facing === -1 || s.facing === 'left' ? -1 : (s.facing === 1 || s.facing === 'right' ? 1 : defaultFacing),
               pose: s.pose || 'stand',
               expression: s.expression || s.emotion || 'calm',
-              height: asNumber(s.height, idx === 0 ? st.actorHeight : st.supportHeight),
+              height: asNumber(s.height, defaultHeight),
               scale: asNumber(s.scale, 1),
               z: asNumber(s.z, idx === 0 ? 5 : 4),
               visible: s.visible === undefined ? (s.enter === false) : s.visible
@@ -4160,6 +4181,10 @@
           };
           const handStyle = s.handStyle || (s.start && s.start.handStyle);
           if (handStyle) actor.start.handStyle = handStyle;
+          if (s.outfit !== undefined) actor.outfit = s.outfit;
+          if (s.profession) actor.profession = s.profession;
+          if (s.pack) actor.pack = s.pack;
+          else if (this.pack) actor.pack = this.pack;
           if (s.variant || s.kind === 'zombie' || s.zombie) actor.variant = 'zombie';
           if (s.color && /^#[0-9a-fA-F]{6}$/.test(s.color)) actor.color = s.color;
           this.actors.push(actor);
@@ -4180,11 +4205,13 @@
           if (this.props.some((p) => p.id === id)) return this.props.find((p) => p.id === id);
           const def = propsReg.get(kind);
           const pos = s.x === undefined || s.y === undefined ? this._freePropSlot(def, s) : null;
+          const actorH = (this.actors[0] && this.actors[0].start && this.actors[0].start.height) || (this.actors[1] && this.actors[1].start && this.actors[1].start.height) || this.stage.actorHeight || 360;
+          const autoScale = s.scale === undefined ? propFit.recommendedScale(kind, def.h, actorH) : null;
           const prop = {
             id, kind,
             x: asNumber(s.x, pos ? pos.x : this.stage.propX),
             y: asNumber(s.y, pos ? pos.y : this.stage.propY),
-            scale: asNumber(s.scale, 1),
+            scale: asNumber(s.scale, autoScale !== null && autoScale !== undefined ? autoScale : (pos ? pos.scale : 1)),
             z: asNumber(s.z, 4),
             at: s.at === undefined ? undefined : asNumber(s.at, 0)
           };
@@ -4383,6 +4410,10 @@
           if (o.align) cue.align = o.align;
           if (o.color) cue.color = o.color;
           if (o.style) cue.style = o.style;
+          if (o.wordReveal !== undefined) cue.wordReveal = Boolean(o.wordReveal);
+          if (o.reveal !== undefined) cue.reveal = String(o.reveal);
+          if (Array.isArray(o.wordTimings)) cue.wordTimings = o.wordTimings.map((wt) => ({ start: Number(wt.start), end: Number(wt.end) }));
+          if (o.timingSource !== undefined) cue.timingSource = String(o.timingSource);
           this.text.push(cue);
           return cue;
         }
@@ -4674,6 +4705,9 @@
             summary: this.summary,
             setting: this.setting,
             mood: this.mood,
+            pack: this.pack || 'international',
+            storyShape: this.storyShape || null,
+            symbol: this.symbol || null,
             archetype: this.archetype,
             seed: this.seed,
             locked: false,
@@ -4726,6 +4760,9 @@
           topic: o.topic || '',
           seed: s.seed,
           mood: s.mood || o.mood,
+          pack: s.pack || o.pack || null,
+          storyShape: s.storyShape || o.storyShape || null,
+          symbol: s.symbol || o.symbol || null,
           archetype: s.archetype,
           setting: s.setting || s.location || o.setting || 'stage',
           environment: s.environment === undefined ? (o.environment === undefined ? true : o.environment) : s.environment,
@@ -4747,6 +4784,9 @@
         if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
         if (s.sound && typeof s.sound === 'object') builder.audioSpec = Object.assign({}, builder.audioSpec || {}, util.clone(s.sound));
         if (s.mood) builder.mood = s.mood;
+        if (s.storyShape) builder.storyShape = s.storyShape;
+        if (s.pack) builder.pack = s.pack;
+        if (s.symbol !== undefined) builder.symbol = s.symbol;
         if (s.archetype) builder.archetype = s.archetype;
         if (s.title) builder.title = s.title;
 
@@ -4854,7 +4894,10 @@
 
         if (s.transitions) builder.transition(s.transitions);
         if (s.chapterTitle && !builder.chapterTitle) builder.chapterTitle = s.chapterTitle;
-        return builder.build();
+        const built = builder.build();
+        if (s.storyShape || o.storyShape) built.storyShape = s.storyShape || o.storyShape;
+        if (s.symbol !== undefined) built.symbol = s.symbol;
+        return built;
       }
 
       function buildStory(scenes, meta) {
@@ -4899,6 +4942,7 @@
           continuityNotes: [],
           reconciliation: null,
           blueprint: meta.blueprint || 'director',
+          storyShape: meta.storyShape || null,
           mode: meta.mode || null,
           features: meta.features || null
         };
@@ -4920,8 +4964,10 @@
           if (script.features && !rs.features) rs.features = script.features;
           if (script.mode && !rs.mode) rs.mode = script.mode;
           if (script.font && !rs.font) rs.font = script.font;
+          if (script.pack && !rs.pack) rs.pack = script.pack;
           const scene = buildSceneFromSpec(rs, {
             locale, mode, features, index: i, topic: script.topic || script.title || '',
+            storyShape: rs.storyShape || script.storyShape || null,
             chapterId: rs.chapterId || ('ch' + String(i + 1).padStart(2, '0')),
             chapterNumber: rs.chapterNumber || (i + 1),
             chapterTitle: rs.chapterTitle || script.title || '',
@@ -4952,10 +4998,13 @@
           scenes.push(scene);
         }
         // inherit chapter metadata when scenes belong to same chapter
+        const scriptShape = storyShapes.choose([script.title, script.logline, script.topic].filter(Boolean).join(' '), { shape: script.storyShape });
+        for (const sc of scenes) if (!sc.storyShape) sc.storyShape = scriptShape.id;
         const story = script.story && script.story.acts ? script.story : buildStory(scenes, {
           title: script.title, logline: script.logline || script.description, locale, mode, features,
-          blueprint: 'director'
+          blueprint: 'director', storyShape: scriptShape.id
         });
+        if (story && !story.storyShape) story.storyShape = scriptShape.id;
         if (!story.acts || !story.acts.length) {
           const rebuilt = buildStory(scenes, { title: script.title, logline: script.logline, locale, mode, features });
           Object.assign(story, rebuilt);
@@ -4979,12 +5028,12 @@
 
       const TOOLS = {
         direction: 'scene.direction = {character, verb, emotion, intensity, gesture, gaze, stance, locomotion, propInteraction:{prop,interaction,approach}, beats, shot, cameraMove, lightingMood, transition, caption, emphasis, duration:"auto"|seconds} — semantic direction; a deterministic resolver computes poses, IK, contact, camera and light. Allowed values are generated from engine code (see promptVocabulary).',
-        actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie",handStyle:"simple"|"fingers"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236). Stickman hands are simple rounded ends with no visible fingers by default; finger hand poses (open/fist/grip/point/palmOut) require the explicit opt-in handStyle:"fingers" on a finger-capable character model.',
-        setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, room, stage. Adds readable background props.',
+        actor: 'SceneBuilder.addActor({id,cast,outfit,profession,pack,x,y,height,facing,pose,expression,accessories,color,handStyle:"simple"|"fingers"}) — place a layered storybook character. Character ids: mira, dara, setareh, parvin (main story cast), niloofar, kian, hossein, tara, omid, rana, sahar, reza. Outfits/professions are separate data (outfit id, profession: everyday|doctor|nurse|teacher|student|chef|shopkeeper|officeWorker|farmer|builder|driver|policeOfficer|firefighter|scientist|artist|athlete). Every character has the same plain white fill; no skin-tone settings, ethnic features or culture-specific designs. No head coverings, wraps or hoods exist; hats sit only on top of the head. Hair styles: sidepart, crop, quiff, childtuft, ponytail, topbun, pigtails, bob, elder (global setting turns hair off). Adults: head 38%, neck 4%, torso 31%, legs 27%; children: 44/3/30/23. Hands are rounded mittens with a thumb (fingers opt-in).',
+        setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom/school, library, street, supermarket/shop, gym, beach, forest, mountain, space, studio, kitchen, hospital, transit, explainer (clean white), stage. Scene mood sets the palette: bright (default), warm-evening, night, dramatic, clean. Adds layered background props sized from character landmarks (chair near knee, table hip/waist, door taller than an adult).',
         prop: 'SceneBuilder.addProp({kind,x,y,scale,color}) — bench, lampPost, monitor, laptop, keyboard, chair, table, sofa, bed, whiteboard, cup, ball, mountain, sun, moon, building, sign, guitar, microphone, trophy, flag, umbrella, backpack, tree, box, lightbulb, heart, clock, target, chart, book, phone, plant, car, house, door, window, etc.',
         act: 'SceneBuilder.act(actorId, action, {at,dur,params,expression,description}) — locomotion/acting/emotion actions: enter, exit, walkTo, runTo, jump, sit, stand, lookAt, point, gesture, reach, grab, push, pull, press, open, close, react, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, dance, read, eat, drink, listen, whisper, give, take, celebrate, think, reflect, facepalm, cry, laugh, type, write, draw, etc.',
         say: 'SceneBuilder.say(actorId, text, {at,dur,style:"cloud|round|speech|thought",lang}) — speech bubble above the speaker with mouth animation.',
-        textCue: 'SceneBuilder.textCue(text, {role,layout,at,start,end,emphasis,x,y,pop}) — on-screen caption/title; layout:"pop" renders large pop-styled text.',
+        textCue: 'SceneBuilder.textCue(text, {role,layout,at,start,end,emphasis,wordReveal,wordTimings,x,y,pop}) — on-screen caption/title; layout:"pop" renders large pop-styled text. wordReveal:true reveals each word on its wordTimings (on-the-word narration reveal).',
         popText: 'SceneBuilder.popText(text,{at,dur,size,color,x,y,align}) — big pop-styled text overlay.',
         popup: 'SceneBuilder.popup(type, fields) — card, callout, quote, counter, bar, timeline, diagram, icon, split, image, popText, takeawayStrip, etc. Only add when the brief asks for pop-ups/presentation.',
         image: 'SceneBuilder.addImage({asset,at,dur,x,y,w,h,fit:"cover|contain",filter:{grayscale,sepia,brightness,contrast,saturate,blur,hue},duotone,tint,frame:"polaroid|photo|none",shape:"rounded|circle|arch|rect",kenBurns:{zoomFrom,zoomTo,panX,panY},caption,topText,bottomText,label,reveal}) — image/asset with cinematic processing.',
@@ -4994,7 +5043,8 @@
         dialogue: 'dialogue:[{actor,text,at,dup? ,end,style}] or dialogue:[{actor,text}] — alternating conversation; bubbles are scheduled sequentially when at is omitted.',
         text: 'text:[{text,role,start,end,layout,emphasis,x,y}] — subtitles/captions.',
         assets: 'assets:[{id,file:"assets/photo.png",alt,source,license}] + images:[{asset,at,dur,frame,filter,kenBurns}] — downloaded/local imagery.',
-        transitions: 'transitionIn/transitionOut:{type:"cut|fade|wipe|pushMatch",dur} or transitions:{in,out}.'
+        transitions: 'transitionIn/transitionOut:{type:"cut|fade|wipe|pushMatch",dur} or transitions:{in,out}.',
+        scene: 'scene fields: setting, mood (bright|warm-evening|night|dramatic|clean), storyShape (' + storyShapes.list().map((x) => x.id).join('|') + '), symbol (string or {kind,label,icon}), reveal:"word" captions with wordTimings, camera.shots, lightingMood. Describe intent; the engine computes positions.'
       };
 
       function describeTools() {
@@ -6510,10 +6560,10 @@
 
       function tailForBox(box, head, placement) {
         if (placement === 'above') {
-          const tip = { x: util.clamp(head.x + (box.cxHint || 0), box.x + 28, box.x + box.w - 28), y: head.top - 16 };
+          const tip = { x: util.clamp(head.x + (box.cxHint || 0), box.x + 28, box.x + box.w - 28), y: head.top - 5 };
           const cx = util.clamp(tip.x, box.x + 26, box.x + box.w - 26);
           return {
-            kind: 'above', tip: { x: cx, y: head.top - 16 },
+            kind: 'above', tip: { x: cx, y: head.top - 5 },
             base: [{ x: cx - 13, y: box.y + box.h - 2 }, { x: cx + 13, y: box.y + box.h - 2 }]
           };
         }
@@ -6556,7 +6606,7 @@
         const L = theme.layout || {};
         const portrait = H > W;
         const safeX = L.safeX || 60;
-        const safeTop = Math.max(96, (L.safeTop || 72) + 24);
+        const safeTop = Math.max(56, (L.safeTop || 72));
         const captionTop = L.captionTop || 780;
         const rawStates = actorStates || (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
         const states = camera ? rawStates.map((st) => cameraPlan.projectActorState(st, camera, W, H)) : rawStates;
@@ -6565,21 +6615,36 @@
         const obstacles = activeObstacles(compiled, t, theme, locale, dims, cache);
         const placed = [];
         const results = [];
-        const TAIL_GAP = 30;
+        const TAIL_GAP = 12;
 
         for (const bubble of active) {
           const speaker = byId[bubble.actor] || states[0];
           if (!speaker || speaker.visible === false) continue;
-          const fitted = fitBubbleText(ctx, bubble.text, bubble, theme, locale);
+          let fitted = fitBubbleText(ctx, bubble.text, bubble, theme, locale);
           const padX = 36;
           const padY = 22;
-          const w = Math.max(180, Math.min(W - 2 * safeX, fitted.width + padX * 2 + 8));
-          const h = Math.max(84, fitted.height + padY * 2 + 4);
           const face = speaker.facing === -1 ? -1 : 1;
           const head = headInfo(speaker);
-          const anchorAbove = { x: head.x + face * head.r * 0.16, y: head.top - 16 };
-          const maxBottom = anchorAbove.y - TAIL_GAP;
-          const maxY = maxBottom - h;
+          const anchorAbove = { x: head.x + face * head.r * 0.16, y: head.top - 5 };
+          let w = Math.max(180, Math.min(W - 2 * safeX, fitted.width + padX * 2 + 8));
+          let h = Math.max(84, fitted.height + padY * 2 + 4);
+          let maxBottom = anchorAbove.y - TAIL_GAP;
+          let maxY = maxBottom - h;
+          // In tight close-ups, refit the box to the available side space instead of
+          // clamping it back over the speaker's head.
+          if (maxY < safeTop) {
+            const sideSpace = Math.max(head.x - safeX, W - safeX - head.x);
+            const available = Math.max(160, Math.min(head.x - head.r * 1.12 - safeX, W - safeX - head.x - head.r * 1.12));
+            if (w > available && available > 160) {
+              const refit = Object.assign({}, bubble, { maxWidth: Math.min(bubble.maxWidth || 520, available - padX * 2 - 8) });
+              fitted = fitBubbleText(ctx, bubble.text, refit, theme, locale);
+              w = Math.max(160, Math.min(available, fitted.width + padX * 2 + 8));
+              h = Math.max(84, fitted.height + padY * 2 + 4);
+              maxBottom = anchorAbove.y - TAIL_GAP;
+              maxY = maxBottom - h;
+            }
+            void sideSpace;
+          }
           const baseX = speaker.x - w / 2;
           const candidates = [];
 
@@ -6590,7 +6655,7 @@
           }
           // Preferred: directly above the head when there is enough headroom.
           if (maxY >= safeTop) {
-            const xShifts = [0, -w * 0.46, w * 0.46, -w * 0.82, w * 0.82];
+            const xShifts = [0, -w * 0.46, w * 0.46, -w * 0.82, w * 0.82, -w * 1.15, w * 1.15];
             const lifts = [0, Math.min(h * 0.42, maxY - safeTop)];
             for (const lift of lifts) {
               for (const dx of xShifts) candidates.push({ x: baseX + dx, y: maxY - lift, placement: 'above' });
@@ -6598,7 +6663,7 @@
           }
           // Side fallback (also preferred when above cannot fit in close shots): box
           // sits cleanly beside the head; the tail tip stops outside the head halo.
-          const sideGap = head.r * 1.55 + 16;
+          const sideGap = head.r * 1.12 + 16;
           const sideYOptions = [head.y - head.r * 0.35 - h * 0.45, head.y - h * 0.5, head.y + head.r * 0.1 - h * 0.5];
           for (const side of [1, -1]) {
             for (const sy of sideYOptions) {
@@ -6636,14 +6701,14 @@
             for (const st of states) {
               if (st.id === speaker.id || st.visible === false) continue;
               const ab = { x: st.x - st.height * 0.24, y: st.y - st.height * 1.02, w: st.height * 0.48, h: st.height * 1.02 };
-              if (rectsOverlap(box, ab, 8)) score += overlapArea(box, ab) + 200;
+              if (rectsOverlap(box, ab, 8)) score += overlapArea(box, ab) * 2 + 900;
             }
-            if (rectsOverlap(box, speakerBox, 4)) score += 6000;
-            if (rectsOverlap(box, headBox, 2)) score += 9000;
+            if (rectsOverlap(box, speakerBox, 4)) score += 12000;
+            if (rectsOverlap(box, headBox, 2)) score += 30000;
             if (tail) {
               // Tip must stay outside the head circle (with a small halo margin).
               const tipDist = Math.hypot(tail.tip.x - head.x, tail.tip.y - head.y);
-              if (tipDist < head.r + 8) score += 9000;
+              if (tipDist < head.r + 3) score += 30000;
             }
             if (placement !== 'above') score += 120;
             if (bubble.x !== undefined && bubble.y !== undefined && c.custom) score -= 10000 - ci;
@@ -7069,6 +7134,21 @@
         return bidi.tokenMatches(token, emphasis);
       }
 
+      function wordTimingState(timings, t) {
+        // Returns a per-word state resolver for on-the-word reveal.
+        if (!Array.isArray(timings) || !timings.length) return null;
+        return (index) => {
+          const wt = timings[index];
+          if (!wt) return 'done';
+          const start = Number(wt.start);
+          const next = timings[index + 1] ? Number(timings[index + 1].start) : Number(wt.end);
+          if (!Number.isFinite(start)) return 'done';
+          if (t < start) return 'hidden';
+          if (t < Math.max(start + 0.04, next)) return 'current';
+          return 'done';
+        };
+      }
+
       function drawWrappedText(ctx, layout, theme, options) {
         const fit = layout.text;
         const box = layout.box;
@@ -7084,11 +7164,15 @@
         const innerH = Math.max(0, box.h - layout.padTop - layout.padBottom);
         let y = box.y + layout.padTop + Math.max(0, (innerH - blockH) / 2);
         const align = box.align || (rtl ? 'right' : 'left');
+        const reveal = o.wordReveal && Array.isArray(o.wordTimings) ? wordTimingState(o.wordTimings, o.time || 0) : null;
+        let wordOffset = 0;
         for (const line of bidiLines) {
           let startX;
           if (align === 'center') startX = x0 + (maxW - line.width) / 2;
           else if (align === 'right') startX = x0 + maxW - line.width;
           else startX = x0;
+          const lineWords = Math.max(0, ...line.tokens.map((tok) => tok.wordIndex + 1));
+          const tokenState = reveal ? ((tok) => reveal(wordOffset + tok.wordIndex)) : null;
           if (o.stroke) {
             ctx.save();
             ctx.font = fit.font;
@@ -7098,16 +7182,21 @@
             ctx.strokeStyle = o.stroke;
             ctx.lineWidth = o.strokeWidth || 12;
             ctx.lineJoin = 'round';
-            for (const tok of line.tokens) ctx.strokeText(tok.text, startX + tok.x, y);
+            for (const tok of line.tokens) {
+              if (tokenState && tokenState(tok) === 'hidden') continue;
+              ctx.strokeText(tok.text, startX + tok.x, y);
+            }
             ctx.restore();
           }
           textLib.drawBidiLine(ctx, line, startX, y, {
             ink: baseInk, accent: o.highlightAccent || accent, emphasis,
-            highlight: o.highlight === true, highlightBg: o.highlightBg || util.rgba(accent, 0.18),
+            highlight: o.highlight === true || Boolean(reveal), highlightBg: o.highlightBg || util.rgba(accent, 0.18),
             highlightHeight: fit.lineHeight, lineHeight: fit.lineHeight, font: fit.font,
-            highlightPadX: 5, highlightPadY: 2
+            highlightPadX: 5, highlightPadY: 2,
+            tokenState
           });
           y += fit.lineHeight;
+          wordOffset += lineWords;
         }
         return y;
       }
@@ -7144,6 +7233,9 @@
             highlight: true,
             highlightBg: util.rgba(theme.palette.accent2, 0.22),
             emphasis: cue.emphasis || [],
+            wordReveal: Boolean(cue.wordReveal || cue.reveal === 'word'),
+            wordTimings: cue.wordTimings,
+            time: t,
             stroke: theme.palette.bg || '#000000',
             strokeWidth: Math.max(8, Math.round(layout.text.fontSize * 0.14))
           });
@@ -7197,7 +7289,10 @@
           ink: box.takeaway ? (theme.palette.textOnAccent || '#0b1020') : captionInk,
           accent: box.takeaway ? (theme.palette.textOnAccent || '#0b1020') : accent,
           emphasis: cue.emphasis || [],
-          highlight: true
+          highlight: true,
+          wordReveal: Boolean(cue.wordReveal || cue.reveal === 'word'),
+          wordTimings: cue.wordTimings,
+          time: t
         });
         ctx.restore();
         return layout;
@@ -7224,7 +7319,7 @@
         return layoutCue(ctx, cue, theme, locale, dims, cache);
       }
 
-      module.exports = { boxForCue, layoutCue, drawCue, drawWrappedText, activeCues, validateCueLayout, layoutCaptionText };
+      module.exports = { boxForCue, layoutCue, drawCue, drawWrappedText, activeCues, validateCueLayout, layoutCaptionText, wordTimingState };
     },
 
     "src/video/draw/effects": function (module, exports, require) {
@@ -12471,6 +12566,35 @@
       };
     },
 
+    "src/video/licenses": function (module, exports, require) {
+      'use strict';
+
+      // License inventory for everything bundled with StickStudio. If a license is
+      // unclear, the asset is left out. This list is surfaced by `licenses` and in
+      // the pre-publish report.
+
+      const BUNDLED = [
+        { name: 'StickStudio source code', type: 'code', license: 'MIT', source: 'LICENSE (this repository)', commercialUse: true },
+        { name: 'Poppins (Bold, SemiBold)', type: 'font', license: 'SIL Open Font License 1.1', source: 'assets/fonts/Poppins-*.ttf + OFL-Poppins.txt', commercialUse: true },
+        { name: 'Archivo Black', type: 'font', license: 'SIL Open Font License 1.1', source: 'assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt', commercialUse: true },
+        { name: 'Noto Sans', type: 'font', license: 'SIL Open Font License 1.1', source: 'assets/fonts/NotoSans.ttf + OFL-NotoSans.txt', commercialUse: true },
+        { name: 'Vazirmatn (Regular, SemiBold, Bold)', type: 'font', license: 'SIL Open Font License 1.1', source: 'assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt', commercialUse: true },
+        { name: 'Font Awesome Free icons', type: 'icons', license: 'CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)', source: 'assets/icons/fontawesome + THIRD_PARTY_NOTICES.md', commercialUse: true, attribution: 'Font Awesome Free by Fonticons, Inc.' },
+        { name: 'Procedural characters, sets, props, samples and sounds', type: 'original content', license: 'Original work created for StickStudio (MIT project license)', source: 'src/video, projects/*, fixtures/*', commercialUse: true },
+        { name: 'Custom fonts (optional, user supplied)', type: 'font', license: 'Must be documented by the user before commercial use', source: 'assets/fonts/custom/', commercialUse: false, note: 'Only add fonts whose license permits commercial use.' }
+      ];
+
+      const EXTERNAL_RULES = [
+        'Any optional image imported with `asset add` keeps its recorded license/creator/source metadata in the scene asset and appears in the pre-publish report.',
+        'Do not use stock art, watermarked images, third-party characters, channel mascots, brands or reference compositions.',
+        'Only include music/SFX that are synthesized offline by this project; no third-party recordings are bundled.'
+      ];
+
+      function list() { return BUNDLED.slice(); }
+
+      module.exports = { BUNDLED, EXTERNAL_RULES, list };
+    },
+
     "src/video/lint": function (module, exports, require) {
       'use strict';
 
@@ -12537,7 +12661,7 @@
           try {
             const dirLib = require('./direction');
             const dims0 = { width: opts.width || (opts.dims && opts.dims.width) || (inputScene.stage && inputScene.stage.width) || 1920, height: opts.height || (opts.dims && opts.dims.height) || (inputScene.stage && inputScene.stage.height) || 1080 };
-            sceneToLint = dirLib.resolveDirection(require('./util').clone(inputScene), { width: dims0.width, height: dims0.height, theme: opts.theme || inputScene.theme || 'midnight-glass' });
+            sceneToLint = dirLib.resolveDirection(require('./util').clone(inputScene), { width: dims0.width, height: dims0.height, theme: opts.theme || inputScene.theme || 'storybook-bright' });
           } catch (error) {
             const errs = error.errors || [{ code: 'direction_invalid', message: error.message }];
             for (const e of errs) add('error', e.code || 'direction_invalid', e.message || 'invalid direction', { path: e.path });
@@ -12566,7 +12690,7 @@
         if (!compiled) {
           try {
             const compile = require('./scene/compile');
-            const themeId = opts.theme || sceneToLint.theme || 'midnight-glass';
+            const themeId = opts.theme || sceneToLint.theme || 'storybook-bright';
             const dims = opts.dims || { width: opts.width || (sceneToLint.stage && sceneToLint.stage.width) || 1920, height: opts.height || (sceneToLint.stage && sceneToLint.stage.height) || 1080 };
             compiled = compile.compileScene(sceneToLint, { fps: opts.fps || 30, width: dims.width, height: dims.height, theme: themeId });
           } catch (error) {
@@ -12578,7 +12702,7 @@
         checks.compile = { ok: true };
 
         const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
-        const theme = format.themeFor(themeLib.get(opts.theme || 'midnight-glass'), dims);
+        const theme = format.themeFor(themeLib.get(opts.theme || 'storybook-bright'), dims);
         const locale = opts.locale || ((compiled.text || []).find((c) => c.lang) && (compiled.text || []).find((c) => c.lang).lang) || 'en';
         const safe = stage.safeRect(theme, dims);
         const template = stage.templateFor(dims);
@@ -12918,7 +13042,7 @@
         let errors = 0;
         let warnings = 0;
         for (const sc of scenes || []) {
-          const r = lintScene(sc, Object.assign({}, opts, { theme: opts.theme || (project && (project.theme || (project.brief && project.brief.theme))) || 'midnight-glass' }));
+          const r = lintScene(sc, Object.assign({}, opts, { theme: opts.theme || (project && (project.theme || (project.brief && project.brief.theme))) || 'storybook-bright' }));
           results.push(Object.assign({ sceneId: sc.id }, r));
           errors += r.errors.length;
           warnings += r.warnings.length;
@@ -12933,7 +13057,7 @@
       'use strict';
 
       const ALIASES = {
-        stage: 'stage', void: 'void', timeline: 'void', room: 'room',
+        stage: 'stage', void: 'void', timeline: 'void', room: 'room', explainer: 'explainer', 'white-space': 'explainer', whitespace: 'explainer', clean: 'explainer',
         park: 'park', garden: 'park', outdoor: 'park',
         office: 'office', workstation: 'office', computer: 'office', desk: 'office', work: 'office',
         cafe: 'cafe', coffeeShop: 'cafe', restaurant: 'cafe', kitchen: 'kitchen',
@@ -12943,13 +13067,14 @@
         gym: 'gym', beach: 'beach', sea: 'beach', forest: 'forest', woods: 'forest',
         mountain: 'mountain', hills: 'mountain', space: 'space', studio: 'studio',
         mirror: 'mirror', hospital: 'hospital', clinic: 'hospital', train: 'transit', bus: 'transit', airport: 'transit',
-        night: 'street', parkNight: 'park',
+        night: 'street', parkNight: 'park', shop: 'supermarket', storefront: 'supermarket', nature: 'park', meadow: 'park', homeNight: 'home', houseNight: 'home',
         supermarket: 'supermarket', grocery: 'supermarket', groceryStore: 'supermarket', market: 'supermarket', store: 'supermarket', shop: 'supermarket', mall: 'supermarket',
         freezer: 'freezer', coldRoom: 'freezer', coldStorage: 'freezer', walkInFreezer: 'freezer', walkin: 'freezer'
       };
 
       const CATALOG = {
         stage: { backdrop: 'stage', ground: 'stage' },
+        explainer: { backdrop: 'explainer', ground: 'explainer' },
         void: { backdrop: 'void', ground: 'void' },
         room: { backdrop: 'room', ground: 'wood' },
         park: { backdrop: 'park', ground: 'grass' },
@@ -13105,13 +13230,13 @@
           park: 'پارک', office: 'دفتر کار', cafe: 'کافه', home: 'خانه', bedroom: 'اتاق خواب', classroom: 'کلاس درس',
           library: 'کتابخانه', street: 'خیابان', gym: 'باشگاه', beach: 'ساحل', forest: 'جنگل', mountain: 'کوه',
           space: 'فضا', stage: 'صحنه', studio: 'استودیو', room: 'اتاق', kitchen: 'آشپزخانه', hospital: 'بیمارستان', transit: 'ایستگاه',
-          supermarket: 'سوپرمارکت', freezer: 'فریزر'
+          supermarket: 'سوپرمارکت', freezer: 'فریزر', explainer: 'فضای توضیح'
         };
         const en = {
           park: 'Park', office: 'Office', cafe: 'Cafe', home: 'Home', bedroom: 'Bedroom', classroom: 'Classroom',
           library: 'Library', street: 'Street', gym: 'Gym', beach: 'Beach', forest: 'Forest', mountain: 'Mountain',
           space: 'Space', stage: 'Stage', studio: 'Studio', room: 'Room', kitchen: 'Kitchen', hospital: 'Hospital', transit: 'Transit',
-          supermarket: 'Supermarket', freezer: 'Freezer'
+          supermarket: 'Supermarket', freezer: 'Freezer', explainer: 'Explainer'
         };
         const id = normalizeLocation(name);
         return locale === 'fa' ? (fa[id] || id) : (en[id] || id);
@@ -13158,11 +13283,11 @@
         const src = input || {};
         const out = Object.assign({}, base);
         if (src.features && typeof src.features === 'object') {
-          for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome']) {
+          for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome', 'wordReveal']) {
             if (src.features[key] !== undefined) out[key] = Boolean(src.features[key]);
           }
         }
-        for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome']) {
+        for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome', 'wordReveal']) {
           if (src[key] === true || src[key] === false) out[key] = src[key];
           if (src[key] === 'true') out[key] = true;
           if (src[key] === 'false') out[key] = false;
@@ -13191,6 +13316,97 @@
       }
 
       module.exports = { MODES, normalizeMode, defaultFeatures, resolveFeatures, inferModeFromPrompt, modeSummary };
+    },
+
+    "src/video/moods": function (module, exports, require) {
+      'use strict';
+
+      // Scene moods map a scene's dramatic intention to a starting palette and light.
+      // Five starting palettes (bright day is the default storybook look). Themes
+      // still own typography and accents; moods own the world's color temperature.
+
+      const MOODS = {
+        bright: {
+          id: 'bright', label: 'Bright day',
+          palette: {
+            bg: '#D6F0FA', bgAlt: '#FDF4DF', surface: '#FFFDF7', surfaceAlt: '#F4F0E3',
+            ink: '#21262E', body: '#2F3945', muted: '#566373', line: '#2A3440',
+            accent1: '#E0893C', accent2: '#5E9C6E', accent3: '#3D83B5', highlight: '#F4C95D',
+            success: '#4E8C5A', danger: '#B5453C', textOnAccent: '#FFFFFF', chromeInk: '#FFFFFF'
+          },
+          caption: { background: '#FFFBF0', backgroundAlpha: 0.92, ink: '#1F252C', muted: '#4B5867', border: '#2A3440', borderAlpha: 0.28 },
+          light: 'bright', dark: false
+        },
+        'warm-evening': {
+          id: 'warm-evening', label: 'Warm evening',
+          palette: {
+            bg: '#F0B27A', bgAlt: '#9C86B8', surface: '#FFF3E0', surfaceAlt: '#F5E2C8',
+            ink: '#2B1D16', body: '#3D2A20', muted: '#6D5342', line: '#3A261B',
+            accent1: '#D98A45', accent2: '#7E6AA0', accent3: '#9A5B32', highlight: '#F4C95D',
+            success: '#5F8A58', danger: '#A84437', textOnAccent: '#FFFFFF', chromeInk: '#FFFFFF'
+          },
+          caption: { background: '#FFF5E6', backgroundAlpha: 0.92, ink: '#2B1D16', muted: '#6D5342', border: '#3A261B', borderAlpha: 0.28 },
+          light: 'warm', dark: false
+        },
+        night: {
+          id: 'night', label: 'Calm night',
+          palette: {
+            bg: '#0F1A38', bgAlt: '#27447A', surface: '#18264A', surfaceAlt: '#12203F',
+            ink: '#F4EFE4', body: '#DDE4F2', muted: '#A8B6D1', line: '#9FB2D8',
+            accent1: '#FFC978', accent2: '#7EA6E0', accent3: '#E3A35C', highlight: '#FFC978',
+            success: '#7FBF95', danger: '#E66C5E', textOnAccent: '#151B2B', chromeInk: '#FFFFFF'
+          },
+          caption: { background: '#101C3A', backgroundAlpha: 0.9, ink: '#F7F2E7', muted: '#B8C4DA', border: '#9FB2D8', borderAlpha: 0.26 },
+          light: 'night', dark: true
+        },
+        dramatic: {
+          id: 'dramatic', label: 'Dramatic',
+          palette: {
+            bg: '#0C0C10', bgAlt: '#1A1216', surface: '#17171D', surfaceAlt: '#101015',
+            ink: '#FAF4EA', body: '#E6DDD2', muted: '#B0A79C', line: '#D8CEC2',
+            accent1: '#E5483D', accent2: '#FF9A3C', accent3: '#C46A5A', highlight: '#FF9A3C',
+            success: '#88B47F', danger: '#E5483D', textOnAccent: '#FFFFFF', chromeInk: '#FFFFFF'
+          },
+          caption: { background: '#121216', backgroundAlpha: 0.9, ink: '#FBF6EC', muted: '#C4B9AC', border: '#E5483D', borderAlpha: 0.3 },
+          light: 'dramatic', dark: true
+        },
+        clean: {
+          id: 'clean', label: 'Clean explainer',
+          palette: {
+            bg: '#FDFCF8', bgAlt: '#CFE3F2', surface: '#FFFFFF', surfaceAlt: '#F2F7FB',
+            ink: '#1F2833', body: '#2E3A48', muted: '#5F6E7E', line: '#2A3440',
+            accent1: '#E0893C', accent2: '#4C86B8', accent3: '#D3644A', highlight: '#F4C95D',
+            success: '#4E8C5A', danger: '#B5453C', textOnAccent: '#FFFFFF', chromeInk: '#1F2833'
+          },
+          caption: { background: '#FFFFFF', backgroundAlpha: 0.94, ink: '#1F2833', muted: '#4D5B6B', border: '#2A3440', borderAlpha: 0.2 },
+          light: 'bright', dark: false
+        }
+      };
+
+      const ALIASES = {
+        'bright': 'bright', 'bright-day': 'bright', 'day': 'bright', 'daylight': 'bright', 'cheerful': 'bright', 'happy': 'bright', 'sunny': 'bright', 'joyful': 'bright', 'calm': 'bright', 'playful': 'bright', 'adventure': 'bright',
+        'warm-evening': 'warm-evening', 'evening': 'warm-evening', 'dusk': 'warm-evening', 'sunset': 'warm-evening', 'warm': 'warm-evening', 'autumn': 'warm-evening', 'golden': 'warm-evening',
+        'night': 'night', 'calm-night': 'night', 'mystery': 'night', 'gentle-night': 'night', 'starry': 'night', 'midnight': 'night', 'cozy-night': 'night',
+        'dramatic': 'dramatic', 'tense': 'dramatic', 'tense-horror': 'dramatic', 'horror': 'dramatic', 'thriller': 'dramatic', 'dark': 'dramatic', 'suspense': 'dramatic', 'storm': 'dramatic',
+        'clean': 'clean', 'clean-explainer': 'clean', 'explainer': 'clean', 'minimal': 'clean', 'white': 'clean', 'educational': 'clean'
+      };
+
+      function normalizeMood(mood) {
+        if (!mood) return 'bright';
+        const raw = String(mood).trim().toLowerCase().replace(/[\s_]+/g, '-');
+        if (MOODS[raw]) return raw;
+        if (ALIASES[raw]) return ALIASES[raw];
+        for (const key of Object.keys(ALIASES)) if (raw.includes(key)) return ALIASES[key];
+        return 'bright';
+      }
+
+      function get(mood) {
+        return MOODS[normalizeMood(mood)];
+      }
+
+      function list() { return Object.keys(MOODS); }
+
+      module.exports = { MOODS, ALIASES, normalizeMood, get, list };
     },
 
     "src/video/movement": function (module, exports, require) {
@@ -13301,6 +13517,8 @@
       const sanitize = require('./review/sanitize-text');
       const locations = require('./locations');
       const { SceneBuilder } = require('./composer');
+      const storyShapes = require('./story-shapes');
+      const castLib = require('./rig/cast');
 
       const KEYWORDS = {
         verbs: [
@@ -13520,15 +13738,137 @@
         return /\b(we|us|our|friend|friends|together|colleague|partner|brother|sister|mother|father|two of us|they)\b|ما |دوست|با هم|همکار|برادر|خواهر|مادر|پدر|آن‌ها|آنها/i.test(String(text || ''));
       }
 
+
+      function wordTimingsFor(text, start, end) {
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return [];
+        const span = Math.max(0.2, end - start);
+        const weights = words.map((w) => Math.max(1, w.replace(/[\u200c\-.,،؛;:!?؟"'«»()]/g, '').length + 0.6));
+        const total = weights.reduce((a, b) => a + b, 0) || 1;
+        let cursor = start;
+        return words.map((word, i) => {
+          const dur = span * (weights[i] / total);
+          const s0 = Math.round(cursor * 1000) / 1000;
+          const e0 = Math.round(Math.min(end, cursor + dur) * 1000) / 1000;
+          cursor += dur;
+          return { start: s0, end: e0, text: word };
+        });
+      }
+
+      function parseTimingInput(timing) {
+        if (!timing) return null;
+        let data = timing;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch (e) { return null; }
+        }
+        if (Array.isArray(data)) return { cues: data };
+        if (data && Array.isArray(data.cues)) return data;
+        if (data && Array.isArray(data.words)) return { cues: [{ words: data.words }] };
+        return null;
+      }
+
+      // Align cues with a creator's own recorded human voice timing (global seconds)
+      // or a supplied per-cue word timing track. Converts global times to scene-local
+      // cue times and rescales scene actions/presentation to the new duration.
+      function applyExternalTiming(scenes, timingInput, locale) {
+        const data = parseTimingInput(timingInput);
+        if (!data) return { applied: 0, wordTimings: 0 };
+        const cues = scenes.flatMap((sc) => (sc.text || []).filter((c) => !c.lang || c.lang === locale || c.lang === 'both').map((cue) => ({ scene: sc, cue })));
+        let applied = 0;
+        let wordTimings = 0;
+        const entries = data.cues || [];
+        let sceneGlobalStart = 0;
+        for (let si = 0; si < scenes.length; si++) {
+          const sc = scenes[si];
+          const sceneCues = (sc.text || []).filter((c) => !c.lang || c.lang === locale || c.lang === 'both');
+          if (!sceneCues.length) continue;
+          let localCursor = 0.55;
+          const firstEntryIndex = cues.findIndex((x) => x.cue === sceneCues[0]);
+          const firstEntry = firstEntryIndex >= 0 ? entries[firstEntryIndex] : null;
+          if (firstEntry && typeof firstEntry.start === 'number') localCursor = 0.55;
+          const oldDur = sc.duration;
+          let newEnd = 0.55;
+          for (const cue of sceneCues) {
+            const gi = cues.findIndex((x) => x.cue === cue);
+            const entry = gi >= 0 ? entries[gi] : null;
+            if (entry && typeof entry.start === 'number' && typeof entry.end === 'number' && entry.end > entry.start) {
+              const cueStart = Math.max(0.1, entry.start);
+              const cueEnd = Math.max(cueStart + 0.35, entry.end);
+              // Global timing is normalized to scene-local by subtracting scene's first global start.
+              const baseGlobal = (entries[cues.findIndex((x) => x.scene === sc)] || {}).start;
+              const shift = typeof baseGlobal === 'number' ? baseGlobal - 0.55 : 0;
+              const ls = Math.max(0.1, cueStart - shift);
+              const le = Math.max(ls + 0.35, cueEnd - shift);
+              cue.start = Math.round(ls * 1000) / 1000;
+              cue.end = Math.round(le * 1000) / 1000;
+              if (Array.isArray(entry.words) && entry.words.length) {
+                const wt = entry.words.map((w) => ({ start: Math.max(cue.start, Number(w.start) - shift), end: Math.max(cue.start + 0.05, Number(w.end) - shift), text: w.text ? String(w.text) : undefined })).filter((w) => Number.isFinite(w.start) && Number.isFinite(w.end));
+                if (wt.length) { cue.wordTimings = wt; cue.wordReveal = true; wordTimings++; }
+              } else if (cue.wordReveal) {
+                cue.wordTimings = wordTimingsFor(cue.text, cue.start, cue.end);
+                wordTimings++;
+              }
+              newEnd = Math.max(newEnd, cue.end);
+              applied++;
+            } else if (cue.wordReveal) {
+              cue.wordTimings = wordTimingsFor(cue.text, cue.start, cue.end);
+              wordTimings++;
+            }
+          }
+          const nextDur = Math.max(oldDur, Math.round((newEnd + 0.5) * 100) / 100);
+          if (nextDur > oldDur) {
+            const ratio = oldDur > 0 ? nextDur / oldDur : 1;
+            for (const b of sc.beats || []) { if (b.at * ratio + b.dur <= nextDur) { b.at = Math.round(b.at * ratio * 1000) / 1000; } else { b.at = Math.min(b.at, Math.max(0, nextDur - 0.2)); b.dur = Math.min(b.dur, Math.max(0.2, nextDur - b.at - 0.05)); } }
+            for (const p of sc.presentation || []) { if (p.at !== undefined) p.at = Math.round(p.at * ratio * 1000) / 1000; }
+            sc.duration = nextDur;
+            const cam = sc.camera && sc.camera.keyframes ? sc.camera.keyframes[sc.camera.keyframes.length - 1] : null;
+            if (cam) cam.at = nextDur;
+          }
+          sceneGlobalStart += newEnd;
+        }
+        void sceneGlobalStart;
+        return { applied, wordTimings };
+      }
+
+      function pickCastForText(text) {
+        const t = String(text || '');
+        const fa = /[\u0600-\u06FF]/.test(t);
+        const hasGirl = /\bgirl\b|schoolgirl|دختر|دختربچه/i.test(t);
+        const hasBoy = /\bboy\b|schoolboy|پسر|پسربچه/i.test(t);
+        const hasChild = /child|kid|school|کودک|بچه|مدرسه|بازی/i.test(t) || hasGirl || hasBoy;
+        const hasElder = /grand|elder|old man|old woman|retire|پدربزرگ|مادربزرگ|پیر|سالمند|بازنشسته/i.test(t);
+        const hasWoman = /woman|mother|mom|\bshe\b|\bher\b|زن|مادر|خانم/i.test(t) && !hasGirl;
+        const hasMan = /\bman\b|father|dad|\bhe\b|\bhis\b|مرد|پدر|آقا/i.test(t) && !hasBoy;
+        let lead = 'dara';
+        if (hasElder) lead = hasWoman || /grandmother|مادربزرگ|old woman|زنان سالمند/i.test(t) ? 'parvin' : 'hossein';
+        else if (hasChild) lead = hasGirl ? 'setareh' : (hasBoy ? 'kian' : (hasWoman ? 'setareh' : 'kian'));
+        else if (hasWoman) lead = fa ? 'niloofar' : 'mira';
+        else if (hasMan) lead = fa ? 'omid' : 'dara';
+        const leadFemale = lead === 'mira' || lead === 'niloofar' || lead === 'setareh' || lead === 'parvin';
+        let support = leadFemale ? (hasChild ? 'kian' : 'dara') : (hasChild ? 'setareh' : 'mira');
+        if (hasChild && hasElder) support = lead === 'kian' || lead === 'setareh' ? (hasWoman ? 'parvin' : 'hossein') : (/girl|دختر/i.test(t) ? 'setareh' : 'kian');
+        if (lead === 'kian' && /girl|دختر/i.test(t)) { lead = 'setareh'; support = 'kian'; }
+        const C = require('./rig/cast');
+        const L = (id, faName, enName) => {
+          const c = C.get(id) || C.resolve(id);
+          return { name: c.label && c.label.en || c.name, nameFa: c.label && c.label.fa || c.name, height: c.height || 360 };
+        };
+        const a = L(lead), b = L(support);
+        return { lead, leadName: a.name, leadNameFa: a.nameFa, leadHeight: a.height, support, supportName: b.name, supportNameFa: b.nameFa, supportHeight: b.height };
+      }
+
       function buildNarrationScenes(brief, sourceText, options) {
         const opts = options || {};
         const locale = i18n.normalizeLocale(opts.locale || (brief && brief.locale) || 'en');
         const mode = 'explainer';
-        const features = modes.resolveFeatures(mode, Object.assign({}, { captions: true }, opts.features || (brief && brief.features) || {}));
+        const features = modes.resolveFeatures(mode, Object.assign({}, { captions: true, wordReveal: true }, opts.features || (brief && brief.features) || {}));
+        const wordRevealOn = opts.wordReveal !== false && features.wordReveal !== false;
         // narration-first always displays the narration as captions unless explicitly disabled
         if (opts.captions === false || (brief && brief.features && brief.features.captions === false)) features.captions = false;
         const sections = parseSource(sourceText);
         if (!sections.length) throw new Error('narration: no readable source text');
+        const allSource = sections.map((sec) => (sec.heading || '') + ' ' + sec.paragraphs.join(' ')).join(' ');
+        const shape = storyShapes.choose((brief && brief.title ? brief.title + ' ' : '') + allSource, { shape: opts.shape || (brief && brief.storyShape) });
 
         // Build continuous cue stream with section boundaries preserved.
         const cueUnits = [];
@@ -13583,14 +13923,17 @@
             locale, mode, features: Object.assign({}, features, { captions: features.captions }),
             thread: true,
             setting, weather: weather.weather, timeOfDay: weather.timeOfDay,
+            mood: weather.timeOfDay === 'night' ? 'night' : (shape.id === 'mystery' ? 'night' : (shape.id === 'adventure' ? 'bright' : (pi % 3 === 1 ? 'warm-evening' : 'bright'))),
+            storyShape: shape.id,
             environment: true, chrome: false, textless: false,
             isFirst: pi === 0
           });
           builder.setSetting(setting, { weather: weather.weather, timeOfDay: weather.timeOfDay });
-          const lead = builder.addActor({ id: 'alex', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', x: locale === 'fa' ? 1360 : 560, facing: locale === 'fa' ? -1 : 1, enter: false });
+          const castPick = pickCastForText(plan.heading + ' ' + sceneText);
+          const lead = builder.addActor({ id: 'alex', castId: castPick.lead, name: locale === 'fa' ? castPick.leadNameFa : castPick.leadName, role: 'lead', x: locale === 'fa' ? 1360 : 560, facing: locale === 'fa' ? -1 : 1, enter: false, height: castPick.leadHeight });
           let support = null;
           if (second) {
-            support = builder.addActor({ id: 'sam', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', x: locale === 'fa' ? 1000 : 960, facing: locale === 'fa' ? 1 : -1, height: 345, enter: false });
+            support = builder.addActor({ id: 'sam', castId: castPick.support, name: locale === 'fa' ? castPick.supportNameFa : castPick.supportName, role: 'support', x: locale === 'fa' ? 1000 : 960, facing: locale === 'fa' ? 1 : -1, height: castPick.supportHeight, enter: false });
           }
           // Build cue timing. Lead time 0.55s, cue-to-cue gap 0.18s.
           let cursor = 0.55;
@@ -13599,10 +13942,16 @@
             for (const unit of plan.cues) {
               const start = Math.round(cursor * 1000) / 1000;
               const end = Math.round((start + unit.hold) * 1000) / 1000;
-              builder.textCue(unit.text, {
+              const cueOpts = {
                 id: sceneId + '-cue-' + (cueEnds.length + 1), role: 'explanation', layout: 'auto',
                 start, end, emphasis: opts.emphasis || []
-              });
+              };
+              if (wordRevealOn) {
+                cueOpts.wordReveal = true;
+                cueOpts.wordTimings = wordTimingsFor(unit.text, start, end);
+                cueOpts.timingSource = opts.timing ? 'external' : 'estimated';
+              }
+              builder.textCue(unit.text, cueOpts);
               cueEnds.push({ start, end, text: unit.text });
               cursor = end + 0.18;
             }
@@ -13705,6 +14054,12 @@
           total += duration;
           sceneIndex++;
         }
+        let timingMeta = null;
+        if (opts.timing) {
+          timingMeta = applyExternalTiming(scenes, opts.timing, locale);
+          total = scenes.reduce((n, sc) => n + sc.duration, 0);
+          for (let i = 0; i < scenes.length && i < storyChapters.length; i++) storyChapters[i].durationSec = scenes[i].duration;
+        }
         // Round total to the next whole second by extending the last scene tail.
         const target = Math.max(2, Math.ceil(total));
         const diff = Math.max(0, Math.round((target - total) * 100) / 100);
@@ -13720,8 +14075,10 @@
           storyChapters[storyChapters.length - 1].durationSec = nextDur;
           total = target;
         }
-        const chars = [{ id: 'alex', castId: 'alex', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', height: 360, accessories: { scarf: false, hair: true, bag: false } }];
-        if (scenes.some((s) => s.actors.some((a) => a.id === 'sam'))) chars.push({ id: 'sam', castId: 'sam', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', height: 345, accessories: { scarf: false, hair: true, bag: false } });
+        const firstLead = scenes[0] && scenes[0].actors.find((a) => a.id === 'alex');
+        const firstSupport = scenes[0] && scenes[0].actors.find((a) => a.id === 'sam');
+        const chars = [{ id: 'alex', castId: firstLead ? firstLead.castId : 'dara', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', height: firstLead ? firstLead.start.height : 360, accessories: { scarf: false, hair: true, bag: false } }];
+        if (scenes.some((s) => s.actors.some((a) => a.id === 'sam'))) chars.push({ id: 'sam', castId: firstSupport ? firstSupport.castId : 'mira', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', height: firstSupport ? firstSupport.start.height : 345, accessories: { scarf: false, hair: true, bag: false } });
         const story = {
           schemaVersion: 1,
           title: (brief && brief.title) || (sections[0] && sections[0].heading) || (locale === 'fa' ? 'روایت' : 'Narration'),
@@ -13740,6 +14097,7 @@
           continuityNotes: [],
           reconciliation: null,
           blueprint: 'narration',
+          storyShape: shape.id,
           mode,
           features
         };
@@ -13751,13 +14109,15 @@
             cues: cueUnits.length,
             words: i18n.wordCount(cueUnits.map((u) => u.text).join(' ')),
             estimatedDurationSec: total,
+            wordReveal: wordRevealOn,
+            timing: timingMeta,
             exactTextPreserved: true,
             note: 'Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten.'
           }
         };
       }
 
-      module.exports = { buildNarrationScenes, parseSource, sentenceSplit, chunkText, cueHold, detectSetting, stripMarkdown };
+      module.exports = { buildNarrationScenes, parseSource, sentenceSplit, chunkText, cueHold, detectSetting, stripMarkdown, wordTimingsFor, applyExternalTiming, parseTimingInput, pickCastForText };
     },
 
     "src/video/planner": function (module, exports, require) {
@@ -13779,6 +14139,9 @@
       const composer = require('./composer');
       const narration = require('./narration');
       const locations = require('./locations');
+      const storyShapes = require('./story-shapes');
+      const castLib = require('./rig/cast');
+      const moodsLib = require('./moods');
 
       const W = 1920;
       const H = 1080;
@@ -14267,8 +14630,10 @@
 
         const outline = opts.outline || null;
         const faLocale = locale === 'fa';
+        const shapePrompt = storyShapes.choose(topic + ' ' + (brief.rawPrompt || '') + ' ' + (brief.title || ''), { shape: brief.storyShape });
         const story = {
           schemaVersion: 1,
+          storyShape: shapePrompt.id,
           title: (outline && outline.title) || brief.title || L(locale, 'The Hidden Loop', 'حلقه پنهان'),
           thesis: (outline && outline.thesis) || (faLocale ? 'یک ایده روشن وقتی مفید می‌شود که یک انتخاب کوچک را در روز عوض کند؛ موضوع این فیلم: ' + topic + '.' : (bp.thesis || 'A clear idea becomes useful when it changes one small decision.').replace(/\{topic\}/g, topic)),
           hook: (outline && outline.hook) || chapters[0].hook,
@@ -15099,11 +15464,12 @@
 
         const directorScript = project.directorScript || opts.director || null;
         const narrationText = project.narration || opts.narration || null;
+        const timing = project.narrationTiming || opts.timing || null;
 
         if (directorScript) {
           result = planDirectorProject(briefWithMode, directorScript, opts);
         } else if (narrationText) {
-          result = planNarrationProject(briefWithMode, narrationText, opts);
+          result = planNarrationProject(briefWithMode, narrationText, Object.assign({}, opts, { timing }));
         } else if (project.contextGuide && project.contextGuide.scenes) {
           const normalized = normalize.normalizeContext(project.contextGuide, {
             auto: true, locale: brief.locale, stylePack: brief.stylePack, durationSec: brief.durationSec
@@ -15162,6 +15528,11 @@
           if (llmInfo) result.llm = llmInfo;
         }
         result.provider = { name: provider.name, model: provider.model, stats: provider.stats, mock: provider.name === 'mock' };
+        if (result.story && !result.story.storyShape) {
+          const sh = storyShapes.choose([brief.title, brief.topic, brief.rawPrompt, brief.logline].filter(Boolean).join(' '), { shape: brief.storyShape });
+          result.story.storyShape = sh.id;
+        }
+        if (result.brief && result.story && result.story.storyShape) result.brief.storyShape = result.brief.storyShape || result.story.storyShape;
         return result;
       }
 
@@ -15220,6 +15591,23 @@
         return i18n.normalizeLocale(locale) === 'fa' ? ('صحنه ' + i18n.toLocaleDigits(index + 1, 'fa') + (clean ? ' — ' + clean : '')) : ('Scene ' + (index + 1) + (clean ? ' — ' + clean : ''));
       }
 
+      function sceneMoodFor(shapeId, index, timeOfDay) {
+        if (timeOfDay === 'night') return 'night';
+        const map = {
+          mystery: ['warm-evening', 'night', 'night'],
+          'problem-solution': ['bright', 'clean', 'clean'],
+          comparison: ['clean', 'clean', 'bright'],
+          'myth-fact': ['clean', 'bright', 'clean'],
+          journey: ['bright', 'warm-evening', 'bright'],
+          adventure: ['bright', 'bright', 'warm-evening'],
+          'day-in-life': ['bright', 'warm-evening', 'warm-evening'],
+          'slice-of-life': ['bright', 'warm-evening', 'warm-evening'],
+          dramatic: ['dramatic', 'dramatic', 'dramatic']
+        };
+        const arr = map[shapeId] || ['bright', 'warm-evening', 'bright'];
+        return arr[index % arr.length];
+      }
+
       function planVisualPrompt(brief, options) {
         const opts = options || {};
         const locale = i18n.normalizeLocale(brief.locale);
@@ -15236,6 +15624,8 @@
         const weatherMatch = /rain|باران/i.test(raw) ? 'rain' : (/snow|برف/i.test(raw) ? 'snow' : null);
         const night = /night|شب/i.test(raw) ? 'night' : null;
         const propKind = propsReg.semanticEmblem(raw + ' ' + (brief.title || ''));
+        const shape = storyShapes.choose(raw + ' ' + (brief.title || '') + ' ' + (brief.topic || ''), { shape: brief.storyShape });
+        const castPick = narration.pickCastForText(raw + ' ' + (brief.title || '') + ' ' + (brief.topic || ''));
         const scenes = [];
         const chapters = [];
         const sentences = (raw.match(/[^.!?؟\n]+[.!?؟]?/g) || []).map((x) => x.trim()).filter((x) => x.length > 2);
@@ -15247,14 +15637,17 @@
             title: chapterTitle, summary: cleanLabel(brief.logline || brief.title || topic).slice(0, 220),
             duration: durs[i], locale, mode, features, topic,
             setting: baseSetting, weather: weatherMatch, timeOfDay: night,
+            mood: sceneMoodFor(shape.id, i, night),
+            storyShape: shape.id,
             environment: true, chrome: false, textless: !features.captions && !features.popups && !features.text,
             isFirst: i === 0,
             camera: { zoom: 1, push: 1.035 }
           });
-          const lead = builder.addActor({ id: 'alex', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1, enter: false, expression: i === 0 ? 'calm' : 'focused' });
+          const leadName = locale === 'fa' ? castPick.leadNameFa : castPick.leadName;
+          const lead = builder.addActor({ id: 'alex', castId: castPick.lead, name: leadName, role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1, enter: false, height: castPick.leadHeight, expression: i === 0 ? 'calm' : 'focused' });
           let partner = null;
           if (secondary || (sceneCount > 1 && i % 2 === 1)) {
-            partner = builder.addActor({ id: 'sam', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', x: locale === 'fa' ? 1000 : 940, facing: locale === 'fa' ? 1 : -1, height: 345, enter: false });
+            partner = builder.addActor({ id: 'sam', castId: castPick.support, name: locale === 'fa' ? castPick.supportNameFa : castPick.supportName, role: 'support', x: locale === 'fa' ? 1000 : 940, facing: locale === 'fa' ? 1 : -1, height: castPick.supportHeight, enter: false });
           }
           if (propKind && propKind !== 'orb' && !['park', 'office', 'cafe', 'home'].includes(baseSetting)) {
             builder.addProp({ kind: propKind, scale: 0.85, z: 4 });
@@ -15322,10 +15715,10 @@
           schemaVersion: 1,
           title: brief.title || L(locale, 'Silent Visual Story', 'روایت بصری بی‌صدا'),
           thesis: brief.logline || '', hook: chapters[0].hook, throughline: brief.logline || '', motifs: [],
-          characters: [{ id: 'alex', castId: 'alex', name: 'Alex', role: 'lead', height: 360, accessories: { scarf: false, hair: true, bag: false } }],
+          characters: [{ id: 'alex', castId: castPick.lead, name: locale === 'fa' ? castPick.leadNameFa : castPick.leadName, role: 'lead', height: castPick.leadHeight, accessories: { scarf: false, hair: true, bag: false } }],
           acts: [{ id: 'act1', title: L(locale, 'Act I', 'پرده اول'), goal: brief.logline || '', durationSec: targetDuration, chapters }],
-          castStatePlan: [{ castId: 'alex', height: 360, accessories: { scarf: false, hair: true, bag: false } }],
-          props: [], locations: [baseSetting], continuityNotes: [], reconciliation: null, blueprint: 'visual-prompt'
+          castStatePlan: [{ castId: castPick.lead, height: castPick.leadHeight, accessories: { scarf: false, hair: true, bag: false } }],
+          props: [], locations: [baseSetting], continuityNotes: [], reconciliation: null, blueprint: 'visual-prompt', storyShape: shape.id, moodProfile: sceneMoodFor(shape.id, 0, night)
         };
         return finalizePlan(brief, story, scenes, { assetsBase: opts.assetsBase, projectDir: opts.projectDir });
       }
@@ -15363,11 +15756,13 @@
         const raw = String(brief.rawPrompt || brief.prompt || brief.topic || '');
         const lines = extractDialogueLines(raw);
         const setting = hintSetting(raw, 'stage');
+        const shape = storyShapes.choose(raw + ' ' + (brief.title || ''), { shape: brief.storyShape });
+        const castPick = narration.pickCastForText(raw + ' ' + (brief.title || ''));
         const speakerNames = [];
         for (const l of lines) if (l.speaker && !speakerNames.includes(l.speaker)) speakerNames.push(l.speaker);
         const actorDefs = [
-          { id: 'alex', name: speakerNames[0] || (locale === 'fa' ? 'الکس' : 'Alex'), role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1 },
-          { id: 'sam', name: speakerNames[1] || (locale === 'fa' ? 'سارا' : 'Sam'), role: 'support', x: locale === 'fa' ? 980 : 960, facing: locale === 'fa' ? 1 : -1, height: 345 }
+          { id: 'alex', castId: castPick.lead, name: speakerNames[0] || (locale === 'fa' ? castPick.leadNameFa : castPick.leadName), role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1, height: castPick.leadHeight },
+          { id: 'sam', castId: castPick.support, name: speakerNames[1] || (locale === 'fa' ? castPick.supportNameFa : castPick.supportName), role: 'support', x: locale === 'fa' ? 980 : 960, facing: locale === 'fa' ? 1 : -1, height: castPick.supportHeight }
         ];
         const scenes = [];
         const chapters = [];
@@ -15388,7 +15783,7 @@
           const builder = new composer.SceneBuilder({
             id, index: si, number: si + 1, chapterId: 'ch' + String(si + 1).padStart(2, '0'), chapterNumber: si + 1, chapterTitle,
             title: chapterTitle, summary: group[0].text.slice(0, 180), locale, mode, features, topic: brief.topic || '',
-            setting, environment: true, chrome: false, textless: false, isFirst: si === 0, camera: { zoom: 1, push: 1.032 }
+            setting, mood: sceneMoodFor(shape.id, si, brief.timeOfDay || null), storyShape: shape.id, environment: true, chrome: false, textless: false, isFirst: si === 0, camera: { zoom: 1, push: 1.032 }
           });
           const actors = actorDefs.slice(0, group.length > 1 ? 2 : 1).map((a) => builder.addActor(Object.assign({}, a, { enter: false })));
           actors.forEach((a, ai) => builder.act(a.id, ai === 0 ? 'gesture' : 'lookAt', { at: 0.18 + ai * 0.25, dur: 1.0, params: ai === 0 ? { style: 'open' } : { target: actors[0].id }, description: (a.name || a.id) + ' settles into the conversation.' }));
@@ -15425,6 +15820,7 @@
         }
         const story = {
           schemaVersion: 1,
+          storyShape: shape.id,
           title: brief.title || L(locale, 'A Conversation', 'یک گفتگو'),
           thesis: brief.logline || '', hook: chapters[0] ? chapters[0].hook : '', throughline: brief.logline || '', motifs: [],
           characters: actorsMeta(actorDefs, locale),
@@ -15467,7 +15863,7 @@
 
       function planNarrationProject(brief, sourceText, options) {
         const opts = options || {};
-        const built = narration.buildNarrationScenes(brief, sourceText, { locale: brief.locale, features: brief.features, captions: opts.captions, emphasis: opts.emphasis });
+        const built = narration.buildNarrationScenes(brief, sourceText, { locale: brief.locale, features: brief.features, captions: opts.captions, emphasis: opts.emphasis, wordReveal: opts.wordReveal, timing: opts.timing });
         const nextBrief = Object.assign({}, brief, {
           durationSec: built.narration.estimatedDurationSec,
           locale: built.locale,
@@ -15580,8 +15976,8 @@
           createdAt: now,
           updatedAt: now,
           brief,
-          theme: brief.theme || brief.stylePack || 'midnight-glass',
-          stylePack: brief.stylePack || brief.theme || 'midnight-glass',
+          theme: brief.theme || brief.stylePack || 'storybook-bright',
+          stylePack: brief.stylePack || brief.theme || 'storybook-bright',
           cast: [],
           locations: [],
           props: [],
@@ -15707,6 +16103,90 @@
       }
 
       module.exports = { projectsRoot, projectPaths, slugify, newProjectId, writeJsonAtomic, readJsonFile, ensureDirs, cleanScenesDir, buildProject, saveBundle, loadBundle, listProjects, projectExists };
+    },
+
+    "src/video/prop-fit": function (module, exports, require) {
+      'use strict';
+
+      // Object sizes are derived from character landmarks (in shares of standing
+      // height H), not real-world measurements, because the characters have short
+      // legs. Adult: knee ~0.12H, hip ~0.27H, waist ~0.42H, shoulder ~0.58H, head ~0.81H.
+      const LANDMARK_RANGES = {
+        chair: [0.20, 0.42], table: [0.18, 0.40], desk: [0.18, 0.42], sofa: [0.15, 0.40], bed: [0.12, 0.36],
+        bench: [0.10, 0.30], door: [0.88, 1.35], roomDoor: [0.88, 1.35], checkoutCounter: [0.18, 0.40],
+        shelf: [0.42, 1.0], cup: [0.04, 0.18], ball: [0.08, 0.24], laptop: [0.08, 0.24], monitor: [0.10, 0.30],
+        box: [0.08, 0.32], backpack: [0.10, 0.32], box: [0.08, 0.32], plant: [0.16, 0.55], tree: [0.55, 1.5]
+      };
+
+      // Recommended rendered heights for common objects relative to an adult height H.
+      const LANDMARK_HEIGHT = {
+        chair: 0.30, table: 0.30, desk: 0.30, sofa: 0.26, bed: 0.22, bench: 0.18, door: 1.08, roomDoor: 1.08,
+        checkoutCounter: 0.28, shelf: 0.55, cup: 0.085, ball: 0.12, laptop: 0.13, monitor: 0.19, box: 0.16,
+        backpack: 0.18, plant: 0.30, tree: 0.85
+      };
+
+      function heightFor(kind, actorHeight) {
+        const share = LANDMARK_HEIGHT[kind];
+        if (!share) return null;
+        return share * (actorHeight || 360);
+      }
+
+      function recommendedScale(kind, propDefHeight, actorHeight) {
+        const target = heightFor(kind, actorHeight);
+        if (!target || !propDefHeight) return null;
+        return Math.round((target / propDefHeight) * 1000) / 1000;
+      }
+
+      function allowedRange(kind, actorHeight) {
+        const r = LANDMARK_RANGES[kind];
+        if (!r) return null;
+        const H = actorHeight || 360;
+        return { min: r[0] * H, max: r[1] * H };
+      }
+
+      function isOutOfScale(kind, renderedHeight, actorHeight) {
+        const range = allowedRange(kind, actorHeight);
+        if (!range) return false;
+        return renderedHeight < range.min || renderedHeight > range.max;
+      }
+
+      // One clean check over a prop at a moment. Returns issue codes only; used by
+      // visual-audit on every frame of each sample.
+      function propChecks(prop, box, ctx) {
+        const issues = [];
+        const W = ctx.width, H = ctx.height, groundY = ctx.groundY, actorH = ctx.actorHeight || 360;
+        const tol = actorH * 0.12;
+        const held = ctx.held;
+        const background = Boolean(prop.background || prop.allowOverlap);
+        if (held) return issues;
+        if (!background) {
+          const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+          if (cx < -box.w * 0.25 || cx > W + box.w * 0.25 || cy < -box.h * 0.25 || cy > H + box.h * 0.25) issues.push('prop_offscreen');
+          const bottom = box.y + box.h;
+          const onGround = Math.abs(bottom - groundY) <= tol || (bottom >= groundY - tol && bottom <= groundY + tol * 1.5);
+          const onSurface = ctx.surfaces && ctx.surfaces.some((s) => Math.abs(bottom - s.y) <= tol * 0.8 && cx >= s.x - s.w * 0.55 && cx <= s.x + s.w * 0.55);
+          const envBg = prop.environment && prop.background;
+          const anchored = prop.mount === 'wall' || prop.support === 'wall' || prop.allowFloat === true || prop.support === 'interaction';
+          if (!onGround && !onSurface && !envBg && !anchored) issues.push('prop_floating');
+          if (isOutOfScale(prop.kind, box.h, actorH)) issues.push('prop_out_of_scale');
+        }
+        for (const a of ctx.actors || []) {
+          if (!a.box) continue;
+          const ox = Math.max(0, Math.min(box.x + box.w, a.box.x + a.box.w) - Math.max(box.x, a.box.x));
+          const oy = Math.max(0, Math.min(box.y + box.h, a.box.y + a.box.h) - Math.max(box.y, a.box.y));
+          const ratio = (ox * oy) / Math.max(1, a.box.w * a.box.h);
+          if (ratio > 0.34 && !background && !ctx.touchProp) issues.push('prop_intersects_actor');
+          if (a.headBox) {
+            const hx = Math.max(0, Math.min(box.x + box.w, a.headBox.x + a.headBox.w) - Math.max(box.x, a.headBox.x));
+            const hy = Math.max(0, Math.min(box.y + box.h, a.headBox.y + a.headBox.h) - Math.max(box.y, a.headBox.y));
+            const hr = (hx * hy) / Math.max(1, a.headBox.w * a.headBox.h);
+            if (hr > 0.22 && !background) issues.push('prop_face_blocking');
+          }
+        }
+        return issues;
+      }
+
+      module.exports = { LANDMARK_RANGES, LANDMARK_HEIGHT, heightFor, recommendedScale, allowedRange, isOutOfScale, propChecks };
     },
 
     "src/video/registry/actions": function (module, exports, require) {
@@ -16399,7 +16879,7 @@
       const path = require('path');
       const crypto = require('crypto');
 
-      const RENDERER_VERSION = 'stickstudio-renderer-1';
+      const RENDERER_VERSION = 'stickstudio-renderer-2';
 
       function canonical(value) {
         if (value === null || typeof value !== 'object') return JSON.stringify(value);
@@ -16722,16 +17202,26 @@
       const format = require('../format');
       const attachments = require('../attachments');
       const lighting = require('../draw/lighting');
+      const moodsLib = require('../moods');
 
 
       const DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
       const DAY_PAL = {
-        skyTop: '#6fc3ff', skyMid: '#bde7ff', skyWarm: '#ffeccb', sun: '#ffe08a', sunGlow: 'rgba(255,224,138,0.28)',
-        cloud: '#ffffff', cloudShade: '#e7f4ff', grass: '#66b86d', grassDark: '#3f8e54', grassLight: '#8ed08a',
-        path: '#ead8b0', pavement: '#aeb9c8', pavementDark: '#7f8b9c', water: '#57b4e6', waterDeep: '#2d85bd',
-        sand: '#f0d9a6', sandDark: '#d9bc82', forest: '#2f7d4d', forestDark: '#1e5a38', forestLight: '#4b9a63',
-        mountain: '#7d9cba', mountainDark: '#55728f', snow: '#ffffff', building: '#dbe7f2', building2: '#c3d4e3',
-        ink: '#1c2a3a', shadow: 'rgba(20,35,55,0.25)', road: '#6f7b8b'
+        skyTop: '#7EC4EA', skyMid: '#B7E2F6', skyWarm: '#D6F0FA', sun: '#F4C95D', sunGlow: 'rgba(244,201,93,0.3)',
+        cloud: '#ffffff', cloudShade: '#e7f4ff', grass: '#7CB342', grassDark: '#568B33', grassLight: '#9BCB66',
+        path: '#EAD8B0', pavement: '#AEB9C8', pavementDark: '#7F8B9C', water: '#57B4E6', waterDeep: '#2D85BD',
+        sand: '#F0D9A6', sandDark: '#D9BC82', forest: '#3B8748', forestDark: '#255E36', forestLight: '#5BA45F',
+        mountain: '#7d9cba', mountainDark: '#55728f', snow: '#ffffff', building: '#F1E7D6', building2: '#DCE8F1',
+        ink: '#22303F', shadow: 'rgba(20,35,55,0.22)', road: '#6f7b8b'
+      };
+
+      const EVENING_PAL = {
+        skyTop: '#D98A45', skyMid: '#C58A6A', skyWarm: '#9C86B8', sun: '#F4C95D', sunGlow: 'rgba(244,201,93,0.26)',
+        cloud: '#F6E2D2', cloudShade: '#D9B7A2', grass: '#8A7A3E', grassDark: '#5E4B2B', grassLight: '#B99A55',
+        path: '#C99A6B', pavement: '#8B7C80', pavementDark: '#625760', water: '#7A6A9A', waterDeep: '#544879',
+        sand: '#D9B183', sandDark: '#B8845A', forest: '#5E6B3A', forestDark: '#3C4227', forestLight: '#7E8C4C',
+        mountain: '#7B5E7E', mountainDark: '#543E5C', snow: '#F3E2D2', building: '#D9A77C', building2: '#B77F6A',
+        ink: '#2B1D16', shadow: 'rgba(40,25,30,0.25)', road: '#5E5058'
       };
 
       function isDaySetting(setting, timeOfDay) {
@@ -16764,25 +17254,58 @@
 
       function isBrightDayScene(compiled) {
         if (!compiled) return false;
+        const mood = moodsLib.get(moodIdFor(compiled));
+        if (mood && mood.dark) return false;
         const norm = locations.normalizeLocation(compiled.setting || 'stage');
         if (isDaySetting(norm, compiled.timeOfDay)) return true;
+        if (mood && (mood.id === 'bright' || mood.id === 'clean')) return true;
         if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen', 'supermarket', 'office', 'studio'].includes(norm)) return true;
         return false;
       }
 
+      function moodIdFor(compiled) {
+        if (!compiled) return 'bright';
+        const explicit = compiled.mood;
+        if (explicit && String(explicit).trim()) return moodsLib.normalizeMood(explicit);
+        if (compiled.timeOfDay === 'night') return 'night';
+        const setting = locations.normalizeLocation(compiled.setting || 'stage');
+        if (setting === 'explainer') return 'clean';
+        return 'bright';
+      }
+
+      function applyMoodTheme(base, moodId) {
+        const mood = moodsLib.get(moodId);
+        if (!mood) return base;
+        const t = Object.assign({}, base);
+        t.palette = Object.assign({}, base.palette, mood.palette);
+        t.caption = Object.assign({}, base.caption || {}, mood.caption || {});
+        t.bubble = Object.assign({}, base.bubble || {}, {
+          background: mood.caption ? mood.caption.background : (base.bubble && base.bubble.background),
+          ink: mood.caption ? mood.caption.ink : (base.bubble && base.bubble.ink),
+          border: mood.palette.line
+        });
+        t.lighting = Object.assign({}, base.lighting || {}, { mood: mood.light });
+        t._mood = mood.id;
+        t._moodDark = mood.dark;
+        t._moodTime = mood.id === 'night' ? 'night' : (mood.id === 'dramatic' ? 'night' : (mood.id === 'warm-evening' ? 'evening' : (mood.id === 'clean' ? 'day' : 'day')));
+        t.id = (base.id || 'theme') + '~' + mood.id;
+        return t;
+      }
+
       function resolveRenderTheme(themeInput, compiled, dims) {
-        const baseObj = typeof themeInput === 'string' ? themeLib.get(themeInput) : (themeInput && themeInput.layout ? themeInput : themeLib.get((themeInput && themeInput.id) || 'midnight-glass'));
+        const baseObj = typeof themeInput === 'string' ? themeLib.get(themeInput) : (themeInput && themeInput.layout ? themeInput : themeLib.get((themeInput && themeInput.id) || 'storybook-bright'));
         const base = format.themeFor(baseObj, dims || { width: (compiled && compiled.width) || 1920, height: (compiled && compiled.height) || 1080 });
         if (base._day) return base;
-        if (isBrightDayScene(compiled)) return dayEnvironmentTheme(base);
-        return base;
+        if (themeInput && (themeInput._mood || String(themeInput.id || '').includes('~'))) return base;
+        const moodId = moodIdFor(compiled);
+        return applyMoodTheme(base, moodId);
       }
 
       const NIGHT_PAL = {
-        skyTop: '#081226', skyMid: '#12213d', skyWarm: '#24365c', moon: '#f6f1df', moonGlow: 'rgba(246,241,223,0.16)',
+        skyTop: '#0F1A38', skyMid: '#1B2F57', skyWarm: '#27447A', moon: '#F6F1DF', moonGlow: 'rgba(246,241,223,0.16)',
         star: '#dbe8ff', grass: '#1f4a38', grassDark: '#123126', grassLight: '#2d6b4f',
         sand: '#6d6455', sandDark: '#4a4438', water: '#143a5a', waterDeep: '#0b263d',
-        pavement: '#2e3644', pavementDark: '#1b212b', road: '#202733', building: '#1b2740', building2: '#141e33', window: '#f4d278'
+        pavement: '#2e3644', pavementDark: '#1b212b', road: '#202733', building: '#1b2740', building2: '#141e33', window: '#FFC978'
       };
 
       function drawNightBackdrop(ctx, setting, W, H, horizon, seed) {
@@ -16850,8 +17373,8 @@
         }
       }
 
-      function drawDayBackdrop(ctx, setting, W, H, horizon, seed) {
-        const D = DAY_PAL;
+      function drawDayBackdrop(ctx, setting, W, H, horizon, seed, palette) {
+        const D = palette || DAY_PAL;
         // bright daytime sky independent of theme
         const sky = ctx.createLinearGradient(0, 0, 0, horizon + 40);
         sky.addColorStop(0, D.skyTop);
@@ -17215,8 +17738,40 @@
         const fx = theme.effects || {};
         const rnd = util.rng(seed || 11);
         const horizon = (theme.layout && theme.layout.groundY) || 884;
+        const normSetting0 = locations.normalizeLocation(setting);
+        const mood = theme._mood || null;
+        if (normSetting0 === 'explainer') {
+          ctx.fillStyle = '#FDFCF8';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = 'rgba(207,227,242,0.5)';
+          ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 40, W * 0.62, 90, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(224,137,60,0.1)';
+          ctx.beginPath(); ctx.arc(W * 0.86, H * 0.16, H * 0.22, 0, Math.PI * 2); ctx.fill();
+          // minimal ground island
+          ctx.fillStyle = 'rgba(207,227,242,0.85)';
+          ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 72, W * 0.4, 60, 0, 0, Math.PI * 2); ctx.fill();
+          return;
+        }
+        if (mood === 'dramatic' && !['supermarket', 'freezer'].includes(normSetting0)) {
+          ctx.fillStyle = '#0C0C10';
+          ctx.fillRect(0, 0, W, H);
+          const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.62);
+          glow.addColorStop(0, 'rgba(229,72,61,0.24)');
+          glow.addColorStop(0.5, 'rgba(255,154,60,0.08)');
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillRect(0, horizon, W, H - horizon);
+          // rim horizon line
+          ctx.strokeStyle = 'rgba(229,72,61,0.28)';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(W, horizon); ctx.stroke();
+          return;
+        }
         if (isDaySetting(setting, timeOfDay)) {
-          drawDayBackdrop(ctx, setting, W, H, horizon, seed);
+          if (mood === 'warm-evening') drawDayBackdrop(ctx, setting, W, H, horizon, seed, EVENING_PAL);
+          else drawDayBackdrop(ctx, setting, W, H, horizon, seed, DAY_PAL);
           // subtle paper/grain for cohesion, no dark vignette that would fake night
           if (fx.grain) {
             const rg = util.rng((seed || 11) + 991);
@@ -17716,6 +18271,8 @@
 
       function localBackgroundLuminance(compiled, theme) {
         const setting = locations.normalizeLocation(compiled.setting || 'stage');
+        if (theme && theme._moodDark) return 0.16;
+        if (theme && theme._mood && !theme._moodDark) return 0.84;
         if (isDaySetting(setting, compiled.timeOfDay)) return 0.82;
         if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen'].includes(setting)) return 0.78;
         if (setting === 'supermarket' && compiled.timeOfDay !== 'day') return util.luminance('#172530');
@@ -17938,7 +18495,9 @@
         canvasLib.resetTransform(ctx, dims.width * pixelRatio, dims.height * pixelRatio);
         if (pixelRatio !== 1) ctx.scale(pixelRatio, pixelRatio);
         const setting = locations.normalizeLocation(compiled.setting || 'stage');
-        const timeOfDay = compiled.timeOfDay || null;
+        const rawTime = compiled.timeOfDay || null;
+        const timeOfDay = theme._moodTime === 'night' ? 'night' : (theme._moodTime === 'evening' ? rawTime : rawTime);
+        // mood-derived night is applied inside drawStaticBackdrop via theme._moodTime
         const actorStates = collectActorStates(compiled, localT, locale);
         const camera = evaluateCameraFor(compiled, localT, dims, locale, actorStates);
         const identityCamera = Math.abs(camera.zoom - 1) < 1e-4 && Math.abs(camera.x - dims.width / 2) < 0.01 && Math.abs(camera.y - dims.height / 2) < 0.01 && !camera.shakeX && !camera.shakeY;
@@ -17959,7 +18518,7 @@
         } else if (pixelRatio === 1 && cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
           ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
         } else {
-          drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
+          drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, (theme._moodTime === 'night' ? 'night' : timeOfDay));
         }
         if (!transparent) {
           drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
@@ -17970,7 +18529,7 @@
         const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
         // World-space mood overlays (night dimming, darkness, flicker, light beams,
         // blackout) stay under UI text so captions and pop-ups remain readable.
-        if (compiled.timeOfDay === 'night' && !transparent) {
+        if ((compiled.timeOfDay === 'night' || theme._moodDark) && !transparent) {
           ctx.save();
           ctx.fillStyle = util.rgba(theme.palette.bg, 0.18);
           ctx.fillRect(0, 0, dims.width, dims.height);
@@ -17994,7 +18553,7 @@
         return { world, camera: world.camera };
       }
 
-      module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay, resolveRenderTheme, dayEnvironmentTheme, isBrightDayScene };
+      module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay, resolveRenderTheme, dayEnvironmentTheme, isBrightDayScene, moodIdFor, applyMoodTheme };
     },
 
     "src/video/render/hardware": function (module, exports, require) {
@@ -18152,10 +18711,11 @@
         const theme = frame.resolveRenderTheme(baseTheme, compiled, { width, height });
         const bgCanvas = getCanvas(width, height);
         const bgCtx = bgCanvas.getContext('2d');
-        frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, compiled.timeOfDay || null);
+        const effTime = theme._moodTime === 'night' ? 'night' : (compiled.timeOfDay || null);
+        frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, effTime);
         let bgImageData;
         try { bgImageData = bgCtx.getImageData(0, 0, width, height); } catch (e) { bgImageData = null; }
-        return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, bgTime: compiled.timeOfDay || null, theme, images: images || {} };
+        return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, bgTime: effTime, theme, images: images || {} };
       }
 
       async function prepareSceneCacheAsync(compiled, themeInput, width, height) {
@@ -18736,7 +19296,7 @@
         const keyImgs = (keyframes || []).map((k) => `<figure><img src="${esc(rel(k.path))}" alt="keyframe ${esc(k.sceneId)} ${esc(k.t)}s"><figcaption>${esc(k.sceneId)} · ${esc(k.t)}s</figcaption></figure>`).join('');
         const covScenes = review.contextCoverage ? review.contextCoverage.scenes.map((s) => `<tr><td>${esc(s.sceneId)}</td><td>${esc(s.covered)}/${esc(s.total)}</td><td>${esc(s.unmapped)}</td></tr>`).join('') : '';
         const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(review.projectTitle)} — ${esc(review.mode)} review</title>
-      <style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1020;color:#e9eefb;margin:0;padding:36px;line-height:1.5}h1,h2{font-family:Georgia,serif}.muted{opacity:.65}table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 20px}th,td{border:1px solid #26304a;padding:6px 8px;text-align:left;vertical-align:top}th{background:#141d35}code{color:#7dd3fc;font-size:12px}video{width:100%;max-width:960px;border-radius:12px;border:1px solid #26304a;background:#000}img.sheet{width:100%;border-radius:12px;border:1px solid #26304a}figure{display:inline-block;width:31%;margin:1%;vertical-align:top}figure img{width:100%;border-radius:8px;border:1px solid #26304a}figcaption{font-size:12px;opacity:.7}.banner{padding:12px 16px;border-radius:10px;background:${review.validation && review.validation.ok ? '#0f3328' : '#3a1c24'};margin:12px 0}a{color:#7dd3fc}.note{background:#111c36;border:1px solid #26304a;border-radius:10px;padding:12px 16px;font-size:13px}</style></head>
+      <style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1020;color:#e9eefb;margin:0;padding:36px;line-height:1.5}h1,h2{font-family:Georgia,serif}.muted{opacity:.65}table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 20px}th,td{border:1px solid #26304a;padding:6px 8px;text-align:left;vertical-align:top}th{background:#141d35}code{color:#7dd3fc;font-size:12px}video{width:100%;max-width:960px;border-radius:12px;border:1px solid #26304a;background:#000}figure{display:inline-block;width:31%;margin:1%;vertical-align:top}figure img{width:100%;border-radius:8px;border:1px solid #26304a}figcaption{font-size:12px;opacity:.7}.banner{padding:12px 16px;border-radius:10px;background:${review.validation && review.validation.ok ? '#0f3328' : '#3a1c24'};margin:12px 0}a{color:#7dd3fc}.note{background:#111c36;border:1px solid #26304a;border-radius:10px;padding:12px 16px;font-size:13px}</style></head>
       <body><p class="muted">StickStudio review packet · ${esc(review.mode)} · ${esc(review.locale)} · ${esc(review.theme)}</p>
       <h1>${esc(review.projectTitle)}</h1>
       <p><span class="muted">${esc(review.output.durationSec)}s · ${esc(review.output.width)}×${esc(review.output.height)} · ${esc(review.output.fps)} fps · silent</span></p>
@@ -18859,6 +19419,352 @@
       }
 
       module.exports = { esc, findSceneAt, renderAt, writeStoryboardHtml, buildReviewPacket, writeLandingReview, selectSamples };
+    },
+
+    "src/video/review/content-checks": function (module, exports, require) {
+      'use strict';
+
+      // Content checks that warn the creator before publishing. They are advisory:
+      // no check can guarantee monetization or legal safety.
+
+      const SAFETY_TERMS = {
+        sexual: [/\b(?:porn|pornography|nsfw|nude|nudes|naked|explicit sex|rape|incest|sexual assault)\b/i, /(?:پورن|برهنه|جنسی صریح|تجاوز جنسی)/],
+        gore: [/\b(?:gore|gory|dismember\w*|decapitat\w*|disembowel\w*|torture\w*|mutilat\w*)\b/i, /(?:سلاخی|مثله|شکنجه|خون‌ریزی شدید)/],
+        shock: [/\b(?:shock clip|disturbing|graphic footage|dead bod(?:y|ies)|corpse|suicide|self[- ]harm)\b/i, /(?:صحنه وحشتناک|جسد|خودکشی|آسیب به خود)/],
+        distort: [/\b(?:body shame|fat shaming|public humiliation|humiliat\w+ (?:a|the) (?:child|person)|scare tactics)\b/i, /(?:تحقیر|شرمساری بدن|ترساندن کودکان)/]
+      };
+
+      const CLICKBAIT_RE = /\b(?:shocking|you won't believe|gone wrong|exposed|insane|destroyed|must see|unbelievable)\b|(?:باورنکردنی|شوکه|افشا|فاجعه)/i;
+
+      function sceneTexts(scene) {
+        const out = [];
+        const push = (kind, value, id) => { if (typeof value === 'string' && value.trim()) out.push({ kind, id, text: value }); };
+        push('summary', scene.summary, scene.id);
+        for (const cue of scene.text || []) push('caption', cue.text, cue.id);
+        for (const d of scene.dialogue || []) push('dialogue', d.text, d.id);
+        for (const item of scene.presentation || []) {
+          for (const key of ['title', 'subtitle', 'body', 'text', 'label', 'caption', 'sublabel']) push('presentation', item[key], item.id);
+        }
+        return out;
+      }
+
+      function safetyReview(input, options) {
+        const opts = options || {};
+        const scenes = Array.isArray(input) ? input : (input && input.scenes) || [];
+        const extra = opts.title ? [{ kind: 'title', text: opts.title }] : [];
+        const findings = [];
+        for (const scene of scenes) {
+          for (const item of sceneTexts(scene)) {
+            for (const category of Object.keys(SAFETY_TERMS)) {
+              for (const re of SAFETY_TERMS[category]) {
+                if (re.test(item.text)) {
+                  findings.push({
+                    code: 'sensitive_' + category,
+                    severity: category === 'sexual' ? 'error' : 'warning',
+                    category, sceneId: scene.id || null, kind: item.kind, itemId: item.id || null,
+                    message: 'Potentially disallowed ' + category + ' content (' + category + '). Safe default: omit or replace with a non-explicit, story-serving treatment.',
+                    excerpt: String(item.text).slice(0, 100)
+                  });
+                  break;
+                }
+              }
+            }
+          }
+        }
+        for (const item of extra) {
+          if (CLICKBAIT_RE.test(item.text)) findings.push({ code: 'clickbait_title', severity: 'warning', category: 'honest-title', kind: item.kind, message: 'Title uses sensational wording; make sure the title and thumbnail honestly match the video.', excerpt: item.text });
+        }
+        return {
+          ok: findings.every((f) => f.severity !== 'error'),
+          evaluation_mode: 'metadata_only',
+          safeDefaults: 'No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.',
+          findings,
+          errors: findings.filter((f) => f.severity === 'error'),
+          warnings: findings.filter((f) => f.severity === 'warning')
+        };
+      }
+
+      function isCameraLike(b) {
+        if (!b) return true;
+        if (b.kind === 'camera' || b.kind === 'pause') return true;
+        if (b.action === 'pause' || b.action === 'cameraTo' || b.action === 'focusOn') return true;
+        if (b.kind === 'effect') return !['particles', 'speedLines', 'impact', 'spotlight', 'sparkles', 'confetti', 'flash'].includes(b.action || b.type);
+        return false;
+      }
+
+      function meaningfulIntervals(scene) {
+        const dur = scene.duration || 0;
+        const intervals = [];
+        const add = (at, end, label) => {
+          const s0 = Math.max(0, Number(at) || 0);
+          const e0 = Math.min(dur, Math.max(s0 + 0.25, Number(end === undefined ? s0 + 0.5 : end)));
+          if (e0 > s0) intervals.push({ start: s0, end: e0, label: label || 'change' });
+        };
+        for (const b of scene.beats || []) {
+          if (isCameraLike(b)) continue;
+          if (b.kind === 'text') { add(b.at, b.at + 0.55, 'text'); continue; }
+          add(b.at, b.at + Math.max(0.45, b.dur || 0.8), b.action || b.kind);
+        }
+        for (const a of scene.actors || []) {
+          for (const act of a.actions || []) {
+            if (['lookAt', 'nod', 'shakeHead', 'pause'].includes(act.action)) continue;
+            add(act.at, act.at + Math.max(0.45, act.dur || 0.8), 'actor:' + act.action);
+          }
+        }
+        for (const p of scene.props || []) {
+          for (const act of p.actions || []) add(act.at, act.at + Math.max(0.4, act.dur || 0.7), 'prop:' + act.action);
+        }
+        for (const item of scene.presentation || []) {
+          const rev = Math.min(0.7, item.revealDur || 0.6);
+          add(item.at, (item.at || 0) + rev + 0.15, 'presentation:' + (item.type || 'item'));
+          for (const sub of item.items || []) {
+            if (sub && sub.at !== undefined) add((item.at || 0) + sub.at, (item.at || 0) + sub.at + 0.5, 'presentation-item');
+          }
+          if (item.at !== undefined && item.dur !== undefined && !(item.items || []).length) add((item.at || 0) + rev * 0.5, (item.at || 0) + item.dur, 'presentation-hold');
+        }
+        for (const d of scene.dialogue || []) {
+          const start = d.at === undefined ? 0 : d.at;
+          const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+          add(start, end, 'dialogue');
+        }
+        for (const cue of scene.text || []) {
+          if (Array.isArray(cue.wordTimings) && cue.wordTimings.length && (cue.wordReveal || cue.reveal === 'word')) {
+            let last = -10;
+            for (const wt of cue.wordTimings) {
+              if ((wt.start || 0) - last >= 0.35) { add(wt.start, wt.start + 0.35, 'word'); last = wt.start || 0; }
+            }
+          } else {
+            add(cue.start, cue.start + 0.55, 'caption');
+          }
+        }
+        return intervals.sort((a, b) => a.start - b.start);
+      }
+
+      function stillnessReport(input, options) {
+        const opts = options || {};
+        const maxGap = opts.maxGap === undefined ? 3.5 : opts.maxGap;
+        const scenes = Array.isArray(input) ? input : (input && input.scenes) || [];
+        const sceneReports = [];
+        let worst = 0;
+        for (const scene of scenes) {
+          const dur = scene.duration || 0;
+          const intervals = meaningfulIntervals(scene);
+          const gaps = [];
+          let cursor = 0;
+          for (const iv of intervals) {
+            const start = Math.max(0, iv.start);
+            const end = Math.min(dur, iv.end);
+            if (start - cursor > maxGap) gaps.push({ from: Math.round(cursor * 100) / 100, to: Math.round(start * 100) / 100, length: Math.round((start - cursor) * 100) / 100 });
+            cursor = Math.max(cursor, end);
+          }
+          if (dur - cursor > maxGap) gaps.push({ from: Math.round(cursor * 100) / 100, to: Math.round(dur * 100) / 100, length: Math.round((dur - cursor) * 100) / 100 });
+          const longest = gaps.reduce((m, g) => Math.max(m, g.length), 0);
+          worst = Math.max(worst, longest);
+          sceneReports.push({
+            sceneId: scene.id || scene.sceneId || null,
+            duration: dur,
+            maxStillnessSec: Math.round(longest * 100) / 100,
+            gaps,
+            okay: gaps.length === 0
+          });
+        }
+        const warnings = [];
+        for (const s of sceneReports) for (const gap of s.gaps) warnings.push({
+          code: 'stillness_gap', severity: 'warning', sceneId: s.sceneId, from: gap.from, to: gap.to, length: gap.length,
+          message: 'No meaningful picture change for ' + gap.length + 's (camera drift and filters do not count). Add an action, prop beat, presentation reveal or on-the-word text reveal.'
+        });
+        return {
+          ok: warnings.length === 0,
+          maxGapSec: maxGap,
+          longestStillSec: Math.round(worst * 100) / 100,
+          scenes: sceneReports,
+          warnings,
+          evaluation_mode: 'timeline_and_motion'
+        };
+      }
+
+      // Pixel-level stillness check from sampled frames. `samples` is an array of
+      // { t, fingerprint, frameHash, pixels?, width?, height? } ordered by time.
+      function stillnessFromSamples(samples, options) {
+        const opts = options || {};
+        const maxGap = opts.maxGap === undefined ? 3.5 : opts.maxGap;
+        const distFn = opts.distance || null;
+        const list = (samples || []).slice().sort((a, b) => a.t - b.t);
+        let lastChange = list.length ? list[0].t : 0;
+        let longest = 0;
+        let longestRange = null;
+        let prev = list[0] || null;
+        for (let i = 1; i < list.length; i++) {
+          const cur = list[i];
+          let changed = false;
+          if (prev) {
+            if (cur.frameHash && prev.frameHash && cur.frameHash !== prev.frameHash) changed = true;
+            if (!changed && cur.fingerprint && prev.fingerprint && cur.fingerprint !== prev.fingerprint) {
+              let diff = 0;
+              const n = Math.min(cur.fingerprint.length, prev.fingerprint.length);
+              for (let k = 0; k < n; k++) if (cur.fingerprint[k] !== prev.fingerprint[k]) diff++;
+              changed = n > 0 && diff / n > 0.06;
+            }
+            if (!changed && distFn) changed = distFn(prev, cur) > 0.015;
+          }
+          if (changed) {
+            const still = cur.t - lastChange;
+            if (still > longest) { longest = still; longestRange = { from: lastChange, to: cur.t }; }
+            lastChange = cur.t;
+          }
+          prev = cur;
+        }
+        const lastT = list.length ? list[list.length - 1].t : 0;
+        if (lastT - lastChange > longest) { longest = lastT - lastChange; longestRange = { from: lastChange, to: lastT }; }
+        return {
+          ok: longest <= maxGap,
+          maxGapSec: maxGap,
+          longestStillSec: Math.round(longest * 100) / 100,
+          range: longestRange,
+          samples: list.length,
+          warnings: longest > maxGap ? [{ code: 'stillness_pixels', severity: 'warning', length: Math.round(longest * 100) / 100, message: 'Rendered frames change little for ' + (Math.round(longest * 100) / 100) + 's.' }] : [],
+          evaluation_mode: 'metadata_and_frames'
+        };
+      }
+
+      module.exports = { safetyReview, stillnessReport, stillnessFromSamples, meaningfulIntervals, sceneTexts, SAFETY_TERMS };
+    },
+
+    "src/video/review/describe-scene": function (module, exports, require) {
+      'use strict';
+
+      // Text description of what a rendered moment shows, computed from the engine
+      // state (geometry, expressions, held props, text). Used by the LLM/agent and
+      // by automated review so a scene can be checked without viewing images.
+
+      const actorLib = require('../rig/actor');
+      const attachments = require('../attachments');
+      const format = require('../format');
+
+      function zoneOf(x, width) {
+        const u = width ? x / width : 0.5;
+        if (u < 0.34) return 'left';
+        if (u > 0.66) return 'right';
+        return 'center';
+      }
+
+      function activeTextAt(compiled, t, locale) {
+        const out = [];
+        for (const cue of compiled.text || []) {
+          if (cue.lang && cue.lang !== 'both' && cue.lang !== locale) continue;
+          if (t < cue.start || t > cue.end) continue;
+          if (Array.isArray(cue.wordTimings) && cue.wordTimings.length) {
+            const upTo = cue.wordTimings.filter((w) => w.start <= t + 1e-6).length;
+            const words = String(cue.text || '').split(/\s+/);
+            const shown = (cue.wordReveal || cue.reveal === 'word') ? words.slice(0, Math.max(1, upTo)).join(' ') : cue.text;
+            out.push({ kind: 'caption', role: cue.role || 'caption', text: shown, full: cue.text, wordReveal: Boolean(cue.wordReveal || cue.reveal === 'word'), revealedWords: upTo, totalWords: words.length });
+          } else {
+            out.push({ kind: 'caption', role: cue.role || 'caption', text: cue.text });
+          }
+        }
+        for (const item of compiled.presentation || []) {
+          const at = item.at || 0;
+          const end = item.end !== undefined ? item.end : (item.dur !== undefined ? at + item.dur : compiled.duration);
+          if (t < at || t > end) continue;
+          const label = item.title || item.text || item.label || item.caption || item.body || null;
+          if (label) out.push({ kind: 'presentation', type: item.type || 'card', text: String(label) });
+        }
+        for (const d of compiled.dialogue || []) {
+          if (d.lang && d.lang !== 'both' && d.lang !== locale) continue;
+          const start = d.at === undefined ? 0 : d.at;
+          const end = d.end === undefined ? start + (d.dur || 3) : d.end;
+          if (t >= start && t <= end) out.push({ kind: 'dialogue', actor: d.actor, text: d.text });
+        }
+        return out;
+      }
+
+      function describeMoment(compiled, t, locale) {
+        const width = compiled.width || 1920;
+        const states = (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+        const visible = states.filter((s) => s.visible !== false);
+        const actors = visible.map((st) => {
+          const propHeld = (compiled.props || []).filter((p) => p.heldBy === st.id && attachments.isHeldAt(p, t)).map((p) => p.kind);
+          const active = st.activeAction;
+          const touchedProp = active && active.params && active.params.target && (compiled.props || []).some((p) => p.id === active.params.target) ? active.params.target : null;
+          const cast = st.cast || {};
+          return {
+            id: st.id, castId: st.castId || st.id, name: st.name || cast.name || st.id,
+            x: Math.round(st.x), y: Math.round(st.y), zone: zoneOf(st.x, width),
+            facing: st.facing === -1 ? 'left' : 'right', height: Math.round(st.height),
+            expression: st.expression, pose: st.poseName || 'stand',
+            action: active ? active.action : null, hands: { front: st.handFShape, back: st.handBShape },
+            holding: propHeld, touchingProp: touchedProp,
+            gaze: { x: Math.round((st.gazeX || 0) * 100) / 100, y: Math.round((st.gazeY || 0) * 100) / 100 }
+          };
+        });
+        const visibleProps = (compiled.props || []).filter((p) => {
+          if (p.environment || p.background) return false;
+          if (attachments.isHeldAt(p, t)) return true;
+          if (p.at !== undefined && t < p.at) return false;
+          return true;
+        }).map((p) => ({ id: p.id, kind: p.kind, x: Math.round(p.x), y: Math.round(p.y), heldBy: p.heldBy || null }));
+        return {
+          t: Math.round(t * 100) / 100,
+          setting: compiled.setting || 'stage',
+          mood: compiled.mood || null,
+          timeOfDay: compiled.timeOfDay || null,
+          storyShape: compiled.storyShape || null,
+          symbol: compiled.symbol || null,
+          actors, props: visibleProps,
+          text: activeTextAt(compiled, t, locale || 'en')
+        };
+      }
+
+      function keyTimesFor(compiled) {
+        const duration = compiled.duration || 1;
+        const times = new Set([0.5, Math.round(duration * 0.25 * 100) / 100, Math.round(duration * 0.5 * 100) / 100, Math.round(duration * 0.75 * 100) / 100, Math.max(0.3, duration - 0.5)]);
+        for (const b of compiled.beats || []) {
+          if (b.kind === 'camera') continue;
+          const t = Math.min(duration - 0.1, (b.at || 0) + Math.min(0.6, (b.dur || 0.8) * 0.5));
+          if (t > 0.15 && t < duration - 0.1) times.add(Math.round(t * 100) / 100);
+        }
+        for (const d of compiled.dialogue || []) {
+          const t = Math.min(duration - 0.1, (d.at || 0) + Math.min(1, (d.dur || 2) * 0.5));
+          if (t > 0.15) times.add(Math.round(t * 100) / 100);
+        }
+        return Array.from(times).sort((a, b) => a - b).slice(0, 12);
+      }
+
+      function describeCompiledScene(compiled, options) {
+        const opts = options || {};
+        const locale = opts.locale || 'en';
+        const times = Array.isArray(opts.times) ? opts.times : keyTimesFor(compiled);
+        const moments = times.map((t) => describeMoment(compiled, t, locale));
+        return { sceneId: compiled.sceneId || compiled.id, title: compiled.title || null, duration: compiled.duration, locale, moments };
+      }
+
+      function describeMomentText(moment) {
+        const actorBits = moment.actors.map((a) => {
+          const where = a.zone + ' (' + a.x + ')';
+          const doing = a.action ? a.action : a.pose;
+          const touch = a.touchingProp ? ', touching ' + a.touchingProp : '';
+          const hold = a.holding && a.holding.length ? ', holding ' + a.holding.join('+') : '';
+          return a.id + ' [' + a.castId + '] ' + where + ' facing ' + a.facing + ', ' + a.expression + ', ' + doing + touch + hold;
+        });
+        const textBits = moment.text.map((x) => x.kind + (x.type ? ':' + x.type : '') + ' "' + x.text + '"');
+        return 't=' + moment.t.toFixed(2) + 's · ' + moment.setting + (moment.mood ? ' · mood ' + moment.mood : '') +
+          ' · actors: ' + (actorBits.length ? actorBits.join('; ') : 'none') +
+          ' · props: ' + (moment.props.length ? moment.props.map((p) => p.kind + (p.heldBy ? '@' + p.heldBy : '')).join(', ') : 'none') +
+          ' · text: ' + (textBits.length ? textBits.join('; ') : 'none');
+      }
+
+      function describeCompiledSceneText(compiled, options) {
+        const d = describeCompiledScene(compiled, options);
+        return ['Scene ' + d.sceneId + ' "' + (d.title || '') + '" (' + d.duration + 's, ' + d.locale + ')'].concat(d.moments.map(describeMomentText)).join('\n');
+      }
+
+      function describeProject(compiledScenes, options) {
+        const opts = options || {};
+        const locale = opts.locale || 'en';
+        return compiledScenes.map((c) => describeCompiledScene(c, { locale }));
+      }
+
+      module.exports = { describeMoment, describeCompiledScene, describeCompiledSceneText, describeProject, describeMomentText, keyTimesFor };
     },
 
     "src/video/review/direction": function (module, exports, require) {
@@ -19321,6 +20227,311 @@
       module.exports = { metadataCritique, criticCompiledScene, combineCritic, contrastAudit };
     },
 
+    "src/video/review/prepublish": function (module, exports, require) {
+      'use strict';
+
+      // Pre-publish report: originality question, stillness, repetition/sameness,
+      // safety, creator contribution record, licenses, honest title/thumbnail and
+      // platform reminders. Advisory only — it never claims to guarantee
+      // monetization or legal safety.
+
+      const fs = require('fs');
+      const path = require('path');
+      const projectLib = require('../project');
+      const compile = require('../scene/compile');
+      const validate = require('../validate');
+      const contentChecks = require('./content-checks');
+      const sameness = require('./sameness');
+      const describeScene = require('./describe-scene');
+      const licenses = require('../licenses');
+      const storyShapes = require('../story-shapes');
+      const castLib = require('../rig/cast');
+
+      function esc(v) {
+        return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function collectContribution(brief) {
+        const b = brief || {};
+        const c = b.contribution && typeof b.contribution === 'object' ? b.contribution : {};
+        const pick = (key, alt) => c[key] !== undefined ? c[key] : b[alt];
+        const out = {
+          angle: pick('angle', 'angle') || b.perspective || '',
+          research: Array.isArray(pick('research', 'research')) ? pick('research', 'research') : (pick('research', 'research') ? [pick('research', 'research')] : []),
+          sources: Array.isArray(pick('sources', 'sources')) ? pick('sources', 'sources') : (Array.isArray(b.sourceFacts) ? b.sourceFacts : []),
+          editorialDecisions: Array.isArray(pick('editorialDecisions', 'editorialDecisions')) ? pick('editorialDecisions', 'editorialDecisions') : (Array.isArray(b.editorialDecisions) ? b.editorialDecisions : []),
+          personalPerspective: pick('personalPerspective', 'personalPerspective') || b.perspective || ''
+        };
+        const missing = [];
+        if (!String(out.angle).trim()) missing.push('angle');
+        if (!out.sources.length) missing.push('sources');
+        if (!out.editorialDecisions.length) missing.push('editorialDecisions');
+        return { record: out, missing };
+      }
+
+      function collectAssetLicenses(bundle, theme) {
+        const out = [];
+        for (const asset of (bundle.project && bundle.project.assets) || []) out.push({ id: asset.id, file: asset.file, license: asset.license || null, creator: asset.creator || null, sourceUrl: asset.sourceUrl || null });
+        for (const scene of bundle.scenes || []) {
+          for (const asset of scene.assets || []) {
+            if (!out.some((x) => x.id === asset.id)) out.push({ id: asset.id, file: asset.file, license: asset.license || null, creator: asset.creator || null, sourceUrl: asset.sourceUrl || null });
+          }
+        }
+        for (const attr of (bundle.project && bundle.project.attributions) || []) out.push({ id: attr.propId || attr.id || 'icon', license: attr.license || 'CC BY 4.0', attribution: attr.attribution || null, source: attr.source || null });
+        const fonts = ((theme && theme.typography && theme.typography.fonts) || {});
+        const fontNames = new Set();
+        for (const role of Object.keys(fonts)) for (const loc of Object.keys(fonts[role] || {})) fontNames.add(fonts[role][loc]);
+        const customDir = path.join(__dirname, '..', '..', '..', 'assets', 'fonts', 'custom');
+        let customFonts = [];
+        try { customFonts = fs.existsSync(customDir) ? fs.readdirSync(customDir).filter((f) => /\.(ttf|otf|woff2?)$/i.test(f)) : []; } catch (e) { customFonts = []; }
+        return {
+          bundled: licenses.list(),
+          projectAssets: out,
+          fontsUsed: Array.from(fontNames),
+          customFonts,
+          unknownLicenses: out.filter((a) => !a.license),
+          note: 'Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing.'
+        };
+      }
+
+      function buildPrepublishReport(id, options) {
+        const opts = options || {};
+        const bundle = projectLib.loadBundle(id);
+        const { project, brief, story, scenes } = bundle;
+        const locale = project.activeLocale || (brief && brief.locale) || 'en';
+        const themeId = project.theme || (brief && brief.theme) || 'midnight-glass';
+        const dims = { width: (project.render && project.render.width) || 1920, height: (project.render && project.render.height) || 1080 };
+        const compiled = compile.compileScenes(scenes, { fps: (project.render && project.render.fps) || 30, width: dims.width, height: dims.height, assetsBase: bundle.paths.root });
+        const validation = validate.validateProject({ brief, theme: themeId, story, contextGuide: project.contextGuide || bundle.guide }, compiled, { theme: themeId, locales: [locale], strictCoverage: false });
+        const stillness = contentChecks.stillnessReport(compiled, { maxGap: opts.maxGap });
+        const safety = contentChecks.safetyReview(scenes, { title: (brief && brief.title) || project.storyTitle });
+        const same = sameness.samenessReport(bundle, { projectsRoot: projectLib.projectsRoot() });
+        const contribution = collectContribution(brief);
+        const assetLicenses = collectAssetLicenses(bundle, require('../theme').get(themeId));
+        const descriptions = compiled.map((c) => ({ sceneId: c.sceneId, text: describeScene.describeCompiledSceneText(c, { locale }) }));
+        const shape = storyShapes.get((brief && brief.storyShape) || (story && story.storyShape)) || storyShapes.choose([(brief && brief.title), (brief && brief.topic), (story && story.thesis)].filter(Boolean).join(' '));
+        const castUsed = Array.from(new Set(scenes.flatMap((s) => (s.actors || []).map((a) => a.castId || a.id))));
+        const warnings = [];
+        const errors = [];
+        for (const w of stillness.warnings) warnings.push(w);
+        for (const w of same.warnings) warnings.push(w);
+        for (const w of safety.warnings) warnings.push(w);
+        for (const e of safety.errors) errors.push(e);
+        for (const m of contribution.missing) warnings.push({ code: 'contribution_missing', severity: 'warning', field: m, message: 'Creator contribution record is missing "' + m + '". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged.' });
+        for (const a of assetLicenses.unknownLicenses) warnings.push({ code: 'asset_license_unknown', severity: 'warning', assetId: a.id, message: 'Imported asset has no license recorded; verify commercial use or remove it.' });
+        const firstScene = compiled[0];
+        const originalQuestion = 'Without my channel name, why would someone choose this over ten similar videos?';
+        const report = {
+          schemaVersion: 1,
+          projectId: id,
+          title: (brief && brief.title) || '',
+          locale,
+          theme: themeId,
+          generatedAt: new Date().toISOString(),
+          evaluation_mode: 'metadata_and_frames_planning',
+          disclaimer: 'These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.',
+          originalityQuestion: originalQuestion,
+          originality: {
+            question: originalQuestion,
+            storyShape: shape.id,
+            storyShapeLabel: shape.label,
+            uniqueAngleNow: Boolean(String(contribution.record.angle || '').trim()),
+            castUsed,
+            sets: Array.from(new Set(scenes.map((s) => s.setting || 'stage'))),
+            distinctStructure: same.matches.filter((m) => m.flags.some((f) => f.dimension === 'structure')).length === 0,
+            checklist: [
+              'State your own angle in the creator contribution record.',
+              'Cite sources for factual claims; never present guesses as facts.',
+              'Vary the opening image, sets, shot order and ending from your previous uploads.',
+              'Make motion serve the story (on-the-word reveals, actions, prop participation).',
+              'Ensure the title and thumbnail honestly describe the video.'
+            ]
+          },
+          contribution: contribution.record,
+          contributionMissing: contribution.missing,
+          stillness,
+          sameness: same,
+          safety,
+          sensitiveTopics: safety.findings,
+          honestTitleThumbnail: {
+            title: (brief && brief.title) || '',
+            clickbaitWarnings: safety.warnings.filter((w) => w.category === 'honest-title'),
+            checks: ['Title matches the actual content', 'Thumbnail uses an original frame/character from this video', 'No misleading numbers or promises', 'Text on the thumbnail is legible and not copied from another channel']
+          },
+          assetLicenses,
+          madeForKidsReminder: 'Set the "made for kids" audience setting truthfully in YouTube Studio; it changes features and ads.',
+          aiDisclosureReminder: 'If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.',
+          storyboard: {
+            storyShape: shape.id,
+            beats: shape.beats,
+            descriptions,
+            cast: castUsed.map((c) => { const member = castLib.resolve(c); return { id: c, name: member.name, ageGroup: member.ageGroup, signature: member.signature }; })
+          },
+          validation: { ok: validation.ok, errors: validation.errors, warnings: validation.warnings, summary: validation.summary },
+          warnings,
+          errors,
+          ok: errors.length === 0
+        };
+        return report;
+      }
+
+      function writePrepublishReport(report, reviewDir) {
+        fs.mkdirSync(reviewDir, { recursive: true });
+        const jsonPath = path.join(reviewDir, 'prepublish.json');
+        const htmlPath = path.join(reviewDir, 'prepublish.html');
+        fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2));
+        const rows = (list) => (list || []).map((x) => '<li>' + esc(typeof x === 'string' ? x : (x.message || JSON.stringify(x))) + '</li>').join('') || '<li class="muted">None</li>';
+        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(report.title)} — Pre-publish report</title>
+      <style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0d1424;color:#eef2fb;margin:0;padding:36px;line-height:1.5}h1,h2{font-family:Georgia,serif}section{border:1px solid #26304a;border-radius:12px;padding:14px 18px;margin:14px 0;background:#121b30}.muted{opacity:.65}li{margin:3px 0}.bad{color:#ffb4a8}.warn{color:#ffd88a}.ok{color:#a9e8c0}code{color:#8fd3ff}.big{font-size:1.15em;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}</style></head>
+      <body><p class="muted">StickStudio pre-publish report · advisory only · never a guarantee of monetization or legal safety</p>
+      <h1>${esc(report.title)}</h1>
+      <p class="warn">${esc(report.disclaimer)}</p>
+      <div class="grid">
+      <section><h2>Originality question</h2><p class="big">${esc(report.originality.question)}</p><ul>${rows(report.originality.checklist)}</ul><p>Story shape: <b>${esc(report.originality.storyShape)}</b> · Cast: ${esc(report.originality.castUsed.join(', '))} · Sets: ${esc(report.originality.sets.join(', '))}</p></section>
+      <section><h2>Creator contribution</h2><p><b>Angle:</b> ${esc(report.contribution.angle || 'missing')}</p><p><b>Research:</b> ${esc((report.contribution.research || []).join('; ') || 'none')}</p><p><b>Sources:</b> ${esc((report.contribution.sources || []).join('; ') || 'missing')}</p><p><b>Editorial decisions:</b> ${esc((report.contribution.editorialDecisions || []).join('; ') || 'missing')}</p></section>
+      <section><h2>Stillness</h2><p>Longest still stretch: <b>${esc(report.stillness.longestStillSec)}s</b> (warn above ${esc(report.stillness.maxGapSec)}s; camera drift/filters do not count)</p><ul class="${report.stillness.ok ? 'ok' : 'warn'}">${rows(report.stillness.warnings)}</ul></section>
+      <section><h2>Repetition / sameness</h2><p>Compared with ${esc(report.sameness.checkedProjects)} previous project(s).</p><ul class="${report.sameness.ok ? 'ok' : 'warn'}">${rows(report.sameness.warnings)}</ul></section>
+      <section><h2>Safety / sensitive topics</h2><p>${esc(report.safety.safeDefaults)}</p><ul class="${report.safety.ok ? 'ok' : 'bad'}">${rows(report.safety.findings)}</ul></section>
+      <section><h2>Honest title & thumbnail</h2><p>Title: <b>${esc(report.honestTitleThumbnail.title)}</b></p><ul>${rows(report.honestTitleThumbnail.checks)}</ul></section>
+      <section><h2>Asset licenses</h2><ul>${rows(report.assetLicenses.bundled.map((b) => b.name + ' — ' + b.license + ' — ' + b.source))}${rows(report.assetLicenses.projectAssets.map((a) => a.id + ' — ' + (a.license || 'UNKNOWN LICENSE'))) }</ul><p class="muted">${esc(report.assetLicenses.note)}</p></section>
+      </div>
+      <section><h2>Platform reminders</h2><p><b>Made for kids:</b> ${esc(report.madeForKidsReminder)}</p><p><b>AI disclosure:</b> ${esc(report.aiDisclosureReminder)}</p></section>
+      <section><h2>Warnings (${esc(report.warnings.length)}) & errors (${esc(report.errors.length)})</h2><ul class="warn">${rows(report.warnings)}</ul><ul class="bad">${rows(report.errors)}</ul></section>
+      <section><h2>Scene descriptions (check intent without seeing)</h2>${report.storyboard.descriptions.map((d) => '<pre style="white-space:pre-wrap;font-size:12px">' + esc(d.text) + '</pre>').join('')}</section>
+      <p class="muted">Generated by StickStudio. Automated checks are evidence, not approval; watch the output and use your own judgment.</p></body></html>`;
+        fs.writeFileSync(htmlPath, html);
+        return { jsonPath, htmlPath };
+      }
+
+      module.exports = { buildPrepublishReport, writePrepublishReport, collectContribution, collectAssetLicenses };
+    },
+
+    "src/video/review/sameness": function (module, exports, require) {
+      'use strict';
+
+      // Sameness check: compare a project against the creator's previous projects
+      // (topic, title, opening, structure, sets, shot order, ending, thumbnail cue).
+      // Advisory only: it surfaces repetition so the creator can vary the episode.
+
+      const fs = require('fs');
+      const path = require('path');
+
+      function tokens(text) {
+        return Array.from(new Set(String(text || '').toLowerCase().replace(/[\u200c\u200f\u200e]/g, ' ').replace(/[^\p{L}\p{N}\s]+/gu, ' ').split(/\s+/).filter((w) => w.length > 2)));
+      }
+
+      function jaccard(a, b) {
+        if (!a.length && !b.length) return 0;
+        const sa = new Set(a), sb = new Set(b);
+        let inter = 0;
+        for (const x of sa) if (sb.has(x)) inter++;
+        return inter / Math.max(1, sa.size + sb.size - inter);
+      }
+
+      function signatureFrom(bundle) {
+        const { project, brief, story, scenes } = bundle;
+        const list = scenes || [];
+        const first = list[0] || {};
+        const last = list[list.length - 1] || {};
+        const scenesOrder = list.map((s) => s.id);
+        const settings = Array.from(new Set(list.map((s) => s.setting || 'stage')));
+        const shotOrder = list.flatMap((s) => ((s.camera && s.camera.shots) || []).map((sh) => sh.shot || 'custom'));
+        const firstCue = list.flatMap((s) => s.text || [])[0];
+        const lastCue = list.flatMap((s) => s.text || []).slice(-1)[0];
+        const firstActor = first.actors && first.actors[0];
+        return {
+          id: project.id,
+          title: brief.title || project.storyTitle || '',
+          topic: String((brief.topic || brief.logline || brief.rawPrompt || '')).slice(0, 240),
+          opening: String((first.summary || (firstCue && firstCue.text) || '')).slice(0, 240),
+          ending: String((last.summary || (lastCue && lastCue.text) || story && story.acts && story.acts[story.acts.length - 1] && story.acts[story.acts.length - 1].chapters.slice(-1)[0] && story.acts[story.acts.length - 1].chapters.slice(-1)[0].payoff || '')).slice(0, 240),
+          structure: (story && (story.storyShape || (story.thesis ? '' : ''))) || (brief.storyShape || '') || '',
+          sceneCount: list.length,
+          settings,
+          shotOrder,
+          sceneOrder: scenesOrder,
+          castIds: Array.from(new Set(list.flatMap((s) => (s.actors || []).map((a) => a.castId || a.id)))),
+          mood: Array.from(new Set(list.map((s) => s.mood || ''))).sort().join('|'),
+          thumbnailCue: [first.setting || 'stage', first.mood || '', firstActor ? (firstActor.castId || firstActor.id) : '', (firstCue && firstCue.text ? String(firstCue.text).slice(0, 40) : '')].join('|')
+        };
+      }
+
+      function similarity(a, b) {
+        const topic = jaccard(tokens(a.topic), tokens(b.topic));
+        const title = jaccard(tokens(a.title), tokens(b.title));
+        const opening = jaccard(tokens(a.opening), tokens(b.opening));
+        const ending = jaccard(tokens(a.ending), tokens(b.ending));
+        const sets = jaccard(a.settings, b.settings);
+        const shots = a.shotOrder.length && b.shotOrder.length
+          ? 1 - (function () { let same = 0; const n = Math.min(a.shotOrder.length, b.shotOrder.length); for (let i = 0; i < n; i++) if (a.shotOrder[i] === b.shotOrder[i]) same++; return same / Math.max(a.shotOrder.length, b.shotOrder.length); })()
+          : 0;
+        const structure = (a.structure && b.structure && a.structure === b.structure ? 0.5 : 0) + (a.sceneCount === b.sceneCount ? 0.25 : 0) + (a.castIds.slice().sort().join(',') === b.castIds.slice().sort().join(',') ? 0.25 : 0);
+        const thumb = jaccard(tokens(a.thumbnailCue), tokens(b.thumbnailCue));
+        return {
+          topic: Math.round(topic * 100) / 100,
+          title: Math.round(title * 100) / 100,
+          opening: Math.round(opening * 100) / 100,
+          structure: Math.round(structure * 100) / 100,
+          sets: Math.round(sets * 100) / 100,
+          shotOrder: Math.round(shots * 100) / 100,
+          ending: Math.round(ending * 100) / 100,
+          thumbnail: Math.round(thumb * 100) / 100
+        };
+      }
+
+      function loadPrevious(referenceId, projectsRoot, explicit) {
+        if (explicit && Array.isArray(explicit)) return explicit;
+        if (!projectsRoot || !fs.existsSync(projectsRoot)) return [];
+        const out = [];
+        for (const name of fs.readdirSync(projectsRoot)) {
+          if (name === referenceId) continue;
+          const dir = path.join(projectsRoot, name);
+          const pf = path.join(dir, 'project.json');
+          if (!fs.existsSync(pf)) continue;
+          try {
+            const project = JSON.parse(fs.readFileSync(pf, 'utf8'));
+            const read = (f, fb) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { return fb; } };
+            const brief = read('brief.json', project.brief || {});
+            const story = read('story.json', null);
+            const scenes = [];
+            for (const sid of project.sceneIds || []) {
+              const sc = read(path.join('scenes', sid + '.json'), null);
+              if (sc) scenes.push(sc);
+            }
+            if (!scenes.length) continue;
+            out.push(signatureFrom({ project, brief, story, scenes }));
+          } catch (e) { /* ignore unreadable project */ }
+        }
+        return out;
+      }
+
+      function samenessReport(bundle, options) {
+        const opts = options || {};
+        const signature = signatureFrom(bundle);
+        const previous = loadPrevious(bundle.project.id, opts.projectsRoot, opts.previous);
+        const thresholds = { topic: 0.5, title: 0.65, opening: 0.55, structure: 0.8, sets: 0.85, shotOrder: 0.75, ending: 0.55, thumbnail: 0.75 };
+        const matches = [];
+        for (const prev of previous) {
+          const sim = similarity(signature, prev);
+          const flags = [];
+          for (const key of Object.keys(thresholds)) {
+            if (sim[key] >= thresholds[key] && !(key === 'sets' && signature.settings.length < 2)) flags.push({ dimension: key, similarity: sim[key] });
+          }
+          if (flags.length) matches.push({ projectId: prev.id, title: prev.title, flags, similarity: sim });
+        }
+        const warnings = [];
+        for (const m of matches) {
+          for (const f of m.flags) warnings.push({
+            code: 'sameness_' + f.dimension, severity: 'warning', otherProject: m.projectId, dimension: f.dimension, similarity: f.similarity,
+            message: 'This project is similar to "' + m.projectId + '" on ' + f.dimension + ' (' + Math.round(f.similarity * 100) + '%). Vary the ' + f.dimension + ' so episodes feel distinct.'
+          });
+        }
+        return { ok: warnings.length === 0, checkedProjects: previous.length, reference: signature, matches, warnings, thresholds, evaluation_mode: 'metadata_only' };
+      }
+
+      module.exports = { tokens, jaccard, signatureFrom, similarity, loadPrevious, samenessReport };
+    },
+
     "src/video/review/sanitize-text": function (module, exports, require) {
       'use strict';
 
@@ -19402,6 +20613,342 @@
       module.exports = { sanitizeText, sanitizeCue, LEAK_LABELS, CODE_PATTERNS };
     },
 
+    "src/video/review/visual-audit": function (module, exports, require) {
+      'use strict';
+
+      // Visual audit without human eyes: geometry, contacts, framing, rendered pixel
+      // contrast/blank regions, stillness duration and motion jumps. Automated checks
+      // are evidence only — the result never claims visual approval.
+
+      const fs = require('fs');
+      const path = require('path');
+      const util = require('../util');
+      const projectLib = require('../project');
+      const compile = require('../scene/compile');
+      const validate = require('../validate');
+      const lint = require('../lint');
+      const actorLib = require('../rig/actor');
+      const skeleton = require('../rig/skeleton');
+      const attachments = require('../attachments');
+      const camLib = require('../draw/camera');
+      const camPlan = require('../camera-plan');
+      const captions = require('../draw/captions');
+      const presentation = require('../draw/presentation');
+      const layout = require('../layout');
+      const format = require('../format');
+      const themeLib = require('../theme');
+      const frame = require('../render/frame');
+      const nodeRenderer = require('../render/node');
+      const frameMetrics = require('./frame-metrics');
+      const contentChecks = require('./content-checks');
+      const describeScene = require('./describe-scene');
+      const propFit = require('../prop-fit');
+      const propsReg = require('../registry/props');
+
+      function sampleTimesFor(scene, everyFrame) {
+        const dur = scene.duration || 1;
+        const set = new Set([0.1, Math.min(dur - 0.05, dur * 0.5), Math.max(0.1, dur - 0.15)]);
+        const step = everyFrame ? 1 / ((scene.fps || 30)) : 0.5;
+        for (let t = 0; t <= dur; t += step) set.add(Math.round(Math.min(dur, t) * 1000) / 1000);
+        for (const b of scene.beats || []) {
+          if (b.kind === 'camera') continue;
+          set.add(Math.round(Math.min(dur, Math.max(0, (b.at || 0) + (b.dur || 0.5) * 0.5)) * 100) / 100);
+        }
+        return Array.from(set).sort((a, b) => a - b).slice(0, 90);
+      }
+
+      function textBoxes(scene, theme, locale, dims) {
+        const boxes = [];
+        for (const cue of scene.text || []) {
+          if (cue.lang && cue.lang !== locale && cue.lang !== 'both') continue;
+          try {
+            const lay = captions.layoutCue(null, cue, theme, locale, dims, null);
+            boxes.push({ id: cue.id, kind: 'caption', box: lay.box, start: cue.start, end: cue.end });
+          } catch (e) { /* ignore */ }
+        }
+        for (const item of scene.presentation || []) {
+          const type = item.type || 'card';
+          let rect;
+          try { rect = presentation.resolveRect(item, theme, type, scene.duration, dims); } catch (e) { rect = null; }
+          if (!rect) continue;
+          const timing = presentation.itemTiming(item, scene.duration);
+          boxes.push({ id: item.id, kind: 'presentation', box: { x: rect.x, y: rect.y, w: rect.w, h: rect.h }, start: timing.at, end: timing.end });
+        }
+        return boxes;
+      }
+
+      function auditGeometry(compiled, theme, locale, dims, options) {
+        const opts = options || {};
+        const errors = [];
+        const warnings = [];
+        const groundY = format.layoutFor(theme, dims).groundY || (compiled.stage && compiled.stage.groundY) || Math.round(dims.height * 0.7);
+        const boxes = textBoxes(compiled, theme, locale, dims);
+        const times = sampleTimesFor(compiled, opts.everyFrame);
+        let maxGripError = 0;
+        let minFaceGap = Infinity;
+        let detached = 0;
+        let feetIssues = 0;
+        let faceTextIssues = 0;
+        let sizeIssues = 0;
+        const propCounts = { floating: 0, offscreen: 0, outOfScale: 0, intersect: 0, faceBlock: 0 };
+        for (const t of times) {
+          const states = (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+          const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates: states });
+          const visible = states.filter((s) => s.visible !== false);
+          // Prop placement checks on this frame: floating, intersecting, off-screen,
+          // out-of-scale and face-blocking (background/scenery props are exempt).
+          const groundNow = visible.length ? Math.max(...visible.map((st) => st.y)) : (dims.height > dims.width ? 1236 : 760);
+          const actorH = visible.length ? Math.max(...visible.map((st) => st.height)) : 360;
+          const evalProps = [];
+          for (const prop of compiled.props || []) {
+            const pst = frame.evaluateProp(prop, t);
+            if (!pst.visible || pst.opacity <= 0.02) continue;
+            const def = propsReg.get(prop.kind) || { w: 160, h: 160 };
+            const w = (prop.w || def.w || 160) * pst.scale;
+            const h = (prop.h || def.h || 160) * pst.scale;
+            evalProps.push({ prop, def, pst, box: { x: pst.x - w / 2, y: pst.y - h / 2, w, h } });
+          }
+          const touchIds = new Set();
+          for (const b of compiled.beats || []) {
+            if (b.kind === 'prop' && (b.target || b.propId)) touchIds.add(b.target || b.propId);
+            if (b.params && b.params.target) touchIds.add(b.params.target);
+          }
+          for (const ep of evalProps) {
+            if (attachments.isHeldAt(ep.prop, t)) continue;
+            const surfaces = evalProps.filter((o) => o !== ep && !o.prop.background && !o.prop.environment && o.prop.kind !== 'closed').map((o) => ({ y: o.box.y, x: o.box.x + o.box.w / 2, w: o.box.w }));
+            const issues = propFit.propChecks(ep.prop, ep.box, {
+              width: dims.width, height: dims.height, groundY: groundNow, actorHeight: actorH,
+              held: false, touchProp: touchIds.has(ep.prop.id), surfaces,
+              actors: visible.map((st) => {
+                const ah = st.height;
+                const hb = st.solved && st.solved.head ? { x: st.solved.head.x - st.solved.head.r, y: st.solved.head.y - st.solved.head.r, w: st.solved.head.r * 2, h: st.solved.head.r * 2 } : null;
+                return { id: st.id, box: { x: st.x - ah * 0.22, y: st.y - ah * 0.98, w: ah * 0.44, h: ah * 0.98 }, headBox: hb };
+              })
+            });
+            for (const code of issues) {
+              if (code === 'prop_floating') propCounts.floating++;
+              else if (code === 'prop_offscreen') propCounts.offscreen++;
+              else if (code === 'prop_out_of_scale') propCounts.outOfScale++;
+              else if (code === 'prop_intersects_actor') propCounts.intersect++;
+              else if (code === 'prop_face_blocking') propCounts.faceBlock++;
+              errors.push({ code, propId: ep.prop.id, kind: ep.prop.kind, t: Math.round(t * 100) / 100 });
+            }
+          }
+          for (const st of visible) {
+            const solved = st.solved;
+            if (!solved) { errors.push({ code: 'missing_rig', actorId: st.id, t }); continue; }
+            const bones = skeleton.validateBoneLengths(solved, 1.2);
+            if (!bones.ok) { detached++; errors.push({ code: 'bone_length', actorId: st.id, t, bone: bones.errors[0].bone }); }
+            for (const key of Object.keys(solved.joints)) {
+              const p = solved.joints[key];
+              if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) { detached++; errors.push({ code: 'non_finite_joint', actorId: st.id, joint: key, t }); break; }
+            }
+            const ratio = (solved.head.r * 2) / st.height;
+            if (ratio < 0.32 || ratio > 0.49) { sizeIssues++; errors.push({ code: 'character_head_ratio', actorId: st.id, t, ratio: Math.round(ratio * 1000) / 1000, message: 'Head/height ratio outside storybook range (35-45%).' }); }
+            // Feet on the defined ground (unless airborne, moving off/on, sitting, landing).
+            const actName = st.activeAction && st.activeAction.action;
+            if (!['jump', 'jumpForJoy', 'fall', 'enter', 'exit', 'sit', 'sleep'].includes(actName) && !(st.airborne > st.height * 0.02) && st.poseName !== 'sit') {
+              const gy = st.groundY === undefined ? st.y : st.groundY;
+              const onGround = Math.abs(gy - groundY) <= st.height * 0.14;
+              let onProp = false;
+              for (const prop of compiled.props || []) {
+                if (prop.heldBy || prop.held) continue;
+                const def = require('../registry/props').get(prop.kind);
+                if (!def) continue;
+                const scale = prop.scale === undefined ? 1 : prop.scale;
+                const w = (prop.w || def.w || 200) * scale, h = (prop.h || def.h || 200) * scale;
+                if (Math.abs(st.x - prop.x) <= w * 0.6 && Math.abs(gy - (prop.y - h / 2)) <= st.height * 0.14) { onProp = true; break; }
+              }
+              if (!onGround && !onProp) { feetIssues++; errors.push({ code: 'feet_not_grounded', actorId: st.id, t, y: Math.round(st.y), groundY: Math.round(groundY) }); }
+            }
+          }
+          // Overlapping faces (heads) are never acceptable.
+          for (let i = 0; i < visible.length; i++) {
+            for (let k = i + 1; k < visible.length; k++) {
+              const ha = visible[i].solved && visible[i].solved.head, hb = visible[k].solved && visible[k].solved.head;
+              if (!ha || !hb) continue;
+              const gap = Math.hypot(ha.x - hb.x, ha.y - hb.y) - (ha.r + hb.r) * 0.74;
+              minFaceGap = Math.min(minFaceGap, gap);
+              if (gap < 0) errors.push({ code: 'faces_overlap', a: visible[i].id, b: visible[k].id, t, overlap: Math.round(-gap) });
+            }
+          }
+          // Held props stay in the hand (grip point meets the hand joint).
+          for (const prop of compiled.props || []) {
+            if (!attachments.isHeldAt(prop, t)) continue;
+            const holder = visible.find((s) => s.id === attachments.holderId(prop));
+            if (!holder) continue;
+            const def = require('../registry/props').get(prop.kind);
+            const tr = attachments.heldPropTransform(prop, holder, def, t);
+            if (!tr) continue;
+            const grip = prop.grip || def.grip || [0.5, 0.5];
+            const pd = attachments.propDims(prop, def);
+            const ang = (tr.rotate || 0) * Math.PI / 180;
+            const lx = (grip[0] - 0.5) * pd.w, ly = (grip[1] - 0.5) * pd.h;
+            const gx = tr.x + lx * Math.cos(ang) - ly * Math.sin(ang);
+            const gy2 = tr.y + lx * Math.sin(ang) + ly * Math.cos(ang);
+            const hand = holder.solved.joints[prop.holdHand || (prop.held && prop.held.hand) || 'handF'] || holder.solved.joints.handF;
+            const err = Math.hypot(gx - hand.x, gy2 - hand.y);
+            maxGripError = Math.max(maxGripError, err);
+            if (err > 2.5) errors.push({ code: 'hand_does_not_meet_prop', propId: prop.id, actorId: holder.id, t, error: Math.round(err) });
+          }
+          // No text covering a face.
+          for (const item of boxes) {
+            if (t < item.start || t > item.end) continue;
+            for (const st of visible) {
+              if (!st.solved || !st.solved.head) continue;
+              const p = camPlan.projectActorState(st, cam, dims.width, dims.height);
+              const hx = p.x + (st.solved.head.x - st.x) * (cam.zoom || 1);
+              const hy = p.y + (st.solved.head.y - st.y) * (cam.zoom || 1);
+              const hr = st.solved.head.r * (cam.zoom || 1);
+              const headRect = { x: hx - hr, y: hy - hr, w: hr * 2, h: hr * 2 };
+              if (layout.overlap(item.box, headRect, 0)) {
+                const ratio = layout.overlapArea(item.box, headRect) / layout.areaOf(headRect);
+                if (ratio > 0.2) { faceTextIssues++; errors.push({ code: 'text_covers_face', id: item.id, actorId: st.id, t, ratio: Math.round(ratio * 100) / 100 }); }
+              }
+            }
+          }
+        }
+        // Framing: main character should fill ~40-60% of frame height in medium shots.
+        const frameIssues = [];
+        for (const sh of (compiled.camera && compiled.camera.shots) || []) {
+          const type = String(sh.shot || '').toLowerCase();
+          if (!['medium', 'twoshot', 'two-shot', 'mediumcloseup', 'mediumclose-up'].includes(type)) continue;
+          const t = Math.max(0, (sh.at || 0) + (sh.move || 0));
+          const states = (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
+          const cam = camLib.evaluateCamera(compiled.camera, t, { width: dims.width, height: dims.height, duration: compiled.duration, actorStates: states });
+          const boxesSubject = camPlan.shotSubjectBoxes(sh, { width: dims.width, height: dims.height, actorStates: states });
+          for (const b of boxesSubject) {
+            const st = states.find((s) => s.id === b.id);
+            if (!st || st.visible === false) continue;
+            const heightPx = st.height * (cam.zoom || 1);
+            const ratio = heightPx / dims.height;
+            if (type === 'medium' && (ratio < 0.34 || ratio > 0.72)) frameIssues.push({ code: 'medium_shot_framing', shotAt: sh.at || 0, actorId: st.id, ratio: Math.round(ratio * 100) / 100 });
+          }
+        }
+        for (const f of frameIssues) warnings.push(f);
+        const dedupe = (list) => {
+          const seen = new Set();
+          return list.filter((e) => { const k = e.code + '|' + (e.actorId || '') + '|' + (e.id || '') + '|' + (e.propId || ''); if (seen.has(k)) return false; seen.add(k); return true; });
+        };
+        const mergedErrors = dedupe(errors);
+        return {
+          ok: mergedErrors.length === 0,
+          samples: times.length,
+          maxHeldGripErrorPx: Math.round(maxGripError * 100) / 100,
+          minFaceGapPx: Number.isFinite(minFaceGap) ? Math.round(minFaceGap) : null,
+          counts: { detached, feetIssues, faceTextIssues, sizeIssues, ...propCounts },
+          errors: mergedErrors.slice(0, 40),
+          warnings: frameIssues.slice(0, 20)
+        };
+      }
+
+      function auditPixels(compiledScenes, theme, locale, dims, options) {
+        const opts = options || {};
+        nodeRenderer.ensureFonts();
+        const maxSeconds = opts.previewSeconds || 12;
+        const total = compiledScenes.reduce((n, s) => n + s.duration, 0);
+        const endT = Math.min(total, maxSeconds);
+        const samples = [];
+        const frames = [];
+        const cacheMap = new Map();
+        const imagesMap = opts.imagesMap || new Map();
+        const fpsSample = 3;
+        let globalT = 0;
+        let sceneStarts = compiledScenes.map((c) => { const s = globalT; globalT += c.duration; return s; });
+        for (let t = 0; t < endT; t += 1 / fpsSample) {
+          let idx = compiledScenes.findIndex((c, i) => t >= sceneStarts[i] && t < sceneStarts[i] + c.duration);
+          if (idx === -1) idx = compiledScenes.length - 1;
+          const scene = compiledScenes[idx];
+          const localT = Math.max(0, Math.min(scene.duration - 0.05, t - sceneStarts[idx]));
+          if (!cacheMap.has(scene.sceneId)) cacheMap.set(scene.sceneId, nodeRenderer.prepareSceneCache(scene, theme, dims.width, dims.height, imagesMap.get(scene.sceneId)));
+          const cache = cacheMap.get(scene.sceneId);
+          const canvas = nodeRenderer.getCanvas(dims.width, dims.height);
+          const ctx = canvas.getContext('2d');
+          nodeRenderer.renderFrameToCanvas(ctx, scene, localT, cache.theme, locale, cache, dims);
+          const image = canvas.data();
+          const m = frameMetrics.analyzeFramePixels(image, dims.width, dims.height, { step: 6 });
+          const bucket = { t: Math.round(t * 100) / 100, sceneId: scene.sceneId, meanLuma: m.meanLuma, contrastStd: m.contrastStd, activityRatio: m.activityRatio, issues: m.issues, frameHash: m.frameHash, fingerprint: m.fingerprint };
+          frames.push(bucket);
+          samples.push({ t: bucket.t, frameHash: m.frameHash, fingerprint: m.fingerprint });
+        }
+        const issues = [];
+        for (const f of frames) for (const issue of f.issues || []) issues.push({ t: f.t, sceneId: f.sceneId, issue });
+        const stillness = contentChecks.stillnessFromSamples(samples, { maxGap: opts.maxGap || 3.5 });
+        // Motion jumps: large pixel fingerprint change between adjacent samples inside one scene.
+        const jumps = [];
+        for (let i = 1; i < samples.length; i++) {
+          const a = samples[i - 1], b = samples[i];
+          if (a.sceneId && b.sceneId && a.sceneId !== b.sceneId) continue;
+          if (a.fingerprint && b.fingerprint) {
+            let diff = 0;
+            const n = Math.min(a.fingerprint.length, b.fingerprint.length);
+            for (let k = 0; k < n; k++) if (a.fingerprint[k] !== b.fingerprint[k]) diff++;
+            const ratio = n ? diff / n : 0;
+            if (ratio > 0.7) jumps.push({ t: b.t, ratio: Math.round(ratio * 100) / 100 });
+          }
+        }
+        const mean = (k) => frames.length ? Math.round((frames.reduce((s, f) => s + (f[k] || 0), 0) / frames.length) * 100) / 100 : 0;
+        const minContrast = frames.length ? Math.min(...frames.map((f) => f.contrastStd)) : 0;
+        const minLuma = frames.length ? Math.min(...frames.map((f) => f.meanLuma)) : 0;
+        const maxLuma = frames.length ? Math.max(...frames.map((f) => f.meanLuma)) : 0;
+        return {
+          ok: issues.length === 0 && stillness.ok,
+          evaluation_mode: 'metadata_and_frames',
+          framesSampled: frames.length,
+          windowSec: Math.round(endT * 100) / 100,
+          meanLuma: mean('meanLuma'), meanContrast: mean('contrastStd'), meanActivity: mean('activityRatio'),
+          minContrast: Math.round(minContrast * 100) / 100, minLuma: Math.round(minLuma * 100) / 100, maxLuma: Math.round(maxLuma * 100) / 100,
+          frameIssues: issues,
+          stillness,
+          motionJumps: jumps,
+          distinctFrames: new Set(frames.map((f) => f.frameHash)).size,
+          note: 'Pixel statistics check contrast, blank frames, stillness and jumps; pairs of consecutive frames are compared only within a scene.'
+        };
+      }
+
+      function auditProject(id, options) {
+        const opts = options || {};
+        const bundle = projectLib.loadBundle(id);
+        const locale = opts.locale || bundle.project.activeLocale || (bundle.brief && bundle.brief.locale) || 'en';
+        const themeId = bundle.project.theme || (bundle.brief && bundle.brief.theme) || 'midnight-glass';
+        const dims = { width: (bundle.project.render && bundle.project.render.width) || 1920, height: (bundle.project.render && bundle.project.render.height) || 1080 };
+        const compiled = compile.compileScenes(bundle.scenes, { fps: (bundle.project.render && bundle.project.render.fps) || 30, width: dims.width, height: dims.height, assetsBase: bundle.paths.root });
+        const validation = validate.validateProject({ brief: bundle.brief, theme: themeId, story: bundle.story, contextGuide: bundle.project.contextGuide || bundle.guide }, compiled, { theme: themeId, locales: [locale], strictCoverage: false });
+        const lintReport = lint.lintProject(bundle.project, bundle.scenes, { theme: themeId, dims, locale });
+        const theme = themeLib.get(themeId);
+        const geometry = compiled.map((c) => ({ sceneId: c.sceneId, ...auditGeometry(c, theme, locale, dims, { everyFrame: opts.everyFrame }) }));
+        const pixelInput = opts.previewSeconds === 0 ? [] : compiled;
+        const pixels = pixelInput.length ? auditPixels(pixelInput, theme, locale, dims, { previewSeconds: opts.previewSeconds === undefined ? 8 : opts.previewSeconds }) : { ok: true, not_checked: true, note: 'pixel audit skipped' };
+        const timelineStillness = contentChecks.stillnessReport(compiled, { maxGap: opts.maxGap });
+        const geometryOk = geometry.every((g) => g.ok);
+        const lintErrors = lintReport.scenes.flatMap((s) => s.errors.map((e) => Object.assign({ sceneId: s.sceneId }, e)));
+        const report = {
+          schemaVersion: 1,
+          projectId: id,
+          generatedAt: new Date().toISOString(),
+          evaluation_mode: 'metadata_and_frames',
+          honestNote: 'Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.',
+          ok: geometryOk && validation.ok && lintReport.ok && (pixels.ok !== false),
+          geometry: { ok: geometryOk, scenes: geometry },
+          pixels,
+          timelineStillness,
+          validation: { ok: validation.ok, errors: validation.errors, warnings: validation.warnings, summary: validation.summary },
+          lint: { ok: lintReport.ok, errors: lintErrors.slice(0, 30), warnings: lintReport.warnings },
+          descriptions: compiled.map((c) => ({ sceneId: c.sceneId, text: describeScene.describeCompiledSceneText(c, { locale }) }))
+        };
+        return { report, bundle, compiled, dims, locale, themeId };
+      }
+
+      function writeVisualAudit(report, reviewDir) {
+        fs.mkdirSync(reviewDir, { recursive: true });
+        const outPath = path.join(reviewDir, 'visual-audit.json');
+        fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+        return outPath;
+      }
+
+      module.exports = { auditProject, auditGeometry, auditPixels, writeVisualAudit, textBoxes };
+    },
+
     "src/video/rig/actor": function (module, exports, require) {
       'use strict';
 
@@ -19411,9 +20958,11 @@
       const poseLib = require('./pose');
       const gait = require('./gait');
       const contacts = require('./contacts');
+      const castLib = require('./cast');
 
       function startState(actor) {
         const s = actor.start || actor.base || {};
+        const cast = castLib.resolve(actor.castId, actor.name || s.name, actor.id);
         return {
           x: s.x === undefined ? 640 : s.x,
           y: s.y === undefined ? 760 : s.y,
@@ -19425,6 +20974,13 @@
           accessories: Object.assign({ scarf: false, hair: true, bag: false }, actor.accessories || s.accessories || {}),
           z: s.z === undefined ? (actor.z === undefined ? 5 : actor.z) : s.z,
           castId: actor.castId || actor.id,
+          cast,
+          bodyType: (cast && cast.ageGroup === 'child') ? 'child' : 'adult',
+          outfitId: s.outfit !== undefined ? s.outfit : (actor.outfit !== undefined ? actor.outfit : null),
+          profession: s.profession || actor.profession || cast.profession || null,
+          packId: s.pack || actor.pack || (cast && cast.pack) || 'international',
+          name: actor.name || s.name || cast.name,
+          stoop: s.stoop !== undefined ? s.stoop : ((cast && cast.stoop) || 0),
           color: actor.color || null,
           variant: actor.variant || s.variant || null,
           stage: actor.stage || null,
@@ -20278,7 +21834,7 @@
 
         if (!active) groundY = y;
         const stateOut = {
-          id: actor.id, castId: st.castId, x, y, facing: st.facing, height: st.height,
+          id: actor.id, castId: st.castId, cast: st.cast, name: st.name, bodyType: st.bodyType, outfitId: st.outfitId, profession: st.profession, packId: st.packId, stoop: st.stoop, x, y, facing: st.facing, height: st.height,
           pose: finalPose, poseName: active ? active.action.action : basePoseName,
           expression, visible: st.visible, accessories: st.accessories, z: st.z,
           moving: Boolean(motion && motion.moving), motion, rotate, handTarget, color: st.color,
@@ -20344,6 +21900,145 @@
       };
     },
 
+    "src/video/rig/cast": function (module, exports, require) {
+      'use strict';
+
+      // Original StickStudio cast (identity: face, skin, hair, body + default outfit
+      // out). Characters are separate from outfits; outfits and professions,
+      // professions and packs live in data (`outfits.js`). No head coverings, wraps or
+      // hoods exist anywhere; legacy headscarf/wrap values resolve to a normal bob.
+
+      const CAST = {
+        mira: {
+          id: 'mira', name: 'Mira', label: { en: 'Mira', fa: 'میرا' }, ageGroup: 'adult', gender: 'woman', main: true,
+          height: 360, profession: 'teacher', pack: 'international', outfitId: 'international:teacher', skinTone: 'white',
+          hair: 'bob', hairColor: '#4A2F1F', brows: 'soft', feature: 'warm coral cardigan and round bob',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        dara: {
+          id: 'dara', name: 'Dara', label: { en: 'Dara', fa: 'دارا' }, ageGroup: 'young-adult', gender: 'man', main: true,
+          height: 360, profession: 'student', pack: 'international', outfitId: 'international:everyday', skinTone: 'white',
+          hair: 'sidepart', hairColor: '#1F1B19', brows: 'thick', feature: 'swept side part and teal sweater',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        setareh: {
+          id: 'setareh', name: 'Setareh', label: { en: 'Setareh', fa: 'ستاره' }, ageGroup: 'child', gender: 'girl', main: true,
+          height: 242, profession: 'student', pack: 'international', outfitId: 'international:student', skinTone: 'white',
+          hair: 'pigtails', hairColor: '#2E2420', brows: 'soft', feature: 'two bouncy pigtails and red pinafore',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        parvin: {
+          id: 'parvin', name: 'Parvin', label: { en: 'Parvin', fa: 'پروین' }, ageGroup: 'elderly', gender: 'woman', main: true,
+          height: 338, stoop: 0.14, profession: 'shopkeeper', pack: 'international', outfitId: 'international:shopkeeper', skinTone: 'white',
+          hair: 'elder', hairColor: '#B9B6B0', brows: 'soft', feature: 'small grey side tufts and plum coat',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        niloofar: {
+          id: 'niloofar', name: 'Niloofar', label: { en: 'Niloofar', fa: 'نیلوفر' }, ageGroup: 'adult', gender: 'woman',
+          height: 355, profession: 'chef', pack: 'default', outfitId: 'default:chef', skinTone: 'white',
+          hair: 'ponytail', hairColor: '#4A2F1F', brows: 'soft', feature: 'long ponytail and chef tunic',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        kian: {
+          id: 'kian', name: 'Kian', label: { en: 'Kian', fa: 'کیان' }, ageGroup: 'child', gender: 'boy',
+          height: 242, profession: 'student', pack: 'international', outfitId: 'international:student', skinTone: 'white',
+          hair: 'childtuft', hairColor: '#3B2A1F', brows: 'thick', feature: 'curly dark hair and sunny yellow shirt',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        hossein: {
+          id: 'hossein', name: 'Hossein', label: { en: 'Hossein', fa: 'حسین' }, ageGroup: 'elderly', gender: 'man',
+          height: 348, stoop: 0.16, profession: 'farmer', pack: 'default', outfitId: 'default:farmerOld', skinTone: 'white',
+          hair: 'elder', hairColor: '#B9B6B0', brows: 'bushy', feature: 'white side tufts, mustache and glasses',
+          facialHair: 'mustache', facialHairColor: '#D8D4CA', accessory: null, signature: 'outlined-eye-ring'
+        },
+        tara: {
+          id: 'tara', name: 'Tara', label: { en: 'Tara', fa: 'تارا' }, ageGroup: 'young-adult', gender: 'woman',
+          height: 350, profession: 'athlete', pack: 'default', outfitId: 'default:athleteCap', skinTone: 'white',
+          hair: 'ponytail', hairColor: '#8A4B27', brows: 'thick', feature: 'swinging high ponytail and sun hat',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        omid: {
+          id: 'omid', name: 'Omid', label: { en: 'Omid', fa: 'امید' }, ageGroup: 'adult', gender: 'man',
+          height: 364, profession: 'officeWorker', pack: 'international', outfitId: 'international:officeWorker', skinTone: 'white',
+          hair: 'quiff', hairColor: '#201D1B', brows: 'thick', feature: 'slick hair and navy suit with red tie',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        rana: {
+          id: 'rana', name: 'Rana', label: { en: 'Rana', fa: 'رعنا' }, ageGroup: 'adult', gender: 'woman',
+          height: 352, profession: 'scientist', pack: 'international', outfitId: 'international:scientist', skinTone: 'white',
+          hair: 'topbun', hairColor: '#1D1715', brows: 'soft', feature: 'top bun and round glasses',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        sahar: {
+          id: 'sahar', name: 'Sahar', label: { en: 'Sahar', fa: 'سحر' }, ageGroup: 'adult', gender: 'woman',
+          height: 356, profession: 'doctor', pack: 'international', outfitId: 'international:nurse', skinTone: 'white',
+          hair: 'bob', hairColor: '#1F1B19', brows: 'thick', feature: 'short bob and teal scrubs',
+          facialHair: null, accessory: null, signature: 'outlined-eye-ring'
+        },
+        reza: {
+          id: 'reza', name: 'Reza', label: { en: 'Reza', fa: 'رضا' }, ageGroup: 'adult', gender: 'man',
+          height: 366, profession: 'builder', pack: 'default', outfitId: 'default:officeWorker', skinTone: 'white',
+          hair: 'crop', hairColor: '#1B1715', brows: 'thick', feature: 'short hair and neat beard',
+          facialHair: 'beard', facialHairColor: '#1B1715', accessory: null, signature: 'outlined-eye-ring'
+        }
+      };
+
+      const ALIASES = {
+        alex: 'dara', sam: 'mira', partner: 'tara', young: 'kian', 'alex-young': 'kian',
+        zombie: 'omid', guard: 'omid', officer: 'reza', child: 'setareh', kid: 'kian',
+        mother: 'mira', father: 'dara', grandmother: 'parvin', grandfather: 'hossein',
+        woman: 'mira', man: 'omid', girl: 'setareh', boy: 'kian', elder: 'hossein', elderly: 'parvin',
+        hero: 'tara', friend: 'mira', friend2: 'dara', narrator: 'rana', officer2: 'tara',
+        alexa: 'mira', sara: 'mira', sara_fa: 'mira', aram: 'dara', noor: 'niloofar', omid_fa: 'omid'
+      };
+
+      function cleanKey(value) {
+        return String(value || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+      }
+      function list() { return Object.keys(CAST).map((id) => CAST[id]); }
+      function get(id) {
+        const key = cleanKey(id);
+        if (CAST[key]) return CAST[key];
+        if (ALIASES[key] && CAST[ALIASES[key]]) return CAST[ALIASES[key]];
+        return null;
+      }
+      function aliasesFor(id) {
+        const key = cleanKey(id);
+        const out = [key];
+        for (const k of Object.keys(ALIASES)) if (ALIASES[k] === key) out.push(k);
+        return out;
+      }
+      function resolve(castId, name, fallbackId) {
+        const direct = get(castId) || get(name);
+        if (direct) return direct;
+        const key = cleanKey(castId || name || fallbackId || 'mira') || 'mira';
+        const ids = Object.keys(CAST);
+        let h = 0;
+        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+        return CAST[ids[h % ids.length]];
+      }
+      function register(id, def) {
+        const key = cleanKey(id);
+        if (!key) throw new Error('cast id required');
+        const d = Object.assign({
+          id: key, name: def.name || key, label: def.label || { en: def.name || key, fa: def.name || key },
+          ageGroup: 'adult', gender: 'person', main: false, height: 360, profession: 'everyday', pack: 'international',
+          outfitId: null, skinTone: 'white', hair: 'crop', hairColor: '#2b2622', brows: 'soft', facialHair: null,
+          feature: 'custom character', accessory: null, signature: 'outlined-eye-ring'
+        }, def, { id: key });
+        d.hair = require('./outfits').normaliseHair(d.hair);
+        CAST[key] = d;
+        return d;
+      }
+
+      const EXPRESSIONS = ['neutral', 'happy', 'laughing', 'sad', 'crying', 'angry', 'worried', 'scared', 'surprised', 'thinking', 'suspicious', 'proud', 'tired', 'shy', 'calm', 'curious', 'focused', 'excited', 'confident', 'confused', 'grief', 'bored', 'grateful', 'embarrassed', 'hopeful', 'relieved', 'determined', 'awed', 'disgusted', 'sleepy'];
+      const HAIR_STYLES = ['sidepart', 'crop', 'quiff', 'childtuft', 'ponytail', 'topbun', 'pigtails', 'bob', 'elder'];
+      const CLOTHING_STYLES = ['suit', 'shirt', 'tee', 'sweater', 'vest', 'cardigan', 'coat', 'pinafore', 'uniform', 'jacket'];
+      const ACCESSORIES = ['glasses', 'hat', 'cap', 'bag', null];
+
+      module.exports = { CAST, ALIASES, list, get, resolve, register, cleanKey, aliasesFor, EXPRESSIONS, HAIR_STYLES, CLOTHING_STYLES, ACCESSORIES };
+    },
+
     "src/video/rig/character": function (module, exports, require) {
       'use strict';
 
@@ -20351,54 +22046,31 @@
       const skeleton = require('./skeleton');
       const canon = require('./canon');
       const expressions = require('./expressions');
+      const castLib = require('./cast');
+      const outfits = require('./outfits');
+      const lighting = require('../draw/lighting');
+      const { LINE_STYLE } = require('./line-style');
+      const styleSettings = require('./style-settings');
 
-      function adaptiveRules(backgroundLuminance) {
-        const dark = backgroundLuminance === undefined ? true : backgroundLuminance < 0.45;
-        if (dark) {
-          return {
-            body: '#E8E3D3', bodyShade: util.mixHex('#E8E3D3', '#000000', 0.18), limbShade: util.mixHex('#E8E3D3', '#000000', 0.24),
-            head: '#F2EFE6', headShade: util.mixHex('#F2EFE6', '#000000', 0.12),
-            outline: '#0B0F14', eye: '#0B0F14', brow: '#0B0F14', mouth: '#0B0F14', hair: '#0B0F14',
-            rim: '#FFFFFF', shadow: '#000000'
-          };
-        }
-        return {
-          body: '#0B0F14', bodyShade: util.mixHex('#0B0F14', '#FFFFFF', 0.14), limbShade: util.mixHex('#0B0F14', '#FFFFFF', 0.08),
-          head: '#F2EFE6', headShade: util.mixHex('#F2EFE6', '#000000', 0.1),
-          outline: '#0B0F14', eye: '#0B0F14', brow: '#0B0F14', mouth: '#0B0F14', hair: '#0B0F14',
-          rim: '#F2EFE6', shadow: '#14233a'
-        };
+      const INK = '#1B1B1F';
+      const CREAM = '#F6F1E4';
+
+      function luminanceOf(hex) { try { return util.luminance(hex); } catch (e) { return 0.5; } }
+
+      function adaptiveRules() {
+        return { body: '#3A3F4C', bodyShade: '#2B303A', limbShade: '#252A33', head: CREAM, headShade: '#DCCFB7', headLight: '#FFF9EA', outline: INK, eye: INK, brow: INK, mouth: INK, hair: '#2A2321', rim: '#FFFFFF', shadow: '#000000', accent: '#E0A84A', accent2: '#4F7C8C' };
       }
 
+      // Palette helper kept for compatibility; the renderer now uses each character's
+      // own skin tone + outfit and separates figures by colour/brightness (no rim).
       function colors(theme, backgroundLuminance) {
-        const c = (theme && theme.character) || {};
-        const p = (theme && theme.palette) || {};
         const rule = adaptiveRules(backgroundLuminance);
-        return {
-          body: rule.body,
-          bodyShade: rule.bodyShade,
-          limbShade: rule.limbShade,
-          head: rule.head,
-          headShade: rule.headShade,
-          outline: rule.outline,
-          eye: rule.eye,
-          brow: rule.brow,
-          mouth: rule.mouth,
-          hair: rule.hair,
-          accent: c.accent || p.accent1 || '#5eead4',
-          accent2: c.accent2 || p.accent2 || '#fbbf24',
-          scarf: c.scarf || c.accent || p.accent1 || '#5eead4',
-          rim: rule.rim,
-          shadow: rule.shadow
-        };
+        return Object.assign({}, rule, { rim: rule.rim });
       }
 
       function jitter(points, wobble, seed) {
         if (!wobble) return points;
-        return points.map((p, i) => ({
-          x: p.x + Math.sin((i + 1) * 12.9898 + (seed || 0) * 0.31) * wobble,
-          y: p.y + Math.cos((i + 1) * 78.233 + (seed || 0) * 0.17) * wobble
-        }));
+        return points.map((p, i) => ({ x: p.x + Math.sin((i + 1) * 12.9898 + (seed || 0) * 0.31) * wobble, y: p.y + Math.cos((i + 1) * 78.233 + (seed || 0) * 0.17) * wobble }));
       }
 
       function strokeChain(ctx, pts, width, fill, outlineColor, outlineWidth, wobble, seed) {
@@ -20407,451 +22079,624 @@
           ctx.beginPath();
           ctx.moveTo(points[0].x, points[0].y);
           for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
-          ctx.lineWidth = w;
-          ctx.strokeStyle = color;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.stroke();
+          ctx.lineWidth = w; ctx.strokeStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
         };
         if (outlineWidth > 0) draw(width + outlineWidth * 2, outlineColor);
         draw(width, fill);
       }
 
-      function drawHighlight(ctx, pts, width, color, alpha) {
-        if (!color || alpha <= 0) return;
-        ctx.save();
-        ctx.globalAlpha *= alpha;
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.lineWidth = Math.max(1, width * 0.26);
-        ctx.strokeStyle = color;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-        ctx.restore();
-      }
-
       function drawJoint(ctx, p, r, fill, outline, outlineWidth) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r + outlineWidth, 0, Math.PI * 2);
-        ctx.fillStyle = outline;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = fill;
-        ctx.fill();
+        if (outlineWidth > 0) { ctx.beginPath(); ctx.arc(p.x, p.y, r + outlineWidth, 0, Math.PI * 2); ctx.fillStyle = outline; ctx.fill(); }
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
       }
 
-      function drawFace(ctx, solved, expressionName, theme, state, time, tcOverride) {
-        let tc = tcOverride || colors(theme, state && state.backgroundLuminance);
-        if (tcOverride) {
-          const head = solved.head;
-          const expr0 = expressions.getExpression(expressionName);
-          void head; void expr0;
-        }
-        const isZombie = state.variant === 'zombie';
-        if (isZombie) {
-          tc = Object.assign({}, tc, {
-            body: '#c8d8cc', bodyShade: '#93aa9c', limbShade: '#7f998b', head: '#d4e2d1', headShade: '#a9c0b2',
-            outline: '#17231f', eye: '#d64242', brow: '#17231f', mouth: '#17231f', hair: '#4b5c50', rim: '#e6f5e8'
-          });
-        }
-        if (state && state.variant === 'shadow') {
-          tc = Object.assign({}, tc, { eye: '#9b2626', brow: '#050810', mouth: '#050810' });
-        }
-        const customColor = state && state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
-        if (customColor && !isZombie && !(state && state.variant === 'shadow')) tc.body = customColor;
-        const H = solved.H;
+      function headPath(ctx, r) {
+        // Soft squashed circle, slightly fuller cheeks (StickStudio signature shape).
+        const rx = r * 1.03, ry = r * 0.98;
+        ctx.beginPath();
+        ctx.moveTo(0, -ry);
+        ctx.bezierCurveTo(rx * 0.74, -ry, rx * 0.97, -ry * 0.6, rx, -ry * 0.04);
+        ctx.bezierCurveTo(rx * 1.02, ry * 0.38, rx * 0.74, ry * 0.9, 0, ry);
+        ctx.bezierCurveTo(-rx * 0.74, ry * 0.9, -rx * 1.02, ry * 0.38, -rx, -ry * 0.04);
+        ctx.bezierCurveTo(-rx * 0.97, -ry * 0.6, -rx * 0.74, -ry, 0, -ry);
+        ctx.closePath();
+      }
+
+      function drawFace(ctx, solved, expressionName, theme, state, time, look) {
         const head = solved.head;
+        const r = head.r;
         const expr = expressions.getExpression(expressionName);
         const blink = expressions.blinkFactor(time, (state && state.seed) || 0);
-        const r = head.r;
-        ctx.save();
-        ctx.translate(head.x, head.y);
-        ctx.scale(solved.facing, 1);
-        if (head.angle) ctx.rotate(head.angle);
-
+        const facing = solved.facing || 1;
+        const detailW = Math.max(1.3, r * LINE_STYLE.detailRatio / 0.19 * 0.65);
+        const eyeOpen = Math.max(0.06, Math.min(1.35, expr.eyeOpen * (blink < 0.9 ? blink : 1)));
         const gazeX = util.clamp(Number(state && state.gazeX) || 0, -1, 1);
         const gazeY = util.clamp(Number(state && state.gazeY) || 0, -1, 1);
-        const eyeY = -r * 0.12 + gazeY * r * 0.065;
-        const eyeShift = gazeX * r * 0.085;
-        const eye1X = r * 0.26 + eyeShift;
-        const eye2X = r * 0.68 + eyeShift;
-        const rx = r * 0.16;
-        const ry = r * 0.27 * expr.eyeOpen * blink;
-
+        const eyeY = r * 0.14 + gazeY * r * 0.035;
+        const eyeShift = gazeX * r * 0.065 + (expr.pupil || 0) * r * 0.05;
+        const eye1X = r * 0.33, eye2X = r * 0.72;
+        const eyeRx = r * 0.185, eyeRy = r * 0.235 * Math.max(0.35, Math.min(1.25, eyeOpen));
+        const pupilBase = Math.max(r * 0.06, r * 0.105 * Math.min(1, eyeOpen + 0.15));
         const drawEye = (cx) => {
-          ctx.fillStyle = tc.eye;
           ctx.beginPath();
-          ctx.ellipse(cx, eyeY, rx, Math.max(r * 0.045, ry), 0, 0, Math.PI * 2);
-          ctx.fill();
-          if (expr.eyeOpen >= 0.6 && blink > 0.5) {
-            ctx.fillStyle = 'rgba(255,255,255,0.82)';
-            ctx.beginPath();
-            ctx.arc(cx + rx * 0.32, eyeY - ry * 0.35, Math.max(1, rx * 0.28), 0, Math.PI * 2);
-            ctx.fill();
+          ctx.ellipse(cx, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.lineWidth = detailW; ctx.strokeStyle = INK; ctx.stroke();
+          const px = cx + eyeShift + (expr.pupil || 0) * r * 0.025;
+          const py = eyeY - r * 0.02 + gazeY * r * 0.018;
+          ctx.beginPath(); ctx.ellipse(px, py, pupilBase * 1.05, pupilBase * 1.25, 0, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+          // Signature: paired catchlights in every pupil.
+          ctx.beginPath(); ctx.arc(px + pupilBase * 0.34, py - pupilBase * 0.42, Math.max(1.1, pupilBase * 0.34), 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.beginPath(); ctx.arc(px - pupilBase * 0.32, py + pupilBase * 0.36, Math.max(0.8, pupilBase * 0.17), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+          const closed = util.clamp01(1 - eyeOpen / 1.25);
+          const lidCover = util.clamp01(closed * 1.05 + Math.max(0, expr.lidTilt || 0) * 0.9);
+          if (lidCover > 0.02) {
+            ctx.save();
+            ctx.beginPath(); ctx.ellipse(cx, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2); ctx.clip();
+            const lidBottom = eyeY - eyeRy + eyeRy * 2 * lidCover;
+            ctx.fillStyle = look.head;
+            ctx.fillRect(cx - eyeRx * 1.2, eyeY - eyeRy * 1.2, eyeRx * 2.4, lidBottom - (eyeY - eyeRy * 1.2));
+            ctx.strokeStyle = INK; ctx.lineWidth = detailW * 0.85;
+            ctx.beginPath(); ctx.moveTo(cx - eyeRx, lidBottom); ctx.quadraticCurveTo(cx, lidBottom + eyeRy * 0.1 * (facing || 1), cx + eyeRx, lidBottom); ctx.stroke();
+            ctx.restore();
           }
         };
-        drawEye(eye1X);
-        drawEye(eye2X);
+        drawEye(eye1X); drawEye(eye2X);
 
-        ctx.strokeStyle = tc.brow;
-        ctx.lineWidth = Math.max(2, r * 0.075);
-        ctx.lineCap = 'round';
-        const browY = eyeY - r * 0.42 - expr.browY * r;
-        const browLen = r * 0.26;
-        const angle = expr.browAngle;
-        const drawBrow = (cx, dir) => {
+        const browY = eyeY - r * 0.4 - (expr.browY || 0) * r;
+        const browLen = r * 0.28, browW = Math.max(2, r * 0.082);
+        const browAngle = expr.browAngle || 0, browAsym = expr.browAsym || 0;
+        const drawBrow = (cx, side, extraAngle, extraY) => {
+          const ang = browAngle + extraAngle;
           ctx.beginPath();
-          ctx.moveTo(cx - browLen * 0.5, browY + dir * angle * r * 0.3);
-          ctx.lineTo(cx + browLen * 0.5, browY - dir * angle * r * 0.3);
-          ctx.stroke();
+          ctx.moveTo(cx - browLen * 0.5, browY + extraY + side * ang * r * 0.4);
+          ctx.lineTo(cx + browLen * 0.5, browY + extraY - side * ang * r * 0.4);
+          ctx.strokeStyle = INK; ctx.lineWidth = browW; ctx.lineCap = 'round'; ctx.stroke();
         };
-        drawBrow(eye1X, 1);
-        drawBrow(eye2X, 1);
+        drawBrow(eye1X, 1, -browAsym, -browAsym * r * 0.12);
+        drawBrow(eye2X, -1, browAsym, browAsym * r * 0.1);
+        if (expressionName === 'laughing') {
+          ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.6, r * 0.055);
+          for (const cx of [eye1X, eye2X]) { ctx.beginPath(); ctx.arc(cx, eyeY + r * 0.06, r * 0.16, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); }
+        }
 
-        const mouthX = r * 0.5;
-        const mouthY = r * 0.38;
-        const w = r * 0.26;
-        ctx.strokeStyle = tc.mouth;
-        ctx.fillStyle = tc.mouth;
-        ctx.lineWidth = Math.max(2, r * 0.075);
-        const mouth = expr.mouth;
-        if (state && state.speaking) {
-          const open = 0.45 + 0.55 * Math.abs(Math.sin(time * 13.5 + ((state.seed || 0) % 7)));
-          ctx.beginPath();
-          ctx.ellipse(mouthX, mouthY + r * 0.02, r * 0.09, r * (0.055 + 0.1 * open), 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (mouth === 'o') {
-          ctx.beginPath();
-          ctx.ellipse(mouthX, mouthY + r * 0.04, r * 0.10, r * 0.14, 0, 0, Math.PI * 2);
-          ctx.fill();
+        const mouthX = r * 0.52, mouthY = r * 0.52, mw = r * 0.23;
+        ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = Math.max(1.7, r * 0.055); ctx.lineCap = 'round';
+        const mouth = state && state.speaking ? 'speaking' : expr.mouth;
+        const open = state && state.speaking ? (0.4 + 0.6 * Math.abs(Math.sin(time * 13.5 + ((state.seed || 0) % 7)))) : 0;
+        if (mouth === 'speaking') {
+          ctx.beginPath(); ctx.ellipse(mouthX, mouthY, r * 0.105, r * (0.05 + 0.08 * open), 0, 0, Math.PI * 2); ctx.fillStyle = '#5A2A2E'; ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = detailW; ctx.stroke();
+        } else if (mouth === 'o' || mouth === 'gasp') {
+          ctx.beginPath(); ctx.ellipse(mouthX, mouthY + r * 0.03, mouth === 'gasp' ? r * 0.11 : r * 0.08, mouth === 'gasp' ? r * 0.13 : r * 0.105, 0, 0, Math.PI * 2); ctx.fillStyle = '#4A252B'; ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = detailW; ctx.stroke();
         } else if (mouth === 'smallO') {
-          ctx.beginPath();
-          ctx.ellipse(mouthX, mouthY + r * 0.02, r * 0.07, r * 0.09, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (mouth === 'grin') {
-          ctx.beginPath();
-          ctx.arc(mouthX, mouthY - r * 0.04, w, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(mouthX, mouthY, r * 0.05, r * 0.065, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (mouth === 'grin' || mouth === 'laugh') {
+          ctx.beginPath(); ctx.moveTo(mouthX - mw, mouthY - r * 0.04); ctx.quadraticCurveTo(mouthX, mouthY + r * (mouth === 'laugh' ? 0.27 : 0.21), mouthX + mw, mouthY - r * 0.04); ctx.closePath();
+          ctx.fillStyle = '#4A252B'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = detailW; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(mouthX, mouthY + r * 0.085, mw * 0.5, r * 0.055, 0, 0, Math.PI * 2); ctx.fillStyle = '#E87886'; ctx.fill();
         } else if (mouth === 'smile' || mouth === 'softSmile') {
-          ctx.beginPath();
-          ctx.arc(mouthX, mouthY - r * 0.06, w * (mouth === 'smile' ? 1.0 : 0.75), 0.18 * Math.PI, 0.82 * Math.PI);
-          ctx.stroke();
-        } else if (mouth === 'frown') {
-          ctx.beginPath();
-          ctx.arc(mouthX, mouthY + r * 0.16, w, 1.18 * Math.PI, 1.82 * Math.PI);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(mouthX, mouthY - r * 0.1, mw * (mouth === 'smile' ? 1 : 0.72), 0.16 * Math.PI, 0.84 * Math.PI); ctx.stroke();
+        } else if (mouth === 'frown' || mouth === 'cry') {
+          ctx.beginPath(); ctx.arc(mouthX, mouthY + r * 0.2, mw, 1.16 * Math.PI, 1.84 * Math.PI); ctx.stroke();
+          if (mouth === 'cry') { ctx.beginPath(); ctx.ellipse(mouthX, mouthY + r * 0.12, mw * 0.55, r * 0.085, 0, 0, Math.PI * 2); ctx.fillStyle = '#4A252B'; ctx.fill(); }
         } else if (mouth === 'smirk') {
-          ctx.beginPath();
-          ctx.moveTo(mouthX - w * 0.7, mouthY);
-          ctx.quadraticCurveTo(mouthX + w * 0.1, mouthY + r * 0.09, mouthX + w * 0.8, mouthY - r * 0.06);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mouthX - mw * 0.7, mouthY + r * 0.01); ctx.quadraticCurveTo(mouthX + r * 0.02, mouthY + r * 0.09, mouthX + mw * 0.76, mouthY - r * 0.05); ctx.stroke();
         } else if (mouth === 'wavy') {
           ctx.beginPath();
-          for (let i = 0; i <= 8; i++) {
-            const x = mouthX - w + (i * 2 * w) / 8;
-            const y = mouthY + Math.sin(i * 1.4) * r * 0.035;
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
+          for (let i = 0; i <= 8; i++) { const x = mouthX - mw + (i * 2 * mw) / 8; const y = mouthY + Math.sin(i * 1.4) * r * 0.032; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
           ctx.stroke();
         } else if (mouth === 'pursed') {
-          ctx.beginPath();
-          ctx.moveTo(mouthX - w * 0.5, mouthY);
-          ctx.lineTo(mouthX + w * 0.5, mouthY);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mouthX - mw * 0.45, mouthY); ctx.lineTo(mouthX + mw * 0.45, mouthY); ctx.stroke();
         } else {
-          ctx.beginPath();
-          ctx.moveTo(mouthX - w * 0.55, mouthY + expr.mouthCurve * r * 0.05);
-          ctx.quadraticCurveTo(mouthX, mouthY + expr.mouthCurve * r * 0.08, mouthX + w * 0.55, mouthY - expr.mouthCurve * r * 0.03);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mouthX - mw * 0.55, mouthY + (expr.mouthCurve || 0) * r * 0.03); ctx.quadraticCurveTo(mouthX, mouthY + (expr.mouthCurve || 0) * r * 0.09, mouthX + mw * 0.55, mouthY - (expr.mouthCurve || 0) * r * 0.03); ctx.stroke();
         }
 
-        if (expressionName === 'happy' || expressionName === 'excited') {
-          ctx.fillStyle = util.rgba('#ff8a8a', 0.32);
+        if ((expr.blush || 0) > 0.05) {
+          ctx.save(); ctx.globalAlpha *= Math.min(0.5, expr.blush); ctx.fillStyle = '#E77B7B';
+          for (const cx of [r * 0.04, r * 0.97]) { ctx.beginPath(); ctx.ellipse(cx, r * 0.37, r * 0.15, r * 0.085, 0, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+        if ((expr.tear || 0) > 0.05) {
+          ctx.save(); ctx.globalAlpha *= Math.min(0.9, 0.45 + expr.tear * 0.5); ctx.fillStyle = '#8FC7EE';
+          const dropY = eyeY + eyeRy + r * 0.08 + Math.sin(time * 3 + ((state && state.seed) || 0)) * r * 0.012;
+          for (const cx of [eye1X + r * 0.04, eye2X - r * 0.03]) {
+            ctx.beginPath(); ctx.moveTo(cx, dropY - r * 0.09); ctx.quadraticCurveTo(cx + r * 0.055, dropY, cx, dropY + r * 0.075); ctx.quadraticCurveTo(cx - r * 0.055, dropY, cx, dropY - r * 0.09); ctx.fill();
+          }
+          ctx.restore();
+        }
+        if ((expr.sweat || 0) > 0.05) {
+          ctx.save(); ctx.globalAlpha *= 0.75; ctx.fillStyle = '#9AD1F2';
+          const sx = r * 1.02, sy = -r * 0.34 + Math.sin(time * 2.4) * r * 0.025;
+          ctx.beginPath(); ctx.moveTo(sx, sy - r * 0.12); ctx.quadraticCurveTo(sx + r * 0.07, sy + r * 0.02, sx, sy + r * 0.09); ctx.quadraticCurveTo(sx - r * 0.07, sy + r * 0.02, sx, sy - r * 0.12); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Cute cartoon hair library: every style has a distinct silhouette built from
+      // at most one back piece and one front piece, smooth curves that rise slightly
+      // beyond the head outline, a natural hairline, one shade and one highlight, and
+      // a small bounce in motion. Hair never covers eyes/brows or closes under the chin.
+      function hairShade(hex) { return util.mixHex(hex, '#000000', 0.2); }
+      function hairLight(hex) { return util.mixHex(hex, '#FFFFFF', 0.28); }
+
+      function drawHairBack(ctx, r, look, time, seed) {
+        const style = look.hair;
+        const color = look.hairColor || '#2A2321';
+        const shade = hairShade(color);
+        const bounce = Math.sin(time * 1.8 + (seed || 0) * 0.11) * r * 0.028;
+        ctx.save();
+        ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, r * 0.045); ctx.lineJoin = 'round';
+        if (style === 'ponytail') {
+          // High tapered tail swinging clear of the face.
           ctx.beginPath();
-          ctx.ellipse(r * 0.05, r * 0.2, r * 0.2, r * 0.12, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(r * 0.34, -r * 0.72);
+          ctx.bezierCurveTo(r * 1.16, -r * 0.88 + bounce, r * 1.46 + bounce, r * 0.18, r * 1.08 + bounce, r * 0.98);
+          ctx.bezierCurveTo(r * 0.92 + bounce, r * 1.22, r * 0.74, r * 0.98, r * 0.82 + bounce, r * 0.72);
+          ctx.bezierCurveTo(r * 0.9, r * 0.3, r * 0.72, -r * 0.12, r * 0.3, -r * 0.4);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = hairShade(color); ctx.lineWidth = Math.max(1, r * 0.035);
+          ctx.beginPath(); ctx.moveTo(r * 0.72, -r * 0.42); ctx.quadraticCurveTo(r * 1.08, r * 0.1, r * 0.95 + bounce * 0.5, r * 0.78); ctx.stroke();
+        } else if (style === 'pigtails') {
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.78, -r * 0.3);
+            ctx.bezierCurveTo(side * r * 1.42, -r * 0.5 + bounce, side * r * 1.6 + bounce * side, r * 0.48, side * r * 1.16 + bounce, r * 1.02);
+            ctx.bezierCurveTo(side * r * 0.98, r * 1.12, side * r * 0.9, r * 0.86, side * r * 0.98, r * 0.58);
+            ctx.bezierCurveTo(side * r * 1.02, r * 0.18, side * r * 0.9, -r * 0.08, side * r * 0.66, -r * 0.2);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        } else if (style === 'topbun') {
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.04, -r * 1.04, r * 0.36, r * 0.32, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = hairLight(color); ctx.lineWidth = Math.max(1.2, r * 0.04);
+          ctx.beginPath(); ctx.arc(-r * 0.04, -r * 1.04, r * 0.23, Math.PI * 1.05, Math.PI * 1.55); ctx.stroke();
+        } else if (style === 'elder') {
+          // bald crown with small side tufts behind the ears
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.72, -r * 0.18);
+            ctx.quadraticCurveTo(side * r * 1.04, r * 0.02, side * r * 0.96, r * 0.3);
+            ctx.quadraticCurveTo(side * r * 0.78, r * 0.34, side * r * 0.68, r * 0.14);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        } else if (style === 'bob') {
+          // lower back volume behind the cheeks, open at the chin
+          ctx.beginPath();
+          ctx.moveTo(-r * 1.0, -r * 0.18);
+          ctx.bezierCurveTo(-r * 1.18, r * 0.32, -r * 1.1, r * 0.72, -r * 0.76, r * 0.78);
+          ctx.quadraticCurveTo(-r * 0.56, r * 0.62, -r * 0.64, r * 0.32);
+          ctx.quadraticCurveTo(0, r * 0.5, r * 0.64, r * 0.32);
+          ctx.quadraticCurveTo(r * 0.56, r * 0.62, r * 0.76, r * 0.78);
+          ctx.bezierCurveTo(r * 1.1, r * 0.72, r * 1.18, r * 0.32, r * 1.0, -r * 0.18);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
         }
         ctx.restore();
+        void shade;
+      }
+
+      function drawHairFront(ctx, r, look, time, seed) {
+        const style = look.hair;
+        if (!style || style === 'elder') return;
+        const color = look.hairColor || '#2A2321';
+        const shade = hairShade(color), light = hairLight(color);
+        const bounce = Math.sin(time * 1.9 + (seed || 0) * 0.13) * r * 0.018;
+        ctx.save();
+        ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, r * 0.045); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        const hairline = (depth) => {
+          ctx.quadraticCurveTo(r * 0.5, -r * (depth - 0.08), 0, -r * depth);
+          ctx.quadraticCurveTo(-r * 0.5, -r * (depth - 0.08), -r * 0.96, -r * 0.32);
+        };
+        if (style === 'sidepart') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.98, -r * 0.3);
+          ctx.bezierCurveTo(-r * 0.98, -r * 0.96, -r * 0.4, -r * 1.16, r * 0.1, -r * 1.12);
+          ctx.bezierCurveTo(r * 0.72, -r * 1.08 + bounce, r * 1.06, -r * 0.8, r * 1.02, -r * 0.28);
+          ctx.bezierCurveTo(r * 0.72, -r * 0.6, r * 0.28, -r * 0.74, -r * 0.2, -r * 0.66);
+          ctx.quadraticCurveTo(-r * 0.58, -r * 0.52, -r * 0.82, -r * 0.12);
+          ctx.quadraticCurveTo(-r * 0.94, -r * 0.16, -r * 0.98, -r * 0.3);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // clear parting + swept highlight
+          ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.2, r * 0.035);
+          ctx.beginPath(); ctx.moveTo(r * 0.06, -r * 1.1); ctx.quadraticCurveTo(r * 0.16, -r * 0.86, r * 0.0, -r * 0.68); ctx.stroke();
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(-r * 0.62, -r * 0.88); ctx.quadraticCurveTo(-r * 0.2, -r * 1.02, r * 0.3, -r * 0.94); ctx.stroke();
+          // short side
+          ctx.beginPath(); ctx.moveTo(-r * 0.94, -r * 0.26); ctx.quadraticCurveTo(-r * 1.0, r * 0.0, -r * 0.88, r * 0.12); ctx.stroke();
+        } else if (style === 'crop') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.98, -r * 0.36);
+          ctx.bezierCurveTo(-r * 0.94, -r * 0.94, -r * 0.44, -r * 1.12, r * 0.02, -r * 1.1);
+          ctx.bezierCurveTo(r * 0.5, -r * 1.1, r * 0.94, -r * 0.9, r * 0.98, -r * 0.34);
+          // 4 soft uneven points at the front hairline
+          ctx.quadraticCurveTo(r * 0.72, -r * 0.58, r * 0.5, -r * 0.52);
+          ctx.quadraticCurveTo(r * 0.36, -r * 0.72, r * 0.18, -r * 0.62);
+          ctx.quadraticCurveTo(r * 0.02, -r * 0.78, -r * 0.16, -r * 0.64);
+          ctx.quadraticCurveTo(-r * 0.38, -r * 0.74, -r * 0.54, -r * 0.54);
+          ctx.quadraticCurveTo(-r * 0.78, -r * 0.52, -r * 0.98, -r * 0.36);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.1, r * 0.04);
+          ctx.beginPath(); ctx.moveTo(-r * 0.56, -r * 0.9); ctx.quadraticCurveTo(-r * 0.1, -r * 1.02, r * 0.36, -r * 0.92); ctx.stroke();
+        } else if (style === 'quiff') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.94, -r * 0.34);
+          ctx.bezierCurveTo(-r * 0.96, -r * 0.76, -r * 0.56, -r * 0.94, -r * 0.2, -r * 0.96);
+          // raised rounded wave above the forehead
+          ctx.bezierCurveTo(-r * 0.16, -r * 1.42 + bounce, r * 0.66, -r * 1.48 + bounce, r * 0.74, -r * 1.04);
+          ctx.bezierCurveTo(r * 0.98, -r * 0.86, r * 1.0, -r * 0.52, r * 0.94, -r * 0.3);
+          ctx.bezierCurveTo(r * 0.68, -r * 0.52, r * 0.28, -r * 0.64, -r * 0.08, -r * 0.58);
+          ctx.quadraticCurveTo(-r * 0.48, -r * 0.5, -r * 0.76, -r * 0.14);
+          ctx.quadraticCurveTo(-r * 0.9, -r * 0.2, -r * 0.94, -r * 0.34);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(-r * 0.12, -r * 0.96); ctx.quadraticCurveTo(r * 0.4, -r * 1.26 + bounce * 0.5, r * 0.56, -r * 1.02); ctx.stroke();
+        } else if (style === 'childtuft') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.94, -r * 0.34);
+          ctx.bezierCurveTo(-r * 0.94, -r * 0.94, -r * 0.42, -r * 1.1, 0, -r * 1.08);
+          ctx.bezierCurveTo(r * 0.42, -r * 1.08, r * 0.94, -r * 0.9, r * 0.94, -r * 0.34);
+          ctx.quadraticCurveTo(r * 0.5, -r * 0.58, 0, -r * 0.58);
+          ctx.quadraticCurveTo(-r * 0.5, -r * 0.58, -r * 0.94, -r * 0.34);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // one playful curl on top
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.08, -r * 1.04);
+          ctx.bezierCurveTo(-r * 0.06, -r * 1.44 + bounce, r * 0.42, -r * 1.46 + bounce, r * 0.34, -r * 1.16);
+          ctx.bezierCurveTo(r * 0.3, -r * 1.0, r * 0.06, -r * 1.04, r * 0.14, -r * 1.2);
+          ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, r * 0.14); ctx.stroke();
+          ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.2, r * 0.09); ctx.stroke();
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1, r * 0.035);
+          ctx.beginPath(); ctx.moveTo(-r * 0.56, -r * 0.86); ctx.quadraticCurveTo(-r * 0.14, -r * 1.0, r * 0.3, -r * 0.9); ctx.stroke();
+        } else if (style === 'ponytail') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.96, -r * 0.32);
+          ctx.bezierCurveTo(-r * 0.96, -r * 0.96, -r * 0.4, -r * 1.14, r * 0.08, -r * 1.1);
+          ctx.bezierCurveTo(r * 0.62, -r * 1.06, r * 0.98, -r * 0.78, r * 0.96, -r * 0.34);
+          ctx.bezierCurveTo(r * 0.68, -r * 0.62, r * 0.2, -r * 0.76, -r * 0.24, -r * 0.62);
+          ctx.quadraticCurveTo(-r * 0.62, -r * 0.46, -r * 0.82, -r * 0.08);
+          ctx.quadraticCurveTo(-r * 0.94, -r * 0.16, -r * 0.96, -r * 0.32);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // tie at the back
+          ctx.fillStyle = '#E0893C'; ctx.beginPath(); ctx.ellipse(r * 0.74, -r * 0.64, r * 0.12, r * 0.18, 0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, r * 0.035); ctx.stroke();
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(-r * 0.56, -r * 0.86); ctx.quadraticCurveTo(-r * 0.1, -r * 1.0, r * 0.34, -r * 0.9); ctx.stroke();
+        } else if (style === 'topbun') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.94, -r * 0.34);
+          ctx.bezierCurveTo(-r * 0.94, -r * 0.92, -r * 0.42, -r * 1.08, 0, -r * 1.06);
+          ctx.bezierCurveTo(r * 0.42, -r * 1.08, r * 0.94, -r * 0.92, r * 0.94, -r * 0.34);
+          // soft fringe
+          ctx.quadraticCurveTo(r * 0.66, -r * 0.66, r * 0.3, -r * 0.66);
+          ctx.quadraticCurveTo(r * 0.08, -r * 0.52, -r * 0.1, -r * 0.66);
+          ctx.quadraticCurveTo(-r * 0.54, -r * 0.68, -r * 0.94, -r * 0.34);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(-r * 0.58, -r * 0.86); ctx.quadraticCurveTo(-r * 0.14, -r * 1.0, r * 0.34, -r * 0.88); ctx.stroke();
+        } else if (style === 'pigtails') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.96, -r * 0.32);
+          ctx.bezierCurveTo(-r * 0.96, -r * 0.96, -r * 0.42, -r * 1.12, 0, -r * 1.1);
+          ctx.bezierCurveTo(r * 0.42, -r * 1.12, r * 0.96, -r * 0.96, r * 0.96, -r * 0.32);
+          // straight fringe
+          ctx.quadraticCurveTo(r * 0.62, -r * 0.52, 0, -r * 0.52);
+          ctx.quadraticCurveTo(-r * 0.62, -r * 0.52, -r * 0.96, -r * 0.32);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // hair ties at both sides
+          ctx.fillStyle = '#E0893C';
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.ellipse(side * r * 0.84, -r * 0.34, r * 0.12, r * 0.16, side * 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, r * 0.035); ctx.stroke();
+          }
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.86); ctx.quadraticCurveTo(-r * 0.12, -r * 0.98, r * 0.4, -r * 0.86); ctx.stroke();
+        } else if (style === 'bob') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 1.0, -r * 0.26);
+          ctx.bezierCurveTo(-r * 1.0, -r * 0.98, -r * 0.4, -r * 1.14, 0, -r * 1.12);
+          ctx.bezierCurveTo(r * 0.4, -r * 1.14, r * 1.0, -r * 0.98, r * 1.0, -r * 0.26);
+          // forehead partly visible; cheeks-level ends flick outward
+          ctx.bezierCurveTo(r * 0.88, -r * 0.62, r * 0.56, -r * 0.76, r * 0.2, -r * 0.7);
+          ctx.quadraticCurveTo(-r * 0.32, -r * 0.66, -r * 0.74, -r * 0.42);
+          ctx.quadraticCurveTo(-r * 0.9, -r * 0.34, -r * 1.0, -r * 0.26);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // cheek-level side ends flicking outward
+          ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, r * 0.16); ctx.lineCap = 'round';
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.moveTo(side * r * 0.9, -r * 0.3); ctx.quadraticCurveTo(side * r * 1.02, r * 0.36, side * r * 1.16, r * 0.62); ctx.stroke();
+            ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.2, r * 0.1); ctx.stroke();
+            ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, r * 0.16);
+          }
+          ctx.strokeStyle = light; ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.86); ctx.quadraticCurveTo(-r * 0.12, -r * 0.98, r * 0.4, -r * 0.86); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawHairBackTufts(ctx, r, color) {
+        ctx.save();
+        ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, r * 0.045); ctx.lineJoin = 'round';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * r * 0.78, -r * 0.12);
+          ctx.quadraticCurveTo(side * r * 1.06, r * 0.02, side * r * 0.98, r * 0.26);
+          ctx.quadraticCurveTo(side * r * 0.82, r * 0.3, side * r * 0.72, r * 0.12);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawHeadwear(ctx, r, look) {
+        const acc = look.accessory;
+        ctx.save();
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, r * 0.05); ctx.lineJoin = 'round';
+        if (acc === 'hat') {
+          // Hats sit only on top of the head.
+          ctx.fillStyle = '#B8773C';
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.86, r * 1.18, r * 0.16, -0.04, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.58, -r * 0.9); ctx.quadraticCurveTo(-r * 0.46, -r * 1.38, r * 0.06, -r * 1.4); ctx.quadraticCurveTo(r * 0.54, -r * 1.36, r * 0.58, -r * 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.56, -r * 0.98); ctx.quadraticCurveTo(0, -r * 0.86, r * 0.56, -r * 0.98); ctx.stroke();
+        } else if (acc === 'cap') {
+          ctx.fillStyle = '#3D6FA3';
+          ctx.beginPath(); ctx.moveTo(-r * 0.7, -r * 0.82); ctx.quadraticCurveTo(-r * 0.5, -r * 1.32, r * 0.06, -r * 1.32); ctx.quadraticCurveTo(r * 0.54, -r * 1.3, r * 0.62, -r * 0.84); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.68, -r * 0.86); ctx.quadraticCurveTo(-r * 1.22, -r * 0.8, -r * 1.18, -r * 0.66); ctx.quadraticCurveTo(-r * 0.9, -r * 0.72, -r * 0.64, -r * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (acc === 'glasses') {
+          const gy = r * 0.14;
+          ctx.lineWidth = Math.max(1.4, r * 0.045);
+          for (const cx of [r * 0.33, r * 0.72]) { ctx.beginPath(); ctx.ellipse(cx, gy, r * 0.235, r * 0.195, 0, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(r * 0.56, gy - r * 0.02); ctx.quadraticCurveTo(r * 0.62, gy - r * 0.07, r * 0.66, gy - r * 0.02); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawFacialHair(ctx, r, look) {
+        if (!look.facialHair) return;
+        ctx.save();
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, r * 0.045); ctx.lineJoin = 'round';
+        ctx.fillStyle = look.facialHairColor || look.hairColor;
+        const my = r * 0.45;
+        if (look.facialHair === 'mustache') {
+          ctx.beginPath(); ctx.moveTo(r * 0.25, my - r * 0.02); ctx.quadraticCurveTo(r * 0.5, my - r * 0.12, r * 0.82, my - r * 0.02);
+          ctx.quadraticCurveTo(r * 0.84, my + r * 0.11, r * 0.66, my + r * 0.08); ctx.quadraticCurveTo(r * 0.5, my + r * 0.02, r * 0.28, my + r * 0.08);
+          ctx.quadraticCurveTo(r * 0.17, my + r * 0.04, r * 0.25, my - r * 0.02); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (look.facialHair === 'beard') {
+          ctx.beginPath(); ctx.moveTo(-r * 0.68, r * 0.3); ctx.quadraticCurveTo(-r * 0.58, r * 0.92, r * 0.04, r * 0.97); ctx.quadraticCurveTo(r * 0.66, r * 0.9, r * 0.82, r * 0.3);
+          ctx.quadraticCurveTo(r * 0.48, r * 0.54, r * 0.1, r * 0.5); ctx.quadraticCurveTo(-r * 0.38, r * 0.54, -r * 0.68, r * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawLeg(ctx, a, b, c, color, legW, shoeColor, footDir, outlineW) {
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
+        ctx.lineWidth = legW; ctx.strokeStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(c.x + (footDir || 1) * legW * 1.0, c.y + legW * 0.3, legW * 1.9, legW * 0.85, 0, 0, Math.PI * 2);
+        ctx.fillStyle = shoeColor || '#2B2B33'; ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, outlineW * 0.6); ctx.stroke();
       }
 
       function drawMitten(ctx, p, elbow, shape, color, tc, outlineW, H, handStyle) {
-        const r = H * ((skeleton.RIG.handRadius || 0.036));
+        const r = H * (skeleton.RIG.handRadius || 0.043);
+        const dx = elbow ? p.x - elbow.x : 0, dy = elbow ? p.y - elbow.y : -1;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len, px = -uy, py = ux;
         if (handStyle !== 'fingers') {
-          // Default stickman hand: one clean rounded end, no visible fingers or thumb.
-          drawJoint(ctx, p, r, color, tc.outline, outlineW * 0.85);
+          // Rounded mitten with thumb.
+          const tx = p.x + px * r * 0.78 + ux * r * 0.1, ty = p.y + py * r * 0.78 + uy * r * 0.1;
+          strokeChain(ctx, [{ x: p.x + px * r * 0.34, y: p.y + py * r * 0.34 }, { x: tx, y: ty }], r * 0.6, color, tc.outline || INK, outlineW * 0.55, 0, 0);
+          drawJoint(ctx, p, shape === 'open' ? r * 1.08 : r, color, tc.outline || INK, outlineW * 0.6);
           return;
         }
-        const dx = elbow ? p.x - elbow.x : 0;
-        const dy = elbow ? p.y - elbow.y : -1;
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len, uy = dy / len;
-        const px = -uy, py = ux;
-        const drawCapsule = (x1, y1, x2, y2, w) => strokeChain(ctx, [{ x: x1, y: y1 }, { x: x2, y: y2 }], w, color, tc.outline, outlineW * 0.75, 0, 0);
-        const radius = shape === 'open' ? r * 1.12 : shape === 'fist' ? r * 1.04 : shape === 'palmOut' ? r * 1.05 : r;
-        drawJoint(ctx, p, radius, color, tc.outline, outlineW * 0.85);
-        // thumb: a readable nub on the thumb side of the palm
-        const thumbSide = 1;
-        const tx = p.x + px * thumbSide * r * 0.85 - ux * r * 0.25;
-        const ty = p.y + py * thumbSide * r * 0.85 - uy * r * 0.25;
-        drawCapsule(p.x + px * thumbSide * r * 0.25, p.y + py * thumbSide * r * 0.25, tx, ty, r * 0.62);
-        if (shape === 'point') {
-          const tipX = p.x + ux * r * 2.15, tipY = p.y + uy * r * 2.15;
-          drawCapsule(p.x + ux * r * 0.4, p.y + uy * r * 0.4, tipX, tipY, r * 0.52);
-        } else if (shape === 'open') {
+        const radius = shape === 'open' ? r * 1.12 : shape === 'fist' ? r * 1.04 : r;
+        drawJoint(ctx, p, radius, color, tc.outline || INK, outlineW * 0.6);
+        const tx = p.x + px * r * 0.85 - ux * r * 0.25, ty = p.y + py * r * 0.85 - uy * r * 0.25;
+        strokeChain(ctx, [{ x: p.x + px * r * 0.25, y: p.y + py * r * 0.25 }, { x: tx, y: ty }], r * 0.6, color, tc.outline || INK, outlineW * 0.5, 0, 0);
+        if (shape === 'point') strokeChain(ctx, [{ x: p.x + ux * r * 0.4, y: p.y + uy * r * 0.4 }, { x: p.x + ux * r * 2.1, y: p.y + uy * r * 2.1 }], r * 0.5, color, tc.outline || INK, outlineW * 0.5, 0, 0);
+        else if (shape === 'open') {
           for (const s of [-0.55, 0, 0.55]) {
-            const fx = ux * 0.94 + px * s, fy = uy * 0.94 + py * s;
-            const fl = Math.hypot(fx, fy) || 1;
-            drawCapsule(p.x + (fx / fl) * r * 0.55, p.y + (fy / fl) * r * 0.55, p.x + (fx / fl) * r * 1.75, p.y + (fy / fl) * r * 1.75, r * 0.42);
+            const fx = ux * 0.94 + px * s, fy = uy * 0.94 + py * s, fl = Math.hypot(fx, fy) || 1;
+            strokeChain(ctx, [{ x: p.x + (fx / fl) * r * 0.55, y: p.y + (fy / fl) * r * 0.55 }, { x: p.x + (fx / fl) * r * 1.75, y: p.y + (fy / fl) * r * 1.75 }], r * 0.4, color, tc.outline || INK, outlineW * 0.5, 0, 0);
           }
-        } else if (shape === 'palmOut') {
-          // flat palm: short fingers fanned along the arm axis
-          for (const s of [-0.45, 0.45]) {
-            const fx = ux + px * s, fy = uy + py * s;
-            const fl = Math.hypot(fx, fy) || 1;
-            drawCapsule(p.x + (fx / fl) * r * 0.5, p.y + (fy / fl) * r * 0.5, p.x + (fx / fl) * r * 1.45, p.y + (fy / fl) * r * 1.45, r * 0.4);
-          }
-        } else if (shape === 'grip') {
-          // curled fingers wrapped over the held prop
-          for (let k = -1; k <= 1; k++) {
-            const cx = p.x + px * k * r * 0.45 + ux * r * 0.55;
-            const cy = p.y + py * k * r * 0.45 + uy * r * 0.55;
-            ctx.save();
-            ctx.strokeStyle = tc.outline;
-            ctx.lineWidth = Math.max(1.2, outlineW * 0.75);
-            ctx.beginPath();
-            ctx.arc(cx, cy, r * 0.38, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
-        } else if (shape === 'fist') {
-          ctx.save();
-          ctx.strokeStyle = tc.outline;
-          ctx.globalAlpha *= 0.55;
-          ctx.lineWidth = Math.max(1.2, outlineW * 0.65);
-          ctx.beginPath();
-          ctx.moveTo(p.x - px * r * 0.5, p.y - py * r * 0.5);
-          ctx.lineTo(p.x + px * r * 0.5, p.y + py * r * 0.5);
-          ctx.stroke();
-          ctx.restore();
         }
+      }
+
+      function armSleeveMode(style) {
+        if (style === 'tee' || style === 'pinafore') return 'short';
+        if (style === 'vest') return 'under';
+        return 'long';
+      }
+
+      function drawTorso(ctx, j, look, H, facing, outlineW, detailW) {
+        const clothing = look.clothing;
+        const style = clothing.style;
+        const top = clothing.top, under = clothing.under || '#F3E7CF';
+        const shade = util.mixHex(top, '#000000', 0.18);
+        const px = j.pelvis.x, py = j.pelvis.y, cx = j.chest.x, cy = j.chest.y, nx = j.neck.x;
+        const shoulderW = H * 0.078, waistW = H * 0.06;
+        const topY = cy - H * 0.012;
+        const bottomY = py + H * (style === 'coat' || style === 'pinafore' ? 0.055 : 0.035);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(px - facing * waistW, py);
+        ctx.quadraticCurveTo(cx - facing * shoulderW * 1.06, cy + H * 0.01, nx - facing * shoulderW * 0.72, topY);
+        ctx.quadraticCurveTo(nx, topY - H * 0.012, nx + facing * shoulderW * 0.72, topY);
+        ctx.quadraticCurveTo(cx + facing * shoulderW * 1.06, cy + H * 0.01, px + facing * waistW, py);
+        if (style === 'coat' || style === 'pinafore') {
+          ctx.lineTo(px + facing * waistW * 1.34, bottomY);
+          ctx.quadraticCurveTo(px, bottomY + H * 0.018, px - facing * waistW * 1.34, bottomY);
+        } else {
+          ctx.lineTo(px - facing * waistW * 0.93, bottomY);
+          ctx.quadraticCurveTo(px, bottomY + H * 0.014, px + facing * waistW * 0.93, bottomY);
+        }
+        ctx.closePath();
+        ctx.fillStyle = top; ctx.fill();
+        ctx.lineWidth = outlineW; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.save(); ctx.clip();
+        // one shade step on the side away from the light
+        ctx.fillStyle = shade;
+        ctx.beginPath(); ctx.moveTo(cx + facing * shoulderW * 0.28, topY - 4); ctx.lineTo(cx + facing * shoulderW * 1.2, topY - 4); ctx.lineTo(px + facing * waistW * 1.6, bottomY + 12); ctx.lineTo(px + facing * waistW * 0.15, bottomY + 12); ctx.closePath(); ctx.fill();
+        // simple flat pattern
+        if (clothing.pattern === 'stripe') {
+          ctx.strokeStyle = util.rgba('#FFFFFF', 0.35); ctx.lineWidth = Math.max(2, H * 0.008);
+          for (let y = cy - H * 0.1; y < bottomY; y += H * 0.048) { ctx.beginPath(); ctx.moveTo(px - H * 0.12, y); ctx.lineTo(px + H * 0.12, y); ctx.stroke(); }
+        } else if (clothing.pattern === 'dots') {
+          ctx.fillStyle = util.rgba('#FFFFFF', 0.32);
+          for (let yy = cy - H * 0.12; yy < bottomY; yy += H * 0.055) for (let xx = -2; xx <= 2; xx++) { ctx.beginPath(); ctx.arc(px + xx * H * 0.04 + ((Math.round(yy / 5) % 2) ? H * 0.02 : 0), yy, H * 0.008, 0, Math.PI * 2); ctx.fill(); }
+        } else if (clothing.pattern === 'plaid') {
+          ctx.strokeStyle = util.rgba('#FFFFFF', 0.26); ctx.lineWidth = Math.max(1.5, H * 0.006);
+          for (let y = cy - H * 0.1; y < bottomY; y += H * 0.052) { ctx.beginPath(); ctx.moveTo(px - H * 0.13, y); ctx.lineTo(px + H * 0.13, y); ctx.stroke(); }
+          for (let x = -3; x <= 3; x++) { ctx.beginPath(); ctx.moveTo(px + x * H * 0.032, cy - H * 0.15); ctx.lineTo(px + x * H * 0.032, bottomY); ctx.stroke(); }
+        }
+        // folds
+        ctx.strokeStyle = util.rgba(INK, 0.22); ctx.lineWidth = detailW * 0.8;
+        for (let i = 0; i < 2; i++) { const fy = py - H * (0.04 + i * 0.06); ctx.beginPath(); ctx.moveTo(cx - facing * waistW * 0.3, fy); ctx.quadraticCurveTo(cx + facing * waistW * 0.1, fy + H * 0.012, cx + facing * waistW * 0.5, fy - H * 0.004); ctx.stroke(); }
+        ctx.restore();
+
+        // neckline / lapels / tie / buttons / belt / pinafore bib
+        if (style === 'suit' || style === 'jacket' || style === 'coat' || style === 'cardigan' || style === 'vest' || style === 'uniform') {
+          ctx.beginPath(); ctx.moveTo(nx - facing * shoulderW * 0.3, topY + 2); ctx.lineTo(cx, cy + H * 0.022); ctx.lineTo(nx + facing * shoulderW * 0.3, topY + 2); ctx.closePath();
+          ctx.fillStyle = under; ctx.fill(); ctx.lineWidth = detailW * 0.8; ctx.strokeStyle = INK; ctx.stroke();
+          if (style === 'suit' || style === 'jacket' || style === 'coat') {
+            ctx.strokeStyle = INK; ctx.lineWidth = detailW;
+            ctx.beginPath(); ctx.moveTo(nx - facing * shoulderW * 0.34, topY + 2); ctx.lineTo(cx - facing * H * 0.004, cy + H * 0.016); ctx.lineTo(cx - facing * H * 0.03, cy + H * 0.055); ctx.moveTo(nx + facing * shoulderW * 0.34, topY + 2); ctx.lineTo(cx + facing * H * 0.004, cy + H * 0.016); ctx.lineTo(cx + facing * H * 0.026, cy + H * 0.05); ctx.stroke();
+          }
+          if (style === 'suit' && clothing.tie) {
+            ctx.fillStyle = clothing.tie; ctx.beginPath(); ctx.moveTo(cx - facing * H * 0.01, cy + H * 0.012); ctx.lineTo(cx + facing * H * 0.01, cy + H * 0.012); ctx.lineTo(cx + facing * H * 0.017, cy + H * 0.1); ctx.lineTo(cx, cy + H * 0.118); ctx.lineTo(cx - facing * H * 0.017, cy + H * 0.1); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = detailW * 0.7; ctx.stroke();
+          }
+          if (style === 'cardigan' || style === 'vest' || style === 'jacket') {
+            ctx.strokeStyle = INK; ctx.lineWidth = detailW;
+            ctx.beginPath(); ctx.moveTo(cx, cy + H * 0.015); ctx.lineTo(cx + facing * H * 0.003, bottomY - H * 0.02); ctx.stroke();
+            ctx.fillStyle = INK;
+            for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(cx + facing * H * 0.018, cy + H * (0.05 + i * 0.05), Math.max(1.1, H * 0.005), 0, Math.PI * 2); ctx.fill(); }
+          }
+          if (style === 'uniform') {
+            ctx.strokeStyle = INK; ctx.lineWidth = detailW;
+            ctx.beginPath(); ctx.moveTo(cx - facing * shoulderW * 0.5, cy - H * 0.02); ctx.lineTo(cx + facing * shoulderW * 0.2, cy - H * 0.02); ctx.stroke();
+          }
+        } else if (style === 'pinafore') {
+          ctx.beginPath(); ctx.moveTo(px - facing * waistW * 0.9, py - H * 0.075); ctx.lineTo(px + facing * waistW * 0.9, py - H * 0.075); ctx.lineTo(px + facing * waistW * 1.34, bottomY); ctx.quadraticCurveTo(px, bottomY + H * 0.018, px - facing * waistW * 1.34, bottomY); ctx.closePath();
+          ctx.fillStyle = top; ctx.fill(); ctx.lineWidth = outlineW * 0.8; ctx.strokeStyle = INK; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(nx - facing * shoulderW * 0.36, topY + 1); ctx.lineTo(px - facing * waistW * 0.8, py - H * 0.075); ctx.moveTo(nx + facing * shoulderW * 0.36, topY + 1); ctx.lineTo(px + facing * waistW * 0.8, py - H * 0.075); ctx.lineWidth = outlineW * 0.8; ctx.stroke();
+        } else if (style === 'shirt' || style === 'tee' || style === 'sweater') {
+          if (style === 'shirt') { ctx.strokeStyle = INK; ctx.lineWidth = detailW; ctx.beginPath(); ctx.moveTo(cx, cy + H * 0.01); ctx.lineTo(cx + facing * H * 0.002, bottomY - H * 0.015); ctx.stroke(); }
+          if (style === 'sweater') { ctx.beginPath(); ctx.moveTo(nx - facing * shoulderW * 0.42, topY + 2); ctx.quadraticCurveTo(nx, topY + H * 0.035, nx + facing * shoulderW * 0.42, topY + 2); ctx.strokeStyle = INK; ctx.lineWidth = detailW; ctx.stroke(); }
+        }
+        // waistline / belt
+        if (['suit', 'shirt', 'cardigan', 'uniform', 'pinafore', 'coat'].includes(style)) {
+          ctx.strokeStyle = INK; ctx.lineWidth = detailW * 0.9;
+          ctx.beginPath(); ctx.moveTo(px - facing * waistW * 0.9, py - H * 0.012); ctx.lineTo(px + facing * waistW * 0.9, py - H * 0.012); ctx.stroke();
+        }
+        ctx.restore();
       }
 
       function drawCharacter(ctx, state, theme, options) {
         const opts = options || {};
         const solved = opts.solved || skeleton.solveSkeleton(state);
-        const bgLum = state.backgroundLuminance !== undefined ? state.backgroundLuminance : (opts.backgroundLuminance !== undefined ? opts.backgroundLuminance : (util.luminance((theme.palette && theme.palette.bg) || '#071017')));
-        let tc = colors(theme, bgLum);
-        const bgHex = bgLum > 0.45 ? '#d9eef9' : '#0b1520';
+        const cast = state.cast || castLib.resolve(state.castId, state.name, state.id);
+        if (!state.cast) state = Object.assign({}, state, { cast });
+        const look = outfits.resolveAppearance(cast, state);
         const isZombie = state.variant === 'zombie';
-        if (isZombie) {
-          tc = Object.assign({}, tc, {
-            body: '#c8d8cc', bodyShade: '#93aa9c', limbShade: '#7f998b', head: '#d4e2d1', headShade: '#a9c0b2',
-            outline: '#17231f', eye: '#d64242', brow: '#17231f', mouth: '#17231f', hair: '#4b5c50', rim: '#e6f5e8'
-          });
-        }
         const isShadow = state.variant === 'shadow';
-        if (isShadow) {
-          tc = Object.assign({}, tc, {
-            body: '#050810', bodyShade: '#03050a', limbShade: '#03050a', head: '#050810', headShade: '#03050a',
-            outline: '#0d1626', eye: '#9b2626', brow: '#050810', mouth: '#050810', hair: '#050810', rim: '#1b2942', shadow: '#000000'
-          });
-        }
-        const rawCustom = state.color && /^#[0-9a-fA-F]{6}$/.test(state.color) ? state.color : null;
-        const customColor = rawCustom && util.contrastRatio(rawCustom, bgHex) >= 3 ? rawCustom : null;
-        if (customColor && !isZombie) {
-          tc.body = customColor;
-          tc.bodyShade = util.mixHex(customColor, '#000000', 0.28);
-          tc.limbShade = util.mixHex(customColor, '#000000', 0.18);
-          tc.rim = util.luminance(customColor) < 0.45 ? '#F2EFE6' : '#FFFFFF';
-        }
         const H = solved.H;
-        const line = theme.line || {};
-        const wScale = (line.width || 10) / 10;
-        const limbW = H * (skeleton.RIG.limbWidth || 0.05) * (0.94 + 0.06 * wScale);
-        const torsoW = H * 0.076 * (0.94 + 0.06 * wScale);
-        const outlineW = Math.max(2.2, H * (skeleton.RIG.outlineRatio || 0.008) * (0.9 + 0.1 * wScale));
-        const wobble = (line.technique === 'hand_drawn' ? (line.wobble || 1) : 0) * (H / 360) * 0.55;
         const time = opts.time || 0;
         const seed = (state.seed || 0) + (opts.seed || 0);
         const j = solved.joints;
         const facing = solved.facing;
+        const handStyle = state.handStyle || canon.DEFAULT_HAND_STYLE;
+        const legW = Math.max(2.4, H * LINE_STYLE.legRatio * LINE_STYLE.scale);
+        const armW = Math.max(3.2, H * LINE_STYLE.armRatio * LINE_STYLE.scale);
+        const outlineW = Math.max(1.8, H * LINE_STYLE.outlineRatio * LINE_STYLE.scale);
+        const headOutlineW = Math.max(2.1, H * LINE_STYLE.headOutlineRatio * LINE_STYLE.scale);
+        const detailW = Math.max(1.2, H * LINE_STYLE.detailRatio * LINE_STYLE.scale);
+        const wobble = (theme && theme.line && theme.line.technique === 'hand_drawn' ? (theme.line.wobble || 1) : 0) * (H / 360) * LINE_STYLE.wobbleScale;
+        const clothing = look.clothing;
+        const skin = isZombie ? '#D5E2D0' : (isShadow ? '#141B2A' : '#FFFFFF');
+        const skinShade = isZombie ? '#A8BFAF' : (isShadow ? '#0B101B' : '#E8E9EC');
+        const skinLight = isZombie ? '#EEF7E8' : (isShadow ? '#1C2638' : '#FFFFFF');
+        const hairLook = Object.assign({}, look, { hair: look.hair, hairColor: isZombie ? '#4B5C50' : (isShadow ? '#05070D' : look.hairColor), facialHair: look.facialHair, facialHairColor: look.facialHairColor, accessory: isShadow ? null : look.accessory });
+        if (isZombie) { clothing.top = '#7C9586'; clothing.under = '#A7BCAF'; clothing.shoes = '#3E4D44'; }
+        if (isShadow) { clothing.top = '#070B14'; clothing.under = '#0D1422'; clothing.shoes = '#04060B'; }
 
         ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (state.visible === false) { ctx.restore(); return solved; }
 
-        if (state.visible === false) {
-          ctx.restore();
-          return solved;
-        }
+        const light = opts.lighting || lighting.resolveLight(theme, null);
+        const shadowOpacity = (theme && theme.effects && theme.effects.shadowAlpha) ? theme.effects.shadowAlpha : (light.shadowOpacity || 0.3);
+        lighting.drawContactShadow(ctx, { x: state.x, groundY: state.groundY === undefined ? state.y : state.groundY, height: H, airborne: state.airborne || 0, opacity: Math.min(0.38, Math.max(0.22, shadowOpacity)), moving: state.moving, color: '#000000' });
 
-        if (state.airborne === undefined || state.airborne < H * 0.02 || true) {
-          const lighting = opts.lighting || require('../draw/lighting').resolveLight(theme, null);
-          const shadowOpacity = (theme.effects && theme.effects.shadowAlpha) ? theme.effects.shadowAlpha : (lighting.shadowOpacity || 0.3);
-          require('../draw/lighting').drawContactShadow(ctx, {
-            x: state.x,
-            groundY: state.groundY === undefined ? state.y : state.groundY,
-            height: H,
-            airborne: state.airborne || 0,
-            opacity: Math.min(0.35, Math.max(0.25, shadowOpacity)),
-            moving: state.moving,
-            color: tc.shadow
-          });
-        }
-
-        const handStyle = state.handStyle || canon.DEFAULT_HAND_STYLE;
-        const drawHand = (p, color, shape, elbow) => drawMitten(ctx, p, elbow, shape || 'relaxed', color, tc, outlineW, H, handStyle);
-        const footChain = (ankle, toe, color) => {
-          strokeChain(ctx, [ankle, toe], limbW * 0.78, color, tc.outline, outlineW, wobble, seed + 9);
-          drawJoint(ctx, ankle, limbW * 0.39, color, tc.outline, outlineW);
+        const style = clothing.style;
+        const sleeveMode = armSleeveMode(style);
+        const sleeveColor = (back) => sleeveMode === 'short' ? clothing.top : sleeveMode === 'under' ? (clothing.under || '#F3E7CF') : (back ? util.mixHex(clothing.top, '#000000', 0.12) : clothing.top);
+        const drawArm = (a, b, c, handShape, back) => {
+          const col = sleeveColor(back);
+          if (sleeveMode === 'short') {
+            const mid = { x: util.lerp(a.x, b.x, 0.72), y: util.lerp(a.y, b.y, 0.72) };
+            strokeChain(ctx, [a, mid], armW, col, INK, outlineW, wobble, seed + (back ? 1 : 5));
+            strokeChain(ctx, [mid, b, c], armW * 0.7, skin, INK, outlineW * 0.85, wobble, seed + (back ? 2 : 6));
+          } else {
+            const wrist = { x: util.lerp(b.x, c.x, 0.8), y: util.lerp(b.y, c.y, 0.8) };
+            strokeChain(ctx, [a, b, wrist], armW, col, INK, outlineW, wobble, seed + (back ? 1 : 5));
+            strokeChain(ctx, [wrist, c], armW * 0.42, skin, INK, outlineW * 0.55, 0, seed);
+          }
+          drawMitten(ctx, c, b, handShape || 'relaxed', skin, { outline: INK }, outlineW, H, handStyle);
         };
 
-        const darkCustom = customColor && (function (hex) { const v = parseInt(hex.slice(1), 16); const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.3; })(customColor);
-        // Back arm
-        strokeChain(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.limbShade, tc.outline, outlineW, wobble, seed + 1);
-        if (darkCustom) drawHighlight(ctx, [j.shoulderB, j.elbowB, j.handB], limbW * 0.86, tc.rim, 0.22);
-        drawHand(j.handB, tc.limbShade, state.handBShape || 'relaxed', j.elbowB);
+        drawArm(j.shoulderB, j.elbowB, j.handB, state.handBShape || 'relaxed', true);
+        drawLeg(ctx, j.hipB, j.kneeB, j.ankleB, isShadow ? '#04060B' : '#15171E', legW, clothing.shoes, facing, outlineW);
+        drawTorso(ctx, j, look, H, facing, outlineW, detailW);
+        // Visible neck: skin column between chest and head (short, clearly readable).
+        const neckTop = { x: j.head.x, y: j.head.y + solved.head.r * 0.35 };
+        strokeChain(ctx, [j.neck, neckTop], H * 0.032, skin, INK, outlineW * 0.75, 0, seed);
+        drawLeg(ctx, j.hipF, j.kneeF, j.ankleF, isShadow ? '#060911' : '#181A22', legW * 1.04, clothing.shoes, facing, outlineW);
+        drawArm(j.shoulderF, j.elbowF, j.handF, state.handFShape || 'relaxed', false);
 
-        // Back leg
-        strokeChain(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.limbShade, tc.outline, outlineW, wobble, seed + 2);
-        if (darkCustom) drawHighlight(ctx, [j.hipB, j.kneeB, j.ankleB], limbW * 0.95, tc.rim, 0.22);
-        footChain(j.ankleB, j.toeB, tc.limbShade);
-
-        // Torso
-        const torsoPts = [j.pelvis, { x: (j.pelvis.x + j.chest.x) / 2, y: (j.pelvis.y + j.chest.y) / 2 }, j.chest];
-        strokeChain(ctx, torsoPts, torsoW, tc.body, tc.outline, outlineW, wobble, seed + 3);
-        const grad = ctx.createLinearGradient(j.pelvis.x - H * 0.05, j.pelvis.y, j.chest.x + H * 0.05, j.chest.y);
-        grad.addColorStop(0, util.rgba(tc.bodyShade, 0.28));
-        grad.addColorStop(0.55, util.rgba(tc.rim, 0.0));
-        grad.addColorStop(1, util.rgba(tc.rim, 0.2));
-        ctx.beginPath();
-        ctx.moveTo(j.pelvis.x - facing * torsoW * 0.22, j.pelvis.y);
-        ctx.lineTo(j.chest.x - facing * torsoW * 0.26, j.chest.y);
-        ctx.lineWidth = torsoW * 0.44;
-        ctx.strokeStyle = grad;
-        ctx.stroke();
-        drawHighlight(ctx, [j.pelvis, j.chest], torsoW, tc.rim, 0.28);
-        if (isZombie) {
-          // torn clothing marks on the plain body (no cape/scarf/tail)
-          ctx.save();
-          ctx.strokeStyle = util.rgba(tc.outline, 0.75);
-          ctx.lineWidth = Math.max(1.5, torsoW * 0.12);
-          ctx.lineCap = 'round';
-          for (let k = 0; k < 3; k++) {
-            const u = 0.3 + k * 0.2;
-            const cx = util.lerp(j.pelvis.x, j.chest.x, u);
-            const cy = util.lerp(j.pelvis.y, j.chest.y, u);
-            const off = facing * torsoW * (k % 2 ? 0.16 : -0.12);
-            ctx.beginPath();
-            ctx.moveTo(cx + off, cy - torsoW * 0.2);
-            ctx.lineTo(cx + off + facing * torsoW * 0.12, cy);
-            ctx.lineTo(cx + off - facing * torsoW * 0.06, cy + torsoW * 0.18);
-            ctx.stroke();
-          }
-          // torn notch on front arm
-          const ua = 0.45;
-          const ax = util.lerp(j.shoulderF.x, j.elbowF.x, ua), ay = util.lerp(j.shoulderF.y, j.elbowF.y, ua);
-          ctx.beginPath(); ctx.moveTo(ax - limbW * 0.4, ay - limbW * 0.2); ctx.lineTo(ax + limbW * 0.25, ay + limbW * 0.25); ctx.stroke();
+        if (look.accessories && look.accessories.bag) {
+          const bx = j.chest.x - facing * H * 0.085, by = j.pelvis.y - H * 0.015;
+          ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(time * 2.2 + seed) * 0.03);
+          util.roundedRect(ctx, -H * 0.04, -H * 0.015, H * 0.08, H * 0.105, H * 0.018);
+          ctx.fillStyle = clothing.under || '#C98F66'; ctx.fill(); ctx.lineWidth = outlineW * 0.8; ctx.strokeStyle = INK; ctx.stroke();
           ctx.restore();
         }
 
-        // Front leg
-        strokeChain(ctx, [j.hipF, j.kneeF, j.ankleF], limbW, tc.body, tc.outline, outlineW, wobble, seed + 4);
-        footChain(j.ankleF, j.toeF, tc.body);
-        drawHighlight(ctx, [j.hipF, j.kneeF, j.ankleF], limbW, tc.rim, 0.32);
-
-        // Front arm
-        strokeChain(ctx, [j.shoulderF, j.elbowF, j.handF], limbW * 0.92, tc.body, tc.outline, outlineW, wobble, seed + 5);
-        drawHand(j.handF, tc.body, state.handFShape || 'relaxed', j.elbowF);
-        drawHighlight(ctx, [j.shoulderF, j.elbowF, j.handF], limbW * 0.92, tc.rim, 0.36);
-
-        // Characters are intentionally simple and plain: no scarf/cape/collar
-        // accessories are drawn. Only an explicitly requested bag remains optional.
-        const accessories = state.accessories || {};
-        if (accessories.bag === true) {
-          const bx = j.chest.x - facing * H * 0.075;
-          const by = j.pelvis.y - H * 0.01;
-          ctx.save();
-          ctx.translate(bx, by);
-          ctx.rotate(Math.sin(time * 2.2 + seed) * 0.03);
-          util.roundedRect(ctx, -H * 0.045, -H * 0.03, H * 0.09, H * 0.11, H * 0.02);
-          ctx.fillStyle = tc.accent2;
-          ctx.fill();
-          ctx.lineWidth = outlineW;
-          ctx.strokeStyle = tc.outline;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Head
-        const head = solved.head;
-        const r = head.r;
-        const headGrad = ctx.createRadialGradient(head.x + facing * r * 0.32, head.y - r * 0.38, r * 0.1, head.x, head.y, r * 1.15);
-        headGrad.addColorStop(0, tc.head);
-        headGrad.addColorStop(0.72, tc.head);
-        headGrad.addColorStop(1, tc.headShade);
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = headGrad;
-        ctx.fill();
-        ctx.lineWidth = outlineW * 1.15;
-        ctx.strokeStyle = tc.outline;
-        ctx.stroke();
-
-        // Rim arc
+        const head = solved.head, r = head.r;
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, r - outlineW * 0.9, Math.PI * 1.08, Math.PI * 1.62);
-        ctx.strokeStyle = util.rgba(tc.rim, 0.55);
-        ctx.lineWidth = Math.max(1.5, r * 0.09);
-        ctx.lineCap = 'round';
-        ctx.stroke();
+        ctx.translate(head.x, head.y);
+        ctx.scale(facing, 1);
+        if (head.angle) ctx.rotate(head.angle);
+        const hairOn = styleSettings.hairEnabled();
+        if (hairOn) drawHairBack(ctx, r, hairLook, time, seed);
+
+        const lightFromLeft = (light.key && light.key.x <= 0);
+        const gx0 = lightFromLeft ? -r * 0.4 : r * 0.4;
+        const grad = ctx.createLinearGradient(gx0, -r * 0.4, -gx0, r * 0.55);
+        grad.addColorStop(0, skinLight);
+        grad.addColorStop(0.55, skin);
+        grad.addColorStop(1, skinShade);
+        headPath(ctx, r);
+        ctx.fillStyle = grad; ctx.fill();
+        ctx.lineWidth = headOutlineW; ctx.strokeStyle = INK; ctx.stroke();
+
+        if (hairOn) drawHairFront(ctx, r, hairLook, time, seed);
+        drawFacialHair(ctx, r, hairLook);
+        drawHeadwear(ctx, r, hairLook);
         ctx.restore();
 
-        // Hair tuft
-        if (accessories.hair !== false) {
-          ctx.save();
-          ctx.translate(head.x, head.y);
-          ctx.scale(facing, 1);
-          ctx.rotate(head.angle || 0);
-          ctx.beginPath();
-          ctx.moveTo(r * 0.32, -r * 0.86);
-          ctx.quadraticCurveTo(r * 0.52, -r * 1.24, r * 0.82, -r * 1.06);
-          ctx.quadraticCurveTo(r * 0.62, -r * 1.0, r * 0.66, -r * 0.8);
-          ctx.quadraticCurveTo(r * 0.9, -r * 0.96, r * 0.98, -r * 0.7);
-          ctx.quadraticCurveTo(r * 0.7, -r * 0.72, r * 0.5, -r * 0.62);
-          ctx.closePath();
-          ctx.fillStyle = tc.hair;
-          ctx.fill();
-          ctx.lineWidth = outlineW * 0.8;
-          ctx.strokeStyle = tc.outline;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Face
-        drawFace(ctx, solved, state.expression || 'neutral', theme, state, time, tc);
-        if (isZombie) {
-          // menacing red eye glow over the pale face
-          ctx.save();
-          ctx.translate(head.x, head.y);
-          ctx.scale(facing, 1);
-          ctx.fillStyle = 'rgba(235,70,70,0.32)';
-          for (const cx of [r * 0.26, r * 0.68]) {
-            ctx.beginPath(); ctx.arc(cx, -r * 0.12, r * 0.2, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.restore();
-        }
+        const faceSolved = { H: solved.H, facing, head: { x: 0, y: 0, r, angle: 0 } };
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.scale(facing, 1);
+        if (head.angle) ctx.rotate(head.angle);
+        drawFace(ctx, faceSolved, state.expression || 'neutral', theme, state, time, { head: skin });
+        ctx.restore();
 
         ctx.restore();
         return solved;
       }
 
-      module.exports = { drawCharacter, drawFace, colors, drawMitten };
+      module.exports = { drawCharacter, drawFace, colors, adaptiveRules, drawMitten, headPath, INK, CREAM };
     },
 
     "src/video/rig/constraints": function (module, exports, require) {
@@ -21102,33 +22947,41 @@
     "src/video/rig/expressions": function (module, exports, require) {
       'use strict';
 
+      // Expression library: every face is built from movable upper lids, large white
+      // oval eyes, detached brows, pupils, highlights and a shape-driven mouth.
+      // Required storybook set: neutral, happy, laughing, sad, crying, angry, worried,
+      // scared, surprised, thinking, suspicious, proud, tired, shy (+ legacy aliases).
       const EXPRESSIONS = {
-        neutral: { eyeOpen: 1, browY: 0, browAngle: 0, mouth: 'line', mouthCurve: 0 },
-        calm: { eyeOpen: 0.9, browY: 0, browAngle: 0, mouth: 'softSmile', mouthCurve: 0.35 },
-        happy: { eyeOpen: 0.78, browY: 0.02, browAngle: -0.06, mouth: 'smile', mouthCurve: 0.9 },
-        curious: { eyeOpen: 1.12, browY: 0.04, browAngle: -0.16, mouth: 'smallO', mouthCurve: 0.1 },
-        surprised: { eyeOpen: 1.38, browY: 0.08, browAngle: 0.08, mouth: 'o', mouthCurve: 0 },
-        sad: { eyeOpen: 0.8, browY: -0.02, browAngle: 0.2, mouth: 'frown', mouthCurve: -0.75 },
-        focused: { eyeOpen: 0.86, browY: -0.01, browAngle: 0.12, mouth: 'line', mouthCurve: -0.12 },
-        thinking: { eyeOpen: 0.92, browY: 0.02, browAngle: -0.1, mouth: 'pursed', mouthCurve: -0.2 },
-        worried: { eyeOpen: 1.0, browY: 0.02, browAngle: 0.22, mouth: 'smallO', mouthCurve: -0.4 },
-        excited: { eyeOpen: 1.2, browY: 0.06, browAngle: -0.08, mouth: 'grin', mouthCurve: 0.95 },
-        confident: { eyeOpen: 0.9, browY: -0.01, browAngle: 0.06, mouth: 'smirk', mouthCurve: 0.55 },
-        confused: { eyeOpen: 1.05, browY: 0.03, browAngle: -0.18, mouth: 'wavy', mouthCurve: 0 },
-        grief: { eyeOpen: 0.55, browY: -0.04, browAngle: 0.3, mouth: 'frown', mouthCurve: -1.0 },
-        angry: { eyeOpen: 0.95, browY: -0.02, browAngle: 0.28, mouth: 'frown', mouthCurve: -0.7 },
-        scared: { eyeOpen: 1.42, browY: 0.1, browAngle: 0.18, mouth: 'smallO', mouthCurve: -0.45 },
-        bored: { eyeOpen: 0.62, browY: 0.0, browAngle: 0.04, mouth: 'line', mouthCurve: -0.15 },
-        proud: { eyeOpen: 0.86, browY: 0.02, browAngle: -0.05, mouth: 'smile', mouthCurve: 0.8 },
-        grateful: { eyeOpen: 0.72, browY: 0.02, browAngle: -0.1, mouth: 'softSmile', mouthCurve: 0.65 },
-        embarrassed: { eyeOpen: 0.7, browY: 0.02, browAngle: 0.12, mouth: 'wavy', mouthCurve: -0.2 },
-        hopeful: { eyeOpen: 1.08, browY: 0.05, browAngle: -0.14, mouth: 'softSmile', mouthCurve: 0.55 },
-        relieved: { eyeOpen: 0.62, browY: 0.02, browAngle: -0.06, mouth: 'smile', mouthCurve: 0.5 },
-        determined: { eyeOpen: 0.92, browY: -0.02, browAngle: 0.16, mouth: 'line', mouthCurve: 0.1 },
-        awed: { eyeOpen: 1.3, browY: 0.08, browAngle: -0.16, mouth: 'o', mouthCurve: 0.2 },
-        disgusted: { eyeOpen: 0.76, browY: -0.02, browAngle: 0.22, mouth: 'wavy', mouthCurve: -0.4 },
-        sleepy: { eyeOpen: 0.34, browY: 0.01, browAngle: 0.04, mouth: 'smallO', mouthCurve: 0 },
-        shy: { eyeOpen: 0.74, browY: 0.02, browAngle: 0.1, mouth: 'softSmile', mouthCurve: 0.5 }
+        neutral: { eyeOpen: 1, lidTilt: 0, browY: 0, browAngle: 0, browAsym: 0, mouth: 'line', mouthCurve: 0, pupil: 0, tear: 0, sweat: 0, blush: 0 },
+        calm: { eyeOpen: 0.86, lidTilt: 0.05, browY: 0.01, browAngle: -0.04, browAsym: 0, mouth: 'softSmile', mouthCurve: 0.35, pupil: 0, tear: 0, sweat: 0, blush: 0.15 },
+        happy: { eyeOpen: 0.82, lidTilt: 0.12, browY: 0.03, browAngle: -0.08, browAsym: 0, mouth: 'smile', mouthCurve: 0.9, pupil: 0, tear: 0, sweat: 0, blush: 0.4 },
+        laughing: { eyeOpen: 0.38, lidTilt: 0.14, browY: 0.04, browAngle: -0.12, browAsym: 0, mouth: 'laugh', mouthCurve: 1, pupil: 0, tear: 0.15, sweat: 0, blush: 0.45 },
+        curious: { eyeOpen: 1.08, lidTilt: -0.02, browY: 0.05, browAngle: -0.1, browAsym: 0.45, mouth: 'smallO', mouthCurve: 0.1, pupil: 0.1, tear: 0, sweat: 0, blush: 0 },
+        surprised: { eyeOpen: 1.32, lidTilt: -0.05, browY: 0.1, browAngle: 0.04, browAsym: 0, mouth: 'o', mouthCurve: 0, pupil: -0.15, tear: 0, sweat: 0.2, blush: 0 },
+        sad: { eyeOpen: 0.72, lidTilt: 0.16, browY: -0.02, browAngle: 0.22, browAsym: 0, mouth: 'frown', mouthCurve: -0.75, pupil: 0.1, tear: 0, sweat: 0, blush: 0 },
+        crying: { eyeOpen: 0.55, lidTilt: 0.18, browY: -0.03, browAngle: 0.28, browAsym: 0, mouth: 'cry', mouthCurve: -1, pupil: 0.1, tear: 1, sweat: 0, blush: 0.25 },
+        focused: { eyeOpen: 0.84, lidTilt: 0.1, browY: -0.01, browAngle: 0.12, browAsym: 0, mouth: 'line', mouthCurve: -0.1, pupil: 0, tear: 0, sweat: 0, blush: 0 },
+        thinking: { eyeOpen: 0.78, lidTilt: 0.08, browY: 0.03, browAngle: -0.06, browAsym: 0.55, mouth: 'pursed', mouthCurve: -0.1, pupil: -0.45, tear: 0, sweat: 0, blush: 0 },
+        suspicious: { eyeOpen: 0.6, lidTilt: 0.14, browY: 0.01, browAngle: 0.22, browAsym: 0.5, mouth: 'smirk', mouthCurve: 0.35, pupil: -0.35, tear: 0, sweat: 0, blush: 0 },
+        worried: { eyeOpen: 0.94, lidTilt: 0.12, browY: 0.02, browAngle: 0.22, browAsym: 0.15, mouth: 'wavy', mouthCurve: -0.35, pupil: 0.05, tear: 0, sweat: 0.35, blush: 0 },
+        scared: { eyeOpen: 1.34, lidTilt: -0.04, browY: 0.09, browAngle: 0.18, browAsym: 0.1, mouth: 'gasp', mouthCurve: -0.3, pupil: -0.2, tear: 0, sweat: 0.6, blush: 0 },
+        angry: { eyeOpen: 0.8, lidTilt: 0.15, browY: -0.02, browAngle: 0.34, browAsym: 0, mouth: 'frown', mouthCurve: -0.8, pupil: 0, tear: 0, sweat: 0, blush: 0.15 },
+        proud: { eyeOpen: 0.82, lidTilt: 0.1, browY: 0.03, browAngle: -0.06, browAsym: 0, mouth: 'smile', mouthCurve: 0.8, pupil: 0, tear: 0, sweat: 0, blush: 0.3 },
+        tired: { eyeOpen: 0.42, lidTilt: 0.15, browY: 0.0, browAngle: 0.14, browAsym: 0, mouth: 'line', mouthCurve: -0.2, pupil: 0.1, tear: 0, sweat: 0.15, blush: 0 },
+        shy: { eyeOpen: 0.66, lidTilt: 0.1, browY: 0.02, browAngle: 0.12, browAsym: 0.1, mouth: 'softSmile', mouthCurve: 0.45, pupil: 0.35, tear: 0, sweat: 0, blush: 0.55 },
+        excited: { eyeOpen: 1.16, lidTilt: -0.02, browY: 0.07, browAngle: -0.1, browAsym: 0, mouth: 'grin', mouthCurve: 0.95, pupil: 0, tear: 0, sweat: 0, blush: 0.35 },
+        confident: { eyeOpen: 0.82, lidTilt: 0.1, browY: -0.01, browAngle: 0.08, browAsym: 0.1, mouth: 'smirk', mouthCurve: 0.55, pupil: 0, tear: 0, sweat: 0, blush: 0 },
+        confused: { eyeOpen: 1.02, lidTilt: 0.02, browY: 0.03, browAngle: -0.16, browAsym: 0.6, mouth: 'wavy', mouthCurve: 0, pupil: -0.2, tear: 0, sweat: 0, blush: 0 },
+        grief: { eyeOpen: 0.5, lidTilt: 0.18, browY: -0.04, browAngle: 0.34, browAsym: 0, mouth: 'frown', mouthCurve: -1, pupil: 0.1, tear: 0.5, sweat: 0, blush: 0 },
+        bored: { eyeOpen: 0.5, lidTilt: 0.14, browY: 0.0, browAngle: 0.04, browAsym: 0, mouth: 'line', mouthCurve: -0.15, pupil: 0.2, tear: 0, sweat: 0, blush: 0 },
+        grateful: { eyeOpen: 0.64, lidTilt: 0.12, browY: 0.03, browAngle: -0.1, browAsym: 0, mouth: 'softSmile', mouthCurve: 0.65, pupil: 0, tear: 0.1, sweat: 0, blush: 0.35 },
+        embarrassed: { eyeOpen: 0.66, lidTilt: 0.12, browY: 0.02, browAngle: 0.14, browAsym: 0.2, mouth: 'wavy', mouthCurve: -0.15, pupil: 0.3, tear: 0, sweat: 0.4, blush: 0.6 },
+        hopeful: { eyeOpen: 1.02, lidTilt: -0.02, browY: 0.06, browAngle: -0.12, browAsym: 0, mouth: 'softSmile', mouthCurve: 0.55, pupil: -0.2, tear: 0, sweat: 0, blush: 0.2 },
+        relieved: { eyeOpen: 0.58, lidTilt: 0.14, browY: 0.02, browAngle: -0.06, browAsym: 0, mouth: 'smile', mouthCurve: 0.5, pupil: 0, tear: 0, sweat: 0, blush: 0.25 },
+        determined: { eyeOpen: 0.84, lidTilt: 0.12, browY: -0.02, browAngle: 0.2, browAsym: 0, mouth: 'line', mouthCurve: 0.12, pupil: 0, tear: 0, sweat: 0, blush: 0 },
+        awed: { eyeOpen: 1.24, lidTilt: 0.0, browY: 0.09, browAngle: -0.14, browAsym: 0, mouth: 'o', mouthCurve: 0.2, pupil: -0.1, tear: 0, sweat: 0, blush: 0.15 },
+        disgusted: { eyeOpen: 0.68, lidTilt: 0.16, browY: -0.02, browAngle: 0.24, browAsym: 0.15, mouth: 'wavy', mouthCurve: -0.45, pupil: 0, tear: 0, sweat: 0, blush: 0 },
+        sleepy: { eyeOpen: 0.24, lidTilt: 0.16, browY: 0.01, browAngle: 0.04, browAsym: 0, mouth: 'smallO', mouthCurve: 0, pupil: 0.15, tear: 0, sweat: 0, blush: 0 }
       };
 
       function getExpression(name) {
@@ -21146,7 +22999,9 @@
         return Object.keys(EXPRESSIONS).sort();
       }
 
-      module.exports = { EXPRESSIONS, getExpression, blinkFactor, list };
+      const STORYBOOK_REQUIRED = ['neutral', 'happy', 'laughing', 'sad', 'crying', 'angry', 'worried', 'scared', 'surprised', 'thinking', 'suspicious', 'proud', 'tired', 'shy'];
+
+      module.exports = { EXPRESSIONS, getExpression, blinkFactor, list, STORYBOOK_REQUIRED };
     },
 
     "src/video/rig/gait": function (module, exports, require) {
@@ -21337,6 +23192,190 @@
       module.exports = { solveTwoBone, preserveLength, reachablePoint, checkReach };
     },
 
+    "src/video/rig/line-style": function (module, exports, require) {
+      'use strict';
+
+      // Single tunable line-weight setting for every character. Change `outlineRatio`
+      // (share of character height) here to tune all outlines at once.
+      const LINE_STYLE = {
+        scale: 1.0,
+        outlineRatio: 0.006,      // ~0.6% of character height (range 0.5-0.7%)
+        headOutlineRatio: 0.007,  // head silhouette, slightly stronger than inner details
+        detailRatio: 0.0035,      // eyes, mouth, folds, hair parting
+        legRatio: 0.03,           // thin black legs remain readable on phones
+        armRatio: 0.04,
+        mittenRatio: 0.043,
+        wobbleScale: 0.35
+      };
+
+      module.exports = { LINE_STYLE };
+    },
+
+    "src/video/rig/outfits": function (module, exports, require) {
+      'use strict';
+
+      // Characters (face, white head, hair, body) are separate from outfits and
+      // accessories. Plain data: registerOutfit / registerPack / cast.register.
+      // One universal outfit pack; no skin-tone variants, ethnic features or
+      // culture-specific packs. Outfits read naturally anywhere in the world.
+
+      const PROFESSIONS = [
+        'everyday', 'doctor', 'nurse', 'teacher', 'student', 'chef', 'shopkeeper', 'officeWorker',
+        'farmer', 'builder', 'driver', 'policeOfficer', 'firefighter', 'scientist', 'artist', 'athlete'
+      ];
+
+      const C = { blue: '#3E6FA8', teal: '#2E7C82', coral: '#D9644A', yellow: '#F2B441', red: '#C94F5C', green: '#5E8A4A', purple: '#7A6A95', navy: '#2E4566', cream: '#F3E7CF', slate: '#3A3A46', brown: '#8A5A3C', white: '#FAF7EF', orange: '#E8914A', grey: '#6F7885', pink: '#E8A2A8', indigo: '#3B4C8C', olive: '#6B8F4E', gold: '#D9A441' };
+
+      function makeOutfit(id, profession, label, clothing, accessories, pattern) {
+        return { id: 'default:' + id, key: id, pack: 'default', profession, label, clothing: Object.assign({ pattern: pattern || null }, clothing), accessories: accessories || {} };
+      }
+
+      const DEFAULT_DEFS = [
+        makeOutfit('everyday', 'everyday', 'Everyday sweater', { style: 'sweater', top: C.teal, under: C.cream, bottom: C.slate, shoes: '#2B2B33' }, {}),
+        makeOutfit('student', 'student', 'Student tee + backpack', { style: 'tee', top: C.yellow, under: C.yellow, bottom: C.slate, shoes: C.coral }, { bag: true }),
+        makeOutfit('teacher', 'teacher', 'Teacher cardigan', { style: 'cardigan', top: C.coral, under: C.cream, bottom: C.slate, shoes: '#3A312B' }, { glasses: true }),
+        makeOutfit('doctor', 'doctor', 'Doctor coat', { style: 'coat', top: C.white, under: C.teal, bottom: C.slate, shoes: C.white }, {}),
+        makeOutfit('nurse', 'nurse', 'Nurse scrubs', { style: 'shirt', top: C.teal, under: C.teal, bottom: C.teal, shoes: C.white }, {}),
+        makeOutfit('chef', 'chef', 'Chef jacket + cap', { style: 'jacket', top: C.white, under: C.cream, bottom: C.slate, shoes: '#2B2B33' }, { cap: true }),
+        makeOutfit('shopkeeper', 'shopkeeper', 'Shopkeeper apron', { style: 'vest', top: C.olive, under: C.cream, bottom: C.brown, shoes: '#3A312B' }, {}),
+        makeOutfit('officeWorker', 'officeWorker', 'Office suit + tie', { style: 'suit', top: C.navy, under: C.white, tie: C.red, bottom: C.navy, shoes: '#1F222A' }, {}),
+        makeOutfit('officeBlazer', 'officeWorker', 'Office blazer', { style: 'jacket', top: C.navy, under: C.white, bottom: C.slate, shoes: '#2B2B33' }, {}),
+        makeOutfit('farmer', 'farmer', 'Farmer shirt + cap', { style: 'shirt', top: C.olive, under: C.cream, bottom: C.brown, shoes: C.brown }, { cap: true }),
+        makeOutfit('builder', 'builder', 'Builder vest + helmet', { style: 'vest', top: C.orange, under: C.cream, bottom: C.slate, shoes: C.brown }, { cap: true }, 'stripe'),
+        makeOutfit('driver', 'driver', 'Driver jacket + cap', { style: 'jacket', top: C.indigo, under: C.cream, bottom: C.slate, shoes: '#22242B' }, { cap: true }),
+        makeOutfit('policeOfficer', 'policeOfficer', 'Officer uniform + cap', { style: 'uniform', top: C.navy, under: C.white, bottom: C.navy, shoes: '#1B1D24' }, { cap: true }),
+        makeOutfit('firefighter', 'firefighter', 'Firefighter coat', { style: 'coat', top: C.red, under: C.cream, bottom: C.slate, shoes: '#22242B' }, { cap: true }),
+        makeOutfit('scientist', 'scientist', 'Scientist cardigan + glasses', { style: 'cardigan', top: C.purple, under: C.cream, bottom: C.slate, shoes: '#33333D' }, { glasses: true }),
+        makeOutfit('artist', 'artist', 'Artist shirt + beret', { style: 'shirt', top: C.pink, under: C.cream, bottom: C.indigo, shoes: C.brown }, { hat: true }),
+        makeOutfit('athlete', 'athlete', 'Athlete jersey', { style: 'tee', top: C.green, under: C.cream, bottom: C.slate, shoes: C.coral }, {}),
+        makeOutfit('athleteCap', 'athlete', 'Athlete jersey + cap', { style: 'tee', top: C.coral, under: C.cream, bottom: C.slate, shoes: C.yellow }, { cap: true }, 'stripe'),
+        makeOutfit('everydayCardigan', 'everyday', 'Everyday cardigan', { style: 'cardigan', top: C.gold, under: C.cream, bottom: C.brown, shoes: '#3A312B' }, {}, 'dots'),
+        makeOutfit('teacherVest', 'teacher', 'Teacher vest', { style: 'vest', top: C.teal, under: C.cream, bottom: C.slate, shoes: C.brown }, { glasses: true }, 'stripe'),
+        makeOutfit('farmerOld', 'farmer', 'Farmer cardigan + glasses', { style: 'cardigan', top: C.olive, under: C.cream, bottom: C.brown, shoes: C.brown }, { glasses: true }, 'dots'),
+        makeOutfit('femaleOffice', 'officeWorker', 'Office blazer', { style: 'jacket', top: C.coral, under: C.cream, bottom: C.slate, shoes: '#2B2B33' }, {})
+      ];
+
+      const PACKS = {
+        default: { id: 'default', label: 'Universal', description: 'One universal wardrobe with varied colours, simple patterns, professions and accessories; readable anywhere.', outfits: DEFAULT_DEFS }
+      };
+      const OUTFITS = {};
+      for (const o of DEFAULT_DEFS) OUTFITS[o.id] = o;
+
+      function listPacks() { return Object.keys(PACKS).map((id) => PACKS[id]); }
+      function listProfessions() { return PROFESSIONS.slice(); }
+      function listOutfits(pack) { return Object.values(OUTFITS).filter((o) => !pack || o.pack === pack || pack === 'international' || pack === 'iranian'); }
+      function normalizePack() { return 'default'; }
+      function isKnownPack(id) {
+        const raw = String(id || '').trim().toLowerCase();
+        return !raw || ['default', 'universal', 'international', 'iranian', 'ir', 'iran', 'persian'].includes(raw);
+      }
+      function normalizeProfession(p) {
+        const raw = String(p || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+        const map = { doctor: 'doctor', physician: 'doctor', nurse: 'nurse', teacher: 'teacher', student: 'student', chef: 'chef', cook: 'chef', shopkeeper: 'shopkeeper', vendor: 'shopkeeper', officeworker: 'officeWorker', office: 'officeWorker', farmer: 'farmer', builder: 'builder', construction: 'builder', driver: 'driver', policeofficer: 'policeOfficer', police: 'policeOfficer', firefighter: 'firefighter', scientist: 'scientist', artist: 'artist', athlete: 'athlete', everyday: 'everyday', casual: 'everyday' };
+        return map[raw] || null;
+      }
+      function registerOutfit(def) {
+        if (!def || !def.id) throw new Error('outfit id required');
+        const o = {
+          id: def.id.includes(':') ? def.id : 'default:' + def.id, key: def.key || def.id, pack: 'default',
+          profession: normalizeProfession(def.profession) || 'everyday', label: def.label || def.id,
+          clothing: Object.assign({ style: 'tee', top: '#4E7C8C', under: '#F3E7CF', bottom: '#3A3A46', shoes: '#2B2B33', pattern: null }, def.clothing || {}),
+          accessories: Object.assign({}, def.accessories || {})
+        };
+        OUTFITS[o.id] = o; PACKS.default.outfits.push(o); return o;
+      }
+      function registerPack(def) {
+        if (!def || !def.id) throw new Error('pack id required');
+        const pack = { id: String(def.id), label: def.label || def.id, description: def.description || '', outfits: [] };
+        PACKS[pack.id] = pack;
+        for (const o of def.outfits || []) {
+          const key = String(o.id || o.key || '').split(':').pop();
+          const item = { id: pack.id + ':' + key, key, pack: pack.id, profession: normalizeProfession(o.profession) || 'everyday', label: o.label || key, clothing: Object.assign({ style: 'tee', top: '#4E7C8C', under: '#F3E7CF', bottom: '#3A3A46', shoes: '#2B2B33', pattern: null }, o.clothing || {}), accessories: Object.assign({}, o.accessories || {}) };
+          OUTFITS[item.id] = item; pack.outfits.push(item);
+        }
+        return pack;
+      }
+      function findOutfit(idOrKey) {
+        if (!idOrKey) return null;
+        const key = String(idOrKey);
+        if (OUTFITS[key]) return OUTFITS[key];
+        if (OUTFITS['default:' + key]) return OUTFITS['default:' + key];
+        // legacy pack prefixes resolve to universal outfits
+        if (key.includes(':')) {
+          const base = key.split(':').pop();
+          if (OUTFITS['default:' + base]) return OUTFITS['default:' + base];
+          const byKey = Object.values(OUTFITS).find((o) => o.key === base);
+          if (byKey) return byKey;
+        }
+        return Object.values(OUTFITS).find((o) => o.key === key) || null;
+      }
+      function hasOutfit(id) { return Boolean(id && (typeof id === 'object' || findOutfit(id))); }
+
+      function resolveOutfit(castMember, state) {
+        const st = state || {};
+        if (st.outfitId && typeof st.outfitId === 'object') {
+          const raw = st.outfitId;
+          return { id: raw.id || 'custom', key: raw.key || 'custom', pack: 'default', profession: normalizeProfession(raw.profession) || 'everyday', label: raw.label || 'Custom outfit', clothing: Object.assign({ style: 'tee', top: '#4E7C8C', under: '#F3E7CF', bottom: '#3A3A46', shoes: '#2B2B33', pattern: null }, raw.clothing || {}), accessories: Object.assign({}, raw.accessories || {}) };
+        }
+        let outfit = findOutfit(st.outfitId);
+        if (!outfit && st.profession) {
+          const prof = normalizeProfession(st.profession);
+          if (prof) outfit = Object.values(OUTFITS).find((o) => o.profession === prof);
+        }
+        if (!outfit && castMember && castMember.outfitId) outfit = findOutfit(castMember.outfitId);
+        if (!outfit && castMember && castMember.profession) {
+          const prof = normalizeProfession(castMember.profession);
+          outfit = Object.values(OUTFITS).find((o) => o.profession === prof);
+        }
+        return outfit || OUTFITS['default:everyday'] || Object.values(OUTFITS)[0];
+      }
+
+      function normaliseHair(style) {
+        const s = String(style || 'crop').toLowerCase();
+        if (['headscarf', 'wrap', 'hijab', 'short', 'slick', 'curly'].includes(s)) return s === 'short' ? 'crop' : (s === 'slick' ? 'sidepart' : (s === 'curly' ? 'childtuft' : 'bob'));
+        if (s === 'long') return 'ponytail';
+        if (s === 'bun') return 'topbun';
+        if (s === 'buns') return 'pigtails';
+        if (s === 'braid') return 'ponytail';
+        if (s === 'spiky') return 'crop';
+        if (s === 'bald') return 'elder';
+        if (!['sidepart', 'crop', 'quiff', 'childtuft', 'ponytail', 'topbun', 'pigtails', 'bob', 'elder'].includes(s)) return 'crop';
+        return s;
+      }
+      function normaliseClothingStyle(style) {
+        const s = String(style || 'tee');
+        if (s === 'hoodie') return 'sweater';
+        if (s === 'dress') return 'pinafore';
+        return s;
+      }
+
+      function resolveAppearance(castMember, state) {
+        const cast = castMember || {};
+        const outfit = resolveOutfit(cast, state);
+        const clothing = Object.assign({}, outfit.clothing, { style: normaliseClothingStyle(outfit.clothing.style), pattern: outfit.clothing.pattern || null });
+        if (state && state.color && /^#[0-9a-fA-F]{6}$/.test(state.color)) clothing.top = state.color;
+        const acc = Object.assign({}, outfit.accessories || {});
+        if (state && state.accessories && state.accessories.bag) acc.bag = true;
+        const accessory = acc.hat ? 'hat' : acc.cap ? 'cap' : acc.glasses ? 'glasses' : null;
+        return {
+          cast: {
+            id: cast.id, name: cast.name, ageGroup: cast.ageGroup, gender: cast.gender,
+            hair: normaliseHair(cast.hair), hairColor: cast.hairColor || '#2A2321',
+            brows: cast.brows || 'soft', facialHair: cast.facialHair || null, facialHairColor: cast.facialHairColor || cast.hairColor,
+            skin: '#FFFFFF', accessory, accessories: acc, signature: 'outlined-eye-ring'
+          },
+          outfit, clothing, accessories: acc, skin: '#FFFFFF'
+        };
+      }
+
+      module.exports = {
+        PROFESSIONS, PACKS, OUTFITS,
+        listPacks, listProfessions, listOutfits, normalizePack, isKnownPack, normalizeProfession,
+        registerOutfit, registerPack, findOutfit, resolveOutfit, resolveAppearance, hasOutfit,
+        normaliseHair, normaliseClothingStyle
+      };
+    },
+
     "src/video/rig/pose": function (module, exports, require) {
       'use strict';
 
@@ -21361,7 +23400,7 @@
         think: def({ lean: 0.02, headTilt: 0.10, armF: { x: 0.11, y: 0.005 }, armB: { x: -0.12, y: -0.14 }, expression: 'thinking' }),
         reach: def({ lean: 0.08, armF: { x: 0.33, y: 0.08 }, armB: { x: -0.04, y: -0.27 }, expression: 'focused' }),
         carry: def({ lean: 0.04, armF: { x: 0.20, y: -0.06 }, armB: { x: 0.16, y: -0.08 }, expression: 'focused' }),
-        sit: def({ pelvisDrop: 0.23, footF: { x: 0.14, y: 0 }, footB: { x: 0.10, y: 0 }, armF: { x: 0.09, y: -0.22 }, armB: { x: 0.02, y: -0.23 }, expression: 'calm' }),
+        sit: def({ pelvisDrop: 0.13, footF: { x: 0.14, y: 0 }, footB: { x: 0.10, y: 0 }, armF: { x: 0.09, y: -0.22 }, armB: { x: 0.02, y: -0.23 }, expression: 'calm' }),
         surprise: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
         surprised: def({ lean: -0.04, headTilt: -0.04, armF: { x: 0.24, y: 0.14 }, armB: { x: -0.22, y: 0.12 }, expression: 'surprised' }),
         slump: def({ lean: 0.12, headTilt: 0.16, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'sad' }),
@@ -21375,11 +23414,11 @@
         draw: def({ lean: 0.09, armF: { x: 0.26, y: 0.0 }, armB: { x: 0.14, y: -0.12 }, expression: 'focused' }),
         laugh: def({ lean: -0.05, headTilt: -0.06, armF: { x: 0.10, y: -0.16 }, armB: { x: 0.05, y: -0.22 }, expression: 'happy' }),
         cry: def({ lean: 0.08, headTilt: 0.10, armF: { x: 0.10, y: 0.12 }, armB: { x: 0.06, y: 0.10 }, expression: 'sad' }),
-        crouch: def({ pelvisDrop: 0.15, lean: 0.14, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.12, y: -0.16 }, armB: { x: -0.05, y: -0.20 }, expression: 'focused' }),
+        crouch: def({ pelvisDrop: 0.09, lean: 0.14, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.12, y: -0.16 }, armB: { x: -0.05, y: -0.20 }, expression: 'focused' }),
         fall: def({ lean: -0.12, headTilt: -0.10, armF: { x: 0.24, y: 0.18 }, armB: { x: -0.22, y: 0.14 }, footF: { x: 0.14, y: 0.05 }, footB: { x: -0.12, y: 0.08 }, expression: 'surprised' }),
-        land: def({ pelvisDrop: 0.10, lean: 0.10, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.10, y: -0.18 }, armB: { x: -0.08, y: -0.20 }, expression: 'focused' }),
+        land: def({ pelvisDrop: 0.06, lean: 0.10, footF: { x: 0.08, y: 0 }, footB: { x: -0.08, y: 0 }, armF: { x: 0.10, y: -0.18 }, armB: { x: -0.08, y: -0.20 }, expression: 'focused' }),
         jump: def({ lean: 0.03, armF: { x: 0.16, y: 0.18 }, armB: { x: -0.14, y: 0.15 }, footF: { x: 0.05, y: 0.08 }, footB: { x: -0.05, y: 0.06 }, expression: 'excited' }),
-        ride: def({ lean: 0.06, armF: { x: 0.27, y: -0.03 }, armB: { x: 0.23, y: -0.05 }, footF: { x: 0.10, y: 0.02 }, footB: { x: 0.05, y: 0 }, pelvisDrop: 0.10, expression: 'focused' }),
+        ride: def({ lean: 0.06, armF: { x: 0.27, y: -0.03 }, armB: { x: 0.23, y: -0.05 }, footF: { x: 0.10, y: 0.02 }, footB: { x: 0.05, y: 0 }, pelvisDrop: 0.08, expression: 'focused' }),
         climb: def({ lean: 0.14, armF: { x: 0.25, y: 0.16 }, armB: { x: -0.16, y: 0.06 }, footF: { x: 0.12, y: 0.06 }, footB: { x: -0.06, y: 0.02 }, expression: 'focused' }),
         hug: def({ armF: { x: 0.26, y: 0.02 }, armB: { x: 0.22, y: -0.02 }, expression: 'happy' }),
         reflect: def({ lean: 0.03, headTilt: 0.08, armF: { x: 0.02, y: -0.30 }, armB: { x: -0.02, y: -0.30 }, expression: 'calm' }),
@@ -21520,14 +23559,15 @@
         const H = state.height || 360;
         const facing = state.facing === -1 ? -1 : 1;
         const base = clonePose(basePose);
-        const shoulderLocalX = Math.sin(base.lean) * skeleton.RIG.torsoLength + skeleton.RIG.shoulderHalf;
-        const shoulderLocalY = skeleton.RIG.hipHeight - base.pelvisDrop + Math.cos(base.lean) * skeleton.RIG.torsoLength + 0.008;
+        const rig = skeleton.rigFor(state);
+        const shoulderLocalX = Math.sin(base.lean) * rig.torsoLength + rig.shoulderHalf;
+        const shoulderLocalY = rig.hipHeight - base.pelvisDrop + Math.cos(base.lean) * rig.torsoLength + 0.008;
         const shoulderWorld = { x: state.x + facing * shoulderLocalX * H, y: state.y - shoulderLocalY * H };
         const dx = target && isFinite(target.x) ? target.x - shoulderWorld.x : facing * H * 0.3;
         const dy = target && isFinite(target.y) ? target.y - shoulderWorld.y : -H * 0.02;
         const lx = (dx / H) * facing;
         const ly = -(dy / H);
-        const maxArm = (skeleton.RIG.upperArm + skeleton.RIG.forearm) * 0.97;
+        const maxArm = (rig.upperArm + rig.forearm) * 0.97;
         const len = Math.hypot(lx, ly);
         const scale = len > maxArm ? maxArm / len : 1;
         const armF = { x: lx * scale, y: ly * scale };
@@ -21556,144 +23596,154 @@
       'use strict';
 
       const ik = require('./ik');
+      const util = require('../util');
+      const { LINE_STYLE } = require('./line-style');
 
-      const RIG = {
-        hipHeight: 0.465,
-        torsoLength: 0.255,
-        neckLength: 0.075,
-        headOffset: 0.115,
-        headRadius: 0.135,
-        shoulderHalf: 0.018,
+      // Storybook proportions as share of standing height (from the ground up):
+      //   Adult/elderly: legs 27% · torso 31% · neck 4% · head 38%
+      //   Child:         legs 23% · torso 30% · neck 3% · head 44%
+      // The head sits on top of a real neck gap (headOffset == headRadius), the torso
+      // runs from hips to shoulders, and legs start inside the hips.
+      const ADULT_RIG = {
+        hipHeight: 0.27,
+        torsoLength: 0.31,
+        neckLength: 0.04,
+        headOffset: 0.19,
+        headRadius: 0.19,
+        shoulderHalf: 0.03,
+        hipHalf: 0.032,
+        upperArm: 0.17,
+        forearm: 0.16,
+        thigh: 0.125,
+        shin: 0.12,
+        ankleHeight: 0.025,
+        footLength: 0.09,
+        handRadius: LINE_STYLE.mittenRatio,
+        limbWidth: LINE_STYLE.legRatio,
+        armWidth: LINE_STYLE.armRatio,
+        legWidth: LINE_STYLE.legRatio,
+        outlineRatio: LINE_STYLE.outlineRatio,
+        headOutlineRatio: LINE_STYLE.headOutlineRatio,
+        detailRatio: LINE_STYLE.detailRatio,
+        characterCanonVersion: 4,
+        handStyleDefault: 'simple',
+        headRatioAdult: 0.38,
+        headRatioChild: 0.44,
+        headHeightPercentOfHeight: [0.38, 0.44]
+      };
+
+      const CHILD_RIG = {
+        hipHeight: 0.23,
+        torsoLength: 0.30,
+        neckLength: 0.03,
+        headOffset: 0.22,
+        headRadius: 0.22,
+        shoulderHalf: 0.028,
         hipHalf: 0.03,
         upperArm: 0.16,
         forearm: 0.15,
-        thigh: 0.235,
-        shin: 0.23,
-        ankleHeight: 0.035,
-        footLength: 0.105,
-        handRadius: 0.044,
-        limbWidth: 0.05,
-        outlineRatio: 0.008,
-        characterCanonVersion: 2,
-        handStyleDefault: 'simple'
+        thigh: 0.105,
+        shin: 0.10,
+        ankleHeight: 0.025,
+        footLength: 0.085,
+        handRadius: LINE_STYLE.mittenRatio * 0.95,
+        limbWidth: LINE_STYLE.legRatio,
+        armWidth: LINE_STYLE.armRatio,
+        legWidth: LINE_STYLE.legRatio,
+        outlineRatio: LINE_STYLE.outlineRatio,
+        headOutlineRatio: LINE_STYLE.headOutlineRatio,
+        detailRatio: LINE_STYLE.detailRatio,
+        characterCanonVersion: 4,
+        handStyleDefault: 'simple',
+        headRatioAdult: 0.38,
+        headRatioChild: 0.44,
+        headHeightPercentOfHeight: [0.38, 0.44]
       };
+
+      const RIG = ADULT_RIG;
+
+      function rigFor(state) {
+        if (!state) return ADULT_RIG;
+        const bodyType = state.bodyType || (state.cast && state.cast.ageGroup === 'child' ? 'child' : 'adult');
+        return bodyType === 'child' ? CHILD_RIG : ADULT_RIG;
+      }
 
       function solveSkeleton(state) {
         const H = state.height || 360;
         const facing = state.facing === -1 ? -1 : 1;
+        const rig = rigFor(state);
         const pose = state.pose || {};
-        const lean = pose.lean || 0;
-        const headTilt = pose.headTilt || 0;
-        const pelvisDrop = pose.pelvisDrop || 0;
+        const stoop = Math.max(0, Math.min(0.4, Number(state.stoop) || 0));
+        const lean = (pose.lean || 0) + stoop * 0.55;
+        const headTilt = (pose.headTilt || 0) - stoop * 0.3;
+        const pelvisDrop = (pose.pelvisDrop || 0) + stoop * 0.09;
         const hipsShift = pose.hipsShift || 0;
-        const rootX = state.x || 0;
-        const rootY = state.y || 0;
-
-        const W = (lx, ly) => ({ x: rootX + facing * lx * H, y: rootY - ly * H });
-        const L = (wx, wy) => ({ x: ((wx - rootX) / H) * facing, y: -(wy - rootY) / H });
-
-        const pelvisY = RIG.hipHeight - pelvisDrop;
+        const pelvisY = rig.hipHeight - pelvisDrop;
         const pelvisL = { x: hipsShift, y: pelvisY };
-        const chestL = { x: pelvisL.x + Math.sin(lean) * RIG.torsoLength, y: pelvisL.y + Math.cos(lean) * RIG.torsoLength };
-        const neckL = { x: chestL.x + Math.sin(lean) * RIG.neckLength, y: chestL.y + Math.cos(lean) * RIG.neckLength };
+        const pelvisW = { x: state.x + hipsShift * H * facing, y: state.y - pelvisY * H };
+        const chestL = { x: pelvisL.x + Math.sin(lean) * rig.torsoLength, y: pelvisL.y + Math.cos(lean) * rig.torsoLength };
+        const chestW = { x: state.x + (pelvisL.x + Math.sin(lean) * rig.torsoLength) * H * facing, y: state.y - (pelvisL.y + Math.cos(lean) * rig.torsoLength) * H };
+        const neckL = { x: chestL.x + Math.sin(lean) * rig.neckLength, y: chestL.y + Math.cos(lean) * rig.neckLength };
+        const neckW = { x: state.x + neckL.x * H * facing, y: state.y - neckL.y * H };
         const headAngle = lean + headTilt;
-        const headL = { x: neckL.x + Math.sin(headAngle) * RIG.headOffset, y: neckL.y + Math.cos(headAngle) * RIG.headOffset };
+        const headL = { x: neckL.x + Math.sin(headAngle) * rig.headOffset, y: neckL.y + Math.cos(headAngle) * rig.headOffset };
+        const headW = { x: state.x + headL.x * H * facing, y: state.y - headL.y * H };
 
-        const shoulderFL = { x: chestL.x + RIG.shoulderHalf, y: chestL.y + 0.008 };
-        const shoulderBL = { x: chestL.x - RIG.shoulderHalf, y: chestL.y + 0.008 };
-        const hipFL = { x: pelvisL.x + RIG.hipHalf, y: pelvisL.y };
-        const hipBL = { x: pelvisL.x - RIG.hipHalf, y: pelvisL.y };
+        const bodyRight = { x: Math.cos(lean) * facing, y: Math.sin(lean) };
+        const shoulderHalf = rig.shoulderHalf * H;
+        const hipHalf = rig.hipHalf * H;
+        const shoulderF = { x: chestW.x + bodyRight.x * shoulderHalf + facing * 0.004 * H, y: chestW.y + bodyRight.y * shoulderHalf };
+        const shoulderB = { x: chestW.x - bodyRight.x * shoulderHalf - facing * 0.004 * H, y: chestW.y - bodyRight.y * shoulderHalf };
+        const hipF = { x: pelvisW.x + facing * hipHalf, y: pelvisW.y };
+        const hipB = { x: pelvisW.x - facing * hipHalf, y: pelvisW.y };
 
-        const armF = pose.armF || { x: 0.04, y: -0.29 };
-        const armB = pose.armB || { x: -0.02, y: -0.29 };
+        const restF = pose.armF || { x: 0.045, y: -0.295 };
+        const restB = pose.armB || { x: -0.02, y: -0.295 };
         const footF = pose.footF || { x: 0.035, y: 0 };
         const footB = pose.footB || { x: -0.045, y: 0 };
+        const targetArmF = { x: shoulderF.x + facing * restF.x * H + Math.sin(lean) * 0, y: shoulderF.y - restF.y * H };
+        const targetArmB = { x: shoulderB.x + facing * restB.x * H, y: shoulderB.y - restB.y * H };
+        const targetFootF = { x: pelvisW.x + facing * footF.x * H, y: state.y - footF.y * H };
+        const targetFootB = { x: pelvisW.x + facing * footB.x * H, y: state.y - footB.y * H };
 
-        const handTargetFL = { x: shoulderFL.x + armF.x, y: shoulderFL.y + armF.y };
-        const handTargetBL = { x: shoulderBL.x + armB.x, y: shoulderBL.y + armB.y };
-        const ankleFL = { x: footF.x, y: RIG.ankleHeight + Math.max(0, footF.y || 0) };
-        const ankleBL = { x: footB.x, y: RIG.ankleHeight + Math.max(0, footB.y || 0) };
+        const armF = ik.solveTwoBone(shoulderF, targetArmF, rig.upperArm * H, rig.forearm * H, { pole: facing, bend: 'elbow', prefer: 'forward' });
+        const armB = ik.solveTwoBone(shoulderB, targetArmB, rig.upperArm * H, rig.forearm * H, { pole: facing, bend: 'elbow', prefer: 'forward' });
+        const legF = ik.solveTwoBone(hipF, targetFootF, rig.thigh * H, rig.shin * H, { pole: facing, bend: 'knee', prefer: 'forward' });
+        const legB = ik.solveTwoBone(hipB, targetFootB, rig.thigh * H, rig.shin * H, { pole: facing, bend: 'knee', prefer: 'forward' });
 
-        const armFront = ik.solveTwoBone(shoulderFL, handTargetFL, RIG.upperArm, RIG.forearm, { pole: -1 });
-        const armBack = ik.solveTwoBone(shoulderBL, handTargetBL, RIG.upperArm, RIG.forearm, { pole: -1 });
-        const legFront = ik.solveTwoBone(hipFL, ankleFL, RIG.thigh, RIG.shin, { pole: 1 });
-        const legBack = ik.solveTwoBone(hipBL, ankleBL, RIG.thigh, RIG.shin, { pole: 1 });
-
-        const makeFoot = (leg, lift) => {
-          const ankle = leg.end;
-          const tilt = Math.min(0.55, (lift || 0) * 6);
-          const toe = { x: ankle.x + Math.cos(tilt) * RIG.footLength, y: ankle.y - RIG.ankleHeight * 0.75 + Math.sin(tilt) * RIG.footLength * 0.5 };
-          const heel = { x: ankle.x - RIG.footLength * 0.28, y: ankle.y - RIG.ankleHeight * 0.78 };
-          return { ankle, joint: leg.joint, toe, heel, soleY: Math.min(ankle.y - RIG.ankleHeight * 0.78, toe.y) };
-        };
-
-        const local = {
-          pelvis: pelvisL, chest: chestL, neck: neckL, head: headL,
-          shoulderF: shoulderFL, shoulderB: shoulderBL, hipF: hipFL, hipB: hipBL,
-          elbowF: armFront.joint, handF: armFront.end, elbowB: armBack.joint, handB: armBack.end,
-          kneeF: legFront.joint, ankleF: legFront.end, kneeB: legBack.joint, ankleB: legBack.end,
-          toeF: { x: legFront.end.x + RIG.footLength, y: RIG.ankleHeight * 0.2 },
-          toeB: { x: legBack.end.x + RIG.footLength, y: RIG.ankleHeight * 0.2 }
-        };
+        const clamped = [];
+        if (!armF.reachable) clamped.push('armF');
+        if (!armB.reachable) clamped.push('armB');
+        if (!legF.reachable) clamped.push('footF');
+        if (!legB.reachable) clamped.push('footB');
 
         const joints = {
-          pelvis: W(local.pelvis.x, local.pelvis.y),
-          chest: W(local.chest.x, local.chest.y),
-          neck: W(local.neck.x, local.neck.y),
-          head: W(local.head.x, local.head.y),
-          shoulderF: W(local.shoulderF.x, local.shoulderF.y),
-          shoulderB: W(local.shoulderB.x, local.shoulderB.y),
-          elbowF: W(local.elbowF.x, local.elbowF.y),
-          handF: W(local.handF.x, local.handF.y),
-          elbowB: W(local.elbowB.x, local.elbowB.y),
-          handB: W(local.handB.x, local.handB.y),
-          hipF: W(local.hipF.x, local.hipF.y),
-          kneeF: W(local.kneeF.x, local.kneeF.y),
-          ankleF: W(local.ankleF.x, local.ankleF.y),
-          toeF: W(local.toeF.x, local.toeF.y),
-          hipB: W(local.hipB.x, local.hipB.y),
-          kneeB: W(local.kneeB.x, local.kneeB.y),
-          ankleB: W(local.ankleB.x, local.ankleB.y),
-          toeB: W(local.toeB.x, local.toeB.y)
+          pelvis: pelvisW, chest: chestW, neck: neckW, head: headW,
+          shoulderF, shoulderB,
+          elbowF: armF.joint, elbowB: armB.joint,
+          handF: armF.end, handB: armB.end,
+          hipF, hipB,
+          kneeF: legF.joint, kneeB: legB.joint,
+          ankleF: legF.end, ankleB: legB.end
         };
-
-        const feet = [makeFoot(legFront, footF.y), makeFoot(legBack, footB.y)];
-        const clamped = [];
-        if (!armFront.reachable) clamped.push('armF');
-        if (!armBack.reachable) clamped.push('armB');
-        if (!legFront.reachable) clamped.push('legF');
-        if (!legBack.reachable) clamped.push('legB');
-
+        const headScale = 1;
+        const headR = rig.headRadius * H;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const key of Object.keys(joints)) {
+          const p = joints[key];
+          minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+          minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+        }
+        minX = Math.min(minX, joints.head.x - headR); maxX = Math.max(maxX, joints.head.x + headR);
+        minY = Math.min(minY, joints.head.y - headR); maxY = Math.max(maxY, joints.head.y + headR);
         return {
-          state,
-          H,
-          facing,
-          rig: RIG,
-          local,
+          H, facing, rig,
           joints,
-          feet,
-          head: { x: joints.head.x, y: joints.head.y, r: RIG.headRadius * H, angle: headTilt + (state.rotate || 0) },
-          sockets: {
-            handF: { x: joints.handF.x, y: joints.handF.y, angle: Math.atan2(joints.handF.y - joints.elbowF.y, joints.handF.x - joints.elbowF.x) },
-            handB: { x: joints.handB.x, y: joints.handB.y, angle: Math.atan2(joints.handB.y - joints.elbowB.y, joints.handB.x - joints.elbowB.x) },
-            head: { x: joints.head.x, y: joints.head.y - RIG.headRadius * H * 1.05 },
-            chest: { x: joints.chest.x, y: joints.chest.y },
-            back: { x: joints.chest.x - facing * RIG.shoulderHalf * H * 2, y: joints.chest.y }
-          },
+          head: { x: joints.head.x, y: joints.head.y, r: headR, angle: headTilt + (state.rotate || 0), headScale },
+          bounds: { minX, maxX, minY, maxY },
           clamped,
-          reachable: clamped.length === 0,
-          world: W,
-          toLocal: L,
-          bounds: computeBounds(joints, H)
+          pose
         };
-      }
-
-      function computeBounds(joints, H) {
-        const pts = Object.keys(joints).map((k) => joints[k]);
-        const xs = pts.map((p) => p.x);
-        const ys = pts.map((p) => p.y);
-        const pad = H * 0.12;
-        return { minX: Math.min(...xs) - pad, maxX: Math.max(...xs) + pad, minY: Math.min(...ys) - pad, maxY: Math.max(...ys) + pad };
       }
 
       function boneLengths(solved) {
@@ -21707,24 +23757,51 @@
         };
       }
 
-      function validateBoneLengths(solved, tolerancePx) {
+      function validateBoneLengths(solved, tolerance) {
+        const tol = tolerance === undefined ? 1.2 : tolerance;
+        const rig = solved.rig || RIG;
         const H = solved.H;
-        const tol = tolerancePx === undefined ? 0.75 : tolerancePx;
-        const b = boneLengths(solved);
-        const target = {
-          upperArmF: RIG.upperArm * H, forearmF: RIG.forearm * H,
-          upperArmB: RIG.upperArm * H, forearmB: RIG.forearm * H,
-          thighF: RIG.thigh * H, shinF: RIG.shin * H,
-          thighB: RIG.thigh * H, shinB: RIG.shin * H
+        const expected = {
+          upperArmF: rig.upperArm * H, forearmF: rig.forearm * H,
+          upperArmB: rig.upperArm * H, forearmB: rig.forearm * H,
+          thighF: rig.thigh * H, shinF: rig.shin * H,
+          thighB: rig.thigh * H, shinB: rig.shin * H
         };
+        const actual = boneLengths(solved);
         const errors = [];
-        for (const key of Object.keys(target)) {
-          if (Math.abs(b[key] - target[key]) > tol) errors.push({ bone: key, expected: target[key], actual: b[key] });
+        const joints = solved.joints || {};
+        for (const k of Object.keys(joints)) {
+          if (!Number.isFinite(joints[k].x) || !Number.isFinite(joints[k].y)) errors.push({ bone: k, actual: NaN, expected: 0, reason: 'non-finite' });
         }
-        return { ok: errors.length === 0, errors, lengths: b };
+        for (const k of Object.keys(expected)) {
+          if (Math.abs(actual[k] - expected[k]) > Math.max(0.75, expected[k] * 0.045) * tol) errors.push({ bone: k, actual: Math.round(actual[k] * 100) / 100, expected: Math.round(expected[k] * 100) / 100 });
+        }
+        return { ok: errors.length === 0, errors, lengths: actual, expected };
       }
 
-      module.exports = { RIG, solveSkeleton, boneLengths, validateBoneLengths, computeBounds };
+      module.exports = {
+        RIG, ADULT_RIG, CHILD_RIG, LINE_STYLE, rigFor, solveSkeleton, boneLengths, validateBoneLengths,
+        // legacy export names
+        hip: RIG.hipHeight, torso: RIG.torsoLength, thigh: RIG.thigh, shin: RIG.shin, foot: RIG.ankleHeight
+      };
+    },
+
+    "src/video/rig/style-settings": function (module, exports, require) {
+      'use strict';
+
+      // One global style setting for hair: turns every hairstyle off while keeping
+      // characters complete and distinct through the universal white head, outlined
+      // eyes, real outfit, profession accessories, facial hair and silhouette.
+      const SETTINGS = { hairEnabled: true };
+
+      function hairEnabled() {
+        if (process.env && process.env.STICKSTUDIO_HAIR === 'off') return false;
+        return SETTINGS.hairEnabled !== false;
+      }
+      function setHairEnabled(value) { SETTINGS.hairEnabled = value !== false; return SETTINGS.hairEnabled; }
+      function getStyleSettings() { return { hairEnabled: hairEnabled() }; }
+
+      module.exports = { SETTINGS, hairEnabled, setHairEnabled, getStyleSettings };
     },
 
     "src/video/scene/compile": function (module, exports, require) {
@@ -22142,7 +24219,7 @@
           const start = Object.assign({ facing: 1, pose: 'stand', expression: 'neutral', height: 360, scale: 1, z: 5, visible: true }, actor.start || {});
           start.height = start.height || actor.height || 360;
           return {
-            id: actor.id, castId: actor.castId, role: actor.role || 'lead',
+            id: actor.id, castId: actor.castId, name: actor.name || null, role: actor.role || 'lead',
             start, actions: (resolved.actorActions[actor.id] || []).sort((a, b) => a.at - b.at),
             accessories: actor.accessories || start.accessories || { scarf: false, hair: true, bag: false },
             z: start.z,
@@ -22181,6 +24258,8 @@
           summary: scene.summary,
           setting: scene.setting,
           mood: scene.mood,
+          storyShape: scene.storyShape || null,
+          symbol: scene.symbol || null,
           archetype: scene.archetype || 'character-stage',
           seed: scene.seed,
           duration: scene.duration,
@@ -22262,6 +24341,10 @@
       const actions = require('../registry/actions');
       const handCanon = require('../rig/canon');
       const sanitize = require('../review/sanitize-text');
+      const storyShapes = require('../story-shapes');
+      const expressionsLib = require('../rig/expressions');
+      const castLib = require('../rig/cast');
+      const outfitsLib = require('../rig/outfits');
 
       const BEAT_KINDS = new Set(['action', 'prop', 'camera', 'text', 'stage', 'effect', 'pause', 'contact']);
       const TEXT_ROLES = new Set(['title', 'keyword', 'explanation', 'quote', 'chapter', 'takeaway', 'body', 'pop', 'caption']);
@@ -22344,6 +24427,14 @@
         if (!Array.isArray(scene.text)) push('text_missing', 'text array required', { sceneId: scene.id });
         if (!Array.isArray(scene.presentation)) push('presentation_missing', 'presentation array required', { sceneId: scene.id });
         errors.push(...scanAudioFields(scene));
+        if (scene.mood !== undefined && (typeof scene.mood !== 'string' || scene.mood.length > 60)) push('scene_mood', 'scene mood must be a short string', { sceneId: scene.id });
+        if (scene.storyShape !== undefined && scene.storyShape !== null) {
+          const shape = storyShapes.get(scene.storyShape);
+          if (!shape) push('story_shape_invalid', 'unknown storyShape "' + scene.storyShape + '"; allowed: ' + storyShapes.list().map((x) => x.id).join(', '), { sceneId: scene.id });
+        }
+        if (scene.symbol !== undefined && scene.symbol !== null && !(typeof scene.symbol === 'string' || (typeof scene.symbol === 'object' && (scene.symbol.kind || scene.symbol.label || scene.symbol.icon)))) {
+          push('scene_symbol_invalid', 'scene symbol must be a string or {kind,label,icon}', { sceneId: scene.id });
+        }
         if (scene.audio !== undefined && scene.audio !== null) {
           const audioCheck = require('../audio/registry').normalizeAudioSpec(scene.audio, scene.duration);
           if (!audioCheck.ok) for (const e of audioCheck.errors) errors.push({ code: e.code, message: e.message, path: e.path || ('scene.audio.' + (e.layer || '')) });
@@ -22361,7 +24452,18 @@
           if (actor.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(actor.color))) push('actor_color', 'actor color must be #RRGGBB', { sceneId: scene.id, actorId: actor.id });
           const hs = (actor.start && actor.start.handStyle) !== undefined ? actor.start.handStyle : actor.handStyle;
           if (hs !== undefined && !handCanon.HAND_STYLES.includes(hs)) push('unsupported_hand_style', 'handStyle must be one of: ' + handCanon.HAND_STYLES.join(', '), { sceneId: scene.id, actorId: actor.id });
+          const expr = (actor.start && actor.start.expression) || actor.expression;
+          if (expr !== undefined && expr !== null && typeof expr === 'string' && !expressionsLib.EXPRESSIONS[expr]) {
+            push('unknown_expression', 'unknown expression "' + expr + '"; allowed: ' + expressionsLib.list().join(', '), { sceneId: scene.id, actorId: actor.id });
+          }
+          if (actor.cast !== undefined && typeof actor.cast !== 'string') push('actor_cast', 'actor cast must be a cast id string', { sceneId: scene.id, actorId: actor.id });
+          if (actor.pack !== undefined && typeof actor.pack === 'string' && !outfitsLib.isKnownPack(actor.pack)) push('unknown_pack', 'unknown outfit pack "' + actor.pack + '"', { sceneId: scene.id, actorId: actor.id });
+          if (actor.profession !== undefined && actor.profession !== null && !outfitsLib.normalizeProfession(actor.profession)) push('unknown_profession', 'unknown profession "' + actor.profession + '"; allowed: ' + outfitsLib.listProfessions().join(', '), { sceneId: scene.id, actorId: actor.id });
+          if (actor.outfit !== undefined && actor.outfit !== null && !outfitsLib.hasOutfit(actor.outfit)) push('unknown_outfit', 'unknown outfit "' + actor.outfit + '"', { sceneId: scene.id, actorId: actor.id });
+          if (actor.skinTone !== undefined && actor.skinTone !== null && !outfitsLib.SKIN_TONES.some((t) => t.id === actor.skinTone || t.hex === actor.skinTone)) push('unknown_skin_tone', 'unknown skin tone "' + actor.skinTone + '"', { sceneId: scene.id, actorId: actor.id });
+          if (actor.accessories && actor.accessories.scarf) warnings.push({ code: 'legacy_scarf_ignored', sceneId: scene.id, actorId: actor.id, message: 'Scarf/head-wrap is not drawn; use a normal hairstyle and an outfit.' });
         }
+        if (scene.pack !== undefined && !outfitsLib.isKnownPack(scene.pack)) push('unknown_pack', 'unknown scene pack "' + scene.pack + '"', { sceneId: scene.id });
         const propIds = new Set();
         for (const prop of scene.props) {
           if (!prop.id || propIds.has(prop.id)) push('prop_id', 'duplicate or missing prop id', { sceneId: scene.id, propId: prop.id });
@@ -22460,6 +24562,9 @@
               for (const e of aerrs) push(e.code, e.message, { sceneId: scene.id, beatId: b.id });
             }
           }
+          if (b.params && b.params.expression !== undefined && b.params.expression !== null && !expressionsLib.EXPRESSIONS[b.params.expression]) {
+            push('unknown_expression', 'unknown expression "' + b.params.expression + '"; allowed: ' + expressionsLib.list().join(', '), { sceneId: scene.id, beatId: b.id });
+          }
           if (b.kind === 'action' || b.kind === 'contact') {
             const aid = b.actor || b.actorId || (b.params && b.params.actor);
             if (aid && !actorIds.has(aid)) push('beat_actor', 'beat references unknown actor ' + aid, { sceneId: scene.id, beatId: b.id });
@@ -22496,6 +24601,27 @@
           if (!clean.ok) push('cue_text_rejected', clean.reason || 'text rejected', { sceneId: scene.id, cueId: cue.id });
           if (clean.removed.length) warnings.push({ code: 'cue_text_sanitized', sceneId: scene.id, cueId: cue.id, removed: clean.removed });
           if (cue.emphasis && !Array.isArray(cue.emphasis)) push('cue_emphasis', 'emphasis must be array', { sceneId: scene.id, cueId: cue.id });
+          if (cue.reveal !== undefined && !['word', 'line', 'none'].includes(cue.reveal)) push('cue_reveal', 'cue reveal must be word|line|none', { sceneId: scene.id, cueId: cue.id });
+          if (cue.wordReveal !== undefined && typeof cue.wordReveal !== 'boolean') push('cue_word_reveal', 'wordReveal must be boolean', { sceneId: scene.id, cueId: cue.id });
+          if (cue.wordTimings !== undefined) {
+            if (!Array.isArray(cue.wordTimings)) push('cue_word_timings', 'wordTimings must be an array of {start,end}', { sceneId: scene.id, cueId: cue.id });
+            else {
+              let prev = -Infinity;
+              for (let wi = 0; wi < cue.wordTimings.length; wi++) {
+                const wt = cue.wordTimings[wi];
+                if (!wt || typeof wt.start !== 'number' || typeof wt.end !== 'number' || !Number.isFinite(wt.start) || !Number.isFinite(wt.end) || wt.end < wt.start) {
+                  push('cue_word_timing_invalid', 'each word timing needs finite start <= end', { sceneId: scene.id, cueId: cue.id, wordIndex: wi });
+                  break;
+                }
+                if (wt.start < prev - 0.02) { push('cue_word_timing_order', 'word timings must be in reading order', { sceneId: scene.id, cueId: cue.id, wordIndex: wi }); break; }
+                prev = wt.start;
+                if (typeof cue.start === 'number' && typeof cue.end === 'number' && (wt.start < cue.start - 0.3 || wt.end > cue.end + 0.3)) {
+                  push('cue_word_timing_bounds', 'word timing outside cue bounds', { sceneId: scene.id, cueId: cue.id, wordIndex: wi });
+                  break;
+                }
+              }
+            }
+          }
         }
         for (const lang of ['en', 'fa']) {
           const cues = sortedText.filter((c) => c.lang === lang || c.lang === 'both');
@@ -22579,7 +24705,9 @@
         s.title = s.title || 'Untitled scene';
         s.summary = s.summary || s.title;
         s.setting = s.setting || 'stage';
-        s.mood = s.mood || 'calm';
+        s.mood = s.mood || 'bright';
+        s.storyShape = s.storyShape || null;
+        s.symbol = s.symbol || null;
         s.seed = s.seed === undefined ? util.hashString(String(s.id || s.title)) : s.seed;
         s.camera = s.camera || {};
         s.actors = s.actors || [];
@@ -23091,6 +25219,125 @@
       module.exports = { TEMPLATES, templateFor, configuredSafe, safeRect, groundPlane, perspectiveScale, snapPropToGround, resolveStage, characterHeightRange };
     },
 
+    "src/video/story-shapes": function (module, exports, require) {
+      'use strict';
+
+      // Original story shapes. A shape is a reusable narrative skeleton (not a
+      // template of on-screen text); the planner and a text LLM choose one that fits
+      // the material so episodes do not all share the same structure.
+
+      const SHAPES = {
+        journey: {
+          id: 'journey', label: { en: 'Journey', fa: 'سفر' },
+          summary: 'A character sets out, faces obstacles, changes, and returns with something new.',
+          beats: ['ordinary world', 'call to go', 'first obstacle', 'help or tool', 'low point', 'new approach', 'return changed'],
+          keywords: ['journey', 'travel', 'road', 'trip', 'quest', 'adventure', 'سفر', 'راه', 'ماجرا', 'سفرنامه']
+        },
+        mystery: {
+          id: 'mystery', label: { en: 'Mystery', fa: 'راز و معما' },
+          summary: 'A clue appears, hypotheses are tested, the hidden cause is revealed and explained.',
+          beats: ['quiet normal', 'strange clue', 'first guess', 'false trail', 'key observation', 'reveal', 'resolution'],
+          keywords: ['mystery', 'clue', 'mysterious', 'detective', 'secret', 'missing', 'معما', 'راز', 'سرنخ', 'گمشده', 'کارآگاه']
+        },
+        comparison: {
+          id: 'comparison', label: { en: 'Comparison', fa: 'مقایسه' },
+          summary: 'Two options are placed side by side, tested on the same example, and a choice is earned.',
+          beats: ['question', 'option A', 'option B', 'same test', 'trade-off', 'when each wins', 'decision rule'],
+          keywords: ['vs', 'versus', 'compare', 'better', 'difference', 'مقایسه', 'بهتر', 'تفاوت', 'در برابر']
+        },
+        'problem-solution': {
+          id: 'problem-solution', label: { en: 'Problem & solution', fa: 'مسئله و راه‌حل' },
+          summary: 'A concrete problem is shown, its cause exposed, a practical fix tried, and the result verified.',
+          beats: ['problem appears', 'cost of the problem', 'hidden cause', 'candidate fix', 'try it', 'result', 'how to keep it'],
+          keywords: ['how to', 'fix', 'solve', 'problem', 'why', 'habit', 'focus', 'چگونه', 'حل', 'مشکل', 'راه‌حل', 'عادت', 'تمرکز']
+        },
+        'day-in-life': {
+          id: 'day-in-life', label: { en: 'Day in a life', fa: 'یک روز از زندگی' },
+          summary: 'A small ordinary day follows one character through a routine that reveals a larger idea.',
+          beats: ['morning routine', 'first small choice', 'friction', 'someone helps', 'small change', 'evening reflection', 'next morning'],
+          keywords: ['day', 'morning', 'routine', 'life', 'family', 'home', 'روز', 'صبح', 'زندگی', 'خانواده', 'خانه', 'مادربزرگ']
+        },
+        'myth-fact': {
+          id: 'myth-fact', label: { en: 'Myth & fact', fa: 'باور و واقعیت' },
+          summary: 'A common belief is stated, tested against evidence, corrected, and replaced by a clearer fact.',
+          beats: ['common belief', 'why it feels true', 'test the claim', 'evidence', 'what is actually true', 'practical meaning'],
+          keywords: ['myth', 'fact', 'actually', 'true', 'false', 'bust', 'missconception', 'باور', 'واقعیت', 'افسانه', 'غلط', 'درست']
+        },
+        origin: {
+          id: 'origin', label: { en: 'Origin story', fa: 'داستان پیدایش' },
+          summary: 'Where something came from, the first attempt, the turning point, and what it grew into.',
+          beats: ['before', 'first spark', 'early attempt', 'obstacle', 'breakthrough', 'legacy', 'today'],
+          keywords: ['origin', 'history', 'started', 'invent', 'born', 'begin', 'تاریخ', 'شروع', 'پیدایش', 'اختراع', 'آغاز']
+        },
+        comeback: {
+          id: 'comeback', label: { en: 'Comeback', fa: 'بازگشت' },
+          summary: 'A setback, honest reckoning, small rebuilt step, support, and a steady return.',
+          beats: ['setback', 'misstep', 'honest look', 'one small step', 'help arrives', 'progress', 'new steady state'],
+          keywords: ['comeback', 'fail', 'again', 'recover', 'second chance', 'بازگشت', 'شکست', 'دوباره', 'جبران']
+        },
+        tutorial: {
+          id: 'tutorial', label: { en: 'Step-by-step', fa: 'قدم‌به‌قدم' },
+          summary: 'One goal is demonstrated in clear ordered steps with a check after each step.',
+          beats: ['goal', 'what you need', 'step one', 'step two', 'common mistake', 'check', 'finish'],
+          keywords: ['tutorial', 'steps', 'guide', 'learn', 'teach', 'آموزش', 'مرحله', 'قدم', 'یاد']
+        },
+        adventure: {
+          id: 'adventure', label: { en: 'Adventure', fa: 'ماجراجویی' },
+          summary: 'A cheerful character accepts a playful challenge, explores, meets a friend and celebrates.',
+          beats: ['playful start', 'surprise', 'plan', 'explore', 'small snag', 'teamwork', 'celebration'],
+          keywords: ['adventure', 'explore', 'treasure', 'forest', 'game', 'play', 'ماجرا', 'بازی', 'جنگل', 'گنج', 'اکتشاف']
+        },
+        'slice-of-life': {
+          id: 'slice-of-life', label: { en: 'Slice of life', fa: 'برشی از زندگی' },
+          summary: 'A warm everyday moment with family or neighbours, one small problem and a kind resolution.',
+          beats: ['ordinary moment', 'small need', 'misunderstanding', 'kind gesture', 'shared effort', 'warm resolution', 'quiet afterglow'],
+          keywords: ['family', 'neighbour', 'kind', 'tea', 'dinner', 'school', 'خانواده', 'همسایه', 'مهربان', 'چای', 'شام', 'مدرسه', 'مادربزرگ', 'مادر']
+        }
+      };
+
+      const ALIASES = {
+        'problem-and-solution': 'problem-solution', 'problem/solution': 'problem-solution', 'day-in-the-life': 'day-in-life',
+        'myth-and-fact': 'myth-fact', 'mythbust': 'myth-fact', 'how-to': 'tutorial', 'step-by-step': 'tutorial',
+        'mystery-reveal': 'mystery', 'everyday': 'slice-of-life', 'family': 'slice-of-life'
+      };
+
+      function normalize(id) {
+        const raw = String(id || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+        if (SHAPES[raw]) return raw;
+        if (ALIASES[raw]) return ALIASES[raw];
+        return null;
+      }
+
+      function get(id) {
+        const key = normalize(id);
+        return key ? SHAPES[key] : null;
+      }
+
+      function list() { return Object.keys(SHAPES).map((id) => SHAPES[id]); }
+
+      function choose(text, options) {
+        const explicit = options && options.shape ? normalize(options.shape) : null;
+        if (explicit) return SHAPES[explicit];
+        const src = String(text || '').toLowerCase();
+        let best = 'slice-of-life';
+        let bestScore = 0;
+        for (const id of Object.keys(SHAPES)) {
+          const shape = SHAPES[id];
+          let score = 0;
+          for (const kw of shape.keywords) if (src.includes(kw.toLowerCase())) score += 1;
+          if (src.includes(id)) score += 2;
+          if (score > bestScore) { bestScore = score; best = id; }
+        }
+        if (bestScore === 0) {
+          if (/night|شب/.test(src)) best = 'mystery';
+          else if (/why|چرا|چگونه|how/.test(src)) best = 'problem-solution';
+        }
+        return SHAPES[best];
+      }
+
+      module.exports = { SHAPES, ALIASES, normalize, get, list, choose };
+    },
+
     "src/video/story": function (module, exports, require) {
       'use strict';
 
@@ -23385,6 +25632,23 @@
         return t.charAt(0).toUpperCase() + t.slice(1);
       }
 
+
+      function applyContribution(brief, src, prefix) {
+        const o = src || {};
+        const c = Object.assign({}, brief.contribution || {});
+        const get = (k) => (o[prefix ? prefix + k.charAt(0).toUpperCase() + k.slice(1) : k] !== undefined ? (prefix ? o[prefix + k.charAt(0).toUpperCase() + k.slice(1)] : o[k]) : o[k]);
+        const val = (k) => get(k);
+        if (val('angle') !== undefined && val('angle') !== true) c.angle = String(val('angle'));
+        if (val('perspective') !== undefined && val('perspective') !== true) c.personalPerspective = String(val('perspective'));
+        if (val('research') !== undefined && val('research') !== true) c.research = Array.isArray(val('research')) ? val('research').map(String) : [String(val('research'))];
+        if (val('sources') !== undefined && val('sources') !== true) c.sources = Array.isArray(val('sources')) ? val('sources').map(String) : [String(val('sources'))];
+        if (val('sourceNote') !== undefined && val('sourceNote') !== true) c.sources = (c.sources || []).concat(String(val('sourceNote')));
+        if (val('editorial') !== undefined && val('editorial') !== true) c.editorialDecisions = Array.isArray(val('editorial')) ? val('editorial').map(String) : [String(val('editorial'))];
+        if (val('editorialDecisions') !== undefined && val('editorialDecisions') !== true) c.editorialDecisions = Array.isArray(val('editorialDecisions')) ? val('editorialDecisions').map(String) : [String(val('editorialDecisions'))];
+        if (Object.keys(c).length) brief.contribution = c;
+        return brief;
+      }
+
       function addAssumption(brief, field, value, why, confidence) {
         brief.assumptions = brief.assumptions || [];
         if (brief.assumptions.some((a) => a.field === field)) return;
@@ -23515,6 +25779,9 @@
         const audioRequested = !(opts.audio === false || opts.audio === 'false' || opts.noAudio === true || opts.noAudio === 'true' || opts.silent === true || opts.silent === 'true');
         const soundConfig = Object.assign({ enabled: audioRequested, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, opts.sound || {});
         soundConfig.enabled = audioRequested && soundConfig.enabled !== false;
+        let timingInput = null;
+        if (opts.timingPath) { try { timingInput = JSON.parse(fs.readFileSync(opts.timingPath, 'utf8')); } catch (e) { timingInput = null; } }
+        else if (opts.timing) timingInput = opts.timing;
         let narrationText = null;
         if (opts.narrationPath) narrationText = fs.readFileSync(opts.narrationPath, 'utf8');
         else if (opts.narration && typeof opts.narration === 'string') narrationText = opts.narration;
@@ -23592,7 +25859,7 @@
           const title = opts.title || directorScript.title || (locale === 'fa' ? 'فیلم بی‌صدا' : 'Silent Film');
           const topic = directorScript.topic || directorScript.logline || title;
           const sceneDur = (directorScript.scenes || []).reduce((n, sc) => n + (Number(sc.duration) || 8), 0);
-          const style = opts.stylePack || opts.theme || opts.style || directorScript.theme || directorScript.style || directorScript.stylePack || 'midnight-glass';
+          const style = opts.stylePack || opts.theme || opts.style || directorScript.theme || directorScript.style || directorScript.stylePack || 'storybook-bright';
           brief = {
             schemaVersion: 1, id: opts.id || null, createdAt: nowIso(),
             rawPrompt: opts.prompt || directorScript.logline || title, locale,
@@ -23614,13 +25881,13 @@
         } else if (narrationText) {
           const locale = i18n.normalizeLocale(opts.locale || opts.lang || 'en');
           const mode = 'explainer';
-          const features = modes.resolveFeatures(mode, Object.assign({}, narrationText ? { captions: true } : {}, featureInput));
+          const features = modes.resolveFeatures(mode, Object.assign({}, { captions: true, wordReveal: true }, featureInput));
           if (opts.captions === false || opts.noCaptions === true) features.captions = false;
           const sections = narrationLib.parseSource(narrationText);
           const heading = sections.find((sec) => sec.heading);
           const firstText = (sections[0] && (sections[0].heading || (sections[0].paragraphs[0] || '').split(/(?<=[.!?؟])\s/)[0])) || '';
           const title = opts.title || (heading && heading.heading) || firstText.slice(0, 60) || (locale === 'fa' ? 'روایت من' : 'My Narration');
-          const style = opts.stylePack || opts.theme || opts.style || 'midnight-glass';
+          const style = opts.stylePack || opts.theme || opts.style || 'storybook-bright';
           brief = {
             schemaVersion: 1, id: opts.id || null, createdAt: nowIso(),
             rawPrompt: opts.prompt || narrationText.slice(0, 400), locale,
@@ -23744,12 +26011,17 @@
             brief.logline = brief.locale === 'fa' ? ('یک مقاله تصویری بی‌صدا درباره ' + brief.topic + '.') : ('A silent visual essay about ' + brief.topic + '.');
           }
           if (!brief.tone) brief.tone = brief.locale === 'fa' ? 'آرام، روشنگر، داستانی' : 'calm, wry, explanatory';
-          if (!brief.stylePack) brief.stylePack = 'midnight-glass';
+          if (!brief.stylePack) brief.stylePack = 'storybook-bright';
           if (!brief.theme) brief.theme = brief.stylePack;
           if (!brief.audience) brief.audience = 'Curious general audience';
           if (!brief.durationSec) brief.durationSec = 720;
         }
 
+        applyContribution(brief, opts);
+        if (directorScript) applyContribution(brief, directorScript);
+        const shapeFromInput = opts.shape || opts.storyShape || (directorScript && (directorScript.storyShape || (directorScript.story && directorScript.story.storyShape))) || (normalized && normalized.briefSeed && normalized.briefSeed.storyShape);
+        if (shapeFromInput) brief.storyShape = String(shapeFromInput);
+        if (brief.contribution && brief.contribution.sources && brief.contribution.sources.length && !(brief.sourceFacts && brief.sourceFacts.length)) brief.sourceFacts = brief.contribution.sources.slice();
         brief.ratio = requestedFormat.ratio;
         brief.resolution = { width: requestedFormat.width, height: requestedFormat.height };
         brief.audio = audioRequested;
@@ -23765,7 +26037,7 @@
         if (!brief.logline) brief.logline = 'A silent visual essay about ' + (brief.topic || brief.title) + '.';
         if (!brief.tone) brief.tone = 'calm, explanatory';
         if (!brief.audience) brief.audience = 'Curious general audience';
-        if (!brief.stylePack) brief.stylePack = 'midnight-glass';
+        if (!brief.stylePack) brief.stylePack = 'storybook-bright';
         if (!brief.theme) brief.theme = brief.stylePack;
         if (!brief.durationSec) brief.durationSec = 720;
 
@@ -23796,6 +26068,7 @@
           if (prepared.warnings && prepared.warnings.length) brief.assumptions.push({ field: 'assets', value: prepared.warnings, why: 'Some director assets could not be imported; those image items were skipped.', confidence: 1 });
         }
         if (narrationText) project.narration = narrationText;
+        if (timingInput) project.narrationTiming = timingInput;
         project.mode = brief.mode || null;
         project.features = brief.features || null;
         project.inputType = brief.inputType || null;
@@ -23930,6 +26203,8 @@
         if (e.keyTakeaways) brief.keyTakeaways = e.keyTakeaways;
         if (e.mustInclude) brief.mustInclude = e.mustInclude;
         if (e.mustAvoid) brief.mustAvoid = e.mustAvoid;
+        if (e.shape || e.storyShape) brief.storyShape = String(e.shape || e.storyShape);
+        applyContribution(brief, e);
         brief.approved = true;
         brief.approvedAt = nowIso();
         brief.revision = (brief.revision || 0) + 1;
@@ -23964,7 +26239,9 @@
           fromContextGuide: Boolean(brief.fromContextGuide),
           mode: brief.mode || null,
           features: brief.features || null,
-          inputType: brief.inputType || null
+          inputType: brief.inputType || null,
+          storyShape: brief.storyShape || null,
+          contribution: brief.contribution || null
         };
       }
 
@@ -23989,7 +26266,7 @@
         try {
           result = await planner.planProject({
             brief, contextGuide: project.contextGuide || bundle.guide,
-            directorScript: project.directorScript || null, narration: project.narration || null
+            directorScript: project.directorScript || null, narration: project.narration || null, timing: project.narrationTiming || null
           }, {
             mock: opts.mock, provider: opts.provider, model: opts.model, baseUrl: opts.baseUrl, apiKey: opts.apiKey, seed: opts.seed,
             assetsBase: bundle.paths.root, projectDir: bundle.paths.root, allowNetwork: opts.allowNetwork
@@ -24006,6 +26283,7 @@
           project.mode = brief.mode || project.mode || null;
           project.features = brief.features || project.features || null;
         }
+        if (result.story && result.story.storyShape && !brief.storyShape) { brief.storyShape = result.story.storyShape; project.brief = brief; }
         if (result.narration) project.narrationMeta = result.narration;
         if (result.director) project.directorWarnings = result.director.warnings || project.directorWarnings || [];
         const guide = result.guide || project.contextGuide || bundle.guide || null;
@@ -24151,6 +26429,13 @@
           locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, previewSeconds, mode: 'preview',
           artifactPrefix: locale === brief.locale ? 'preview' : 'preview-' + locale, renderResult: render, validation, images: imagesMap
         });
+        let prepublishPath = null;
+        try {
+          const prepub = require('./review/prepublish');
+          const rep = prepub.buildPrepublishReport(id, {});
+          const paths = prepub.writePrepublishReport(rep, bundle.paths.reviewDir);
+          prepublishPath = paths.jsonPath;
+        } catch (err) { prepublishPath = null; }
         const accepted = Boolean(opts.accept || opts.auto || project.pipeline.autoMode || brief.autoMode);
         project.activeLocale = locale;
         project.pipeline.stage = 'previewed';
@@ -24168,7 +26453,7 @@
         cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
         return {
           ok: true, stage: 'previewed', projectId: id, output: outPath, durationSec: render.durationSec, frames: render.expected.frameCount,
-          verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary },
+          verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary }, prepublish: prepublishPath,
           validation, preview: project.pipeline.preview
         };
       }
@@ -24262,6 +26547,13 @@
           locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, mode: 'film',
           artifactPrefix: locale === brief.locale ? 'film' : 'film-' + locale, renderResult, validation, images: imagesMap
         });
+        let prepublishPath = null;
+        try {
+          const prepub = require('./review/prepublish');
+          const rep = prepub.buildPrepublishReport(id, {});
+          const paths = prepub.writePrepublishReport(rep, bundle.paths.reviewDir);
+          prepublishPath = paths.jsonPath;
+        } catch (err) { prepublishPath = null; }
         project.activeLocale = locale;
         project.pipeline.stage = 'rendered';
         project.pipeline.film = {
@@ -24283,7 +26575,7 @@
         return {
           ok: true, stage: 'rendered', projectId: id, output: outPath, durationSec: renderResult.durationSec, frames: renderResult.expected.frameCount,
           bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification, audio: renderResult.audio || null,
-          review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary },
+          review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary }, prepublish: prepublishPath,
           validation, film: project.pipeline.film
         };
       }
@@ -25109,11 +27401,13 @@
       const midnight = require('../../themes/midnight-glass.json');
       const inkPaper = require('../../themes/ink-paper.json');
       const signalPop = require('../../themes/signal-pop.json');
+      const storybookBright = require('../../themes/storybook-bright.json');
 
       const THEMES = {
         'midnight-glass': midnight,
         'ink-paper': inkPaper,
-        'signal-pop': signalPop
+        'signal-pop': signalPop,
+        'storybook-bright': storybookBright
       };
 
       function list() {
@@ -25121,7 +27415,7 @@
       }
 
       function get(id) {
-        if (!id) return THEMES['midnight-glass'];
+        if (!id) return THEMES['storybook-bright'];
         if (typeof id === 'object') return id;
         if (!THEMES[id]) throw new Error('Unknown theme: ' + id + ' (available: ' + list().join(', ') + ')');
         return THEMES[id];
@@ -25653,7 +27947,7 @@
 
       function validateCompiledScene(compiled, options) {
         const opts = options || {};
-        const theme = themeLib.get(opts.theme || 'midnight-glass');
+        const theme = themeLib.get(opts.theme || 'storybook-bright');
         const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
         const errors = [];
         const warnings = [];
@@ -26334,7 +28628,7 @@
         if (durMatch) info.durationSec = Math.round(parseFloat(durMatch[1]) * 60);
         const durSec = normalized.match(/(\d+)\s*(?:seconds?|ثانیه)/i);
         if (!info.durationSec && durSec) info.durationSec = Number(durSec[1]);
-        const style = raw.match(/midnight-glass|ink-paper|signal-pop/i);
+        const style = raw.match(/storybook-bright|midnight-glass|ink-paper|signal-pop/i);
         if (style) info.stylePack = style[0].toLowerCase();
         if (/habits?|focus|routine|عادت|تمرکز/i.test(raw)) info.tone = info.locale === 'fa' ? 'آرام، روشنگر، داستانی' : 'calm, wry, explanatory';
         if (/student|دانشجو/i.test(raw)) info.audience = 'students';
@@ -26403,11 +28697,12 @@
           }
           if (!known.stylePack) {
             questions.push(questionDef('style', 'Which visual direction fits best?', 'choice', [
-              { value: 'midnight-glass', label: 'Midnight Glass (cinematic night)', recommended: true },
+              { value: 'storybook-bright', label: 'Storybook Bright (warm expressive day)', recommended: true },
+              { value: 'midnight-glass', label: 'Midnight Glass (cinematic night)' },
               { value: 'ink-paper', label: 'Ink & Paper (warm editorial)' },
               { value: 'signal-pop', label: 'Signal Pop (bold data poster)' },
               { value: 'auto', label: 'Auto' }
-            ], 'midnight-glass', 'Sets palette, line style, motion feel, and typography.', { allowAuto: true }));
+            ], 'storybook-bright', 'Sets palette, line style, motion feel, and typography.', { allowAuto: true }));
           }
         }
         const cap = opts.cap === undefined ? 4 : opts.cap;
@@ -26435,7 +28730,7 @@
         if (q.id === 'language') return i18n.normalizeLocale(rawAnswer);
         if (q.id === 'style') {
           const v = String(rawAnswer).toLowerCase();
-          return /ink/.test(v) ? 'ink-paper' : (/signal/.test(v) ? 'signal-pop' : 'midnight-glass');
+          return /ink/.test(v) ? 'ink-paper' : (/signal/.test(v) ? 'signal-pop' : (/midnight/.test(v) ? 'midnight-glass' : 'storybook-bright'));
         }
         return rawAnswer;
       }
@@ -27004,6 +29299,192 @@
   "variants": [
     "poster-blue",
     "mint-flash"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
+};
+    },
+
+    "themes/storybook-bright": function (module, exports, require) {
+      module.exports = {
+  "schemaVersion": 1,
+  "id": "storybook-bright",
+  "name": "Storybook Bright",
+  "description": "Warm expressive storybook stage: bright cream day palette, dark ink, soft accents; the default look for new projects.",
+  "palette": {
+    "bg": "#FDF6E3",
+    "bgAlt": "#EAF3F8",
+    "surface": "#FFFDF7",
+    "surfaceAlt": "#F4EFE2",
+    "ink": "#1F242C",
+    "body": "#2D3642",
+    "muted": "#576575",
+    "line": "#2A3038",
+    "accent1": "#E0893C",
+    "accent2": "#5E9C6E",
+    "accent3": "#3D83B5",
+    "success": "#4E8C5A",
+    "danger": "#B5453C",
+    "highlight": "#F4C95D",
+    "textOnAccent": "#FFFFFF",
+    "chromeInk": "#1F242C"
+  },
+  "character": {
+    "body": "#4E7C8C",
+    "bodyShade": "#3A5F6C",
+    "limbShade": "#9BB0B8",
+    "head": "#F6F1E4",
+    "headShade": "#DCCFB7",
+    "outline": "#1B1B1F",
+    "eye": "#1B1B1F",
+    "brow": "#1B1B1F",
+    "mouth": "#1B1B1F",
+    "hair": "#2A2321",
+    "accent": "#E0893C",
+    "accent2": "#5E9C6E",
+    "scarf": "#E0893C",
+    "rim": "#FFFFFF",
+    "shadow": "#23303D"
+  },
+  "line": {
+    "width": 10,
+    "outline": 4,
+    "taper": 0.72,
+    "technique": "bold_ink",
+    "wobble": 0
+  },
+  "effects": {
+    "grain": 0.035,
+    "vignette": 0.08,
+    "glow": 0.08,
+    "scanlines": false,
+    "shadowAlpha": 0.22,
+    "paper": false
+  },
+  "typography": {
+    "fonts": {
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
+    },
+    "sizes": {
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
+    },
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
+  },
+  "layout": {
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1420,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 160,
+      "y": 270,
+      "w": 1600,
+      "h": 520
+    },
+    "safeLeft": 96,
+    "safeRight": 96
+  },
+  "caption": {
+    "background": "#FFFBF0",
+    "backgroundAlpha": 0.94,
+    "ink": "#1F242C",
+    "muted": "#4B5867",
+    "accent": "#E0893C",
+    "border": "#2A3038",
+    "borderAlpha": 0.26,
+    "radius": 26,
+    "shadowAlpha": 0.22,
+    "pillBackground": "#F7E3C8",
+    "pillInk": "#7A4A1C"
+  },
+  "motion": {
+    "feel": "lively",
+    "ease": "easeOutCubic",
+    "overshoot": 1.05,
+    "tremble": 0,
+    "pacing": 1,
+    "cameraDefault": "pan",
+    "transitionDefault": "fade"
+  },
+  "variants": [
+    "manuscript",
+    "sage-note"
   ],
   "lighting": {
     "key": {

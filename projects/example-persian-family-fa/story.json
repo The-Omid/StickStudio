@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "title": "چای عصر جمعه",
+  "thesis": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+  "hook": "عطر چای تازه",
+  "throughline": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "niloofar",
+      "castId": "niloofar",
+      "name": "نیلوفر",
+      "role": "lead",
+      "height": 470,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "کیان",
+      "role": "support",
+      "height": 320,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "حسین",
+      "role": "support",
+      "height": 430,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "پرده اول",
+      "goal": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+      "durationSec": 24,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "چای عصر جمعه",
+          "hook": "عطر چای تازه",
+          "summary": "عطر چای تازه",
+          "beats": [
+            "عطر چای تازه"
+          ],
+          "payoff": "عطر چای تازه",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "چای عصر جمعه",
+          "hook": "قصه‌های قدیمی",
+          "summary": "قصه‌های قدیمی",
+          "beats": [
+            "قصه‌های قدیمی"
+          ],
+          "payoff": "قصه‌های قدیمی",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s02"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch03",
+          "title": "چای عصر جمعه",
+          "hook": "قرار فردا",
+          "summary": "قرار فردا",
+          "beats": [
+            "قرار فردا"
+          ],
+          "payoff": "قرار فردا",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s03"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "niloofar",
+      "height": 470,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "kian",
+      "height": 320,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "hossein",
+      "height": 430,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "locations": [
+    "kitchen",
+    "home"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "storyShape": "slice-of-life",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  }
+}

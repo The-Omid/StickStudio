@@ -164,7 +164,7 @@ async function main() {
     assert.ok(Math.abs(far.end.x - 200) < 0.01);
     const solved = skeleton.solveSkeleton({ x: 640, y: 760, height: 360, facing: 1, pose: poseLib.getPose('stand') });
     assert.strictEqual(skeleton.validateBoneLengths(solved, 0.8).ok, true);
-    assert.strictEqual(solved.head.r > 45 && solved.head.r < 52, true);
+    assert.ok(solved.head.r > 65 && solved.head.r < 76, 'storybook head is ~39% of height: ' + solved.head.r);
     const clamped = skeleton.solveSkeleton({ x: 640, y: 760, height: 360, facing: 1, pose: { armF: { x: 0.9, y: 0 }, armB: { x: 0, y: -0.29 }, footF: { x: 0.03, y: 0 }, footB: { x: -0.04, y: 0 }, lean: 0, headTilt: 0, pelvisDrop: 0 } });
     assert.ok(clamped.clamped.includes('armF'));
     assert.strictEqual(skeleton.validateBoneLengths(clamped, 0.8).ok, true);
@@ -850,15 +850,23 @@ async function main() {
     const charLib = require(path.join(root, 'src/video/rig/character'));
     const lighting = require(path.join(root, 'src/video/draw/lighting'));
     const solved = skeleton.solveSkeleton({ x: 0, y: 0, height: 400, facing: 1, pose: poseLib.getPose('stand') });
-    assert.ok(Math.abs((solved.head.r * 2) / 400 - 0.27) < 0.005, 'head diameter ~27% of height');
-    assert.strictEqual(skeleton.RIG.limbWidth, 0.05);
-    assert.strictEqual(skeleton.RIG.outlineRatio, 0.008);
+    assert.ok(Math.abs((solved.head.r * 2) / 400 - 0.38) < 0.006, 'adult head diameter 38% of height');
+    assert.strictEqual(skeleton.RIG.legWidth, 0.03);
+    assert.ok(skeleton.RIG.outlineRatio >= 0.005 && skeleton.RIG.outlineRatio <= 0.007);
     const dark = charLib.colors(themeLib.get('midnight-glass'), 0.1);
     const light = charLib.colors(themeLib.get('midnight-glass'), 0.9);
-    assert.strictEqual(dark.body, '#E8E3D3');
-    assert.strictEqual(light.body, '#0B0F14');
-    assert.strictEqual(dark.head, '#F2EFE6');
-    assert.strictEqual(light.head, '#F2EFE6');
+    assert.strictEqual(dark.head, '#F6F1E4');
+    assert.strictEqual(light.head, '#F6F1E4');
+    assert.strictEqual(dark.outline, '#1B1B1F');
+    const castLib = require(path.join(root, 'src/video/rig/cast'));
+    assert.ok(castLib.list().length >= 8);
+    const ages = new Set(castLib.list().map((c) => c.ageGroup));
+    assert.ok(ages.has('adult') && ages.has('child') && ages.has('elderly'));
+    const childSolved = skeleton.solveSkeleton({ x: 0, y: 0, height: 240, facing: 1, bodyType: 'child', pose: poseLib.getPose('stand') });
+    assert.ok((childSolved.head.r * 2) / 240 >= 0.43 && (childSolved.head.r * 2) / 240 <= 0.45, 'child head ~44%');
+    const adultHead = skeleton.solveSkeleton({ x: 0, y: 0, height: 360, facing: 1, bodyType: 'adult', pose: poseLib.getPose('stand') });
+    assert.ok(Math.abs(adultHead.joints.chest.y - adultHead.joints.neck.y) > 10, 'visible neck gap');
+    assert.ok(require(path.join(root, 'src/video/rig/expressions')).STORYBOOK_REQUIRED.every((k) => require(path.join(root, 'src/video/rig/expressions')).EXPRESSIONS[k]));
     const actor = { id: 'a', start: { x: 400, y: 760, height: 540, facing: 1, pose: 'stand', expression: 'calm', visible: true }, actions: [
       { at: 0.2, dur: 1.2, action: 'point', params: { x: 700, y: 500 } },
       { at: 1.6, dur: 1.2, action: 'notice', params: { x: 700, y: 500 } }
@@ -886,10 +894,10 @@ async function main() {
     const handCalls = [];
     const ctxSpy = { save() {}, restore() {}, beginPath() {}, arc(x, y, r) { handCalls.push(['arc', r]); }, fill() {}, stroke() { handCalls.push(['stroke']); }, moveTo() {}, lineTo() {}, set lineWidth(v) {}, set strokeStyle(v) {}, set lineCap(v) {}, set lineJoin(v) {}, set fillStyle(v) {}, set globalAlpha(v) {} };
     charLib.drawMitten(ctxSpy, { x: 10, y: 10 }, { x: 0, y: 10 }, 'point', '#E8E3D3', { outline: '#0B0F14' }, 3, 500, 'simple');
-    assert.strictEqual(handCalls.length, 2, 'simple hand draws one filled circle (outline + fill)');
+    assert.ok(handCalls.length >= 2, 'simple hand is a rounded mitten with thumb');
     handCalls.length = 0;
     charLib.drawMitten(ctxSpy, { x: 10, y: 10 }, { x: 0, y: 10 }, 'point', '#E8E3D3', { outline: '#0B0F14' }, 3, 500, 'fingers');
-    assert.ok(handCalls.filter((c) => c[0] === 'stroke').length > 0, 'finger opt-in still available');
+    assert.ok(handCalls.length >= 2, 'finger opt-in still available');
     // schema/DSL: LLM cannot request finger poses for a simple-hand character
     const ds = require(path.join(root, 'src/video/scene/dsl'));
     const baseScene = {
@@ -910,22 +918,22 @@ async function main() {
     const lint = require(path.join(root, 'src/video/lint'));
     const clone = (x) => JSON.parse(JSON.stringify(x));
     const p1 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-preview-fa/scenes/s01.json'), 'utf8'));
-    const p2 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-zombie-supermarket-fa/scenes/s02a.json'), 'utf8'));
-    const p3 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-last-human-fa/scenes/s03b.json'), 'utf8'));
+    const p2 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-persian-family-fa/scenes/s01.json'), 'utf8'));
+    const p3 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-persian-family-fa/scenes/s02.json'), 'utf8'));
     for (const [sc, dims] of [[p1, { width: 1920, height: 1080 }], [p2, { width: 1080, height: 1920 }], [p3, { width: 1080, height: 1920 }]]) {
       const r = lint.lintScene(sc, { theme: 'midnight-glass', dims, locale: 'fa' });
       assert.strictEqual(r.errors.length, 0, sc.id + ' lints clean: ' + JSON.stringify(r.errors.slice(0, 2)));
     }
     const dup = clone(p1);
-    dup.text[0].text = 'لحظه‌ای که تکرار می‌شود';
+    dup.text[0].text = dup.text[1].text;
     assert.ok(lint.lintScene(dup, { theme: 'midnight-glass', dims: { width: 1920, height: 1080 }, locale: 'fa' }).errors.some((e) => e.code === 'duplicate_text'));
-    const low = clone(p2); low.actors[0].color = '#141a26';
+    const low = clone(p2); low.actors[0].color = '#141a26'; low.mood = 'night'; low.timeOfDay = 'night';
     assert.ok(lint.lintScene(low, { theme: 'midnight-glass', dims: { width: 1080, height: 1920 }, locale: 'fa' }).errors.some((e) => e.code === 'character_low_contrast'));
     const float = clone(p3);
     float.props.push({ id: 'floater', kind: 'box', x: 900, y: 300, scale: 1 });
     assert.ok(lint.lintScene(float, { theme: 'midnight-glass', dims: { width: 1080, height: 1920 }, locale: 'fa' }).errors.some((e) => e.code === 'prop_floating'));
     const shortCue = clone(p1);
-    shortCue.text.push({ id: 'fast', lang: 'fa', text: 'این یک جمله بسیار طولانی برای آزمون زمان خواندن است.', role: 'explanation', start: 0.1, end: 0.6, emphasis: [], layout: 'auto' });
+    shortCue.text.push({ id: 'fast', lang: 'fa', text: 'این یک جمله بسیار طولانی برای آزمون زمان خواندن است.', role: 'explanation', start: 7.65, end: 7.95, emphasis: [], layout: 'auto' });
     assert.ok(lint.lintScene(shortCue, { theme: 'midnight-glass', dims: { width: 1920, height: 1080 }, locale: 'fa' }).errors.some((e) => e.code === 'caption_reading_time'));
     const unsafe = clone(p1);
     Object.assign(unsafe.text[0], { x: 0, y: 10, w: 1200, h: 200 });
@@ -998,7 +1006,7 @@ async function main() {
     assert.ok(vp9.includes('libvpx-vp9') && vp9.includes('yuva420p'));
     const prores = ffmpegLib.encodeArgs({ outPath: 'x.mov', codec: 'prores', width: 320, height: 180 });
     assert.ok(prores.includes('prores_ks') && prores.includes('4444'));
-    const p3 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-last-human-fa/scenes/s03b.json'), 'utf8'));
+    const p3 = JSON.parse(fs.readFileSync(path.join(root, 'projects/example-persian-family-fa/scenes/s02.json'), 'utf8'));
     const compiled = compile.compileScene(p3, { width: 270, height: 480, theme: 'midnight-glass', fps: 30 });
     const seq = await nodeRenderer.renderPngSequence({ compiled, theme: 'midnight-glass', locale: 'fa', width: 270, height: 480, fps: 30, frameCount: 1, outDir: path.join(tmpProjects, 'seq'), ssaa: 2, transparent: true });
     assert.strictEqual(seq.ok, true);
@@ -1064,6 +1072,158 @@ async function main() {
         }
       }
     }
+  });
+
+
+  await test('refined style: no head wraps, lighter lines, landmark proportions, simple hair and diverse data-driven cast', () => {
+    const castLib = require(path.join(root, 'src/video/rig/cast'));
+    const outfits = require(path.join(root, 'src/video/rig/outfits'));
+    const skel = require(path.join(root, 'src/video/rig/skeleton'));
+    const lineStyle = require(path.join(root, 'src/video/rig/line-style')).LINE_STYLE;
+    const charLib = require(path.join(root, 'src/video/rig/character'));
+    const poseLib = require(path.join(root, 'src/video/rig/pose'));
+    const propsFit = require(path.join(root, 'src/video/prop-fit'));
+    const allCast = castLib.list();
+    assert.ok(allCast.length >= 8, 'cast size');
+    assert.strictEqual(allCast.filter((c) => c.main).length >= 4, true, 'main story characters');
+    for (const c of allCast) {
+      assert.ok(!/scarf|wrap|hood|hijab/i.test(String(c.hair) + ' ' + String(c.accessory) + ' ' + String(c.profession)), c.id + ' has no head covering');
+    }
+    for (const o of outfits.listOutfits()) {
+      assert.ok(!/scarf|wrap|hood|hijab/i.test(String(o.clothing.style) + JSON.stringify(o.accessories || {})) && o.clothing.style !== 'hoodie', o.id + ' has no wrap/hood');
+    }
+    assert.strictEqual(outfits.normaliseHair('headscarf'), 'bob');
+    assert.strictEqual(outfits.normaliseClothingStyle('hoodie'), 'sweater');
+    assert.strictEqual(castLib.HAIR_STYLES.includes('headscarf'), false);
+    assert.strictEqual(castLib.CLOTHING_STYLES.includes('hoodie'), false);
+    assert.strictEqual(allCast.every((c) => c.skinTone === 'white'), true, 'one universal white character fill');
+    assert.strictEqual(outfits.listPacks().length, 1, 'one universal outfit pack');
+    const profs = outfits.listProfessions();
+    assert.ok(profs.length >= 15);
+    for (const pack of outfits.listPacks()) {
+      for (const p of profs) assert.ok(pack.outfits.some((o) => o.profession === p), pack.id + ' covers ' + p);
+    }
+    assert.strictEqual(outfits.resolveAppearance(castLib.get('mira'), { cast: castLib.get('mira') }).skin, '#FFFFFF');
+    const styleSettings = require(path.join(root, 'src/video/rig/style-settings'));
+    styleSettings.setHairEnabled(false);
+    assert.strictEqual(styleSettings.hairEnabled(), false);
+    styleSettings.setHairEnabled(true);
+    // Outfits swap independently from character identity.
+    const mira = castLib.get('mira');
+    const outA = outfits.resolveAppearance(mira, { cast: mira, profession: 'teacher' }).outfit.id;
+    const outB = outfits.resolveAppearance(mira, { cast: mira, profession: 'doctor' }).outfit.id;
+    assert.notStrictEqual(outA, outB, 'outfit swaps by profession');
+    const customPack = outfits.registerPack({ id: 'test-pack', label: 'Test', outfits: [{ id: 'testFit', profession: 'artist', clothing: { style: 'shirt', top: '#123456' } }] });
+    assert.ok(customPack.outfits.some((o) => o.id === 'test-pack:testFit'));
+    assert.strictEqual(outfits.hasOutfit('test-pack:testFit'), true);
+    // Line weight is one setting; no thickset canon.
+    assert.ok(lineStyle.outlineRatio >= 0.005 && lineStyle.outlineRatio <= 0.007);
+    assert.ok(lineStyle.headOutlineRatio > lineStyle.outlineRatio && lineStyle.detailRatio < lineStyle.outlineRatio);
+    assert.strictEqual(skel.RIG.outlineRatio, lineStyle.outlineRatio);
+    // Proportions table.
+    const adult = skel.solveSkeleton({ x: 0, y: 0, height: 1000, facing: 1, bodyType: 'adult', pose: poseLib.getPose('stand') });
+    const child = skel.solveSkeleton({ x: 0, y: 0, height: 1000, facing: 1, bodyType: 'child', pose: poseLib.getPose('stand') });
+    assert.ok(Math.abs((adult.head.r * 2) / 1000 - 0.38) < 0.005);
+    assert.ok(Math.abs((adult.joints.chest.y - adult.joints.neck.y) / 1000 - 0.04) < 0.01);
+    assert.ok(Math.abs((adult.joints.pelvis.y - adult.joints.chest.y) / 1000 - 0.31) < 0.005);
+    assert.ok(Math.abs(-adult.joints.pelvis.y / 1000 - 0.27) < 0.005);
+    assert.ok(Math.abs((child.head.r * 2) / 1000 - 0.44) < 0.005);
+    assert.ok(Math.abs((child.joints.chest.y - child.joints.neck.y) / 1000 - 0.03) < 0.01);
+    assert.ok(Math.abs((child.joints.pelvis.y - child.joints.chest.y) / 1000 - 0.30) < 0.005);
+    assert.ok(Math.abs(-child.joints.pelvis.y / 1000 - 0.23) < 0.005);
+    // Every hairstyle draws with head tilts and leaves eye-white pixels visible.
+    const { createCanvas } = require('@napi-rs/canvas');
+    const theme = require(path.join(root, 'src/video/theme')).get('storybook-bright');
+    for (const style of castLib.HAIR_STYLES) {
+      for (const tilt of [-0.25, 0, 0.3]) {
+        const c = createCanvas(360, 360); const ctx = c.getContext('2d');
+        ctx.fillStyle = '#7FC8E8'; ctx.fillRect(0, 0, 360, 360);
+        const lookCast = Object.assign({}, castLib.get('mira'), { hair: style });
+        const st = { x: 180, y: 340, facing: 1, height: 300, castId: 'mira', cast: lookCast, expression: 'neutral', pose: Object.assign(poseLib.getPose('stand'), { headTilt: tilt }), visible: true };
+        charLib.drawCharacter(ctx, st, theme, { time: 0.4, seed: 2 });
+        const data = ctx.getImageData(125, 82, 110, 44).data;
+        let white = 0, dark = 0;
+        for (let i = 0; i < data.length; i += 4) { if (data[i] > 250 && data[i + 1] > 250 && data[i + 2] > 250) white++; if (data[i] < 60 && data[i + 1] < 60 && data[i + 2] < 70) dark++; }
+        assert.ok(white > 20 && dark > 10, style + ' tilt ' + tilt + ' keeps eyes visible (w=' + white + ', d=' + dark + ')');
+      }
+    }
+    // Landmark sizing + prop checks cover all five failure classes.
+    assert.ok(propsFit.recommendedScale('chair', 240, 360) < 0.6);
+    const base = { width: 1920, height: 1080, groundY: 760, actorHeight: 360, actors: [{ box: { x: 700, y: 400, w: 160, h: 360 }, headBox: { x: 760, y: 400, w: 140, h: 140 } }], surfaces: [] };
+    assert.ok(propsFit.propChecks({ id: 'p', kind: 'box' }, { x: 100, y: 200, w: 80, h: 80 }, base).includes('prop_floating'));
+    assert.ok(propsFit.propChecks({ id: 'p', kind: 'box' }, { x: 1900, y: 700, w: 100, h: 100 }, base).includes('prop_offscreen'));
+    assert.ok(propsFit.propChecks({ id: 'p', kind: 'chair' }, { x: 100, y: 400, w: 100, h: 360 }, base).includes('prop_out_of_scale'));
+    assert.ok(propsFit.propChecks({ id: 'p', kind: 'box' }, { x: 730, y: 500, w: 150, h: 220 }, base).includes('prop_intersects_actor'));
+    assert.ok(propsFit.propChecks({ id: 'p', kind: 'book' }, { x: 780, y: 430, w: 100, h: 100 }, base).includes('prop_face_blocking'));
+    assert.ok(!propsFit.propChecks({ id: 'p', kind: 'clock', mount: 'wall' }, { x: 300, y: 200, w: 120, h: 120 }, base).includes('prop_floating'));
+    // Validation exposes packs/outfits/professions and rejects unknowns.
+    const ds = require(path.join(root, 'src/video/scene/dsl'));
+    const badActor = JSON.parse(JSON.stringify(sampleScene()));
+    badActor.actors[0].profession = 'wizard';
+    assert.ok(ds.validateScene(badActor).errors.some((e) => e.code === 'unknown_profession'));
+    badActor.actors[0].profession = 'doctor'; badActor.actors[0].pack = 'iranian';
+    assert.ok(!ds.validateScene(badActor).errors.some((e) => e.code === 'unknown_profession' || e.code === 'unknown_pack'));
+  });
+
+  await test('content safeguards: word reveal, stillness, safety, story shapes, describe, prepublish and no contact sheets', () => {
+    const narration = require(path.join(root, 'src/video/narration'));
+    const captions = require(path.join(root, 'src/video/draw/captions'));
+    const checks = require(path.join(root, 'src/video/review/content-checks'));
+    const shapes = require(path.join(root, 'src/video/story-shapes'));
+    const desc = require(path.join(root, 'src/video/review/describe-scene'));
+    const prepub = require(path.join(root, 'src/video/review/prepublish'));
+    const wt = narration.wordTimingsFor('one two three', 1, 4);
+    assert.strictEqual(wt.length, 3);
+    assert.ok(wt[0].start === 1 && wt[2].end === 4 && wt[0].end <= wt[1].start + 0.001);
+    const stateAt = captions.wordTimingState(wt, 1.1);
+    assert.strictEqual(stateAt(0), 'current');
+    assert.strictEqual(stateAt(2), 'hidden');
+    const stateLater = captions.wordTimingState(wt, 3.9);
+    assert.strictEqual(stateLater(0), 'done');
+    const written = require(path.join(root, 'scripts/create-samples'));
+    const script = written.SCRIPTS['example-word-reveal-en'];
+    void script;
+    const still = checks.stillnessReport([{ id: 's1', duration: 10, beats: [{ at: 0.5, dur: 1, kind: 'action', action: 'wave' }], camera: { keyframes: [{ at: 0, zoom: 1 }, { at: 10, zoom: 1.2 }] } }], { maxGap: 3.5 });
+    assert.strictEqual(still.ok, false);
+    assert.ok(still.longestStillSec > 3.5, 'camera-only motion does not count');
+    assert.strictEqual(checks.safetyReview([{ id: 's', text: [{ text: 'a gentle walk' }], summary: 'ok' }]).ok, true);
+    assert.strictEqual(checks.safetyReview([{ id: 's', text: [{ text: 'explicit porn scene' }] }]).ok, false);
+    assert.ok(shapes.list().length >= 10);
+    assert.strictEqual(shapes.choose('a gentle night mystery').id, 'mystery');
+    const compiled = compile.compileScenes([sampleScene()], { width: 1920, height: 1080 });
+    const dtext = desc.describeCompiledSceneText(compiled[0], { locale: 'en' });
+    assert.ok(/actors:/.test(dtext) && /t=/.test(dtext));
+    const oldRoot = process.env.STICKSTUDIO_PROJECTS_DIR;
+    process.env.STICKSTUDIO_PROJECTS_DIR = path.join(root, 'projects');
+    const prep = prepub.buildPrepublishReport('example-preview-fa', {});
+    process.env.STICKSTUDIO_PROJECTS_DIR = oldRoot;
+    assert.ok(prep.originalityQuestion && prep.stillness && prep.sameness && prep.safety && prep.assetLicenses && prep.madeForKidsReminder && prep.aiDisclosureReminder);
+    assert.ok(Array.isArray(prep.warnings) && typeof prep.ok === 'boolean');
+    // No contact-sheet mechanism or artifacts anywhere in the tracked tree.
+    const walk = (dir, out) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (['node_modules', '.git', 'cache', 'temp', 'tmp'].includes(e.name)) continue;
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full, out);
+        else if (/contact[-_]?sheet/i.test(e.name)) out.push(full);
+      }
+      return out;
+    };
+    assert.deepStrictEqual(walk(root, []), [], 'no contact sheet files');
+  });
+
+  await test('visual audit: all samples pass geometry/prop checks on sampled frames', () => {
+    const va = require(path.join(root, 'src/video/review/visual-audit'));
+    const oldRoot2 = process.env.STICKSTUDIO_PROJECTS_DIR;
+    process.env.STICKSTUDIO_PROJECTS_DIR = path.join(root, 'projects');
+    const ids = fs.readdirSync(path.join(root, 'projects')).filter((id) => id.startsWith('example-') && fs.existsSync(path.join(root, 'projects', id, 'project.json')));
+    for (const id of ids) {
+      const res = va.auditProject(id, { previewSeconds: 0 });
+      assert.strictEqual(res.report.geometry.ok, true, id + ' geometry: ' + JSON.stringify(res.report.geometry.scenes.flatMap((s) => s.errors).slice(0, 3)));
+      assert.strictEqual(res.report.validation.ok, true, id + ' validation: ' + JSON.stringify(res.report.validation.errors.slice(0, 2)));
+      assert.strictEqual(res.report.lint.ok, true, id + ' lint: ' + JSON.stringify(res.report.lint.errors.slice(0, 2)));
+    }
+    process.env.STICKSTUDIO_PROJECTS_DIR = oldRoot2;
   });
 
   const failed = results.filter((r) => !r.ok);

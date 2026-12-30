@@ -1,0 +1,193 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "localT": 0.4,
+        "meanLuma": 49.8,
+        "contrastStd": 31.94,
+        "centerStd": 42.73,
+        "activityRatio": 0.516,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.233,
+        "issues": [],
+        "fingerprint": "0000000000000110011000000111011011111111111111110000000000000000",
+        "frameHash": "b062b4c600066076ffff0000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "localT": 1.2,
+        "meanLuma": 48.73,
+        "contrastStd": 32.9,
+        "centerStd": 46.35,
+        "activityRatio": 0.459,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.232,
+        "issues": [],
+        "fingerprint": "0000000000000110011000000111011011111111111100010000000000000000",
+        "frameHash": "45f34d2000066076fff10000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "localT": 2.6,
+        "meanLuma": 49.18,
+        "contrastStd": 34.35,
+        "centerStd": 48,
+        "activityRatio": 0.461,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.226,
+        "issues": [],
+        "fingerprint": "0000000000000110011000000111011011111111111110010000000000000000",
+        "frameHash": "f6c622e600066076fff90000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "localT": 4.2,
+        "meanLuma": 49.07,
+        "contrastStd": 32.77,
+        "centerStd": 44.65,
+        "activityRatio": 0.47,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.223,
+        "issues": [],
+        "fingerprint": "0000010000000110011000000111011011111111111100010000000000000000",
+        "frameHash": "1ec61bdc04066076fff10000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 49.91,
+        "contrastStd": 34.82,
+        "centerStd": 51.71,
+        "activityRatio": 0.458,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.216,
+        "issues": [],
+        "fingerprint": "0000010000000110011000000111011011111111111111010000000000000000",
+        "frameHash": "d8bef16d04066076fffd0000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 49.48,
+        "contrastStd": 33.7,
+        "centerStd": 41.28,
+        "activityRatio": 0.456,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.22,
+        "issues": [],
+        "fingerprint": "0000011000000110011000000110111011111111111100010000000000000000",
+        "frameHash": "aecb15e20606606efff10000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "localT": 9,
+        "meanLuma": 25.83,
+        "contrastStd": 0,
+        "centerStd": 0,
+        "activityRatio": 0,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0,
+        "issues": [
+          "flat_or_empty_frame",
+          "empty_canvas"
+        ],
+        "fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+        "frameHash": "bcb3ffdfffffffffffffffff",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-07-s01.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "issue": "flat_or_empty_frame"
+      },
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "issue": "empty_canvas"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 46,
+      "meanContrast": 28.64,
+      "meanActivity": 0.4,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-park-bench",
+            "kind": "bench"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 3,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-park-bench",
+            "kind": "bench"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 3,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-park-bench",
+        "kind": "bench"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-park-bench",
+        "kind": "bench"
+      }
+    ],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-30T00:35:41.478Z"
+}

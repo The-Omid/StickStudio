@@ -1,0 +1,862 @@
+{
+  "schemaVersion": 1,
+  "id": "example-night-mystery-en",
+  "createdAt": "2026-12-29T21:36:53.791Z",
+  "updatedAt": "2026-12-30T00:35:41.606Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-night-mystery-en",
+    "createdAt": "2026-12-29T21:36:53.791Z",
+    "rawPrompt": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "The Tiny Light",
+    "logline": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+    "topic": "gentle night mystery",
+    "durationSec": 18,
+    "ratio": "9:16",
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Composed by the director/agent tools.",
+    "tone": "expressive, visual",
+    "stylePack": "storybook-bright",
+    "theme": "storybook-bright",
+    "audio": true,
+    "voice_over": false,
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": true,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "inputType": "director",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "director",
+        "why": "Scene composition supplied as a DirectorScript.",
+        "confidence": 1
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-29T21:36:53.791Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "storyShape": "mystery",
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    }
+  },
+  "theme": "storybook-bright",
+  "stylePack": "storybook-bright",
+  "cast": [
+    {
+      "castId": "tara",
+      "height": 470,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "hossein",
+      "height": 440,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "park"
+  ],
+  "props": [],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "The Tiny Light",
+      "actId": "act1",
+      "sceneIds": [
+        "s01"
+      ],
+      "durationSec": 9
+    },
+    {
+      "id": "ch02",
+      "title": "The Tiny Light",
+      "actId": "act1",
+      "sceneIds": [
+        "s02"
+      ],
+      "durationSec": 9
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02"
+  ],
+  "render": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "ratio": "9:16",
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
+    "voice_over": false,
+    "codec": "h264",
+    "codec_audio": "aac",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-c:a aac"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/output/preview.mp4",
+      "locale": "en",
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
+      "verified": true,
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:35:41.606Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-30T00:35:41.606Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/preview-review.json",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "8766ab1bee28fe19ec7f3a8001f2ea1b8f872b70ef9eb6bc8bd5b0d501dc6793",
+    "scenes": "a4fcdfbd179b600c91c5b3959129af84ca096933dfa34b331b19483a8d31f616",
+    "validation": "748acc932f37b1dbcf64c9e5ac2cd6be7c05c73945622be5e2f520320eea87a1",
+    "preview": "fa5356272995548defb275e0bbc58b2f6e9da3e8ac309b89d7453ec18b69029b"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 2,
+      "durationSec": 18,
+      "targetSec": 18,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:27.658Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 2
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 2
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 2
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 2
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 2
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 2
+      },
+      "text": {
+        "ok": true,
+        "scenes": 2
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 2
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 2
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 2
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 2
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 2
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "story": {
+        "ok": true,
+        "scenes": 2
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 2
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 2
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 2
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 2
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 2
+      },
+      "duration": {
+        "ok": true,
+        "actual": 18,
+        "target": 18
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "format": {
+    "ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "orientation": "portrait",
+    "label": "Vertical 9:16"
+  },
+  "attributions": [],
+  "directorScript": {
+    "title": "The Tiny Light",
+    "logline": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+    "topic": "gentle night mystery",
+    "locale": "en",
+    "mode": "explainer",
+    "theme": "storybook-bright",
+    "format": "9:16",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "bubbles": false,
+      "text": true,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "storyShape": "mystery",
+    "contribution": {
+      "angle": "A calm, non-scary mystery about noticing a small light and solving it together.",
+      "research": [],
+      "sources": [],
+      "editorialDecisions": [
+        "No horror, jump scares or distress; night mood uses one warm light source."
+      ],
+      "personalPerspective": "A calm, non-scary mystery about noticing a small light and solving it together."
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "title": "Where Did the Light Go?",
+        "setting": "park",
+        "mood": "night",
+        "timeOfDay": "night",
+        "duration": 9,
+        "cast": [
+          {
+            "id": "tara",
+            "cast": "tara",
+            "name": "Tara",
+            "x": 330,
+            "y": 1236,
+            "facing": 1,
+            "height": 470,
+            "expression": "curious",
+            "enter": false
+          },
+          {
+            "id": "hossein",
+            "cast": "hossein",
+            "name": "Hossein",
+            "x": 760,
+            "y": 1236,
+            "facing": -1,
+            "height": 440,
+            "expression": "thinking",
+            "enter": false
+          }
+        ],
+        "props": [],
+        "actions": [
+          {
+            "actor": "tara",
+            "action": "lookAt",
+            "at": 0.4,
+            "dur": 1.1,
+            "params": {
+              "target": "hossein"
+            }
+          },
+          {
+            "actor": "hossein",
+            "action": "gesture",
+            "at": 1.5,
+            "dur": 1.1,
+            "params": {
+              "style": "consider"
+            }
+          },
+          {
+            "actor": "tara",
+            "action": "search",
+            "at": 2.8,
+            "dur": 1.3
+          },
+          {
+            "actor": "hossein",
+            "action": "point",
+            "at": 4.2,
+            "dur": 1,
+            "params": {
+              "x": 540,
+              "y": 816
+            }
+          },
+          {
+            "actor": "tara",
+            "action": "crouch",
+            "at": 5.4,
+            "dur": 1.1
+          },
+          {
+            "actor": "hossein",
+            "action": "react",
+            "at": 6.8,
+            "dur": 1,
+            "expression": "surprised"
+          }
+        ],
+        "text": [
+          {
+            "text": "The garden lantern is gone.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.4,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 0.918,
+                "text": "The"
+              },
+              {
+                "start": 0.918,
+                "end": 1.683,
+                "text": "garden"
+              },
+              {
+                "start": 1.683,
+                "end": 2.565,
+                "text": "lantern"
+              },
+              {
+                "start": 2.565,
+                "end": 2.866,
+                "text": "is"
+              },
+              {
+                "start": 2.866,
+                "end": 3.4,
+                "text": "gone."
+              }
+            ]
+          },
+          {
+            "text": "Everything else is quiet.",
+            "role": "explanation",
+            "start": 3.6,
+            "end": 6.2,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.6,
+                "end": 4.778,
+                "text": "Everything"
+              },
+              {
+                "start": 4.778,
+                "end": 5.289,
+                "text": "else"
+              },
+              {
+                "start": 5.289,
+                "end": 5.578,
+                "text": "is"
+              },
+              {
+                "start": 5.578,
+                "end": 6.2,
+                "text": "quiet."
+              }
+            ]
+          },
+          {
+            "text": "Wait — a tiny glow!",
+            "role": "explanation",
+            "start": 6.3,
+            "end": 8.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.3,
+                "end": 6.976,
+                "text": "Wait"
+              },
+              {
+                "start": 6.976,
+                "end": 7.212,
+                "text": "—"
+              },
+              {
+                "start": 7.212,
+                "end": 7.447,
+                "text": "a"
+              },
+              {
+                "start": 7.447,
+                "end": 8.124,
+                "text": "tiny"
+              },
+              {
+                "start": 8.124,
+                "end": 8.8,
+                "text": "glow!"
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      },
+      {
+        "id": "s02",
+        "title": "Under the Leaves",
+        "setting": "park",
+        "mood": "night",
+        "timeOfDay": "night",
+        "duration": 9,
+        "cast": [
+          {
+            "id": "tara",
+            "cast": "tara",
+            "name": "Tara",
+            "x": 360,
+            "y": 1236,
+            "facing": 1,
+            "height": 470,
+            "expression": "hopeful",
+            "enter": false
+          },
+          {
+            "id": "hossein",
+            "cast": "hossein",
+            "name": "Hossein",
+            "x": 760,
+            "y": 1236,
+            "facing": -1,
+            "height": 440,
+            "expression": "happy",
+            "enter": false
+          }
+        ],
+        "props": [],
+        "actions": [
+          {
+            "actor": "tara",
+            "action": "crouch",
+            "at": 0.4,
+            "dur": 1.1
+          },
+          {
+            "actor": "hossein",
+            "action": "lean",
+            "at": 1.8,
+            "dur": 1
+          },
+          {
+            "actor": "tara",
+            "action": "lift",
+            "at": 3,
+            "dur": 1
+          },
+          {
+            "actor": "hossein",
+            "action": "laugh",
+            "at": 4.2,
+            "dur": 1
+          },
+          {
+            "actor": "tara",
+            "action": "smile",
+            "at": 5.4,
+            "dur": 1
+          },
+          {
+            "actor": "hossein",
+            "action": "clap",
+            "at": 6.4,
+            "dur": 1
+          },
+          {
+            "actor": "tara",
+            "action": "gesture",
+            "at": 7.4,
+            "dur": 1,
+            "params": {
+              "style": "offer"
+            }
+          }
+        ],
+        "text": [
+          {
+            "text": "It was under the leaves.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.2,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 0.819,
+                "text": "It"
+              },
+              {
+                "start": 0.819,
+                "end": 1.261,
+                "text": "was"
+              },
+              {
+                "start": 1.261,
+                "end": 1.948,
+                "text": "under"
+              },
+              {
+                "start": 1.948,
+                "end": 2.39,
+                "text": "the"
+              },
+              {
+                "start": 2.39,
+                "end": 3.2,
+                "text": "leaves."
+              }
+            ]
+          },
+          {
+            "text": "The little light is safe.",
+            "role": "explanation",
+            "start": 3.4,
+            "end": 6,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.4,
+                "end": 3.807,
+                "text": "The"
+              },
+              {
+                "start": 3.807,
+                "end": 4.553,
+                "text": "little"
+              },
+              {
+                "start": 4.553,
+                "end": 5.186,
+                "text": "light"
+              },
+              {
+                "start": 5.186,
+                "end": 5.48,
+                "text": "is"
+              },
+              {
+                "start": 5.48,
+                "end": 6,
+                "text": "safe."
+              }
+            ]
+          },
+          {
+            "text": "Let us hang it back up.",
+            "role": "explanation",
+            "start": 6.2,
+            "end": 8.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.2,
+                "end": 6.654,
+                "text": "Let"
+              },
+              {
+                "start": 6.654,
+                "end": 6.983,
+                "text": "us"
+              },
+              {
+                "start": 6.983,
+                "end": 7.563,
+                "text": "hang"
+              },
+              {
+                "start": 7.563,
+                "end": 7.891,
+                "text": "it"
+              },
+              {
+                "start": 7.891,
+                "end": 8.472,
+                "text": "back"
+              },
+              {
+                "start": 8.472,
+                "end": 8.8,
+                "text": "up."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      }
+    ],
+    "assets": []
+  },
+  "directorWarnings": [],
+  "assets": [],
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "director",
+  "story": {
+    "schemaVersion": 1,
+    "title": "The Tiny Light",
+    "thesis": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+    "hook": "Where Did the Light Go?",
+    "throughline": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "tara",
+        "castId": "tara",
+        "name": "Tara",
+        "role": "lead",
+        "height": 470,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "hossein",
+        "castId": "hossein",
+        "name": "Hossein",
+        "role": "support",
+        "height": 440,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I",
+        "goal": "On a gentle night, an old neighbour and a young woman follow a tiny glow to find the garden lantern.",
+        "durationSec": 18,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "The Tiny Light",
+            "hook": "Where Did the Light Go?",
+            "summary": "Where Did the Light Go?",
+            "beats": [
+              "Where Did the Light Go?"
+            ],
+            "payoff": "Where Did the Light Go?",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01"
+            ],
+            "durationSec": 9,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch02",
+            "title": "The Tiny Light",
+            "hook": "Under the Leaves",
+            "summary": "Under the Leaves",
+            "beats": [
+              "Under the Leaves"
+            ],
+            "payoff": "Under the Leaves",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s02"
+            ],
+            "durationSec": 9,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "tara",
+        "height": 470,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "hossein",
+        "height": 440,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [],
+    "locations": [
+      "park"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "director",
+    "storyShape": "mystery",
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": true,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    }
+  },
+  "storyTitle": "The Tiny Light",
+  "activeLocale": "en"
+}

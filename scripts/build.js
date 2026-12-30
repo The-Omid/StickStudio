@@ -40,7 +40,7 @@ function indent(source, spaces) {
 }
 
 const jsFiles = walk(path.join(root, 'src'), []).map(moduleId).filter((id) => !SKIP.has(id));
-const jsonIds = ['themes/midnight-glass', 'themes/ink-paper', 'themes/signal-pop'];
+const jsonIds = ['themes/midnight-glass', 'themes/ink-paper', 'themes/signal-pop', 'themes/storybook-bright'];
 const definitions = [];
 for (const id of jsFiles) {
   const file = path.join(root, id + '.js');

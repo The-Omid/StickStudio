@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "The Tiny Light",
+  "title": "Under the Leaves",
+  "duration": 9,
+  "summary": "Under the Leaves",
+  "setting": "park",
+  "mood": "night",
+  "storyShape": "mystery",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 3531939279,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 540,
+        "y": 960,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 9,
+        "x": 540,
+        "y": 960,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "tara",
+      "castId": "tara",
+      "name": "Tara",
+      "role": "lead",
+      "start": {
+        "x": 360,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "hopeful",
+        "height": 470,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "Hossein",
+      "role": "support",
+      "start": {
+        "x": 760,
+        "y": 1236,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 440,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02-b1",
+      "at": 0.4,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "tara",
+      "action": "crouch",
+      "params": {},
+      "description": "tara crouchs"
+    },
+    {
+      "id": "s02-b2",
+      "at": 1.8,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "lean",
+      "params": {},
+      "description": "hossein leans"
+    },
+    {
+      "id": "s02-b3",
+      "at": 3,
+      "dur": 1,
+      "kind": "action",
+      "actor": "tara",
+      "action": "lift",
+      "params": {},
+      "description": "tara lifts"
+    },
+    {
+      "id": "s02-b4",
+      "at": 5.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "tara",
+      "action": "smile",
+      "params": {},
+      "description": "tara smiles"
+    },
+    {
+      "id": "s02-b5",
+      "at": 6.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "clap",
+      "params": {},
+      "description": "hossein claps"
+    },
+    {
+      "id": "s02-b6",
+      "at": 7.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "tara",
+      "action": "gesture",
+      "params": {
+        "style": "offer"
+      },
+      "description": "tara gestures"
+    }
+  ],
+  "text": [
+    {
+      "id": "s02-t1",
+      "lang": "en",
+      "text": "It was under the leaves.",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.2,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 0.819
+        },
+        {
+          "start": 0.819,
+          "end": 1.261
+        },
+        {
+          "start": 1.261,
+          "end": 1.948
+        },
+        {
+          "start": 1.948,
+          "end": 2.39
+        },
+        {
+          "start": 2.39,
+          "end": 3.2
+        }
+      ]
+    },
+    {
+      "id": "s02-t2",
+      "lang": "en",
+      "text": "The little light is safe.",
+      "role": "explanation",
+      "start": 3.4,
+      "end": 6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.4,
+          "end": 3.807
+        },
+        {
+          "start": 3.807,
+          "end": 4.553
+        },
+        {
+          "start": 4.553,
+          "end": 5.186
+        },
+        {
+          "start": 5.186,
+          "end": 5.48
+        },
+        {
+          "start": 5.48,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "s02-t3",
+      "lang": "en",
+      "text": "Let us hang it back up.",
+      "role": "explanation",
+      "start": 6.2,
+      "end": 8.8,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.2,
+          "end": 6.654
+        },
+        {
+          "start": 6.654,
+          "end": 6.983
+        },
+        {
+          "start": 6.983,
+          "end": 7.563
+        },
+        {
+          "start": 7.563,
+          "end": 7.891
+        },
+        {
+          "start": 7.891,
+          "end": 8.472
+        },
+        {
+          "start": 8.472,
+          "end": 8.8
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

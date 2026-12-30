@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "evaluation_mode": "metadata_and_frames",
   "projectId": "example-agent-en",
-  "projectTitle": "One Small Step",
+  "projectTitle": "The Garden Plan",
   "mode": "preview",
   "locale": "en",
-  "theme": "midnight-glass",
-  "generatedAt": "2026-12-28T21:53:46.986Z",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:38:02.408Z",
   "output": {
     "path": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/output/preview.mp4",
-    "durationSec": 20,
+    "durationSec": 10,
     "width": 1920,
     "height": 1080,
     "fps": 30,
-    "packetCount": 600,
+    "packetCount": 300,
     "verification": {
       "ok": true,
       "errors": [],
@@ -21,8 +21,8 @@
         "format": {
           "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
           "start_time": "0.000000",
-          "duration": "20.000000",
-          "size": "2610353"
+          "duration": "10.000000",
+          "size": "1718250"
         },
         "video": {
           "index": 0,
@@ -34,19 +34,23 @@
           "r_frame_rate": "30/1",
           "avg_frame_rate": "30/1",
           "start_time": "0.000000",
-          "duration": "20.000000",
-          "bit_rate": "1041088",
-          "nb_read_packets": "600"
+          "duration": "10.000000",
+          "bit_rate": "1172584",
+          "nb_read_packets": "300"
         },
-        "audioStreams": 0,
-        "audioCodec": null,
-        "audioSampleRate": null,
-        "audioChannels": null,
-        "audioDuration": null,
-        "loudness": null,
-        "packetCount": 600,
+        "audioStreams": 1,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "audioDuration": 10,
+        "loudness": {
+          "integratedLufs": -14.1,
+          "truePeakDbfs": -6.3,
+          "lra": 0.5
+        },
+        "packetCount": 300,
         "fps": 30,
-        "duration": 20,
+        "duration": 10,
         "startTime": 0,
         "width": 1920,
         "height": 1080,
@@ -61,11 +65,11 @@
     "warnings": [],
     "summary": {
       "scenes": 2,
-      "durationSec": 20,
-      "targetSec": 20,
+      "durationSec": 18,
+      "targetSec": 18,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T21:51:57.131Z"
+      "generatedAt": "2026-12-30T00:37:39.364Z"
     },
     "checks": {
       "schema": {
@@ -155,8 +159,8 @@
       },
       "duration": {
         "ok": true,
-        "actual": 20,
-        "target": 20
+        "actual": 18,
+        "target": 18
       },
       "chapterCoverage": {
         "ok": true
@@ -179,178 +183,131 @@
     "ok": false,
     "frames": [
       {
-        "t": 0.6,
+        "t": 0.4,
         "sceneId": "s01",
-        "localT": 0.6,
-        "meanLuma": 188,
-        "contrastStd": 44.29,
-        "centerStd": 46.66,
-        "activityRatio": 0.866,
-        "bottomSafeRatio": 1,
-        "edgeRatio": 0.677,
-        "issues": [
-          "bottom_safe_area_crowding"
-        ],
-        "fingerprint": "1101101111111111111111111101101111111111000110010000000000000000",
-        "frameHash": "1447c0a8dbffffdbff190000",
+        "localT": 0.4,
+        "meanLuma": 170.56,
+        "contrastStd": 24.61,
+        "centerStd": 38.36,
+        "activityRatio": 0.721,
+        "bottomSafeRatio": 0.386,
+        "edgeRatio": 0.664,
+        "issues": [],
+        "fingerprint": "0011111101111100111111001111111111011111100110000000000000000000",
+        "frameHash": "04cf7bad3f7cfcffdf980000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-01-s01.png"
       },
       {
-        "t": 2.4,
+        "t": 1.2,
         "sceneId": "s01",
-        "localT": 2.4,
-        "meanLuma": 188,
-        "contrastStd": 48.04,
-        "centerStd": 34.95,
-        "activityRatio": 0.84,
-        "bottomSafeRatio": 1,
-        "edgeRatio": 0.802,
-        "issues": [
-          "bottom_safe_area_crowding",
-          "edge_crowding"
-        ],
-        "fingerprint": "1111111111111111111111111111111101011011000100000000000000000000",
-        "frameHash": "b0d7a92effffffff5b100000",
+        "localT": 1.2,
+        "meanLuma": 171.71,
+        "contrastStd": 28.35,
+        "centerStd": 41.45,
+        "activityRatio": 0.722,
+        "bottomSafeRatio": 0.383,
+        "edgeRatio": 0.665,
+        "issues": [],
+        "fingerprint": "0011111101111100111111001111111111011111100110000000000000000000",
+        "frameHash": "69e9fa153f7cfcffdf980000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-02-s01.png"
       },
       {
-        "t": 5.2,
+        "t": 2.6,
         "sceneId": "s01",
-        "localT": 5.2,
-        "meanLuma": 213.86,
-        "contrastStd": 41.61,
-        "centerStd": 61.97,
-        "activityRatio": 0.682,
-        "bottomSafeRatio": 1,
-        "edgeRatio": 0.625,
-        "issues": [
-          "bottom_safe_area_crowding"
-        ],
-        "fingerprint": "0000000100011101111001111110111111100111111001111110011111100111",
-        "frameHash": "31ca98a9011de7efe7e7e7e7",
+        "localT": 2.6,
+        "meanLuma": 171.89,
+        "contrastStd": 28.3,
+        "centerStd": 41.12,
+        "activityRatio": 0.719,
+        "bottomSafeRatio": 0.37,
+        "edgeRatio": 0.657,
+        "issues": [],
+        "fingerprint": "0011111101111100111111001111111111011111100110000000000000000000",
+        "frameHash": "f99f48033f7cfcffdf980000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-03-s01.png"
       },
       {
-        "t": 8.4,
+        "t": 4.2,
         "sceneId": "s01",
-        "localT": 8.4,
-        "meanLuma": 210.01,
-        "contrastStd": 44.93,
-        "centerStd": 66.75,
-        "activityRatio": 0.59,
-        "bottomSafeRatio": 1,
-        "edgeRatio": 0.505,
-        "issues": [
-          "bottom_safe_area_crowding"
-        ],
-        "fingerprint": "0001000011111111111011111110111111101111101011111010111101101111",
-        "frameHash": "bad1a66510ffefefefafaf6f",
+        "localT": 4.2,
+        "meanLuma": 171.96,
+        "contrastStd": 27.09,
+        "centerStd": 41.77,
+        "activityRatio": 0.727,
+        "bottomSafeRatio": 0.422,
+        "edgeRatio": 0.671,
+        "issues": [],
+        "fingerprint": "0011111101111100111111001111111111011111100110000000000000000000",
+        "frameHash": "4e8d56af3f7cfcffdf980000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-04-s01.png"
       },
       {
-        "t": 11.6,
-        "sceneId": "s02",
-        "localT": 0.6,
-        "meanLuma": 32.46,
-        "contrastStd": 35.37,
-        "centerStd": 50.17,
-        "activityRatio": 0.205,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.036,
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 171.05,
+        "contrastStd": 24.91,
+        "centerStd": 38.15,
+        "activityRatio": 0.725,
+        "bottomSafeRatio": 0.422,
+        "edgeRatio": 0.667,
         "issues": [],
-        "fingerprint": "0000010000111111110001110011011000010000101100000000000000000000",
-        "frameHash": "ab9110d4043fc73610b00000",
-        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-05-s02.png"
+        "fingerprint": "0011111101111100111111001111111111011111100110000000000000000000",
+        "frameHash": "1a1e23b03f7cfcffdf980000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-05-s01.png"
       },
       {
-        "t": 14.8,
-        "sceneId": "s02",
-        "localT": 3.8,
-        "meanLuma": 36.54,
-        "contrastStd": 42.87,
-        "centerStd": 67.08,
-        "activityRatio": 0.892,
-        "bottomSafeRatio": 0.98,
-        "edgeRatio": 0.83,
-        "issues": [
-          "bottom_safe_area_crowding",
-          "edge_crowding"
-        ],
-        "fingerprint": "1100000011011000000110000001110010001100100110000000000000000000",
-        "frameHash": "4b9a5515c0d8181c8c980000",
-        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-06-s02.png"
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 171.94,
+        "contrastStd": 27.47,
+        "centerStd": 41.63,
+        "activityRatio": 0.725,
+        "bottomSafeRatio": 0.406,
+        "edgeRatio": 0.666,
+        "issues": [],
+        "fingerprint": "0011111101111100111111001111111111011111100010000000000000000000",
+        "frameHash": "0281bcd23f7cfcffdf880000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-06-s01.png"
       },
       {
-        "t": 18,
-        "sceneId": "s02",
-        "localT": 7,
-        "meanLuma": 42.68,
-        "contrastStd": 45.57,
-        "centerStd": 70.84,
-        "activityRatio": 0.828,
-        "bottomSafeRatio": 0.98,
-        "edgeRatio": 0.829,
+        "t": 9,
+        "sceneId": "s01",
+        "localT": 9,
+        "meanLuma": 187.14,
+        "contrastStd": 0,
+        "centerStd": 0,
+        "activityRatio": 0,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0,
         "issues": [
-          "bottom_safe_area_crowding",
-          "edge_crowding"
+          "flat_or_empty_frame",
+          "empty_canvas"
         ],
-        "fingerprint": "1100000011111000111110001111110010001100100110000000000000000000",
-        "frameHash": "58b2de6ec0f8f8fc8c980000",
-        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-07-s02.png"
+        "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+        "frameHash": "57874c9f0000000000000000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-07-s01.png"
       }
     ],
     "issues": [
       {
-        "t": 0.6,
+        "t": 9,
         "sceneId": "s01",
-        "issue": "bottom_safe_area_crowding"
+        "issue": "flat_or_empty_frame"
       },
       {
-        "t": 2.4,
+        "t": 9,
         "sceneId": "s01",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 2.4,
-        "sceneId": "s01",
-        "issue": "edge_crowding"
-      },
-      {
-        "t": 5.2,
-        "sceneId": "s01",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 8.4,
-        "sceneId": "s01",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 14.8,
-        "sceneId": "s02",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 14.8,
-        "sceneId": "s02",
-        "issue": "edge_crowding"
-      },
-      {
-        "t": 18,
-        "sceneId": "s02",
-        "issue": "bottom_safe_area_crowding"
-      },
-      {
-        "t": 18,
-        "sceneId": "s02",
-        "issue": "edge_crowding"
+        "issue": "empty_canvas"
       }
     ],
     "summary": {
       "frameCount": 7,
-      "meanLuma": 130.22,
-      "meanContrast": 43.24,
-      "meanActivity": 0.7,
+      "meanLuma": 173.75,
+      "meanContrast": 22.96,
+      "meanActivity": 0.62,
       "distinctFrameHashes": 7
     }
   },
@@ -366,7 +323,7 @@
         ],
         "entityCounts": {
           "actors": 2,
-          "props": 4,
+          "props": 5,
           "text": 0,
           "presentation": 0
         },
@@ -376,12 +333,14 @@
         "evaluation_mode": "metadata_only",
         "ok": true,
         "issues": [],
-        "notices": [],
+        "notices": [
+          "text_free_scene"
+        ],
         "entityCounts": {
-          "actors": 1,
-          "props": 8,
+          "actors": 2,
+          "props": 5,
           "text": 0,
-          "presentation": 2
+          "presentation": 0
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       }
@@ -393,19 +352,18 @@
   "directionChoices": [],
   "honest_limits": [
     "Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.",
-    "The implementation agent could not view images directly; human review of the contact sheet, keyframes, and encoded video is required for visual acceptance.",
+    "Automated checks cannot replace human viewing; human review of the keyframes and encoded video is required for visual acceptance.",
     "ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality."
   ],
   "artifacts": {
-    "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/preview-contact-sheet.png",
     "keyframes": [
       "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-01-s01.png",
       "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-02-s01.png",
       "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-03-s01.png",
       "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-04-s01.png",
-      "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-05-s02.png",
-      "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-06-s02.png",
-      "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-07-s02.png"
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-05-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-06-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/keyframes/preview-07-s01.png"
     ],
     "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/preview-review.json",
     "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-en/review/preview-review.html",

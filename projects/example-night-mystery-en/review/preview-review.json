@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "evaluation_mode": "metadata_and_frames",
+  "projectId": "example-night-mystery-en",
+  "projectTitle": "The Tiny Light",
+  "mode": "preview",
+  "locale": "en",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:35:41.478Z",
+  "output": {
+    "path": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/output/preview.mp4",
+    "durationSec": 10,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "packetCount": 300,
+    "verification": {
+      "ok": true,
+      "errors": [],
+      "info": {
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "start_time": "0.000000",
+          "duration": "10.000000",
+          "size": "1286500"
+        },
+        "video": {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "start_time": "0.000000",
+          "duration": "10.000000",
+          "bit_rate": "827162",
+          "nb_read_packets": "300"
+        },
+        "audioStreams": 1,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "audioDuration": 10,
+        "loudness": {
+          "integratedLufs": -14.1,
+          "truePeakDbfs": -6.4,
+          "lra": 0.5
+        },
+        "packetCount": 300,
+        "fps": 30,
+        "duration": 10,
+        "startTime": 0,
+        "width": 1080,
+        "height": 1920,
+        "codec": "h264",
+        "pixFmt": "yuv420p"
+      }
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 2,
+      "durationSec": 18,
+      "targetSec": 18,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:27.658Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 2
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 2
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 2
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 2
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 2
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 2
+      },
+      "text": {
+        "ok": true,
+        "scenes": 2
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 2
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 2
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 2
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 2
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 2
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "story": {
+        "ok": true,
+        "scenes": 2
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 2
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 2
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 2
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 2
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 2
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 2
+      },
+      "duration": {
+        "ok": true,
+        "actual": 18,
+        "target": 18
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": false,
+    "frames": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "localT": 0.4,
+        "meanLuma": 49.8,
+        "contrastStd": 31.94,
+        "centerStd": 42.73,
+        "activityRatio": 0.516,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.233,
+        "issues": [],
+        "fingerprint": "0000000000000110011000000111011011111111111111110000000000000000",
+        "frameHash": "b062b4c600066076ffff0000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "localT": 1.2,
+        "meanLuma": 48.73,
+        "contrastStd": 32.9,
+        "centerStd": 46.35,
+        "activityRatio": 0.459,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.232,
+        "issues": [],
+        "fingerprint": "0000000000000110011000000111011011111111111100010000000000000000",
+        "frameHash": "45f34d2000066076fff10000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "localT": 2.6,
+        "meanLuma": 49.18,
+        "contrastStd": 34.35,
+        "centerStd": 48,
+        "activityRatio": 0.461,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.226,
+        "issues": [],
+        "fingerprint": "0000000000000110011000000111011011111111111110010000000000000000",
+        "frameHash": "f6c622e600066076fff90000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "localT": 4.2,
+        "meanLuma": 49.07,
+        "contrastStd": 32.77,
+        "centerStd": 44.65,
+        "activityRatio": 0.47,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.223,
+        "issues": [],
+        "fingerprint": "0000010000000110011000000111011011111111111100010000000000000000",
+        "frameHash": "1ec61bdc04066076fff10000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 49.91,
+        "contrastStd": 34.82,
+        "centerStd": 51.71,
+        "activityRatio": 0.458,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.216,
+        "issues": [],
+        "fingerprint": "0000010000000110011000000111011011111111111111010000000000000000",
+        "frameHash": "d8bef16d04066076fffd0000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 49.48,
+        "contrastStd": 33.7,
+        "centerStd": 41.28,
+        "activityRatio": 0.456,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0.22,
+        "issues": [],
+        "fingerprint": "0000011000000110011000000110111011111111111100010000000000000000",
+        "frameHash": "aecb15e20606606efff10000",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "localT": 9,
+        "meanLuma": 25.83,
+        "contrastStd": 0,
+        "centerStd": 0,
+        "activityRatio": 0,
+        "bottomSafeRatio": 0,
+        "edgeRatio": 0,
+        "issues": [
+          "flat_or_empty_frame",
+          "empty_canvas"
+        ],
+        "fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+        "frameHash": "bcb3ffdfffffffffffffffff",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-07-s01.png"
+      }
+    ],
+    "issues": [
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "issue": "flat_or_empty_frame"
+      },
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "issue": "empty_canvas"
+      }
+    ],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 46,
+      "meanContrast": 28.64,
+      "meanActivity": 0.4,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-park-bench",
+            "kind": "bench"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 3,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      },
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": false,
+        "issues": [
+          {
+            "code": "prop_out_of_bounds",
+            "propId": "env-park-bench",
+            "kind": "bench"
+          }
+        ],
+        "notices": [],
+        "entityCounts": {
+          "actors": 2,
+          "props": 3,
+          "text": 3,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-park-bench",
+        "kind": "bench"
+      },
+      {
+        "code": "prop_out_of_bounds",
+        "propId": "env-park-bench",
+        "kind": "bench"
+      }
+    ],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "contextCoverage": null,
+  "directionChoices": [],
+  "honest_limits": [
+    "Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.",
+    "Automated checks cannot replace human viewing; human review of the keyframes and encoded video is required for visual acceptance.",
+    "ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality."
+  ],
+  "artifacts": {
+    "keyframes": [
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-01-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-02-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-03-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-04-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-05-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-06-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/keyframes/preview-07-s01.png"
+    ],
+    "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/preview-review.json",
+    "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/preview-review.html",
+    "metrics": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/preview-metrics.json"
+  },
+  "jsonPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/review/preview-review.json"
+}

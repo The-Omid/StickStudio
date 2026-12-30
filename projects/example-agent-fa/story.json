@@ -1,17 +1,29 @@
 {
   "schemaVersion": 1,
-  "title": "یک قدم کوچک — روایت فارسی",
+  "title": "صبح یک مادر",
   "thesis": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
-  "hook": "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
+  "hook": "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
   "throughline": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
   "motifs": [],
   "characters": [
     {
       "id": "alex",
-      "castId": "alex",
+      "castId": "setareh",
       "name": "الکس",
       "role": "lead",
-      "height": 540,
+      "height": 238,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "sam",
+      "castId": "kian",
+      "name": "سارا",
+      "role": "support",
+      "height": 242,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -24,63 +36,25 @@
       "id": "act1",
       "title": "پرده اول",
       "goal": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
-      "durationSec": 67,
+      "durationSec": 28,
       "chapters": [
         {
           "id": "ch01",
-          "title": "صبح در پارک",
-          "hook": "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
-          "summary": "صبح در پارک",
+          "title": "صبح یک مادر",
+          "hook": "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
+          "summary": "صبح یک مادر",
           "beats": [
-            "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
-            "هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد.",
-            "چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:",
-            "«فقط یک قدم کوچک کافی است.»"
+            "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
+            "دختر کوچکش کیف مدرسه را پیدا نمی‌کند.",
+            "مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم.",
+            "آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود."
           ],
-          "payoff": "«فقط یک قدم کوچک کافی است.»",
+          "payoff": "خنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود.",
           "transitionOut": "fade",
           "sceneIds": [
             "s01"
           ],
-          "durationSec": 21.01,
-          "guideSceneId": null
-        },
-        {
-          "id": "ch02",
-          "title": "تمرکز در دفتر کار",
-          "hook": "بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم.",
-          "summary": "تمرکز در دفتر کار",
-          "beats": [
-            "بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم.",
-            "مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم",
-            "تمرکز کنم.",
-            "با خودم گفتم: «همین حالا شروع می‌کنم؛ نه فردا!»"
-          ],
-          "payoff": "وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم.",
-          "transitionOut": "fade",
-          "sceneIds": [
-            "s02"
-          ],
-          "durationSec": 25.19,
-          "guideSceneId": null
-        },
-        {
-          "id": "ch03",
-          "title": "پایان روز در خانه",
-          "hook": "شب که شد، به خانه برگشتم و دفترچه‌ام را باز کردم.",
-          "summary": "پایان روز در خانه",
-          "beats": [
-            "شب که شد، به خانه برگشتم و دفترچه‌ام را باز کردم.",
-            "نوشتم: «امروز با یک قدم کوچک، مسیر Focus را شروع کردم.»",
-            "همین یک جمله کافی بود تا بفهمم تغییر بزرگ از کارهای کوچک روزانه شروع",
-            "می‌شود."
-          ],
-          "payoff": "می‌شود.",
-          "transitionOut": "fade",
-          "sceneIds": [
-            "s03"
-          ],
-          "durationSec": 20.8,
+          "durationSec": 28,
           "guideSceneId": null
         }
       ]
@@ -88,8 +62,17 @@
   ],
   "castStatePlan": [
     {
-      "castId": "alex",
-      "height": 540,
+      "castId": "setareh",
+      "height": 238,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "kian",
+      "height": 242,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -99,19 +82,19 @@
   ],
   "props": [],
   "locations": [
-    "park",
-    "office",
     "home"
   ],
   "continuityNotes": [],
   "reconciliation": null,
   "blueprint": "narration",
+  "storyShape": "slice-of-life",
   "mode": "explainer",
   "features": {
     "captions": true,
-    "popups": true,
+    "popups": false,
     "text": false,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   }
 }

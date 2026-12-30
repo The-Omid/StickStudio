@@ -6,11 +6,13 @@
   "chapterTitle": "Play Break",
   "title": "Park Play",
   "duration": 8,
-  "summary": "Alex and Sam meet in a sunny park, move together, and celebrate with a ball.",
+  "summary": "Park Play",
   "setting": "park",
-  "mood": "calm",
+  "mood": "bright",
+  "storyShape": "adventure",
+  "symbol": null,
   "archetype": "character-stage",
-  "seed": 577144153,
+  "seed": 444122704,
   "locked": false,
   "mode": "animation",
   "features": {
@@ -32,52 +34,36 @@
       "y": 540,
       "zoom": 1
     },
-    "shots": [
+    "keyframes": [
       {
-        "id": "shot-1",
-        "shot": "wide",
-        "at": 0.1,
-        "move": 0.6,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
       },
       {
-        "id": "shot-2",
-        "shot": "twoShot",
-        "at": 2,
-        "move": 1.1,
-        "target": null,
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
-      },
-      {
-        "id": "shot-3",
-        "shot": "medium",
-        "at": 5.4,
-        "move": 1.1,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "at": 8,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
       }
     ]
   },
   "actors": [
     {
-      "id": "alex",
-      "castId": "Alex",
-      "name": "Alex",
+      "id": "kian",
+      "castId": "kian",
+      "name": "Kian",
       "role": "lead",
       "start": {
-        "x": 560,
+        "x": 700,
         "y": 760,
         "facing": 1,
         "pose": "stand",
-        "expression": "happy",
-        "height": 540,
+        "expression": "excited",
+        "height": 330,
         "scale": 1,
         "z": 5,
         "visible": true
@@ -89,17 +75,17 @@
       }
     },
     {
-      "id": "sam",
-      "castId": "Sam",
-      "name": "Sam",
+      "id": "setareh",
+      "castId": "setareh",
+      "name": "Setareh",
       "role": "support",
       "start": {
-        "x": 1340,
+        "x": 1240,
         "y": 760,
         "facing": -1,
         "pose": "stand",
-        "expression": "excited",
-        "height": 518,
+        "expression": "happy",
+        "height": 320,
         "scale": 1,
         "z": 4,
         "visible": true
@@ -113,12 +99,13 @@
   ],
   "props": [
     {
-      "id": "ball-1",
+      "id": "ball",
       "kind": "ball",
       "x": 960,
-      "y": 690,
-      "scale": 0.85,
-      "z": 4
+      "y": 730,
+      "scale": 0.5,
+      "z": 4,
+      "color": "accent1"
     },
     {
       "id": "env-park-tree-l",
@@ -152,172 +139,60 @@
       "environment": true,
       "lockLayout": false,
       "background": true
-    },
-    {
-      "id": "env-park-cloud-1",
-      "kind": "cloud",
-      "x": 620,
-      "y": 190,
-      "scale": 1.1,
-      "z": 0,
-      "environment": true,
-      "lockLayout": true,
-      "background": true
-    },
-    {
-      "id": "env-park-sun",
-      "kind": "sun",
-      "x": 1640,
-      "y": 150,
-      "scale": 0.55,
-      "z": 0,
-      "environment": true,
-      "lockLayout": true,
-      "background": true
     }
   ],
   "beats": [
     {
       "id": "s01-b1",
-      "at": 0.15,
+      "at": 0.3,
       "dur": 0.9,
       "kind": "action",
-      "actor": "alex",
-      "action": "gesture",
-      "params": {
-        "style": "open"
-      },
-      "description": "alex gestures"
-    },
-    {
-      "id": "s01-b7",
-      "at": 0.3,
-      "dur": 1,
-      "kind": "action",
-      "actor": "sam",
+      "actor": "kian",
       "action": "wave",
       "params": {},
-      "description": "sam waves"
+      "description": "kian waves"
     },
     {
       "id": "s01-b2",
-      "at": 1.2,
-      "dur": 1.05,
+      "at": 1.5,
+      "dur": 0.8,
       "kind": "action",
-      "actor": "alex",
-      "action": "walkTo",
-      "params": {
-        "x": 800
-      },
-      "description": "alex walkTos"
-    },
-    {
-      "id": "s01-b8",
-      "at": 1.45,
-      "dur": 1.05,
-      "kind": "action",
-      "actor": "sam",
-      "action": "walkTo",
-      "params": {
-        "x": 1100
-      },
-      "description": "sam walkTos"
+      "actor": "kian",
+      "action": "kick",
+      "params": {},
+      "description": "kian kicks"
     },
     {
       "id": "s01-b3",
-      "at": 2.45,
-      "dur": 0.8,
+      "at": 2.6,
+      "dur": 1.2,
       "kind": "action",
-      "actor": "alex",
-      "action": "kick",
-      "params": {},
-      "description": "alex kicks"
-    },
-    {
-      "id": "s01-b9",
-      "at": 2.7,
-      "dur": 1.05,
-      "kind": "action",
-      "actor": "sam",
-      "action": "clap",
+      "actor": "setareh",
+      "action": "runTo",
       "params": {
-        "times": 2
+        "x": 900
       },
-      "description": "sam claps"
+      "description": "setareh runTos"
     },
     {
       "id": "s01-b4",
-      "at": 3.45,
-      "dur": 0.85,
+      "at": 4.1,
+      "dur": 0.8,
       "kind": "action",
-      "actor": "alex",
-      "action": "lookAt",
-      "params": {
-        "target": "sam"
-      },
-      "description": "alex lookAts toward sam"
-    },
-    {
-      "id": "s01-b10",
-      "at": 3.95,
-      "dur": 0.85,
-      "kind": "action",
-      "actor": "sam",
-      "action": "lookAt",
-      "params": {
-        "target": "alex"
-      },
-      "description": "sam lookAts toward alex"
+      "actor": "setareh",
+      "action": "kick",
+      "params": {},
+      "description": "setareh kicks"
     },
     {
       "id": "s01-b5",
-      "at": 4.45,
-      "dur": 1.3,
+      "at": 5.3,
+      "dur": 0.9,
       "kind": "action",
-      "actor": "alex",
-      "action": "cheer",
+      "actor": "kian",
+      "action": "jumpForJoy",
       "params": {},
-      "description": "alex cheers"
-    },
-    {
-      "id": "s01-b11",
-      "at": 4.9,
-      "dur": 1.2,
-      "kind": "action",
-      "actor": "sam",
-      "action": "cheer",
-      "params": {},
-      "description": "sam cheers"
-    },
-    {
-      "id": "s01-b6",
-      "at": 5.9,
-      "dur": 1.8,
-      "kind": "action",
-      "actor": "alex",
-      "action": "dance",
-      "params": {},
-      "description": "alex dances"
-    },
-    {
-      "id": "s01-b12",
-      "at": 6.25,
-      "dur": 0.8,
-      "kind": "action",
-      "actor": "sam",
-      "action": "nod",
-      "params": {},
-      "description": "sam nods"
-    },
-    {
-      "id": "s01-b13",
-      "at": 7.1,
-      "dur": 0.7,
-      "kind": "action",
-      "actor": "sam",
-      "action": "shrug",
-      "params": {},
-      "description": "sam shrugs"
+      "description": "kian jumpForJoys"
     }
   ],
   "text": [],

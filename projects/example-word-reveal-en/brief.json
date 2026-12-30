@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "example-word-reveal-en",
+  "createdAt": "2026-12-29T20:53:24.400Z",
+  "rawPrompt": "# Why small steps grow\n\nA single acorn looks too small to matter. So does one five minute walk, or one page read before bed. Yet a forest is built from acorns, and a calm mind is built from small steps.\n\nStart with a step so small that it feels almost easy. Repeat it on an ordinary day. When you miss a day, return without a fight.\n\nThe goal is not a perfect week. The goal is a direction you can ke",
+  "locale": "en",
+  "secondaryLocale": null,
+  "title": "Why small steps grow",
+  "logline": "Narration-first story with light silent visuals.",
+  "topic": "Why small steps grow",
+  "durationSec": 35,
+  "ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Narration-first: follow the supplied material verbatim.",
+  "tone": "clear, engaging",
+  "stylePack": "storybook-bright",
+  "theme": "storybook-bright",
+  "audio": true,
+  "voice_over": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "narration",
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {},
+    "openQuestions": [],
+    "questionsAsked": 0,
+    "questionsOffered": []
+  },
+  "assumptions": [
+    {
+      "field": "inputType",
+      "value": "narration",
+      "why": "Complete narration/source text supplied; captions stay verbatim and in order.",
+      "confidence": 1
+    },
+    {
+      "field": "durationSec",
+      "value": "estimated",
+      "why": "Duration is estimated from the supplied material (no padding).",
+      "confidence": 0.9
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-29T20:53:24.400Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true,
+  "contribution": {
+    "angle": "A short visual essay that reframes habit building as direction rather than perfection.",
+    "sources": [],
+    "editorialDecisions": [
+      "Original text written for this sample; no statistics or external claims."
+    ]
+  },
+  "storyShape": "problem-solution",
+  "sound": {
+    "enabled": true,
+    "music": true,
+    "sfx": true,
+    "ambience": true,
+    "musicVolume": 0.8,
+    "sfxVolume": 0.9,
+    "ambienceVolume": 0.75,
+    "targetLufs": -14
+  },
+  "narration": {
+    "source": "narration",
+    "sections": 1,
+    "cues": 6,
+    "words": 78,
+    "estimatedDurationSec": 35,
+    "wordReveal": true,
+    "timing": null,
+    "exactTextPreserved": true,
+    "note": "Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten."
+  }
+}

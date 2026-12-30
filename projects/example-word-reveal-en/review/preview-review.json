@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "evaluation_mode": "metadata_and_frames",
+  "projectId": "example-word-reveal-en",
+  "projectTitle": "Why small steps grow",
+  "mode": "preview",
+  "locale": "en",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:37:38.341Z",
+  "output": {
+    "path": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/output/preview.mp4",
+    "durationSec": 10,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "packetCount": 300,
+    "verification": {
+      "ok": true,
+      "errors": [],
+      "info": {
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "start_time": "0.000000",
+          "duration": "10.000000",
+          "size": "1308254"
+        },
+        "video": {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "start_time": "0.000000",
+          "duration": "10.000000",
+          "bit_rate": "844720",
+          "nb_read_packets": "300"
+        },
+        "audioStreams": 1,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "audioDuration": 10,
+        "loudness": {
+          "integratedLufs": -14.1,
+          "truePeakDbfs": -6,
+          "lra": 0.6
+        },
+        "packetCount": 300,
+        "fps": 30,
+        "duration": 10,
+        "startTime": 0,
+        "width": 1920,
+        "height": 1080,
+        "codec": "h264",
+        "pixFmt": "yuv420p"
+      }
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 1,
+      "durationSec": 35,
+      "targetSec": 35,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:57.432Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 1
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 1
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 1
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 1
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 1
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 1
+      },
+      "text": {
+        "ok": true,
+        "scenes": 1
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 1
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 1
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 1
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 1
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 1
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 1
+      },
+      "story": {
+        "ok": true,
+        "scenes": 1
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 1
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 1
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 1
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 1
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 1
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 1
+      },
+      "duration": {
+        "ok": true,
+        "actual": 35,
+        "target": 35
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": true,
+    "frames": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "localT": 0.4,
+        "meanLuma": 224.15,
+        "contrastStd": 27.73,
+        "centerStd": 39.96,
+        "activityRatio": 0.123,
+        "bottomSafeRatio": 0.416,
+        "edgeRatio": 0.309,
+        "issues": [],
+        "fingerprint": "1111111011111110111111101101111110001111100011000011111100000000",
+        "frameHash": "f68f5406fefefedf8f8c3f00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "localT": 1.2,
+        "meanLuma": 227.54,
+        "contrastStd": 27.25,
+        "centerStd": 49.78,
+        "activityRatio": 0.198,
+        "bottomSafeRatio": 0.455,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111111111111001110000101100000011000001110111111100000000",
+        "frameHash": "aa5507eaffffe70b03077f00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "localT": 2.6,
+        "meanLuma": 226.91,
+        "contrastStd": 29.24,
+        "centerStd": 49.88,
+        "activityRatio": 0.197,
+        "bottomSafeRatio": 0.455,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111111111111001110100101100000011010001110100111100000110",
+        "frameHash": "410035ecffffe74b03474f06",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "localT": 4.2,
+        "meanLuma": 225.94,
+        "contrastStd": 26.26,
+        "centerStd": 49.57,
+        "activityRatio": 0.088,
+        "bottomSafeRatio": 0.21,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111111111111101111100001101000011010001110001111100000000",
+        "frameHash": "f8cbdc9ffffff7c343471f00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 227.82,
+        "contrastStd": 28.83,
+        "centerStd": 49.45,
+        "activityRatio": 0.229,
+        "bottomSafeRatio": 0.679,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111011111010011110000101100000011000011110100111101111110",
+        "frameHash": "969ca8b5ffdf4f0b030f4f7e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 227.37,
+        "contrastStd": 30.4,
+        "centerStd": 49.45,
+        "activityRatio": 0.228,
+        "bottomSafeRatio": 0.679,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111011111110011110000101100000011000011110100111101111110",
+        "frameHash": "9b1e407effdfcf0b030f4f7e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "localT": 9,
+        "meanLuma": 226.36,
+        "contrastStd": 32.82,
+        "centerStd": 49.89,
+        "activityRatio": 0.231,
+        "bottomSafeRatio": 0.679,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111011111110011111100101100000011010011110100001101100110",
+        "frameHash": "db272821ffdfcfcb034f4366",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-07-s01.png"
+      }
+    ],
+    "issues": [],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 226.58,
+      "meanContrast": 28.93,
+      "meanActivity": 0.18,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 5,
+          "text": 6,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "contextCoverage": null,
+  "directionChoices": [],
+  "honest_limits": [
+    "Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.",
+    "Automated checks cannot replace human viewing; human review of the keyframes and encoded video is required for visual acceptance.",
+    "ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality."
+  ],
+  "artifacts": {
+    "keyframes": [
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-01-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-02-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-03-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-04-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-05-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-06-s01.png",
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-07-s01.png"
+    ],
+    "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/preview-review.json",
+    "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/preview-review.html",
+    "metrics": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/preview-metrics.json"
+  },
+  "jsonPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/preview-review.json"
+}

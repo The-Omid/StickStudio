@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "example-explainer-en",
-  "createdAt": "2026-12-25T23:52:11.391Z",
-  "rawPrompt": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+  "createdAt": "2026-12-29T21:27:02.268Z",
+  "rawPrompt": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
   "locale": "en",
   "secondaryLocale": null,
-  "title": "Clear the Desk, Clear the Mind",
-  "logline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
-  "topic": "focus and a clear mind",
+  "title": "One Small List",
+  "logline": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
+  "topic": "problem-solution for everyday focus",
   "durationSec": 18,
   "ratio": "16:9",
   "resolution": {
@@ -18,17 +18,18 @@
   "audience": "Curious general audience",
   "purpose": "Composed by the director/agent tools.",
   "tone": "expressive, visual",
-  "stylePack": "ink-paper",
-  "theme": "ink-paper",
-  "audio": false,
+  "stylePack": "storybook-bright",
+  "theme": "storybook-bright",
+  "audio": true,
   "voice_over": false,
   "mode": "explainer",
   "features": {
-    "captions": false,
+    "captions": true,
     "popups": false,
-    "text": false,
+    "text": true,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   },
   "inputType": "director",
   "mustInclude": [],
@@ -49,10 +50,21 @@
     }
   ],
   "approved": true,
-  "approvedAt": "2026-12-25T23:52:11.391Z",
+  "approvedAt": "2026-12-29T21:27:02.268Z",
   "revision": 0,
   "contextGuidePath": null,
   "sourceFacts": [],
   "fromContextGuide": false,
-  "autoMode": true
+  "autoMode": true,
+  "storyShape": "problem-solution",
+  "sound": {
+    "enabled": true,
+    "music": true,
+    "sfx": true,
+    "ambience": true,
+    "musicVolume": 0.8,
+    "sfxVolume": 0.9,
+    "ambienceVolume": 0.75,
+    "targetLufs": -14
+  }
 }

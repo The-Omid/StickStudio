@@ -3,27 +3,30 @@
   "id": "s01",
   "chapterId": "ch01",
   "chapterNumber": 1,
-  "chapterTitle": "A Small Reset",
-  "title": "Overwhelmed",
-  "duration": 6,
-  "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+  "chapterTitle": "One Small List",
+  "title": "Too Many Tabs",
+  "duration": 9,
+  "summary": "Too Many Tabs",
   "setting": "office",
-  "mood": "calm",
+  "mood": "clean",
+  "storyShape": "problem-solution",
+  "symbol": null,
   "archetype": "character-stage",
-  "seed": 3013171780,
+  "seed": 4032983619,
   "locked": false,
   "mode": "explainer",
   "features": {
-    "captions": false,
+    "captions": true,
     "popups": false,
-    "text": false,
+    "text": true,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   },
   "weather": null,
   "timeOfDay": null,
   "chrome": false,
-  "textless": true,
+  "textless": false,
   "font": null,
   "environment": true,
   "camera": {
@@ -32,34 +35,60 @@
       "y": 540,
       "zoom": 1
     },
-    "shots": [
+    "keyframes": [
       {
-        "id": "shot-1",
-        "shot": "medium",
-        "at": 0.1,
-        "move": 0.7,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 9,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
       }
     ]
   },
   "actors": [
     {
-      "id": "alex",
-      "castId": "Alex",
-      "name": "Alex",
+      "id": "rana",
+      "castId": "rana",
+      "name": "Rana",
       "role": "lead",
       "start": {
-        "x": 700,
+        "x": 640,
         "y": 760,
         "facing": 1,
         "pose": "stand",
         "expression": "worried",
-        "height": 540,
+        "height": 390,
         "scale": 1,
         "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "omid",
+      "castId": "omid",
+      "name": "Omid",
+      "role": "support",
+      "start": {
+        "x": 1280,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "thinking",
+        "height": 400,
+        "scale": 1,
+        "z": 4,
         "visible": true
       },
       "accessories": {
@@ -95,7 +124,7 @@
     {
       "id": "env-office-desk",
       "kind": "table",
-      "x": 840,
+      "x": 780,
       "y": 682,
       "scale": 0.86,
       "z": 2,
@@ -106,7 +135,7 @@
     {
       "id": "env-office-monitor",
       "kind": "monitor",
-      "x": 842,
+      "x": 782,
       "y": 548,
       "scale": 0.72,
       "z": 3,
@@ -117,7 +146,7 @@
     {
       "id": "env-office-keyboard",
       "kind": "keyboard",
-      "x": 826,
+      "x": 766,
       "y": 638,
       "scale": 0.58,
       "z": 3,
@@ -128,7 +157,7 @@
     {
       "id": "env-office-chair",
       "kind": "chair",
-      "x": 630,
+      "x": 570,
       "y": 702,
       "scale": 0.72,
       "z": 2,
@@ -139,7 +168,7 @@
     {
       "id": "env-office-cup",
       "kind": "cup",
-      "x": 928,
+      "x": 868,
       "y": 642,
       "scale": 0.6,
       "z": 3,
@@ -162,59 +191,162 @@
   "beats": [
     {
       "id": "s01-b1",
-      "at": 0.3,
-      "dur": 1.15,
+      "at": 0.4,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "sigh",
+      "actor": "rana",
+      "action": "facepalm",
       "params": {},
-      "description": "alex sighs"
+      "description": "rana facepalms"
     },
     {
       "id": "s01-b2",
-      "at": 1.55,
-      "dur": 1,
+      "at": 1.7,
+      "dur": 1.2,
       "kind": "action",
-      "actor": "alex",
-      "action": "reflect",
+      "actor": "omid",
+      "action": "type",
       "params": {},
-      "description": "alex reflects"
+      "description": "omid types"
     },
     {
       "id": "s01-b3",
-      "at": 2.7,
-      "dur": 1,
+      "at": 3.2,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "type",
-      "params": {},
-      "description": "alex types"
+      "actor": "rana",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "rana gestures"
     },
     {
       "id": "s01-b4",
-      "at": 3.9,
-      "dur": 1.35,
+      "at": 4.8,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "grieve",
+      "actor": "omid",
+      "action": "think",
       "params": {},
-      "description": "alex grieves"
+      "description": "omid thinks"
     },
     {
       "id": "s01-b5",
-      "at": 5.35,
-      "dur": 0.5,
+      "at": 6.2,
+      "dur": 1,
       "kind": "action",
-      "actor": "alex",
-      "action": "lookAt",
+      "actor": "rana",
+      "action": "sigh",
+      "params": {},
+      "description": "rana sighs"
+    },
+    {
+      "id": "s01-b6",
+      "at": 7.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "omid",
+      "action": "react",
       "params": {
-        "x": 900,
-        "y": 620
+        "expression": "curious"
       },
-      "description": "alex lookAts"
+      "description": "omid reacts"
     }
   ],
-  "text": [],
+  "text": [
+    {
+      "id": "s01-t1",
+      "lang": "en",
+      "text": "Three tabs are open.",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 1.261
+        },
+        {
+          "start": 1.261,
+          "end": 1.886
+        },
+        {
+          "start": 1.886,
+          "end": 2.375
+        },
+        {
+          "start": 2.375,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "id": "s01-t2",
+      "lang": "en",
+      "text": "Rana cannot choose one.",
+      "role": "explanation",
+      "start": 3.2,
+      "end": 5.8,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.2,
+          "end": 3.759
+        },
+        {
+          "start": 3.759,
+          "end": 4.561
+        },
+        {
+          "start": 4.561,
+          "end": 5.363
+        },
+        {
+          "start": 5.363,
+          "end": 5.8
+        }
+      ]
+    },
+    {
+      "id": "s01-t3",
+      "lang": "en",
+      "text": "Omid writes a tiny list.",
+      "role": "explanation",
+      "start": 6,
+      "end": 8.8,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6,
+          "end": 6.585
+        },
+        {
+          "start": 6.585,
+          "end": 7.425
+        },
+        {
+          "start": 7.425,
+          "end": 7.629
+        },
+        {
+          "start": 7.629,
+          "end": 8.215
+        },
+        {
+          "start": 8.215,
+          "end": 8.8
+        }
+      ]
+    }
+  ],
   "dialogue": [],
   "assets": [],
   "presentation": [],

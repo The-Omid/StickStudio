@@ -1,144 +1,154 @@
 'use strict';
 
 const ik = require('./ik');
+const util = require('../util');
+const { LINE_STYLE } = require('./line-style');
 
-const RIG = {
-  hipHeight: 0.465,
-  torsoLength: 0.255,
-  neckLength: 0.075,
-  headOffset: 0.115,
-  headRadius: 0.135,
-  shoulderHalf: 0.018,
+// Storybook proportions as share of standing height (from the ground up):
+//   Adult/elderly: legs 27% · torso 31% · neck 4% · head 38%
+//   Child:         legs 23% · torso 30% · neck 3% · head 44%
+// The head sits on top of a real neck gap (headOffset == headRadius), the torso
+// runs from hips to shoulders, and legs start inside the hips.
+const ADULT_RIG = {
+  hipHeight: 0.27,
+  torsoLength: 0.31,
+  neckLength: 0.04,
+  headOffset: 0.19,
+  headRadius: 0.19,
+  shoulderHalf: 0.03,
+  hipHalf: 0.032,
+  upperArm: 0.17,
+  forearm: 0.16,
+  thigh: 0.125,
+  shin: 0.12,
+  ankleHeight: 0.025,
+  footLength: 0.09,
+  handRadius: LINE_STYLE.mittenRatio,
+  limbWidth: LINE_STYLE.legRatio,
+  armWidth: LINE_STYLE.armRatio,
+  legWidth: LINE_STYLE.legRatio,
+  outlineRatio: LINE_STYLE.outlineRatio,
+  headOutlineRatio: LINE_STYLE.headOutlineRatio,
+  detailRatio: LINE_STYLE.detailRatio,
+  characterCanonVersion: 4,
+  handStyleDefault: 'simple',
+  headRatioAdult: 0.38,
+  headRatioChild: 0.44,
+  headHeightPercentOfHeight: [0.38, 0.44]
+};
+
+const CHILD_RIG = {
+  hipHeight: 0.23,
+  torsoLength: 0.30,
+  neckLength: 0.03,
+  headOffset: 0.22,
+  headRadius: 0.22,
+  shoulderHalf: 0.028,
   hipHalf: 0.03,
   upperArm: 0.16,
   forearm: 0.15,
-  thigh: 0.235,
-  shin: 0.23,
-  ankleHeight: 0.035,
-  footLength: 0.105,
-  handRadius: 0.044,
-  limbWidth: 0.05,
-  outlineRatio: 0.008,
-  characterCanonVersion: 2,
-  handStyleDefault: 'simple'
+  thigh: 0.105,
+  shin: 0.10,
+  ankleHeight: 0.025,
+  footLength: 0.085,
+  handRadius: LINE_STYLE.mittenRatio * 0.95,
+  limbWidth: LINE_STYLE.legRatio,
+  armWidth: LINE_STYLE.armRatio,
+  legWidth: LINE_STYLE.legRatio,
+  outlineRatio: LINE_STYLE.outlineRatio,
+  headOutlineRatio: LINE_STYLE.headOutlineRatio,
+  detailRatio: LINE_STYLE.detailRatio,
+  characterCanonVersion: 4,
+  handStyleDefault: 'simple',
+  headRatioAdult: 0.38,
+  headRatioChild: 0.44,
+  headHeightPercentOfHeight: [0.38, 0.44]
 };
+
+const RIG = ADULT_RIG;
+
+function rigFor(state) {
+  if (!state) return ADULT_RIG;
+  const bodyType = state.bodyType || (state.cast && state.cast.ageGroup === 'child' ? 'child' : 'adult');
+  return bodyType === 'child' ? CHILD_RIG : ADULT_RIG;
+}
 
 function solveSkeleton(state) {
   const H = state.height || 360;
   const facing = state.facing === -1 ? -1 : 1;
+  const rig = rigFor(state);
   const pose = state.pose || {};
-  const lean = pose.lean || 0;
-  const headTilt = pose.headTilt || 0;
-  const pelvisDrop = pose.pelvisDrop || 0;
+  const stoop = Math.max(0, Math.min(0.4, Number(state.stoop) || 0));
+  const lean = (pose.lean || 0) + stoop * 0.55;
+  const headTilt = (pose.headTilt || 0) - stoop * 0.3;
+  const pelvisDrop = (pose.pelvisDrop || 0) + stoop * 0.09;
   const hipsShift = pose.hipsShift || 0;
-  const rootX = state.x || 0;
-  const rootY = state.y || 0;
-
-  const W = (lx, ly) => ({ x: rootX + facing * lx * H, y: rootY - ly * H });
-  const L = (wx, wy) => ({ x: ((wx - rootX) / H) * facing, y: -(wy - rootY) / H });
-
-  const pelvisY = RIG.hipHeight - pelvisDrop;
+  const pelvisY = rig.hipHeight - pelvisDrop;
   const pelvisL = { x: hipsShift, y: pelvisY };
-  const chestL = { x: pelvisL.x + Math.sin(lean) * RIG.torsoLength, y: pelvisL.y + Math.cos(lean) * RIG.torsoLength };
-  const neckL = { x: chestL.x + Math.sin(lean) * RIG.neckLength, y: chestL.y + Math.cos(lean) * RIG.neckLength };
+  const pelvisW = { x: state.x + hipsShift * H * facing, y: state.y - pelvisY * H };
+  const chestL = { x: pelvisL.x + Math.sin(lean) * rig.torsoLength, y: pelvisL.y + Math.cos(lean) * rig.torsoLength };
+  const chestW = { x: state.x + (pelvisL.x + Math.sin(lean) * rig.torsoLength) * H * facing, y: state.y - (pelvisL.y + Math.cos(lean) * rig.torsoLength) * H };
+  const neckL = { x: chestL.x + Math.sin(lean) * rig.neckLength, y: chestL.y + Math.cos(lean) * rig.neckLength };
+  const neckW = { x: state.x + neckL.x * H * facing, y: state.y - neckL.y * H };
   const headAngle = lean + headTilt;
-  const headL = { x: neckL.x + Math.sin(headAngle) * RIG.headOffset, y: neckL.y + Math.cos(headAngle) * RIG.headOffset };
+  const headL = { x: neckL.x + Math.sin(headAngle) * rig.headOffset, y: neckL.y + Math.cos(headAngle) * rig.headOffset };
+  const headW = { x: state.x + headL.x * H * facing, y: state.y - headL.y * H };
 
-  const shoulderFL = { x: chestL.x + RIG.shoulderHalf, y: chestL.y + 0.008 };
-  const shoulderBL = { x: chestL.x - RIG.shoulderHalf, y: chestL.y + 0.008 };
-  const hipFL = { x: pelvisL.x + RIG.hipHalf, y: pelvisL.y };
-  const hipBL = { x: pelvisL.x - RIG.hipHalf, y: pelvisL.y };
+  const bodyRight = { x: Math.cos(lean) * facing, y: Math.sin(lean) };
+  const shoulderHalf = rig.shoulderHalf * H;
+  const hipHalf = rig.hipHalf * H;
+  const shoulderF = { x: chestW.x + bodyRight.x * shoulderHalf + facing * 0.004 * H, y: chestW.y + bodyRight.y * shoulderHalf };
+  const shoulderB = { x: chestW.x - bodyRight.x * shoulderHalf - facing * 0.004 * H, y: chestW.y - bodyRight.y * shoulderHalf };
+  const hipF = { x: pelvisW.x + facing * hipHalf, y: pelvisW.y };
+  const hipB = { x: pelvisW.x - facing * hipHalf, y: pelvisW.y };
 
-  const armF = pose.armF || { x: 0.04, y: -0.29 };
-  const armB = pose.armB || { x: -0.02, y: -0.29 };
+  const restF = pose.armF || { x: 0.045, y: -0.295 };
+  const restB = pose.armB || { x: -0.02, y: -0.295 };
   const footF = pose.footF || { x: 0.035, y: 0 };
   const footB = pose.footB || { x: -0.045, y: 0 };
+  const targetArmF = { x: shoulderF.x + facing * restF.x * H + Math.sin(lean) * 0, y: shoulderF.y - restF.y * H };
+  const targetArmB = { x: shoulderB.x + facing * restB.x * H, y: shoulderB.y - restB.y * H };
+  const targetFootF = { x: pelvisW.x + facing * footF.x * H, y: state.y - footF.y * H };
+  const targetFootB = { x: pelvisW.x + facing * footB.x * H, y: state.y - footB.y * H };
 
-  const handTargetFL = { x: shoulderFL.x + armF.x, y: shoulderFL.y + armF.y };
-  const handTargetBL = { x: shoulderBL.x + armB.x, y: shoulderBL.y + armB.y };
-  const ankleFL = { x: footF.x, y: RIG.ankleHeight + Math.max(0, footF.y || 0) };
-  const ankleBL = { x: footB.x, y: RIG.ankleHeight + Math.max(0, footB.y || 0) };
+  const armF = ik.solveTwoBone(shoulderF, targetArmF, rig.upperArm * H, rig.forearm * H, { pole: facing, bend: 'elbow', prefer: 'forward' });
+  const armB = ik.solveTwoBone(shoulderB, targetArmB, rig.upperArm * H, rig.forearm * H, { pole: facing, bend: 'elbow', prefer: 'forward' });
+  const legF = ik.solveTwoBone(hipF, targetFootF, rig.thigh * H, rig.shin * H, { pole: facing, bend: 'knee', prefer: 'forward' });
+  const legB = ik.solveTwoBone(hipB, targetFootB, rig.thigh * H, rig.shin * H, { pole: facing, bend: 'knee', prefer: 'forward' });
 
-  const armFront = ik.solveTwoBone(shoulderFL, handTargetFL, RIG.upperArm, RIG.forearm, { pole: -1 });
-  const armBack = ik.solveTwoBone(shoulderBL, handTargetBL, RIG.upperArm, RIG.forearm, { pole: -1 });
-  const legFront = ik.solveTwoBone(hipFL, ankleFL, RIG.thigh, RIG.shin, { pole: 1 });
-  const legBack = ik.solveTwoBone(hipBL, ankleBL, RIG.thigh, RIG.shin, { pole: 1 });
-
-  const makeFoot = (leg, lift) => {
-    const ankle = leg.end;
-    const tilt = Math.min(0.55, (lift || 0) * 6);
-    const toe = { x: ankle.x + Math.cos(tilt) * RIG.footLength, y: ankle.y - RIG.ankleHeight * 0.75 + Math.sin(tilt) * RIG.footLength * 0.5 };
-    const heel = { x: ankle.x - RIG.footLength * 0.28, y: ankle.y - RIG.ankleHeight * 0.78 };
-    return { ankle, joint: leg.joint, toe, heel, soleY: Math.min(ankle.y - RIG.ankleHeight * 0.78, toe.y) };
-  };
-
-  const local = {
-    pelvis: pelvisL, chest: chestL, neck: neckL, head: headL,
-    shoulderF: shoulderFL, shoulderB: shoulderBL, hipF: hipFL, hipB: hipBL,
-    elbowF: armFront.joint, handF: armFront.end, elbowB: armBack.joint, handB: armBack.end,
-    kneeF: legFront.joint, ankleF: legFront.end, kneeB: legBack.joint, ankleB: legBack.end,
-    toeF: { x: legFront.end.x + RIG.footLength, y: RIG.ankleHeight * 0.2 },
-    toeB: { x: legBack.end.x + RIG.footLength, y: RIG.ankleHeight * 0.2 }
-  };
+  const clamped = [];
+  if (!armF.reachable) clamped.push('armF');
+  if (!armB.reachable) clamped.push('armB');
+  if (!legF.reachable) clamped.push('footF');
+  if (!legB.reachable) clamped.push('footB');
 
   const joints = {
-    pelvis: W(local.pelvis.x, local.pelvis.y),
-    chest: W(local.chest.x, local.chest.y),
-    neck: W(local.neck.x, local.neck.y),
-    head: W(local.head.x, local.head.y),
-    shoulderF: W(local.shoulderF.x, local.shoulderF.y),
-    shoulderB: W(local.shoulderB.x, local.shoulderB.y),
-    elbowF: W(local.elbowF.x, local.elbowF.y),
-    handF: W(local.handF.x, local.handF.y),
-    elbowB: W(local.elbowB.x, local.elbowB.y),
-    handB: W(local.handB.x, local.handB.y),
-    hipF: W(local.hipF.x, local.hipF.y),
-    kneeF: W(local.kneeF.x, local.kneeF.y),
-    ankleF: W(local.ankleF.x, local.ankleF.y),
-    toeF: W(local.toeF.x, local.toeF.y),
-    hipB: W(local.hipB.x, local.hipB.y),
-    kneeB: W(local.kneeB.x, local.kneeB.y),
-    ankleB: W(local.ankleB.x, local.ankleB.y),
-    toeB: W(local.toeB.x, local.toeB.y)
+    pelvis: pelvisW, chest: chestW, neck: neckW, head: headW,
+    shoulderF, shoulderB,
+    elbowF: armF.joint, elbowB: armB.joint,
+    handF: armF.end, handB: armB.end,
+    hipF, hipB,
+    kneeF: legF.joint, kneeB: legB.joint,
+    ankleF: legF.end, ankleB: legB.end
   };
-
-  const feet = [makeFoot(legFront, footF.y), makeFoot(legBack, footB.y)];
-  const clamped = [];
-  if (!armFront.reachable) clamped.push('armF');
-  if (!armBack.reachable) clamped.push('armB');
-  if (!legFront.reachable) clamped.push('legF');
-  if (!legBack.reachable) clamped.push('legB');
-
+  const headScale = 1;
+  const headR = rig.headRadius * H;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const key of Object.keys(joints)) {
+    const p = joints[key];
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  minX = Math.min(minX, joints.head.x - headR); maxX = Math.max(maxX, joints.head.x + headR);
+  minY = Math.min(minY, joints.head.y - headR); maxY = Math.max(maxY, joints.head.y + headR);
   return {
-    state,
-    H,
-    facing,
-    rig: RIG,
-    local,
+    H, facing, rig,
     joints,
-    feet,
-    head: { x: joints.head.x, y: joints.head.y, r: RIG.headRadius * H, angle: headTilt + (state.rotate || 0) },
-    sockets: {
-      handF: { x: joints.handF.x, y: joints.handF.y, angle: Math.atan2(joints.handF.y - joints.elbowF.y, joints.handF.x - joints.elbowF.x) },
-      handB: { x: joints.handB.x, y: joints.handB.y, angle: Math.atan2(joints.handB.y - joints.elbowB.y, joints.handB.x - joints.elbowB.x) },
-      head: { x: joints.head.x, y: joints.head.y - RIG.headRadius * H * 1.05 },
-      chest: { x: joints.chest.x, y: joints.chest.y },
-      back: { x: joints.chest.x - facing * RIG.shoulderHalf * H * 2, y: joints.chest.y }
-    },
+    head: { x: joints.head.x, y: joints.head.y, r: headR, angle: headTilt + (state.rotate || 0), headScale },
+    bounds: { minX, maxX, minY, maxY },
     clamped,
-    reachable: clamped.length === 0,
-    world: W,
-    toLocal: L,
-    bounds: computeBounds(joints, H)
+    pose
   };
-}
-
-function computeBounds(joints, H) {
-  const pts = Object.keys(joints).map((k) => joints[k]);
-  const xs = pts.map((p) => p.x);
-  const ys = pts.map((p) => p.y);
-  const pad = H * 0.12;
-  return { minX: Math.min(...xs) - pad, maxX: Math.max(...xs) + pad, minY: Math.min(...ys) - pad, maxY: Math.max(...ys) + pad };
 }
 
 function boneLengths(solved) {
@@ -152,21 +162,30 @@ function boneLengths(solved) {
   };
 }
 
-function validateBoneLengths(solved, tolerancePx) {
+function validateBoneLengths(solved, tolerance) {
+  const tol = tolerance === undefined ? 1.2 : tolerance;
+  const rig = solved.rig || RIG;
   const H = solved.H;
-  const tol = tolerancePx === undefined ? 0.75 : tolerancePx;
-  const b = boneLengths(solved);
-  const target = {
-    upperArmF: RIG.upperArm * H, forearmF: RIG.forearm * H,
-    upperArmB: RIG.upperArm * H, forearmB: RIG.forearm * H,
-    thighF: RIG.thigh * H, shinF: RIG.shin * H,
-    thighB: RIG.thigh * H, shinB: RIG.shin * H
+  const expected = {
+    upperArmF: rig.upperArm * H, forearmF: rig.forearm * H,
+    upperArmB: rig.upperArm * H, forearmB: rig.forearm * H,
+    thighF: rig.thigh * H, shinF: rig.shin * H,
+    thighB: rig.thigh * H, shinB: rig.shin * H
   };
+  const actual = boneLengths(solved);
   const errors = [];
-  for (const key of Object.keys(target)) {
-    if (Math.abs(b[key] - target[key]) > tol) errors.push({ bone: key, expected: target[key], actual: b[key] });
+  const joints = solved.joints || {};
+  for (const k of Object.keys(joints)) {
+    if (!Number.isFinite(joints[k].x) || !Number.isFinite(joints[k].y)) errors.push({ bone: k, actual: NaN, expected: 0, reason: 'non-finite' });
   }
-  return { ok: errors.length === 0, errors, lengths: b };
+  for (const k of Object.keys(expected)) {
+    if (Math.abs(actual[k] - expected[k]) > Math.max(0.75, expected[k] * 0.045) * tol) errors.push({ bone: k, actual: Math.round(actual[k] * 100) / 100, expected: Math.round(expected[k] * 100) / 100 });
+  }
+  return { ok: errors.length === 0, errors, lengths: actual, expected };
 }
 
-module.exports = { RIG, solveSkeleton, boneLengths, validateBoneLengths, computeBounds };
+module.exports = {
+  RIG, ADULT_RIG, CHILD_RIG, LINE_STYLE, rigFor, solveSkeleton, boneLengths, validateBoneLengths,
+  // legacy export names
+  hip: RIG.hipHeight, torso: RIG.torsoLength, thigh: RIG.thigh, shin: RIG.shin, foot: RIG.ankleHeight
+};

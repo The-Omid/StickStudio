@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-explainer-en",
+  "title": "One Small List",
+  "locale": "en",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:40:02.008Z",
+  "evaluation_mode": "metadata_and_frames_planning",
+  "disclaimer": "These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.",
+  "originalityQuestion": "Without my channel name, why would someone choose this over ten similar videos?",
+  "originality": {
+    "question": "Without my channel name, why would someone choose this over ten similar videos?",
+    "storyShape": "problem-solution",
+    "storyShapeLabel": {
+      "en": "Problem & solution",
+      "fa": "مسئله و راه‌حل"
+    },
+    "uniqueAngleNow": false,
+    "castUsed": [
+      "rana",
+      "omid"
+    ],
+    "sets": [
+      "office",
+      "park"
+    ],
+    "distinctStructure": true,
+    "checklist": [
+      "State your own angle in the creator contribution record.",
+      "Cite sources for factual claims; never present guesses as facts.",
+      "Vary the opening image, sets, shot order and ending from your previous uploads.",
+      "Make motion serve the story (on-the-word reveals, actions, prop participation).",
+      "Ensure the title and thumbnail honestly describe the video."
+    ]
+  },
+  "contribution": {
+    "angle": "",
+    "research": [],
+    "sources": [],
+    "editorialDecisions": [],
+    "personalPerspective": ""
+  },
+  "contributionMissing": [
+    "angle",
+    "sources",
+    "editorialDecisions"
+  ],
+  "stillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 9,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 9,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "sameness": {
+    "ok": true,
+    "checkedProjects": 12,
+    "reference": {
+      "id": "example-explainer-en",
+      "title": "One Small List",
+      "topic": "problem-solution for everyday focus",
+      "opening": "Too Many Tabs",
+      "ending": "Start With One",
+      "structure": "problem-solution",
+      "sceneCount": 2,
+      "settings": [
+        "office",
+        "park"
+      ],
+      "shotOrder": [],
+      "sceneOrder": [
+        "s01",
+        "s02"
+      ],
+      "castIds": [
+        "rana",
+        "omid"
+      ],
+      "mood": "bright|clean",
+      "thumbnailCue": "office|clean|rana|Three tabs are open."
+    },
+    "matches": [],
+    "warnings": [],
+    "thresholds": {
+      "topic": 0.5,
+      "title": 0.65,
+      "opening": 0.55,
+      "structure": 0.8,
+      "sets": 0.85,
+      "shotOrder": 0.75,
+      "ending": 0.55,
+      "thumbnail": 0.75
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "safety": {
+    "ok": true,
+    "evaluation_mode": "metadata_only",
+    "safeDefaults": "No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.",
+    "findings": [],
+    "errors": [],
+    "warnings": []
+  },
+  "sensitiveTopics": [],
+  "honestTitleThumbnail": {
+    "title": "One Small List",
+    "clickbaitWarnings": [],
+    "checks": [
+      "Title matches the actual content",
+      "Thumbnail uses an original frame/character from this video",
+      "No misleading numbers or promises",
+      "Text on the thumbnail is legible and not copied from another channel"
+    ]
+  },
+  "assetLicenses": {
+    "bundled": [
+      {
+        "name": "StickStudio source code",
+        "type": "code",
+        "license": "MIT",
+        "source": "LICENSE (this repository)",
+        "commercialUse": true
+      },
+      {
+        "name": "Poppins (Bold, SemiBold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Poppins-*.ttf + OFL-Poppins.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Archivo Black",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Noto Sans",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/NotoSans.ttf + OFL-NotoSans.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Vazirmatn (Regular, SemiBold, Bold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Font Awesome Free icons",
+        "type": "icons",
+        "license": "CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)",
+        "source": "assets/icons/fontawesome + THIRD_PARTY_NOTICES.md",
+        "commercialUse": true,
+        "attribution": "Font Awesome Free by Fonticons, Inc."
+      },
+      {
+        "name": "Procedural characters, sets, props, samples and sounds",
+        "type": "original content",
+        "license": "Original work created for StickStudio (MIT project license)",
+        "source": "src/video, projects/*, fixtures/*",
+        "commercialUse": true
+      },
+      {
+        "name": "Custom fonts (optional, user supplied)",
+        "type": "font",
+        "license": "Must be documented by the user before commercial use",
+        "source": "assets/fonts/custom/",
+        "commercialUse": false,
+        "note": "Only add fonts whose license permits commercial use."
+      }
+    ],
+    "projectAssets": [],
+    "fontsUsed": [
+      "SS-Display",
+      "SS-FaBold",
+      "SS-Body",
+      "SS-Fa",
+      "SS-FaSemi"
+    ],
+    "customFonts": [],
+    "unknownLicenses": [],
+    "note": "Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing."
+  },
+  "madeForKidsReminder": "Set the \"made for kids\" audience setting truthfully in YouTube Studio; it changes features and ads.",
+  "aiDisclosureReminder": "If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.",
+  "storyboard": {
+    "storyShape": "problem-solution",
+    "beats": [
+      "problem appears",
+      "cost of the problem",
+      "hidden cause",
+      "candidate fix",
+      "try it",
+      "result",
+      "how to keep it"
+    ],
+    "descriptions": [
+      {
+        "sceneId": "s01",
+        "text": "Scene s01 \"Too Many Tabs\" (9s, en)\nt=0.50s · office · mood clean · actors: rana [rana] left (640) facing right, worried, facepalm; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Three\"\nt=0.95s · office · mood clean · actors: rana [rana] left (640) facing right, worried, facepalm; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Three\"\nt=2.25s · office · mood clean · actors: rana [rana] left (640) facing right, worried, stand; omid [omid] right (1280) facing left, focused, type · props: none · text: caption \"Three tabs are\"\nt=2.30s · office · mood clean · actors: rana [rana] left (640) facing right, worried, stand; omid [omid] right (1280) facing left, focused, type · props: none · text: caption \"Three tabs are\"\nt=3.75s · office · mood clean · actors: rana [rana] left (640) facing right, calm, gesture; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Rana\"\nt=4.50s · office · mood clean · actors: rana [rana] left (640) facing right, worried, stand; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Rana cannot\"\nt=5.35s · office · mood clean · actors: rana [rana] left (640) facing right, worried, stand; omid [omid] right (1280) facing left, thinking, think · props: none · text: caption \"Rana cannot choose\"\nt=6.70s · office · mood clean · actors: rana [rana] left (640) facing right, sad, sigh; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Omid writes\"\nt=6.75s · office · mood clean · actors: rana [rana] left (640) facing right, sad, sigh; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Omid writes\"\nt=7.90s · office · mood clean · actors: rana [rana] left (640) facing right, worried, stand; omid [omid] right (1280) facing left, curious, react · props: none · text: caption \"Omid writes a tiny\"\nt=8.50s · office · mood clean · actors: rana [rana] left (640) facing right, worried, stand; omid [omid] right (1280) facing left, thinking, stand · props: none · text: caption \"Omid writes a tiny list.\""
+      },
+      {
+        "sceneId": "s02",
+        "text": "Scene s02 \"Start With One\" (9s, en)\nt=0.50s · park · mood bright · actors: rana [rana] center (657) facing right, hopeful, walkTo; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"They\"\nt=1.00s · park · mood bright · actors: rana [rana] center (742) facing right, hopeful, walkTo; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"They\"\nt=2.25s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, stand; omid [omid] right (1280) facing left, calm, gesture · props: none · text: caption \"They pick just one\"\nt=2.40s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, stand; omid [omid] right (1280) facing left, calm, gesture · props: none · text: caption \"They pick just one\"\nt=3.70s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, nod; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"Rana\"\nt=4.50s · park · mood bright · actors: rana [rana] center (860) facing right, focused, write; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"Rana starts for\"\nt=4.95s · park · mood bright · actors: rana [rana] center (860) facing right, focused, write; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"Rana starts for five\"\nt=6.30s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, stand; omid [omid] right (1280) facing left, happy, smile · props: none · text: caption \"The\"\nt=6.75s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, stand; omid [omid] right (1280) facing left, happy, smile · props: none · text: caption \"The list\"\nt=7.30s · park · mood bright · actors: rana [rana] center (860) facing right, excited, cheer; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"The list begins\"\nt=8.05s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, stand; omid [omid] right (1280) facing left, happy, clap · props: none · text: caption \"The list begins to\"\nt=8.50s · park · mood bright · actors: rana [rana] center (860) facing right, hopeful, stand; omid [omid] right (1280) facing left, happy, stand · props: none · text: caption \"The list begins to shrink.\""
+      }
+    ],
+    "cast": [
+      {
+        "id": "rana",
+        "name": "Rana",
+        "ageGroup": "adult",
+        "signature": "outlined-eye-ring"
+      },
+      {
+        "id": "omid",
+        "name": "Omid",
+        "ageGroup": "adult",
+        "signature": "outlined-eye-ring"
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 2,
+      "durationSec": 18,
+      "targetSec": 18,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:40:01.884Z"
+    }
+  },
+  "warnings": [
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "angle",
+      "message": "Creator contribution record is missing \"angle\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "sources",
+      "message": "Creator contribution record is missing \"sources\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "editorialDecisions",
+      "message": "Creator contribution record is missing \"editorialDecisions\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

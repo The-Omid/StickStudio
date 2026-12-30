@@ -18,16 +18,26 @@ const bubbles = require('../draw/bubbles');
 const format = require('../format');
 const attachments = require('../attachments');
 const lighting = require('../draw/lighting');
+const moodsLib = require('../moods');
 
 
 const DAY_SETTINGS = new Set(['park', 'beach', 'forest', 'mountain', 'street']);
 const DAY_PAL = {
-  skyTop: '#6fc3ff', skyMid: '#bde7ff', skyWarm: '#ffeccb', sun: '#ffe08a', sunGlow: 'rgba(255,224,138,0.28)',
-  cloud: '#ffffff', cloudShade: '#e7f4ff', grass: '#66b86d', grassDark: '#3f8e54', grassLight: '#8ed08a',
-  path: '#ead8b0', pavement: '#aeb9c8', pavementDark: '#7f8b9c', water: '#57b4e6', waterDeep: '#2d85bd',
-  sand: '#f0d9a6', sandDark: '#d9bc82', forest: '#2f7d4d', forestDark: '#1e5a38', forestLight: '#4b9a63',
-  mountain: '#7d9cba', mountainDark: '#55728f', snow: '#ffffff', building: '#dbe7f2', building2: '#c3d4e3',
-  ink: '#1c2a3a', shadow: 'rgba(20,35,55,0.25)', road: '#6f7b8b'
+  skyTop: '#7EC4EA', skyMid: '#B7E2F6', skyWarm: '#D6F0FA', sun: '#F4C95D', sunGlow: 'rgba(244,201,93,0.3)',
+  cloud: '#ffffff', cloudShade: '#e7f4ff', grass: '#7CB342', grassDark: '#568B33', grassLight: '#9BCB66',
+  path: '#EAD8B0', pavement: '#AEB9C8', pavementDark: '#7F8B9C', water: '#57B4E6', waterDeep: '#2D85BD',
+  sand: '#F0D9A6', sandDark: '#D9BC82', forest: '#3B8748', forestDark: '#255E36', forestLight: '#5BA45F',
+  mountain: '#7d9cba', mountainDark: '#55728f', snow: '#ffffff', building: '#F1E7D6', building2: '#DCE8F1',
+  ink: '#22303F', shadow: 'rgba(20,35,55,0.22)', road: '#6f7b8b'
+};
+
+const EVENING_PAL = {
+  skyTop: '#D98A45', skyMid: '#C58A6A', skyWarm: '#9C86B8', sun: '#F4C95D', sunGlow: 'rgba(244,201,93,0.26)',
+  cloud: '#F6E2D2', cloudShade: '#D9B7A2', grass: '#8A7A3E', grassDark: '#5E4B2B', grassLight: '#B99A55',
+  path: '#C99A6B', pavement: '#8B7C80', pavementDark: '#625760', water: '#7A6A9A', waterDeep: '#544879',
+  sand: '#D9B183', sandDark: '#B8845A', forest: '#5E6B3A', forestDark: '#3C4227', forestLight: '#7E8C4C',
+  mountain: '#7B5E7E', mountainDark: '#543E5C', snow: '#F3E2D2', building: '#D9A77C', building2: '#B77F6A',
+  ink: '#2B1D16', shadow: 'rgba(40,25,30,0.25)', road: '#5E5058'
 };
 
 function isDaySetting(setting, timeOfDay) {
@@ -60,25 +70,58 @@ function dayEnvironmentTheme(theme) {
 
 function isBrightDayScene(compiled) {
   if (!compiled) return false;
+  const mood = moodsLib.get(moodIdFor(compiled));
+  if (mood && mood.dark) return false;
   const norm = locations.normalizeLocation(compiled.setting || 'stage');
   if (isDaySetting(norm, compiled.timeOfDay)) return true;
+  if (mood && (mood.id === 'bright' || mood.id === 'clean')) return true;
   if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen', 'supermarket', 'office', 'studio'].includes(norm)) return true;
   return false;
 }
 
+function moodIdFor(compiled) {
+  if (!compiled) return 'bright';
+  const explicit = compiled.mood;
+  if (explicit && String(explicit).trim()) return moodsLib.normalizeMood(explicit);
+  if (compiled.timeOfDay === 'night') return 'night';
+  const setting = locations.normalizeLocation(compiled.setting || 'stage');
+  if (setting === 'explainer') return 'clean';
+  return 'bright';
+}
+
+function applyMoodTheme(base, moodId) {
+  const mood = moodsLib.get(moodId);
+  if (!mood) return base;
+  const t = Object.assign({}, base);
+  t.palette = Object.assign({}, base.palette, mood.palette);
+  t.caption = Object.assign({}, base.caption || {}, mood.caption || {});
+  t.bubble = Object.assign({}, base.bubble || {}, {
+    background: mood.caption ? mood.caption.background : (base.bubble && base.bubble.background),
+    ink: mood.caption ? mood.caption.ink : (base.bubble && base.bubble.ink),
+    border: mood.palette.line
+  });
+  t.lighting = Object.assign({}, base.lighting || {}, { mood: mood.light });
+  t._mood = mood.id;
+  t._moodDark = mood.dark;
+  t._moodTime = mood.id === 'night' ? 'night' : (mood.id === 'dramatic' ? 'night' : (mood.id === 'warm-evening' ? 'evening' : (mood.id === 'clean' ? 'day' : 'day')));
+  t.id = (base.id || 'theme') + '~' + mood.id;
+  return t;
+}
+
 function resolveRenderTheme(themeInput, compiled, dims) {
-  const baseObj = typeof themeInput === 'string' ? themeLib.get(themeInput) : (themeInput && themeInput.layout ? themeInput : themeLib.get((themeInput && themeInput.id) || 'midnight-glass'));
+  const baseObj = typeof themeInput === 'string' ? themeLib.get(themeInput) : (themeInput && themeInput.layout ? themeInput : themeLib.get((themeInput && themeInput.id) || 'storybook-bright'));
   const base = format.themeFor(baseObj, dims || { width: (compiled && compiled.width) || 1920, height: (compiled && compiled.height) || 1080 });
   if (base._day) return base;
-  if (isBrightDayScene(compiled)) return dayEnvironmentTheme(base);
-  return base;
+  if (themeInput && (themeInput._mood || String(themeInput.id || '').includes('~'))) return base;
+  const moodId = moodIdFor(compiled);
+  return applyMoodTheme(base, moodId);
 }
 
 const NIGHT_PAL = {
-  skyTop: '#081226', skyMid: '#12213d', skyWarm: '#24365c', moon: '#f6f1df', moonGlow: 'rgba(246,241,223,0.16)',
+  skyTop: '#0F1A38', skyMid: '#1B2F57', skyWarm: '#27447A', moon: '#F6F1DF', moonGlow: 'rgba(246,241,223,0.16)',
   star: '#dbe8ff', grass: '#1f4a38', grassDark: '#123126', grassLight: '#2d6b4f',
   sand: '#6d6455', sandDark: '#4a4438', water: '#143a5a', waterDeep: '#0b263d',
-  pavement: '#2e3644', pavementDark: '#1b212b', road: '#202733', building: '#1b2740', building2: '#141e33', window: '#f4d278'
+  pavement: '#2e3644', pavementDark: '#1b212b', road: '#202733', building: '#1b2740', building2: '#141e33', window: '#FFC978'
 };
 
 function drawNightBackdrop(ctx, setting, W, H, horizon, seed) {
@@ -146,8 +189,8 @@ function drawNightBackdrop(ctx, setting, W, H, horizon, seed) {
   }
 }
 
-function drawDayBackdrop(ctx, setting, W, H, horizon, seed) {
-  const D = DAY_PAL;
+function drawDayBackdrop(ctx, setting, W, H, horizon, seed, palette) {
+  const D = palette || DAY_PAL;
   // bright daytime sky independent of theme
   const sky = ctx.createLinearGradient(0, 0, 0, horizon + 40);
   sky.addColorStop(0, D.skyTop);
@@ -511,8 +554,40 @@ function drawStaticBackdrop(ctx, themeInput, setting, dims, seed, timeOfDay) {
   const fx = theme.effects || {};
   const rnd = util.rng(seed || 11);
   const horizon = (theme.layout && theme.layout.groundY) || 884;
+  const normSetting0 = locations.normalizeLocation(setting);
+  const mood = theme._mood || null;
+  if (normSetting0 === 'explainer') {
+    ctx.fillStyle = '#FDFCF8';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(207,227,242,0.5)';
+    ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 40, W * 0.62, 90, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(224,137,60,0.1)';
+    ctx.beginPath(); ctx.arc(W * 0.86, H * 0.16, H * 0.22, 0, Math.PI * 2); ctx.fill();
+    // minimal ground island
+    ctx.fillStyle = 'rgba(207,227,242,0.85)';
+    ctx.beginPath(); ctx.ellipse(W * 0.5, horizon + 72, W * 0.4, 60, 0, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  if (mood === 'dramatic' && !['supermarket', 'freezer'].includes(normSetting0)) {
+    ctx.fillStyle = '#0C0C10';
+    ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.62);
+    glow.addColorStop(0, 'rgba(229,72,61,0.24)');
+    glow.addColorStop(0.5, 'rgba(255,154,60,0.08)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(0, horizon, W, H - horizon);
+    // rim horizon line
+    ctx.strokeStyle = 'rgba(229,72,61,0.28)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(W, horizon); ctx.stroke();
+    return;
+  }
   if (isDaySetting(setting, timeOfDay)) {
-    drawDayBackdrop(ctx, setting, W, H, horizon, seed);
+    if (mood === 'warm-evening') drawDayBackdrop(ctx, setting, W, H, horizon, seed, EVENING_PAL);
+    else drawDayBackdrop(ctx, setting, W, H, horizon, seed, DAY_PAL);
     // subtle paper/grain for cohesion, no dark vignette that would fake night
     if (fx.grain) {
       const rg = util.rng((seed || 11) + 991);
@@ -1012,6 +1087,8 @@ function resolvePropAccent(theme, color) {
 
 function localBackgroundLuminance(compiled, theme) {
   const setting = locations.normalizeLocation(compiled.setting || 'stage');
+  if (theme && theme._moodDark) return 0.16;
+  if (theme && theme._mood && !theme._moodDark) return 0.84;
   if (isDaySetting(setting, compiled.timeOfDay)) return 0.82;
   if (compiled.timeOfDay === 'day' && ['home', 'bedroom', 'kitchen'].includes(setting)) return 0.78;
   if (setting === 'supermarket' && compiled.timeOfDay !== 'day') return util.luminance('#172530');
@@ -1234,7 +1311,9 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   canvasLib.resetTransform(ctx, dims.width * pixelRatio, dims.height * pixelRatio);
   if (pixelRatio !== 1) ctx.scale(pixelRatio, pixelRatio);
   const setting = locations.normalizeLocation(compiled.setting || 'stage');
-  const timeOfDay = compiled.timeOfDay || null;
+  const rawTime = compiled.timeOfDay || null;
+  const timeOfDay = theme._moodTime === 'night' ? 'night' : (theme._moodTime === 'evening' ? rawTime : rawTime);
+  // mood-derived night is applied inside drawStaticBackdrop via theme._moodTime
   const actorStates = collectActorStates(compiled, localT, locale);
   const camera = evaluateCameraFor(compiled, localT, dims, locale, actorStates);
   const identityCamera = Math.abs(camera.zoom - 1) < 1e-4 && Math.abs(camera.x - dims.width / 2) < 0.01 && Math.abs(camera.y - dims.height / 2) < 0.01 && !camera.shakeX && !camera.shakeY;
@@ -1255,7 +1334,7 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   } else if (pixelRatio === 1 && cache.bgCanvas && cacheOk && camera.zoom <= 1.12) {
     ctx.drawImage(cache.bgCanvas, 0, 0, dims.width, dims.height);
   } else {
-    drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, timeOfDay);
+    drawStaticBackdrop(ctx, theme, setting, dims, compiled.seed || 11, (theme._moodTime === 'night' ? 'night' : timeOfDay));
   }
   if (!transparent) {
     drawDynamicBackdrop(ctx, theme, setting, localT, dims, compiled.seed || 11, compiled);
@@ -1266,7 +1345,7 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   const world = drawWorldLayer(ctx, compiled, theme, localT, cache, locale, { camera, actorStates });
   // World-space mood overlays (night dimming, darkness, flicker, light beams,
   // blackout) stay under UI text so captions and pop-ups remain readable.
-  if (compiled.timeOfDay === 'night' && !transparent) {
+  if ((compiled.timeOfDay === 'night' || theme._moodDark) && !transparent) {
     ctx.save();
     ctx.fillStyle = util.rgba(theme.palette.bg, 0.18);
     ctx.fillRect(0, 0, dims.width, dims.height);
@@ -1290,4 +1369,4 @@ function renderSceneFrame(ctx, compiled, t, themeInput, locale, options) {
   return { world, camera: world.camera };
 }
 
-module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay, resolveRenderTheme, dayEnvironmentTheme, isBrightDayScene };
+module.exports = { drawStaticBackdrop, drawStaticBackground, drawDynamicBackdrop, evaluateProp, drawWorldLayer, renderSceneFrame, drawChrome, drawTransitionOverlay, resolveRenderTheme, dayEnvironmentTheme, isBrightDayScene, moodIdFor, applyMoodTheme };

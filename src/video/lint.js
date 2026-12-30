@@ -63,7 +63,7 @@ function lintScene(inputScene, options) {
     try {
       const dirLib = require('./direction');
       const dims0 = { width: opts.width || (opts.dims && opts.dims.width) || (inputScene.stage && inputScene.stage.width) || 1920, height: opts.height || (opts.dims && opts.dims.height) || (inputScene.stage && inputScene.stage.height) || 1080 };
-      sceneToLint = dirLib.resolveDirection(require('./util').clone(inputScene), { width: dims0.width, height: dims0.height, theme: opts.theme || inputScene.theme || 'midnight-glass' });
+      sceneToLint = dirLib.resolveDirection(require('./util').clone(inputScene), { width: dims0.width, height: dims0.height, theme: opts.theme || inputScene.theme || 'storybook-bright' });
     } catch (error) {
       const errs = error.errors || [{ code: 'direction_invalid', message: error.message }];
       for (const e of errs) add('error', e.code || 'direction_invalid', e.message || 'invalid direction', { path: e.path });
@@ -92,7 +92,7 @@ function lintScene(inputScene, options) {
   if (!compiled) {
     try {
       const compile = require('./scene/compile');
-      const themeId = opts.theme || sceneToLint.theme || 'midnight-glass';
+      const themeId = opts.theme || sceneToLint.theme || 'storybook-bright';
       const dims = opts.dims || { width: opts.width || (sceneToLint.stage && sceneToLint.stage.width) || 1920, height: opts.height || (sceneToLint.stage && sceneToLint.stage.height) || 1080 };
       compiled = compile.compileScene(sceneToLint, { fps: opts.fps || 30, width: dims.width, height: dims.height, theme: themeId });
     } catch (error) {
@@ -104,7 +104,7 @@ function lintScene(inputScene, options) {
   checks.compile = { ok: true };
 
   const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
-  const theme = format.themeFor(themeLib.get(opts.theme || 'midnight-glass'), dims);
+  const theme = format.themeFor(themeLib.get(opts.theme || 'storybook-bright'), dims);
   const locale = opts.locale || ((compiled.text || []).find((c) => c.lang) && (compiled.text || []).find((c) => c.lang).lang) || 'en';
   const safe = stage.safeRect(theme, dims);
   const template = stage.templateFor(dims);
@@ -444,7 +444,7 @@ function lintProject(project, scenes, options) {
   let errors = 0;
   let warnings = 0;
   for (const sc of scenes || []) {
-    const r = lintScene(sc, Object.assign({}, opts, { theme: opts.theme || (project && (project.theme || (project.brief && project.brief.theme))) || 'midnight-glass' }));
+    const r = lintScene(sc, Object.assign({}, opts, { theme: opts.theme || (project && (project.theme || (project.brief && project.brief.theme))) || 'storybook-bright' }));
     results.push(Object.assign({ sceneId: sc.id }, r));
     errors += r.errors.length;
     warnings += r.warnings.length;

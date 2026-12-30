@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-agent-fa",
+  "generatedAt": "2026-12-30T00:48:43.457Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 263,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 28,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 1,
+      "durationSec": 28,
+      "targetSec": 28,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:43.245Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"صبح یک مادر\" (28s, fa)\nt=0.50s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, gesture; sam [kian] center (1000) facing right, focused, lookAt · props: none · text: none\nt=0.75s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, gesture; sam [kian] center (1000) facing right, focused, lookAt · props: none · text: caption \"صبح\"\nt=0.85s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, gesture; sam [kian] center (1000) facing right, focused, lookAt · props: none · text: caption \"صبح\"\nt=1.50s · home · mood bright · actors: alex [setareh] right (1360) facing left, focused, lookAt; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"صبح زود، مادر\"\nt=3.50s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, reflect; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"صبح زود، مادر پرده را کنار می‌زند\"\nt=5.45s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, nod; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"صبح زود، مادر پرده را کنار می‌زند و نور به اتاق\"\nt=7.00s · home · mood bright · actors: alex [setareh] right (1360) facing left, curious, search; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"دختر کوچکش\"\nt=7.07s · home · mood bright · actors: alex [setareh] right (1360) facing left, curious, search; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"دختر کوچکش\"\nt=9.07s · home · mood bright · actors: alex [setareh] right (1360) facing left, thinking, gesture; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"دختر کوچکش کیف مدرسه را پیدا\"\nt=10.74s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, stand; sam [kian] center (1000) facing right, calm, reflect · props: none · text: caption \"مادر آرام\"\nt=12.74s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, stand; sam [kian] center (1000) facing right, thinking, think · props: none · text: caption \"مادر آرام کنارش می‌نشیند و می‌گوید\"\nt=14.00s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, stand; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم.\""
+    }
+  ]
+}

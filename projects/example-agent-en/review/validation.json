@@ -91,8 +91,8 @@
     },
     "duration": {
       "ok": true,
-      "actual": 20,
-      "target": 20
+      "actual": 18,
+      "target": 18
     },
     "chapterCoverage": {
       "ok": true
@@ -140,7 +140,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 4
+          "shots": 0
         },
         "text": {
           "ok": true,
@@ -166,18 +166,18 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 29
+          "activityIntervals": 14
         },
         "timeline": {
           "ok": true,
-          "maxContentEnd": 10.6,
-          "duration": 11,
+          "maxContentEnd": 8.7,
+          "duration": 9,
           "wordCount": 0
         },
         "story": {
           "ok": true,
           "hasCausalAction": true,
-          "beats": 11,
+          "beats": 6,
           "presentation": 0
         },
         "sanitize": {
@@ -203,7 +203,7 @@
           "errors": 0,
           "warnings": 0,
           "issues": 0,
-          "elementFixes": 1
+          "elementFixes": 0
         },
         "schema": {
           "ok": true
@@ -244,7 +244,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 2
+          "shots": 0
         },
         "text": {
           "ok": true,
@@ -270,19 +270,19 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 20
+          "activityIntervals": 11
         },
         "timeline": {
           "ok": true,
-          "maxContentEnd": 8.3,
+          "maxContentEnd": 8.5,
           "duration": 9,
           "wordCount": 0
         },
         "story": {
           "ok": true,
           "hasCausalAction": true,
-          "beats": 6,
-          "presentation": 2
+          "beats": 4,
+          "presentation": 0
         },
         "sanitize": {
           "ok": true,
@@ -328,8 +328,8 @@
         "sceneId": "s01",
         "actors": [
           {
-            "castId": "Alex",
-            "height": 360,
+            "castId": "mira",
+            "height": 390,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -337,8 +337,8 @@
             }
           },
           {
-            "castId": "Sam",
-            "height": 345,
+            "castId": "dara",
+            "height": 400,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -349,9 +349,9 @@
         "out": {
           "actors": [
             {
-              "id": "alex",
-              "castId": "Alex",
-              "x": 680,
+              "id": "mira",
+              "castId": "mira",
+              "x": 620,
               "y": 760,
               "facing": 1,
               "pose": "stand",
@@ -362,9 +362,9 @@
               }
             },
             {
-              "id": "sam",
-              "castId": "Sam",
-              "x": 1340,
+              "id": "dara",
+              "castId": "dara",
+              "x": 1280,
               "y": 760,
               "facing": -1,
               "pose": "stand",
@@ -377,35 +377,42 @@
           ],
           "props": [
             {
-              "id": "env-park-tree-l",
-              "kind": "tree",
-              "x": 200,
-              "y": 720,
+              "id": "env-cafe-window",
+              "kind": "window",
+              "x": 1640,
+              "y": 310,
               "lit": false
             },
             {
-              "id": "env-park-bench",
-              "kind": "bench",
-              "x": 1560,
-              "y": 726,
+              "id": "env-cafe-table",
+              "kind": "table",
+              "x": 750,
+              "y": 686,
               "lit": false
             },
             {
-              "id": "env-park-lamp",
-              "kind": "lampPost",
-              "x": 360,
-              "y": 700,
+              "id": "env-cafe-cup",
+              "kind": "cup",
+              "x": 752,
+              "y": 620,
               "lit": false
             },
             {
-              "id": "env-park-cloud-1",
-              "kind": "cloud",
-              "x": 620,
-              "y": 190,
+              "id": "env-cafe-chair-l",
+              "kind": "chair",
+              "x": 300,
+              "y": 706,
+              "lit": false
+            },
+            {
+              "id": "env-cafe-plant",
+              "kind": "plant",
+              "x": 1820,
+              "y": 730,
               "lit": false
             }
           ],
-          "location": "park",
+          "location": "cafe",
           "motif": null
         }
       },
@@ -413,8 +420,17 @@
         "sceneId": "s02",
         "actors": [
           {
-            "castId": "Alex",
-            "height": 360,
+            "castId": "mira",
+            "height": 390,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "dara",
+            "height": 400,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -425,11 +441,24 @@
         "out": {
           "actors": [
             {
-              "id": "alex",
-              "castId": "Alex",
-              "x": 720,
+              "id": "mira",
+              "castId": "mira",
+              "x": 620,
               "y": 760,
               "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "dara",
+              "castId": "dara",
+              "x": 1280,
+              "y": 760,
+              "facing": -1,
               "pose": "stand",
               "accessories": {
                 "scarf": false,
@@ -440,72 +469,51 @@
           ],
           "props": [
             {
-              "id": "env-office-window",
+              "id": "env-cafe-window",
               "kind": "window",
-              "x": 1660,
-              "y": 300,
+              "x": 1640,
+              "y": 310,
               "lit": false
             },
             {
-              "id": "env-office-shelf",
-              "kind": "library",
-              "x": 260,
-              "y": 330,
-              "lit": false
-            },
-            {
-              "id": "env-office-desk",
+              "id": "env-cafe-table",
               "kind": "table",
-              "x": 860,
-              "y": 682,
+              "x": 750,
+              "y": 686,
               "lit": false
             },
             {
-              "id": "env-office-monitor",
-              "kind": "monitor",
-              "x": 862,
-              "y": 548,
-              "lit": false
-            },
-            {
-              "id": "env-office-keyboard",
-              "kind": "keyboard",
-              "x": 846,
-              "y": 638,
-              "lit": false
-            },
-            {
-              "id": "env-office-chair",
-              "kind": "chair",
-              "x": 650,
-              "y": 702,
-              "lit": false
-            },
-            {
-              "id": "env-office-cup",
+              "id": "env-cafe-cup",
               "kind": "cup",
-              "x": 948,
-              "y": 642,
+              "x": 752,
+              "y": 620,
               "lit": false
             },
             {
-              "id": "env-office-plant",
+              "id": "env-cafe-chair-l",
+              "kind": "chair",
+              "x": 300,
+              "y": 706,
+              "lit": false
+            },
+            {
+              "id": "env-cafe-plant",
               "kind": "plant",
-              "x": 210,
-              "y": 724,
+              "x": 1820,
+              "y": 730,
               "lit": false
             }
           ],
-          "location": "office",
+          "location": "cafe",
           "motif": null
         }
       }
     ],
     "cast": {
-      "Alex": {
-        "id": "alex",
-        "castId": "Alex",
-        "height": 360,
+      "mira": {
+        "id": "mira",
+        "castId": "mira",
+        "height": 390,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -513,10 +521,10 @@
         },
         "color": null
       },
-      "Sam": {
-        "id": "sam",
-        "castId": "Sam",
-        "height": 345,
+      "dara": {
+        "id": "dara",
+        "castId": "dara",
+        "height": 400,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -528,10 +536,10 @@
   },
   "summary": {
     "scenes": 2,
-    "durationSec": 20,
-    "targetSec": 20,
+    "durationSec": 18,
+    "targetSec": 18,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-28T21:51:57.131Z"
+    "generatedAt": "2026-12-30T00:37:39.364Z"
   }
 }

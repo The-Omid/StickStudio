@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-preview-fa",
+  "generatedAt": "2026-12-30T00:48:50.699Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s03",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 3,
+      "durationSec": 24,
+      "targetSec": 24,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:50.486Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"نشانه اول\" (8s, fa)\nt=0.50s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, calm, gesture · props: none · text: caption \"به\"\nt=0.85s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, calm, gesture · props: none · text: caption \"به\"; presentation:card \"۱ · شروع آسان‌تر می‌شود\"\nt=2.00s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, thinking, stand · props: none · text: caption \"به شروع کار\"; presentation:card \"۱ · شروع آسان‌تر می‌شود\"\nt=2.70s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, thinking, nod · props: none · text: caption \"به شروع کار دقت کنید.\"; presentation:card \"۱ · شروع آسان‌تر می‌شود\"\nt=4.00s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, focused, point · props: none · text: caption \"شروع\"; presentation:card \"۱ · شروع آسان‌تر می‌شود\"\nt=4.55s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, focused, point · props: none · text: caption \"شروع آسان،\"; presentation:card \"۱ · شروع آسان‌تر می‌شود\"\nt=6.00s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, thinking, stand · props: none · text: caption \"شروع آسان، نشانه\"; presentation:takeawayStrip \"شروع، نشانه اول است.\"\nt=6.70s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, happy, smile · props: none · text: caption \"شروع آسان، نشانه خوبی\"; presentation:takeawayStrip \"شروع، نشانه اول است.\"\nt=7.50s · explainer · mood clean · actors: niloofar [niloofar] right (1500) facing left, thinking, stand · props: none · text: caption \"شروع آسان، نشانه خوبی است.\"; presentation:takeawayStrip \"شروع، نشانه اول است.\""
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"نشانه دوم\" (8s, fa)\nt=0.50s · explainer · mood clean · actors: omid [omid] right (1500) facing left, calm, gesture · props: none · text: caption \"به\"\nt=0.85s · explainer · mood clean · actors: omid [omid] right (1500) facing left, calm, gesture · props: none · text: caption \"به\"; presentation:card \"۲ · بازگشت راحت‌تر است\"\nt=2.00s · explainer · mood clean · actors: omid [omid] right (1500) facing left, calm, reflect · props: none · text: caption \"به بازگشت\"; presentation:card \"۲ · بازگشت راحت‌تر است\"\nt=2.55s · explainer · mood clean · actors: omid [omid] right (1500) facing left, calm, reflect · props: none · text: caption \"به بازگشت دقت\"; presentation:card \"۲ · بازگشت راحت‌تر است\"\nt=4.00s · explainer · mood clean · actors: omid [omid] right (1500) facing left, focused, point · props: none · text: caption \"برگشتن\"; presentation:card \"۲ · بازگشت راحت‌تر است\"\nt=4.55s · explainer · mood clean · actors: omid [omid] right (1500) facing left, focused, point · props: none · text: caption \"برگشتن\"; presentation:card \"۲ · بازگشت راحت‌تر است\"\nt=6.00s · explainer · mood clean · actors: omid [omid] right (1500) facing left, focused, stand · props: none · text: caption \"برگشتن راحت، نشانه\"; presentation:bar \"بازگشت روان‌تر\"\nt=6.90s · explainer · mood clean · actors: omid [omid] right (1500) facing left, focused, nod · props: none · text: caption \"برگشتن راحت، نشانه دوم\"; presentation:bar \"بازگشت روان‌تر\"\nt=7.50s · explainer · mood clean · actors: omid [omid] right (1500) facing left, focused, stand · props: none · text: caption \"برگشتن راحت، نشانه دوم است.\"; presentation:bar \"بازگشت روان‌تر\""
+    },
+    {
+      "sceneId": "s03",
+      "text": "Scene s03 \"نشانه سوم\" (8s, fa)\nt=0.50s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, calm, gesture · props: none · text: caption \"اندازه\"\nt=0.85s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, calm, gesture · props: none · text: caption \"اندازه\"; presentation:card \"۳ · در روز عادی جا می‌شود\"\nt=2.00s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, thinking, think · props: none · text: caption \"اندازه مهم نیست،\"; presentation:card \"۳ · در روز عادی جا می‌شود\"\nt=2.50s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, thinking, think · props: none · text: caption \"اندازه مهم نیست، جا\"; presentation:card \"۳ · در روز عادی جا می‌شود\"\nt=4.00s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, happy, clap · props: none · text: caption \"کوچک\"; presentation:card \"۳ · در روز عادی جا می‌شود\"\nt=4.50s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, happy, clap · props: none · text: caption \"کوچک\"; presentation:card \"۳ · در روز عادی جا می‌شود\"\nt=6.00s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, happy, stand · props: none · text: caption \"کوچک و پیوسته، هدف\"; presentation:takeawayStrip \"کوچک و تکرارشدنی برنده است.\"\nt=6.80s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, excited, cheer · props: none · text: caption \"کوچک و پیوسته، هدف اصلی\"; presentation:takeawayStrip \"کوچک و تکرارشدنی برنده است.\"\nt=7.50s · explainer · mood bright · actors: niloofar [niloofar] right (1500) facing left, happy, stand · props: none · text: caption \"کوچک و پیوسته، هدف اصلی است.\"; presentation:takeawayStrip \"کوچک و تکرارشدنی برنده است.\""
+    }
+  ]
+}

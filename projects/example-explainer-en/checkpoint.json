@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "stages": {
     "brief": {
-      "completedAt": "2026-12-25T23:52:11.400Z",
+      "completedAt": "2026-12-29T21:27:02.275Z",
       "questions": 0,
       "approved": true,
       "auto": true
     },
     "plan": {
-      "completedAt": "2026-12-25T23:52:11.561Z",
-      "scenes": 3,
+      "completedAt": "2026-12-29T21:27:02.662Z",
+      "scenes": 2,
       "durationSec": 18,
       "validationOk": true,
       "errors": 0,
@@ -28,14 +28,14 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-28T22:00:23.253Z",
+      "completedAt": "2026-12-30T00:40:02.046Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/output/preview.mp4",
       "locale": "en",
-      "frames": 540,
+      "frames": 300,
       "verified": true,
       "accepted": true
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-28T22:00:23.254Z"
+  "updatedAt": "2026-12-30T00:40:02.047Z"
 }

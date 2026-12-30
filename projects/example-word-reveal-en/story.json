@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "title": "Why small steps grow",
+  "thesis": "Narration-first story with light silent visuals.",
+  "hook": "A single acorn looks too small to matter.",
+  "throughline": "Narration-first story with light silent visuals.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "alex",
+      "castId": "dara",
+      "name": "Alex",
+      "role": "lead",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "Narration-first story with light silent visuals.",
+      "durationSec": 35,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "Why small steps grow",
+          "hook": "A single acorn looks too small to matter.",
+          "summary": "Why small steps grow",
+          "beats": [
+            "A single acorn looks too small to matter.",
+            "So does one five minute walk, or one page read before bed.",
+            "Yet a forest is built from acorns, and a calm mind is built from small steps.",
+            "Start with a step so small that it feels almost easy."
+          ],
+          "payoff": "The goal is not a perfect week. The goal is a direction you can keep choosing.",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01"
+          ],
+          "durationSec": 35,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "dara",
+      "height": 360,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [],
+  "locations": [
+    "bedroom"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "narration",
+  "storyShape": "problem-solution",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": false,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  }
+}

@@ -287,7 +287,13 @@ function drawLine(ctx, layout, x, y, options) {
   ctx.textBaseline = opts.baseline || 'top';
   ctx.textAlign = 'left';
   ctx.direction = 'ltr';
-  const isHot = (tok) => Boolean(emphasis && emphasis.length && (hotWords.has(tok.wordIndex) || tokenMatches(tok.emphasisWord, emphasis)));
+  const stateFn = typeof opts.tokenState === 'function' ? opts.tokenState : null;
+  const stateOf = (tok) => stateFn ? stateFn(tok) : 'done';
+  const isHidden = (tok) => stateOf(tok) === 'hidden';
+  const isHot = (tok) => {
+    if (stateFn) return stateOf(tok) === 'current';
+    return Boolean(emphasis && emphasis.length && (hotWords.has(tok.wordIndex) || tokenMatches(tok.emphasisWord, emphasis)));
+  };
   if (highlight) {
     const padX = opts.highlightPadX === undefined ? 5 : opts.highlightPadX;
     const padY = opts.highlightPadY === undefined ? 2 : opts.highlightPadY;
@@ -307,7 +313,7 @@ function drawLine(ctx, layout, x, y, options) {
       group = null;
     };
     for (const tok of layout.tokens) {
-      if (!isHot(tok)) { flush(); continue; }
+      if (isHidden(tok) || !isHot(tok)) { flush(); continue; }
       if (group && tok.x - (group.x + group.w) <= gapTol) {
         group.w = tok.x + tok.width - group.x;
       } else {
@@ -318,6 +324,7 @@ function drawLine(ctx, layout, x, y, options) {
     flush();
   }
   for (const tok of layout.tokens) {
+    if (isHidden(tok)) continue;
     const hot = isHot(tok);
     ctx.fillStyle = hot ? accent : ink;
     ctx.fillText(tok.text, x + tok.x, y);

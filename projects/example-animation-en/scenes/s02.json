@@ -1,16 +1,18 @@
 {
   "schemaVersion": 1,
   "id": "s02",
-  "chapterId": "ch01",
+  "chapterId": "ch02",
   "chapterNumber": 2,
   "chapterTitle": "Play Break",
-  "title": "Focused Finish",
+  "title": "Home as Light Turns Warm",
   "duration": 8,
-  "summary": "Back at the computer, Alex types, thinks, stretches, and celebrates finishing a small task.",
-  "setting": "office",
-  "mood": "calm",
+  "summary": "Home as Light Turns Warm",
+  "setting": "park",
+  "mood": "warm-evening",
+  "storyShape": "adventure",
+  "symbol": null,
   "archetype": "character-stage",
-  "seed": 408618320,
+  "seed": 212334677,
   "locked": false,
   "mode": "animation",
   "features": {
@@ -32,44 +34,60 @@
       "y": 540,
       "zoom": 1
     },
-    "shots": [
+    "keyframes": [
       {
-        "id": "shot-1",
-        "shot": "medium",
-        "at": 0.1,
-        "move": 0.7,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
       },
       {
-        "id": "shot-2",
-        "shot": "mediumCloseUp",
-        "at": 3.5,
-        "move": 1.1,
-        "target": "alex",
-        "follow": true,
-        "ease": "easeInOutSine",
-        "normalized": true
+        "at": 8,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
       }
     ]
   },
   "actors": [
     {
-      "id": "alex",
-      "castId": "Alex",
-      "name": "Alex",
+      "id": "kian",
+      "castId": "kian",
+      "name": "Kian",
       "role": "lead",
       "start": {
-        "x": 720,
+        "x": 680,
         "y": 760,
         "facing": 1,
         "pose": "stand",
-        "expression": "focused",
-        "height": 540,
+        "expression": "happy",
+        "height": 330,
         "scale": 1,
         "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "setareh",
+      "castId": "setareh",
+      "name": "Setareh",
+      "role": "support",
+      "start": {
+        "x": 1260,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 320,
+        "scale": 1,
+        "z": 4,
         "visible": true
       },
       "accessories": {
@@ -81,88 +99,33 @@
   ],
   "props": [
     {
-      "id": "env-office-window",
-      "kind": "window",
-      "x": 1660,
-      "y": 300,
-      "scale": 1.15,
-      "z": 0,
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
       "environment": true,
       "lockLayout": true,
       "background": true
     },
     {
-      "id": "env-office-shelf",
-      "kind": "library",
-      "x": 260,
-      "y": 330,
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
       "scale": 0.8,
-      "z": 0,
-      "environment": true,
-      "lockLayout": true,
-      "background": true
-    },
-    {
-      "id": "env-office-desk",
-      "kind": "table",
-      "x": 860,
-      "y": 682,
-      "scale": 0.86,
-      "z": 2,
-      "environment": true,
-      "lockLayout": false,
-      "background": true
-    },
-    {
-      "id": "env-office-monitor",
-      "kind": "monitor",
-      "x": 862,
-      "y": 548,
-      "scale": 0.72,
-      "z": 3,
-      "environment": true,
-      "lockLayout": false,
-      "background": true
-    },
-    {
-      "id": "env-office-keyboard",
-      "kind": "keyboard",
-      "x": 846,
-      "y": 638,
-      "scale": 0.58,
-      "z": 3,
-      "environment": true,
-      "lockLayout": false,
-      "background": true
-    },
-    {
-      "id": "env-office-chair",
-      "kind": "chair",
-      "x": 650,
-      "y": 702,
-      "scale": 0.72,
-      "z": 2,
-      "environment": true,
-      "lockLayout": false,
-      "background": true
-    },
-    {
-      "id": "env-office-cup",
-      "kind": "cup",
-      "x": 948,
-      "y": 642,
-      "scale": 0.6,
-      "z": 3,
-      "environment": true,
-      "lockLayout": false,
-      "background": true
-    },
-    {
-      "id": "env-office-plant",
-      "kind": "plant",
-      "x": 210,
-      "y": 724,
-      "scale": 0.84,
       "z": 2,
       "environment": true,
       "lockLayout": false,
@@ -172,65 +135,79 @@
   "beats": [
     {
       "id": "s02-b1",
-      "at": 0.3,
-      "dur": 1.7,
+      "at": 0.4,
+      "dur": 1.4,
       "kind": "action",
-      "actor": "alex",
-      "action": "type",
-      "params": {},
-      "description": "alex types"
+      "actor": "setareh",
+      "action": "walkTo",
+      "params": {
+        "x": 1000
+      },
+      "description": "setareh walkTos"
     },
     {
       "id": "s02-b2",
-      "at": 2.1,
-      "dur": 0.9,
+      "at": 0.5,
+      "dur": 1.4,
       "kind": "action",
-      "actor": "alex",
-      "action": "think",
-      "params": {},
-      "description": "alex thinks"
+      "actor": "kian",
+      "action": "follow",
+      "params": {
+        "target": "setareh"
+      },
+      "description": "kian follows toward setareh"
     },
     {
       "id": "s02-b3",
-      "at": 3.1,
-      "dur": 1.1,
+      "at": 2.4,
+      "dur": 1,
       "kind": "action",
-      "actor": "alex",
-      "action": "stretch",
-      "params": {},
-      "description": "alex stretchs"
+      "actor": "kian",
+      "action": "gesture",
+      "params": {
+        "style": "offer"
+      },
+      "description": "kian gestures"
     },
     {
       "id": "s02-b4",
-      "at": 4.35,
-      "dur": 1.3,
+      "at": 3.8,
+      "dur": 1,
       "kind": "action",
-      "actor": "alex",
-      "action": "cheer",
+      "actor": "setareh",
+      "action": "clap",
       "params": {},
-      "description": "alex cheers"
+      "description": "setareh claps"
     },
     {
       "id": "s02-b5",
-      "at": 5.85,
+      "at": 5,
       "dur": 1,
       "kind": "action",
-      "actor": "alex",
-      "action": "clap",
-      "params": {
-        "times": 2
-      },
-      "description": "alex claps"
+      "actor": "kian",
+      "action": "cheer",
+      "params": {},
+      "description": "kian cheers"
     },
     {
       "id": "s02-b6",
-      "at": 7,
-      "dur": 0.85,
+      "at": 6.2,
+      "dur": 1,
       "kind": "action",
-      "actor": "alex",
+      "actor": "setareh",
       "action": "smile",
       "params": {},
-      "description": "alex smiles"
+      "description": "setareh smiles"
+    },
+    {
+      "id": "s02-b7",
+      "at": 7,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "kian",
+      "action": "wave",
+      "params": {},
+      "description": "kian waves"
     }
   ],
   "text": [],

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "example-persian-family-fa",
+  "createdAt": "2026-12-30T00:30:09.420Z",
+  "rawPrompt": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+  "locale": "fa",
+  "secondaryLocale": null,
+  "title": "چای عصر جمعه",
+  "logline": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+  "topic": "خانواده و مهربانی روزمره",
+  "durationSec": 24,
+  "ratio": "9:16",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Composed by the director/agent tools.",
+  "tone": "expressive, visual",
+  "stylePack": "storybook-bright",
+  "theme": "storybook-bright",
+  "audio": true,
+  "voice_over": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "director",
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {},
+    "openQuestions": [],
+    "questionsAsked": 0,
+    "questionsOffered": []
+  },
+  "assumptions": [
+    {
+      "field": "inputType",
+      "value": "director",
+      "why": "Scene composition supplied as a DirectorScript.",
+      "confidence": 1
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-30T00:30:09.420Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true,
+  "storyShape": "slice-of-life",
+  "sound": {
+    "enabled": true,
+    "music": true,
+    "sfx": true,
+    "ambience": true,
+    "musicVolume": 0.8,
+    "sfxVolume": 0.9,
+    "ambienceVolume": 0.75,
+    "targetLufs": -14
+  }
+}

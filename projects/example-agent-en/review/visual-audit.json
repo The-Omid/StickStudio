@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-agent-en",
+  "generatedAt": "2026-12-30T00:48:43.047Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 531,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 538,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 9,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 9,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 2,
+      "durationSec": 18,
+      "targetSec": 18,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:42.519Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"Two Cups, One Plan\" (9s, en)\nt=0.50s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, gesture; dara [dara] right (1280) facing left, happy, stand · props: none · text: none\nt=0.80s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, gesture; dara [dara] right (1280) facing left, happy, stand · props: none · text: dialogue \"Where do we even start the garden?\"\nt=1.80s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, thinking, think · props: none · text: dialogue \"Where do we even start the garden?\"\nt=2.10s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, thinking, think · props: none · text: dialogue \"Where do we even start the garden?\"\nt=2.25s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, thinking, think · props: none · text: dialogue \"Where do we even start the garden?\"\nt=3.50s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, focused, point · props: none · text: dialogue \"How about one sunny corner?\"\nt=4.50s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, happy, stand · props: none · text: dialogue \"How about one sunny corner?\"\nt=5.50s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, nod; dara [dara] right (1280) facing left, happy, stand · props: none · text: dialogue \"How about one sunny corner?\"\nt=6.75s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, calm, gesture · props: none · text: dialogue \"And one small weekly task?\"\nt=6.90s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, calm, gesture · props: none · text: dialogue \"And one small weekly task?\"\nt=7.20s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, thinking, stand; dara [dara] right (1280) facing left, calm, gesture · props: none · text: dialogue \"And one small weekly task?\"\nt=8.25s · cafe · mood warm-evening · actors: mira [mira] left (620) facing right, happy, smile; dara [dara] right (1280) facing left, happy, stand · props: none · text: dialogue \"And one small weekly task?\""
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"A Small Promise\" (9s, en)\nt=0.50s · cafe · mood bright · actors: mira [mira] left (620) facing right, happy, stand; dara [dara] right (1280) facing left, calm, gesture · props: none · text: none\nt=0.80s · cafe · mood bright · actors: mira [mira] left (620) facing right, happy, stand; dara [dara] right (1280) facing left, calm, gesture · props: none · text: dialogue \"I will bring the seeds on Saturday.\"\nt=1.80s · cafe · mood bright · actors: mira [mira] left (620) facing right, curious, listen; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"I will bring the seeds on Saturday.\"\nt=2.25s · cafe · mood bright · actors: mira [mira] left (620) facing right, curious, listen; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"I will bring the seeds on Saturday.\"\nt=2.30s · cafe · mood bright · actors: mira [mira] left (620) facing right, curious, listen; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"I will bring the seeds on Saturday.\"\nt=4.50s · cafe · mood bright · actors: mira [mira] left (620) facing right, happy, clap; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"I will ask the neighbours to help.\"\nt=4.70s · cafe · mood bright · actors: mira [mira] left (620) facing right, happy, clap; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"I will ask the neighbours to help.\"\nt=6.75s · cafe · mood bright · actors: mira [mira] left (620) facing right, happy, stand; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"Then the garden starts this week.\"\nt=7.30s · cafe · mood bright · actors: mira [mira] left (620) facing right, excited, cheer; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"Then the garden starts this week.\"\nt=7.65s · cafe · mood bright · actors: mira [mira] left (620) facing right, excited, cheer; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"Then the garden starts this week.\"\nt=8.50s · cafe · mood bright · actors: mira [mira] left (620) facing right, happy, stand; dara [dara] right (1280) facing left, confident, stand · props: none · text: dialogue \"Then the garden starts this week.\""
+    }
+  ]
+}

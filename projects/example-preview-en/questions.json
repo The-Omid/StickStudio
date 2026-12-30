@@ -1,37 +1,5 @@
 {
   "questions": [],
-  "offered": [
-    {
-      "id": "audience",
-      "prompt": "Who is the main audience?",
-      "type": "choice",
-      "options": [
-        {
-          "value": "Curious general audience",
-          "label": "Curious general audience",
-          "recommended": true
-        },
-        {
-          "value": "Students",
-          "label": "Students"
-        },
-        {
-          "value": "Professionals",
-          "label": "Professionals"
-        },
-        {
-          "value": "auto",
-          "label": "Auto"
-        }
-      ],
-      "default": "Curious general audience",
-      "why": "Audience tunes examples and vocabulary.",
-      "allowAuto": true
-    }
-  ],
-  "answers": {
-    "duration": 720,
-    "style": "midnight-glass",
-    "audience": "Curious general audience"
-  }
+  "offered": [],
+  "answers": {}
 }

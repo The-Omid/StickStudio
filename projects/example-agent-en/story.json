@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "title": "One Small Step",
-  "thesis": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
-  "hook": "Alex feels stuck; Sam offers a small next step in a morning park.",
-  "throughline": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
+  "title": "The Garden Plan",
+  "thesis": "Two friends sit in a warm cafe and plan a shared community garden, one small decision at a time.",
+  "hook": "Two Cups, One Plan",
+  "throughline": "Two friends sit in a warm cafe and plan a shared community garden, one small decision at a time.",
   "motifs": [],
   "characters": [
     {
-      "id": "alex",
-      "castId": "Alex",
-      "name": "Alex",
+      "id": "mira",
+      "castId": "mira",
+      "name": "Mira",
       "role": "lead",
-      "height": 540,
+      "height": 390,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -19,11 +19,11 @@
       }
     },
     {
-      "id": "sam",
-      "castId": "Sam",
-      "name": "Sam",
+      "id": "dara",
+      "castId": "dara",
+      "name": "Dara",
       "role": "support",
-      "height": 518,
+      "height": 400,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -35,25 +35,39 @@
     {
       "id": "act1",
       "title": "Act I",
-      "goal": "A friend in the park helps Alex trade a heavy moment for one clear, focused step at the computer.",
-      "durationSec": 20,
+      "goal": "Two friends sit in a warm cafe and plan a shared community garden, one small decision at a time.",
+      "durationSec": 18,
       "chapters": [
         {
           "id": "ch01",
-          "title": "One Small Step",
-          "hook": "Alex feels stuck; Sam offers a small next step in a morning park.",
-          "summary": "Alex feels stuck; Sam offers a small next step in a morning park.",
+          "title": "The Garden Plan",
+          "hook": "Two Cups, One Plan",
+          "summary": "Two Cups, One Plan",
           "beats": [
-            "The Park",
-            "The Focus Desk"
+            "Two Cups, One Plan"
           ],
-          "payoff": "Alex types with focus at the computer, then cheers when the first small step lands.",
+          "payoff": "Two Cups, One Plan",
           "transitionOut": "fade",
           "sceneIds": [
-            "s01",
+            "s01"
+          ],
+          "durationSec": 9,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "The Garden Plan",
+          "hook": "A Small Promise",
+          "summary": "A Small Promise",
+          "beats": [
+            "A Small Promise"
+          ],
+          "payoff": "A Small Promise",
+          "transitionOut": "fade",
+          "sceneIds": [
             "s02"
           ],
-          "durationSec": 20,
+          "durationSec": 9,
           "guideSceneId": null
         }
       ]
@@ -61,8 +75,8 @@
   ],
   "castStatePlan": [
     {
-      "castId": "Alex",
-      "height": 540,
+      "castId": "mira",
+      "height": 390,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -70,8 +84,8 @@
       }
     },
     {
-      "castId": "Sam",
-      "height": 518,
+      "castId": "dara",
+      "height": 400,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -81,16 +95,16 @@
   ],
   "props": [],
   "locations": [
-    "park",
-    "office"
+    "cafe"
   ],
   "continuityNotes": [],
   "reconciliation": null,
   "blueprint": "director",
+  "storyShape": "problem-solution",
   "mode": "dialogue",
   "features": {
     "captions": false,
-    "popups": true,
+    "popups": false,
     "text": false,
     "bubbles": true,
     "chrome": false

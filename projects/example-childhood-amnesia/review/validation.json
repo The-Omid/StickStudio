@@ -961,7 +961,7 @@
         "actors": [
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1010,7 +1010,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1019,7 +1019,7 @@
           },
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1081,7 +1081,7 @@
         "actors": [
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1130,7 +1130,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1139,7 +1139,7 @@
           },
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1194,7 +1194,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1203,7 +1203,7 @@
           },
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1244,14 +1244,14 @@
             {
               "id": "prop-tree",
               "kind": "tree",
-              "x": 1040,
+              "x": 1180,
               "y": 650,
               "lit": false
             },
             {
               "id": "prop-bird-2",
               "kind": "bird",
-              "x": 1320,
+              "x": 1480,
               "y": 658,
               "lit": false
             }
@@ -1265,7 +1265,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1274,7 +1274,7 @@
           },
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1336,7 +1336,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1345,7 +1345,7 @@
           },
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1407,7 +1407,7 @@
         "actors": [
           {
             "castId": "alex",
-            "height": 360,
+            "height": 540,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1416,7 +1416,7 @@
           },
           {
             "castId": "alex-young",
-            "height": 300,
+            "height": 450,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -1478,7 +1478,7 @@
       "alex-young": {
         "id": "alex",
         "castId": "alex-young",
-        "height": 300,
+        "height": 450,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -1489,7 +1489,7 @@
       "alex": {
         "id": "alex",
         "castId": "alex",
-        "height": 360,
+        "height": 540,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -1505,6 +1505,6 @@
     "targetSec": 418,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-28T21:56:50.934Z"
+    "generatedAt": "2026-12-30T00:55:40.092Z"
   }
 }

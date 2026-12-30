@@ -191,7 +191,7 @@ npm run verify:done                       # tests + docs + sample preview ffprob
 npm run posters                           # regenerate README posters from samples
 ```
 
-Every preview/film gets keyframes, contact sheet, metrics, validation JSON and HTML review under `projects/<id>/review/`. Full film output is ffprobe-verified H.264 at the project resolution (portrait or landscape), 30 fps `yuv420p`, with AAC 48 kHz stereo audio when sound is on (≈ -14 LUFS, true peak ≤ -1 dBTP); `--no-audio` produces 0 audio streams.
+Every preview/film gets keyframes, metrics, validation JSON and HTML review under `projects/<id>/review/`. Full film output is ffprobe-verified H.264 at the project resolution (portrait or landscape), 30 fps `yuv420p`, with AAC 48 kHz stereo audio when sound is on (≈ -14 LUFS, true peak ≤ -1 dBTP); `--no-audio` produces 0 audio streams.
 
 ## Troubleshooting
 

@@ -1,7 +1,7 @@
 'use strict';
 
 const ALIASES = {
-  stage: 'stage', void: 'void', timeline: 'void', room: 'room',
+  stage: 'stage', void: 'void', timeline: 'void', room: 'room', explainer: 'explainer', 'white-space': 'explainer', whitespace: 'explainer', clean: 'explainer',
   park: 'park', garden: 'park', outdoor: 'park',
   office: 'office', workstation: 'office', computer: 'office', desk: 'office', work: 'office',
   cafe: 'cafe', coffeeShop: 'cafe', restaurant: 'cafe', kitchen: 'kitchen',
@@ -11,13 +11,14 @@ const ALIASES = {
   gym: 'gym', beach: 'beach', sea: 'beach', forest: 'forest', woods: 'forest',
   mountain: 'mountain', hills: 'mountain', space: 'space', studio: 'studio',
   mirror: 'mirror', hospital: 'hospital', clinic: 'hospital', train: 'transit', bus: 'transit', airport: 'transit',
-  night: 'street', parkNight: 'park',
+  night: 'street', parkNight: 'park', shop: 'supermarket', storefront: 'supermarket', nature: 'park', meadow: 'park', homeNight: 'home', houseNight: 'home',
   supermarket: 'supermarket', grocery: 'supermarket', groceryStore: 'supermarket', market: 'supermarket', store: 'supermarket', shop: 'supermarket', mall: 'supermarket',
   freezer: 'freezer', coldRoom: 'freezer', coldStorage: 'freezer', walkInFreezer: 'freezer', walkin: 'freezer'
 };
 
 const CATALOG = {
   stage: { backdrop: 'stage', ground: 'stage' },
+  explainer: { backdrop: 'explainer', ground: 'explainer' },
   void: { backdrop: 'void', ground: 'void' },
   room: { backdrop: 'room', ground: 'wood' },
   park: { backdrop: 'park', ground: 'grass' },
@@ -173,13 +174,13 @@ function locationName(locale, name) {
     park: 'پارک', office: 'دفتر کار', cafe: 'کافه', home: 'خانه', bedroom: 'اتاق خواب', classroom: 'کلاس درس',
     library: 'کتابخانه', street: 'خیابان', gym: 'باشگاه', beach: 'ساحل', forest: 'جنگل', mountain: 'کوه',
     space: 'فضا', stage: 'صحنه', studio: 'استودیو', room: 'اتاق', kitchen: 'آشپزخانه', hospital: 'بیمارستان', transit: 'ایستگاه',
-    supermarket: 'سوپرمارکت', freezer: 'فریزر'
+    supermarket: 'سوپرمارکت', freezer: 'فریزر', explainer: 'فضای توضیح'
   };
   const en = {
     park: 'Park', office: 'Office', cafe: 'Cafe', home: 'Home', bedroom: 'Bedroom', classroom: 'Classroom',
     library: 'Library', street: 'Street', gym: 'Gym', beach: 'Beach', forest: 'Forest', mountain: 'Mountain',
     space: 'Space', stage: 'Stage', studio: 'Studio', room: 'Room', kitchen: 'Kitchen', hospital: 'Hospital', transit: 'Transit',
-    supermarket: 'Supermarket', freezer: 'Freezer'
+    supermarket: 'Supermarket', freezer: 'Freezer', explainer: 'Explainer'
   };
   const id = normalizeLocation(name);
   return locale === 'fa' ? (fa[id] || id) : (en[id] || id);

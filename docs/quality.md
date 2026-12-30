@@ -38,7 +38,7 @@ A passing technical check is **not** visual approval. StickStudio produces deter
 
 - **metadata_only** (no frames): geometry bounds, prop bounds, vector validity, start collisions, entity counts. Explicitly labeled as not visual.
 - **metadata_and_frames** (after preview/film): sampled rendered frames analyzed for mean luma, contrast std, center contrast, non-background activity, bottom safe-area crowding, edge crowding, empty/flat detection, 8×8 luma fingerprint + frame hash. Thresholds: contrast < 4.5 → flat/empty; activity < 1.5% → empty canvas; bottom active > 82% → crowding; etc.
-- **Limits:** pixel statistics cannot judge taste, story clarity, acting nuance, or readability in motion. The implementation agent in this environment could not view images directly; visual acceptance requires a human to watch the MP4 and inspect contact sheets/keyframes. Every review packet says this explicitly.
+- **Limits:** pixel statistics cannot judge taste, story clarity, acting nuance, or readability in motion. The implementation agent in this environment could not view images directly; visual acceptance requires a human to watch the MP4 and inspect keyframes and the preview video. Every review packet says this explicitly.
 
 ## Review artifacts (`projects/<id>/`)
 

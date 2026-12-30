@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "evaluation_mode": "metadata_and_frames",
   "projectId": "example-preview-en",
-  "projectTitle": "Why habits defeat us and how to build focus",
+  "projectTitle": "Three Quiet Signals",
   "mode": "preview",
   "locale": "en",
-  "theme": "midnight-glass",
-  "generatedAt": "2026-12-28T22:06:29.358Z",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:43:33.345Z",
   "output": {
     "path": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/output/preview.mp4",
-    "durationSec": 20,
+    "durationSec": 10,
     "width": 1920,
     "height": 1080,
     "fps": 30,
-    "packetCount": 600,
+    "packetCount": 300,
     "verification": {
       "ok": true,
       "errors": [],
@@ -21,8 +21,8 @@
         "format": {
           "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
           "start_time": "0.000000",
-          "duration": "20.000000",
-          "size": "1752261"
+          "duration": "10.000000",
+          "size": "1031786"
         },
         "video": {
           "index": 0,
@@ -34,19 +34,23 @@
           "r_frame_rate": "30/1",
           "avg_frame_rate": "30/1",
           "start_time": "0.000000",
-          "duration": "20.000000",
-          "bit_rate": "697821",
-          "nb_read_packets": "600"
+          "duration": "10.000000",
+          "bit_rate": "623636",
+          "nb_read_packets": "300"
         },
-        "audioStreams": 0,
-        "audioCodec": null,
-        "audioSampleRate": null,
-        "audioChannels": null,
-        "audioDuration": null,
-        "loudness": null,
-        "packetCount": 600,
+        "audioStreams": 1,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "audioDuration": 10,
+        "loudness": {
+          "integratedLufs": -13.9,
+          "truePeakDbfs": -5.9,
+          "lra": 1.2
+        },
+        "packetCount": 300,
         "fps": 30,
-        "duration": 20,
+        "duration": 10,
         "startTime": 0,
         "width": 1920,
         "height": 1080,
@@ -60,89 +64,89 @@
     "errors": [],
     "warnings": [],
     "summary": {
-      "scenes": 28,
-      "durationSec": 721.5,
-      "targetSec": 721.5,
+      "scenes": 3,
+      "durationSec": 24,
+      "targetSec": 24,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T22:03:53.199Z"
+      "generatedAt": "2026-12-30T00:42:38.371Z"
     },
     "checks": {
       "schema": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "ik": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "contact": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "gait": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "movement": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "camera": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "text": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "readingTime": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "contrast": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "motion": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "vector": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "sanitize": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "antiRepetition": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "story": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "timeline": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "layout": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "dialogue": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "composition": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "audio": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "continuity": {
         "ok": true,
@@ -151,12 +155,12 @@
       },
       "contextCoverage": {
         "ok": true,
-        "scenes": 28
+        "scenes": 3
       },
       "duration": {
         "ok": true,
-        "actual": 721.5,
-        "target": 721.5
+        "actual": 24,
+        "target": 24
       },
       "chapterCoverage": {
         "ok": true
@@ -176,121 +180,129 @@
   },
   "frames": {
     "evaluation_mode": "metadata_and_frames",
-    "ok": true,
+    "ok": false,
     "frames": [
       {
-        "t": 0.6,
+        "t": 0.4,
         "sceneId": "s01",
-        "localT": 0.6,
-        "meanLuma": 27.64,
-        "contrastStd": 27.67,
-        "centerStd": 29.78,
-        "activityRatio": 0.097,
-        "bottomSafeRatio": 0.001,
-        "edgeRatio": 0.035,
-        "issues": [],
-        "fingerprint": "0000111000001110000011100000011000000000011110000111110000000000",
-        "frameHash": "4118bda90e0e0e0600787c00",
+        "localT": 0.4,
+        "meanLuma": 242.02,
+        "contrastStd": 19.53,
+        "centerStd": 7.54,
+        "activityRatio": 0.286,
+        "bottomSafeRatio": 1,
+        "edgeRatio": 0.356,
+        "issues": [
+          "bottom_safe_area_crowding"
+        ],
+        "fingerprint": "1111110111111101111111111011111110111111100000010000000000000000",
+        "frameHash": "df2411acfdfdffbfbf810000",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-01-s01.png"
       },
       {
-        "t": 2.4,
+        "t": 1.2,
         "sceneId": "s01",
-        "localT": 2.4,
-        "meanLuma": 32.59,
-        "contrastStd": 42.99,
-        "centerStd": 36.98,
-        "activityRatio": 0.104,
-        "bottomSafeRatio": 0,
-        "edgeRatio": 0.035,
+        "localT": 1.2,
+        "meanLuma": 242.78,
+        "contrastStd": 25.22,
+        "centerStd": 33.35,
+        "activityRatio": 0.216,
+        "bottomSafeRatio": 0.801,
+        "edgeRatio": 0.358,
         "issues": [],
-        "fingerprint": "0000111000101110001011100010000000100000001000000111111000000000",
-        "frameHash": "a767f5ac0e2e2e2020207e00",
+        "fingerprint": "1111110111111100111000111011111110111111000000010100111000000000",
+        "frameHash": "3a505119fdfce3bfbf014e00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-02-s01.png"
       },
       {
-        "t": 5.2,
+        "t": 2.6,
         "sceneId": "s01",
-        "localT": 5.2,
-        "meanLuma": 33.23,
-        "contrastStd": 42.67,
-        "centerStd": 52.3,
-        "activityRatio": 0.132,
-        "bottomSafeRatio": 0.03,
-        "edgeRatio": 0.104,
+        "localT": 2.6,
+        "meanLuma": 242.51,
+        "contrastStd": 26.46,
+        "centerStd": 33.5,
+        "activityRatio": 0.215,
+        "bottomSafeRatio": 0.801,
+        "edgeRatio": 0.357,
         "issues": [],
-        "fingerprint": "0010001100101111001001000010000000110000001100000111111000011000",
-        "frameHash": "c4e71235232f242030307e18",
+        "fingerprint": "1111110111111100111000111011111110111111100000010100011000000000",
+        "frameHash": "37391499fdfce3bfbf814600",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-03-s01.png"
       },
       {
-        "t": 8.4,
+        "t": 4.2,
         "sceneId": "s01",
-        "localT": 8.4,
-        "meanLuma": 33.11,
-        "contrastStd": 41.82,
-        "centerStd": 51.85,
-        "activityRatio": 0.133,
-        "bottomSafeRatio": 0.03,
-        "edgeRatio": 0.102,
+        "localT": 4.2,
+        "meanLuma": 242.83,
+        "contrastStd": 25.42,
+        "centerStd": 33.48,
+        "activityRatio": 0.209,
+        "bottomSafeRatio": 0.801,
+        "edgeRatio": 0.355,
         "issues": [],
-        "fingerprint": "0010001100101111001001000010000000110000001100000111111000011000",
-        "frameHash": "c4e71235232f242030307e18",
+        "fingerprint": "1111110111111100111000111011111110111111000000010101111000000000",
+        "frameHash": "3bceabb0fdfce3bfbf015e00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-04-s01.png"
       },
       {
-        "t": 11.6,
+        "t": 5.8,
         "sceneId": "s01",
-        "localT": 11.6,
-        "meanLuma": 32.08,
-        "contrastStd": 39.63,
-        "centerStd": 51.48,
-        "activityRatio": 0.124,
-        "bottomSafeRatio": 0.001,
-        "edgeRatio": 0.082,
+        "localT": 5.8,
+        "meanLuma": 234.67,
+        "contrastStd": 31.9,
+        "centerStd": 10.17,
+        "activityRatio": 0.304,
+        "bottomSafeRatio": 0.801,
+        "edgeRatio": 0.358,
         "issues": [],
-        "fingerprint": "0010001100101111001001000010000000110000001100000011110000000000",
-        "frameHash": "2b4e7e87232f242030303c00",
+        "fingerprint": "1111111100000000111111111011111110111111101111110110111000000000",
+        "frameHash": "a42f0c53ff00ffbfbfbf6e00",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-05-s01.png"
       },
       {
-        "t": 14.8,
+        "t": 7.4,
         "sceneId": "s01",
-        "localT": 14.8,
-        "meanLuma": 33.63,
-        "contrastStd": 42.94,
-        "centerStd": 51.76,
-        "activityRatio": 0.137,
-        "bottomSafeRatio": 0.036,
-        "edgeRatio": 0.075,
+        "localT": 7.4,
+        "meanLuma": 234.32,
+        "contrastStd": 31.75,
+        "centerStd": 7.24,
+        "activityRatio": 0.307,
+        "bottomSafeRatio": 0.801,
+        "edgeRatio": 0.355,
         "issues": [],
-        "fingerprint": "0010001100101111001000000010000000110000001100000111110000011000",
-        "frameHash": "443e7389232f202030307c18",
+        "fingerprint": "1111111100000000111111111011111110111111101111110110011000000000",
+        "frameHash": "1494631cff00ffbfbfbf6600",
         "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-06-s01.png"
       },
       {
-        "t": 18,
-        "sceneId": "s01",
-        "localT": 18,
-        "meanLuma": 33.64,
-        "contrastStd": 42.27,
-        "centerStd": 55.99,
-        "activityRatio": 0.141,
-        "bottomSafeRatio": 0.001,
-        "edgeRatio": 0.087,
+        "t": 9,
+        "sceneId": "s02",
+        "localT": 1,
+        "meanLuma": 242.36,
+        "contrastStd": 26.64,
+        "centerStd": 31.81,
+        "activityRatio": 0.21,
+        "bottomSafeRatio": 0.801,
+        "edgeRatio": 0.354,
         "issues": [],
-        "fingerprint": "0010001100101111001100000010000000110000001100000111111000000000",
-        "frameHash": "5f7aae12232f302030307e00",
-        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-07-s01.png"
+        "fingerprint": "1111110111111101111000111011111110111111100000010101111000000000",
+        "frameHash": "affd87a0fdfde3bfbf815e00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-07-s02.png"
       }
     ],
-    "issues": [],
+    "issues": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "issue": "bottom_safe_area_crowding"
+      }
+    ],
     "summary": {
       "frameCount": 7,
-      "meanLuma": 32.27,
-      "meanContrast": 40,
-      "meanActivity": 0.12,
-      "distinctFrameHashes": 6
+      "meanLuma": 240.21,
+      "meanContrast": 26.7,
+      "meanActivity": 0.25,
+      "distinctFrameHashes": 7
     }
   },
   "metadata": {
@@ -303,8 +315,8 @@
         "notices": [],
         "entityCounts": {
           "actors": 1,
-          "props": 1,
-          "text": 6,
+          "props": 0,
+          "text": 2,
           "presentation": 2
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
@@ -316,47 +328,8 @@
         "notices": [],
         "entityCounts": {
           "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 6,
+          "props": 0,
+          "text": 2,
           "presentation": 2
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
@@ -368,295 +341,9 @@
         "notices": [],
         "entityCounts": {
           "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 6,
+          "props": 0,
+          "text": 2,
           "presentation": 2
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 6,
-          "presentation": 2
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 6,
-          "presentation": 2
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 6,
-          "presentation": 2
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 6,
-          "presentation": 2
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 2,
-          "props": 1,
-          "text": 7,
-          "presentation": 0
-        },
-        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
-      },
-      {
-        "evaluation_mode": "metadata_only",
-        "ok": true,
-        "issues": [],
-        "notices": [],
-        "entityCounts": {
-          "actors": 1,
-          "props": 1,
-          "text": 7,
-          "presentation": 1
         },
         "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
       }
@@ -665,911 +352,13 @@
     "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
   },
   "contextCoverage": null,
-  "directionChoices": [
-    {
-      "sceneId": "s01",
-      "chosen": "balanced-left",
-      "reason": "selected balanced-left with score 1.2 and memory distance 1 from metadata fingerprint",
-      "score": 1.2,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 1,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 1,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 1,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s02",
-      "chosen": "balanced-right",
-      "reason": "selected balanced-right with score 1.2 and memory distance 0.219 from metadata fingerprint",
-      "score": 1.2,
-      "candidates": [
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 0.219,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 0.188,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.656,
-          "duplicate": true,
-          "minMemoryDistance": 0.094,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s03",
-      "chosen": "balanced-left",
-      "reason": "selected balanced-left with score 1.2 and memory distance 0.141 from metadata fingerprint",
-      "score": 1.2,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 0.141,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 1.2,
-          "duplicate": false,
-          "minMemoryDistance": 0.156,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.63,
-          "duplicate": true,
-          "minMemoryDistance": 0.078,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s04",
-      "chosen": "balanced-right",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-right)",
-      "score": 0.656,
-      "candidates": [
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.656,
-          "duplicate": true,
-          "minMemoryDistance": 0.094,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.63,
-          "duplicate": true,
-          "minMemoryDistance": 0.078,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.578,
-          "duplicate": true,
-          "minMemoryDistance": 0.047,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s05",
-      "chosen": "centered-wide",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (centered-wide)",
-      "score": 0.656,
-      "candidates": [
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.656,
-          "duplicate": true,
-          "minMemoryDistance": 0.094,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.63,
-          "duplicate": true,
-          "minMemoryDistance": 0.078,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s06",
-      "chosen": "centered-wide",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (centered-wide)",
-      "score": 0.63,
-      "candidates": [
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.63,
-          "duplicate": true,
-          "minMemoryDistance": 0.078,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.578,
-          "duplicate": true,
-          "minMemoryDistance": 0.047,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s07",
-      "chosen": "centered-wide",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (centered-wide)",
-      "score": 0.604,
-      "candidates": [
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.604,
-          "duplicate": true,
-          "minMemoryDistance": 0.063,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.578,
-          "duplicate": true,
-          "minMemoryDistance": 0.047,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s08",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.578,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.578,
-          "duplicate": true,
-          "minMemoryDistance": 0.047,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s09",
-      "chosen": "balanced-right",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-right)",
-      "score": 0.63,
-      "candidates": [
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.63,
-          "duplicate": true,
-          "minMemoryDistance": 0.078,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s10",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s11",
-      "chosen": "balanced-right",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-right)",
-      "score": 0.578,
-      "candidates": [
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.578,
-          "duplicate": true,
-          "minMemoryDistance": 0.047,
-          "samples": 0
-        },
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s12",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s13",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s14",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s15",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s16",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s17",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s18",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s19",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s20",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s21",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s22",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s23",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s24",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s25",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s26",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s27",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    },
-    {
-      "sceneId": "s28",
-      "chosen": "balanced-left",
-      "reason": "all candidates near-duplicate of visual memory; selected least similar (balanced-left)",
-      "score": 0.5,
-      "candidates": [
-        {
-          "id": "balanced-left",
-          "label": "Lead on left third, presentation right",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "balanced-right",
-          "label": "Lead on right third, presentation left",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        },
-        {
-          "id": "centered-wide",
-          "label": "Centered wide composition",
-          "score": 0.5,
-          "duplicate": true,
-          "minMemoryDistance": 0,
-          "samples": 0
-        }
-      ]
-    }
-  ],
+  "directionChoices": [],
   "honest_limits": [
     "Frame metrics are deterministic pixel statistics over sampled frames; they are not a claim of aesthetic approval.",
-    "The implementation agent could not view images directly; human review of the contact sheet, keyframes, and encoded video is required for visual acceptance.",
+    "Automated checks cannot replace human viewing; human review of the keyframes and encoded video is required for visual acceptance.",
     "ffprobe verification confirms container/codec/packet counts and absence of audio; it does not judge story quality."
   ],
   "artifacts": {
-    "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-contact-sheet.png",
     "keyframes": [
       "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-01-s01.png",
       "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-02-s01.png",
@@ -1577,7 +366,7 @@
       "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-04-s01.png",
       "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-05-s01.png",
       "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-06-s01.png",
-      "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-07-s01.png"
+      "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/keyframes/preview-07-s02.png"
     ],
     "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-review.json",
     "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-preview-en/review/preview-review.html",

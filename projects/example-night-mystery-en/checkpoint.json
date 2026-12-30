@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-29T21:36:53.807Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-29T21:36:54.056Z",
+      "scenes": 2,
+      "durationSec": 18,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 0
+    },
+    "preview": {
+      "completedAt": "2026-12-30T00:35:41.611Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-night-mystery-en/output/preview.mp4",
+      "locale": "en",
+      "frames": 300,
+      "verified": true,
+      "accepted": true
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-30T00:35:41.611Z"
+}

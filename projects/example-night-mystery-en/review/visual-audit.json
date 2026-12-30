@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-night-mystery-en",
+  "generatedAt": "2026-12-30T00:48:49.692Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 267,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 226,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 9,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 9,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 2,
+      "durationSec": 18,
+      "targetSec": 18,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:49.300Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"Where Did the Light Go?\" (9s, en)\nt=0.50s · park · mood night · actors: tara [tara] left (330) facing right, focused, lookAt; hossein [hossein] right (760) facing left, thinking, stand · props: none · text: caption \"The\"\nt=0.95s · park · mood night · actors: tara [tara] left (330) facing right, focused, lookAt; hossein [hossein] right (760) facing left, thinking, stand · props: none · text: caption \"The garden\"\nt=2.05s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, thinking, gesture · props: none · text: caption \"The garden lantern\"\nt=2.25s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, thinking, gesture · props: none · text: caption \"The garden lantern\"\nt=3.40s · park · mood night · actors: tara [tara] left (330) facing right, curious, search; hossein [hossein] right (760) facing left, thinking, stand · props: none · text: caption \"The garden lantern is gone.\"\nt=4.50s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, focused, point · props: none · text: caption \"Everything\"\nt=4.70s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, focused, point · props: none · text: caption \"Everything\"\nt=5.95s · park · mood night · actors: tara [tara] left (330) facing right, curious, crouch; hossein [hossein] right (760) facing left, thinking, stand · props: none · text: caption \"Everything else is quiet.\"\nt=6.75s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, thinking, stand · props: none · text: caption \"Wait\"\nt=7.30s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, surprised, react · props: none · text: caption \"Wait — a\"\nt=8.50s · park · mood night · actors: tara [tara] left (330) facing right, curious, stand; hossein [hossein] right (760) facing left, thinking, stand · props: none · text: caption \"Wait — a tiny glow!\""
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"Under the Leaves\" (9s, en)\nt=0.50s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, crouch; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"It\"\nt=0.95s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, crouch; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"It was\"\nt=2.25s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, stand; hossein [hossein] right (760) facing left, happy, lean · props: none · text: caption \"It was under the\"\nt=2.30s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, stand; hossein [hossein] right (760) facing left, happy, lean · props: none · text: caption \"It was under the\"\nt=3.50s · park · mood night · actors: tara [tara] left (360) facing right, determined, lift; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"The\"\nt=4.50s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, stand; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"The little\"\nt=5.90s · park · mood night · actors: tara [tara] left (360) facing right, happy, smile; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"The little light is safe.\"\nt=6.75s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, stand; hossein [hossein] right (760) facing left, happy, clap · props: none · text: caption \"Let us\"\nt=6.90s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, stand; hossein [hossein] right (760) facing left, happy, clap · props: none · text: caption \"Let us\"\nt=7.90s · park · mood night · actors: tara [tara] left (360) facing right, calm, gesture; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"Let us hang it back\"\nt=8.50s · park · mood night · actors: tara [tara] left (360) facing right, hopeful, stand; hossein [hossein] right (760) facing left, happy, stand · props: none · text: caption \"Let us hang it back up.\""
+    }
+  ]
+}

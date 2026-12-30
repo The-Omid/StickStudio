@@ -13,7 +13,7 @@ function parsePrompt(prompt) {
   if (durMatch) info.durationSec = Math.round(parseFloat(durMatch[1]) * 60);
   const durSec = normalized.match(/(\d+)\s*(?:seconds?|ثانیه)/i);
   if (!info.durationSec && durSec) info.durationSec = Number(durSec[1]);
-  const style = raw.match(/midnight-glass|ink-paper|signal-pop/i);
+  const style = raw.match(/storybook-bright|midnight-glass|ink-paper|signal-pop/i);
   if (style) info.stylePack = style[0].toLowerCase();
   if (/habits?|focus|routine|عادت|تمرکز/i.test(raw)) info.tone = info.locale === 'fa' ? 'آرام، روشنگر، داستانی' : 'calm, wry, explanatory';
   if (/student|دانشجو/i.test(raw)) info.audience = 'students';
@@ -82,11 +82,12 @@ function buildQuestions(seed, options) {
     }
     if (!known.stylePack) {
       questions.push(questionDef('style', 'Which visual direction fits best?', 'choice', [
-        { value: 'midnight-glass', label: 'Midnight Glass (cinematic night)', recommended: true },
+        { value: 'storybook-bright', label: 'Storybook Bright (warm expressive day)', recommended: true },
+        { value: 'midnight-glass', label: 'Midnight Glass (cinematic night)' },
         { value: 'ink-paper', label: 'Ink & Paper (warm editorial)' },
         { value: 'signal-pop', label: 'Signal Pop (bold data poster)' },
         { value: 'auto', label: 'Auto' }
-      ], 'midnight-glass', 'Sets palette, line style, motion feel, and typography.', { allowAuto: true }));
+      ], 'storybook-bright', 'Sets palette, line style, motion feel, and typography.', { allowAuto: true }));
     }
   }
   const cap = opts.cap === undefined ? 4 : opts.cap;
@@ -114,7 +115,7 @@ function resolveAnswer(q, rawAnswer) {
   if (q.id === 'language') return i18n.normalizeLocale(rawAnswer);
   if (q.id === 'style') {
     const v = String(rawAnswer).toLowerCase();
-    return /ink/.test(v) ? 'ink-paper' : (/signal/.test(v) ? 'signal-pop' : 'midnight-glass');
+    return /ink/.test(v) ? 'ink-paper' : (/signal/.test(v) ? 'signal-pop' : (/midnight/.test(v) ? 'midnight-glass' : 'storybook-bright'));
   }
   return rawAnswer;
 }

@@ -1,17 +1,34 @@
 {
   "schemaVersion": 1,
   "id": "s02",
-  "chapterId": "ch01",
-  "chapterNumber": 1,
-  "chapterTitle": "The Moment You Repeat",
-  "title": "The Moment You Repeat - How It Works",
-  "duration": 26,
-  "summary": "Look at the mechanism hiding inside The Moment You Repeat. the automatic hour is the link most people skip.",
-  "setting": "room",
-  "mood": "calm",
-  "archetype": "diagram-build",
-  "seed": 3052315647,
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "Three Quiet Signals",
+  "title": "Signal Two",
+  "duration": 8,
+  "summary": "Signal Two",
+  "setting": "explainer",
+  "mood": "clean",
+  "storyShape": "comparison",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 990667790,
   "locked": false,
+  "mode": "presentation",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
   "camera": {
     "start": {
       "x": 960,
@@ -27,36 +44,30 @@
         "ease": "linear"
       },
       {
-        "at": 26,
+        "at": 8,
         "x": 960,
         "y": 540,
-        "zoom": 1.045,
-        "ease": "easeInOutSine"
-      },
-      {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.045,
+        "zoom": 1.035,
         "ease": "easeInOutSine"
       }
     ]
   },
   "actors": [
     {
-      "id": "alex",
-      "castId": "alex",
+      "id": "omid",
+      "castId": "omid",
+      "name": "Omid",
       "role": "lead",
       "start": {
-        "x": 1220,
+        "x": 300,
         "y": 760,
         "facing": 1,
         "pose": "stand",
-        "expression": "calm",
-        "height": 540,
+        "expression": "focused",
+        "height": 420,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
         "scarf": false,
@@ -65,413 +76,172 @@
       }
     }
   ],
-  "props": [
-    {
-      "id": "prop1",
-      "kind": "plant",
-      "x": 1490,
-      "y": 650,
-      "scale": 0.9,
-      "z": 4,
-      "at": 1.2
-    }
-  ],
+  "props": [],
   "beats": [
     {
-      "at": 0.25,
-      "dur": 1.4,
+      "id": "s02-b1",
+      "at": 0.3,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "enter",
-      "params": {
-        "from": "left",
-        "x": 520,
-        "y": 760
-      },
-      "description": "Alex enters the stage and arrives at the mark.",
-      "id": "s02-b1"
-    },
-    {
-      "at": 5.48,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
-      "action": "point",
-      "params": {
-        "target": "prop1"
-      },
-      "description": "Alex points at the first part of the mechanism.",
-      "id": "s02-b2"
-    },
-    {
-      "at": 8.68,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
+      "actor": "omid",
       "action": "gesture",
       "params": {
-        "style": "explain"
+        "style": "offer"
       },
-      "description": "Alex explains how the parts connect.",
-      "id": "s02-b3"
+      "description": "omid gestures"
     },
     {
-      "at": 11.88,
-      "dur": 1.4,
+      "id": "s02-b2",
+      "at": 2,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "think",
-      "params": {},
-      "description": "Alex pauses to consider the consequence.",
-      "id": "s02-b4"
-    },
-    {
-      "id": "s02-bprop",
-      "at": 14.3,
-      "dur": 0.8,
-      "kind": "prop",
-      "target": "prop1",
-      "action": "pulse",
-      "params": {
-        "amount": 0.12
-      },
-      "description": "The anchoring prop pulses as the idea lands."
-    },
-    {
-      "at": 2.7,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "gesture",
-      "params": {
-        "style": "consider"
-      },
-      "description": "Alex gestures while the idea develops.",
-      "id": "s02-b5"
-    },
-    {
-      "at": 14.95,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "think",
-      "params": {},
-      "description": "Alex thinks while the idea develops.",
-      "id": "s02-b6"
-    },
-    {
-      "at": 17.4,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "shrug",
-      "params": {},
-      "description": "Alex shrugs while the idea develops.",
-      "id": "s02-b7"
-    },
-    {
-      "at": 19.85,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "wave",
-      "params": {},
-      "description": "Alex waves while the idea develops.",
-      "id": "s02-b8"
-    },
-    {
-      "at": 22.3,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
+      "actor": "omid",
       "action": "reflect",
       "params": {},
-      "description": "Alex reflects while the idea develops.",
-      "id": "s02-b9"
+      "description": "omid reflects"
     },
     {
-      "id": "s02-txt-1",
-      "at": 0.55,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
+      "id": "s02-b3",
+      "at": 4,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "omid",
+      "action": "point",
       "params": {
-        "text": "Look at the mechanism hiding inside The Moment You Repeat."
+        "x": 1100,
+        "y": 460
       },
-      "description": "Caption reveal: Look at the mechanism hiding…"
+      "description": "omid points"
     },
     {
-      "id": "s02-txt-2",
-      "at": 4.358,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "the automatic hour is the link most people skip."
-      },
-      "description": "Caption reveal: the automatic hour is the link…"
-    },
-    {
-      "id": "s02-txt-3",
-      "at": 7.807,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "A cue appears, and your mind predicts what comes next."
-      },
-      "description": "Caption reveal: A cue appears, and your mind…"
-    },
-    {
-      "id": "s02-txt-4",
-      "at": 11.615,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "The routine follows quickly, almost without effort."
-      },
-      "description": "Caption reveal: The routine follows quickly,…"
-    },
-    {
-      "id": "s02-txt-5",
-      "at": 14.346,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "A small reward confirms that the loop worked."
-      },
-      "description": "Caption reveal: A small reward confirms that the…"
-    },
-    {
-      "id": "s02-txt-6",
-      "at": 17.437,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "Repeat it, and the path becomes easier to travel."
-      },
-      "description": "Caption reveal: Repeat it, and the path becomes…"
-    },
-    {
-      "id": "s02-txt-7",
-      "at": 20.886,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "Understanding Why habits defeat us and how to means seeing this loop clearly."
-      },
-      "description": "Caption reveal: Understanding Why habits defeat us…"
-    },
-    {
-      "id": "s02-fx-1",
-      "at": 24.8,
+      "id": "s02-b4",
+      "at": 6.4,
       "dur": 1,
-      "kind": "effect",
-      "action": "particles",
-      "params": {
-        "x": 580,
-        "y": 420,
-        "count": 14
-      },
-      "description": "Sustaining visual accent keeps the picture in motion."
+      "kind": "action",
+      "actor": "omid",
+      "action": "nod",
+      "params": {},
+      "description": "omid nods"
     }
   ],
   "text": [
     {
-      "id": "t1",
+      "id": "s02-t1",
       "lang": "en",
-      "text": "Look at the mechanism hiding inside The Moment You Repeat.",
+      "text": "Watch how you come back.",
       "role": "explanation",
-      "start": 0.3,
-      "end": 3.89,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
+      "start": 0.5,
+      "end": 3.4,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 1.238
+        },
+        {
+          "start": 1.238,
+          "end": 1.713
+        },
+        {
+          "start": 1.713,
+          "end": 2.187
+        },
+        {
+          "start": 2.187,
+          "end": 2.794
+        },
+        {
+          "start": 2.794,
+          "end": 3.4
+        }
+      ]
     },
     {
-      "id": "t2",
+      "id": "s02-t2",
       "lang": "en",
-      "text": "the automatic hour is the link most people skip.",
+      "text": "Returning easily is signal two.",
       "role": "explanation",
-      "start": 3.95,
-      "end": 7.18,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t3",
-      "lang": "en",
-      "text": "A cue appears, and your mind predicts what comes next.",
-      "role": "explanation",
-      "start": 7.24,
-      "end": 10.83,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t4",
-      "lang": "en",
-      "text": "The routine follows quickly, almost without effort.",
-      "role": "explanation",
-      "start": 10.89,
-      "end": 13.9,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t5",
-      "lang": "en",
-      "text": "A small reward confirms that the loop worked.",
-      "role": "explanation",
-      "start": 13.96,
-      "end": 16.83,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t6",
-      "lang": "en",
-      "text": "Repeat it, and the path becomes easier to travel.",
-      "role": "explanation",
-      "start": 16.89,
-      "end": 20.12,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t7",
-      "lang": "en",
-      "text": "Understanding Why habits defeat us and how to means seeing this loop clearly.",
-      "role": "explanation",
-      "start": 20.18,
-      "end": 24.84,
-      "emphasis": [
-        "loop",
-        "cue",
-        "routine",
-        "reward",
-        "system",
-        "choice",
-        "design",
-        "rule"
-      ],
-      "layout": "auto"
+      "start": 3.6,
+      "end": 7.6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.6,
+          "end": 4.924
+        },
+        {
+          "start": 4.924,
+          "end": 5.834
+        },
+        {
+          "start": 5.834,
+          "end": 6.193
+        },
+        {
+          "start": 6.193,
+          "end": 7.103
+        },
+        {
+          "start": 7.103,
+          "end": 7.6
+        }
+      ]
     }
   ],
+  "dialogue": [],
+  "assets": [],
   "presentation": [
     {
-      "id": "s02-p-callout",
-      "type": "callout",
-      "at": 13,
-      "x": 140,
-      "y": 590,
-      "w": 720,
-      "h": 112,
-      "icon": "plant",
-      "title": "The loop in one line"
+      "type": "card",
+      "x": 760,
+      "y": 220,
+      "w": 980,
+      "h": 280,
+      "title": "2 · You return without a fight",
+      "body": "Coming back takes less effort each time.",
+      "at": 0.6,
+      "dur": 4.2,
+      "id": "s02-p1"
+    },
+    {
+      "type": "bar",
+      "x": 820,
+      "y": 550,
+      "w": 900,
+      "h": 280,
+      "title": "Returning gets smoother",
+      "values": [
+        {
+          "label": "Week 1",
+          "value": 3
+        },
+        {
+          "label": "Week 2",
+          "value": 5
+        },
+        {
+          "label": "Week 3",
+          "value": 7
+        }
+      ],
+      "at": 5,
+      "dur": 2.8,
+      "id": "s02-p2"
     }
   ],
   "effects": [],
   "transitionIn": {
     "type": "fade",
-    "dur": 0.35
+    "dur": 0.3
   },
   "transitionOut": {
     "type": "fade",
-    "dur": 0.3
+    "dur": 0.28
   },
   "continuity": {},
-  "motif": "habit",
-  "directionChoice": {
-    "id": "balanced-right",
-    "label": "Lead on right third, presentation left",
-    "reason": "selected balanced-right with score 1.2 and memory distance 0.219 from metadata fingerprint",
-    "score": 1.2,
-    "frameHash": "0b77235e",
-    "candidates": [
-      {
-        "id": "balanced-right",
-        "label": "Lead on right third, presentation left",
-        "score": 1.2,
-        "duplicate": false,
-        "minMemoryDistance": 0.219,
-        "samples": 0
-      },
-      {
-        "id": "centered-wide",
-        "label": "Centered wide composition",
-        "score": 1.2,
-        "duplicate": false,
-        "minMemoryDistance": 0.188,
-        "samples": 0
-      },
-      {
-        "id": "balanced-left",
-        "label": "Lead on left third, presentation right",
-        "score": 0.656,
-        "duplicate": true,
-        "minMemoryDistance": 0.094,
-        "samples": 0
-      }
-    ],
-    "locked": false
-  },
-  "chrome": false
+  "motif": null
 }

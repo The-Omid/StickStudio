@@ -16,6 +16,9 @@ const modes = require('./modes');
 const composer = require('./composer');
 const narration = require('./narration');
 const locations = require('./locations');
+const storyShapes = require('./story-shapes');
+const castLib = require('./rig/cast');
+const moodsLib = require('./moods');
 
 const W = 1920;
 const H = 1080;
@@ -504,8 +507,10 @@ function planPrompt(brief, options) {
 
   const outline = opts.outline || null;
   const faLocale = locale === 'fa';
+  const shapePrompt = storyShapes.choose(topic + ' ' + (brief.rawPrompt || '') + ' ' + (brief.title || ''), { shape: brief.storyShape });
   const story = {
     schemaVersion: 1,
+    storyShape: shapePrompt.id,
     title: (outline && outline.title) || brief.title || L(locale, 'The Hidden Loop', 'حلقه پنهان'),
     thesis: (outline && outline.thesis) || (faLocale ? 'یک ایده روشن وقتی مفید می‌شود که یک انتخاب کوچک را در روز عوض کند؛ موضوع این فیلم: ' + topic + '.' : (bp.thesis || 'A clear idea becomes useful when it changes one small decision.').replace(/\{topic\}/g, topic)),
     hook: (outline && outline.hook) || chapters[0].hook,
@@ -1336,11 +1341,12 @@ async function planProject(project, options) {
 
   const directorScript = project.directorScript || opts.director || null;
   const narrationText = project.narration || opts.narration || null;
+  const timing = project.narrationTiming || opts.timing || null;
 
   if (directorScript) {
     result = planDirectorProject(briefWithMode, directorScript, opts);
   } else if (narrationText) {
-    result = planNarrationProject(briefWithMode, narrationText, opts);
+    result = planNarrationProject(briefWithMode, narrationText, Object.assign({}, opts, { timing }));
   } else if (project.contextGuide && project.contextGuide.scenes) {
     const normalized = normalize.normalizeContext(project.contextGuide, {
       auto: true, locale: brief.locale, stylePack: brief.stylePack, durationSec: brief.durationSec
@@ -1399,6 +1405,11 @@ async function planProject(project, options) {
     if (llmInfo) result.llm = llmInfo;
   }
   result.provider = { name: provider.name, model: provider.model, stats: provider.stats, mock: provider.name === 'mock' };
+  if (result.story && !result.story.storyShape) {
+    const sh = storyShapes.choose([brief.title, brief.topic, brief.rawPrompt, brief.logline].filter(Boolean).join(' '), { shape: brief.storyShape });
+    result.story.storyShape = sh.id;
+  }
+  if (result.brief && result.story && result.story.storyShape) result.brief.storyShape = result.brief.storyShape || result.story.storyShape;
   return result;
 }
 
@@ -1457,6 +1468,23 @@ function sceneChapterTitle(locale, index, topic) {
   return i18n.normalizeLocale(locale) === 'fa' ? ('صحنه ' + i18n.toLocaleDigits(index + 1, 'fa') + (clean ? ' — ' + clean : '')) : ('Scene ' + (index + 1) + (clean ? ' — ' + clean : ''));
 }
 
+function sceneMoodFor(shapeId, index, timeOfDay) {
+  if (timeOfDay === 'night') return 'night';
+  const map = {
+    mystery: ['warm-evening', 'night', 'night'],
+    'problem-solution': ['bright', 'clean', 'clean'],
+    comparison: ['clean', 'clean', 'bright'],
+    'myth-fact': ['clean', 'bright', 'clean'],
+    journey: ['bright', 'warm-evening', 'bright'],
+    adventure: ['bright', 'bright', 'warm-evening'],
+    'day-in-life': ['bright', 'warm-evening', 'warm-evening'],
+    'slice-of-life': ['bright', 'warm-evening', 'warm-evening'],
+    dramatic: ['dramatic', 'dramatic', 'dramatic']
+  };
+  const arr = map[shapeId] || ['bright', 'warm-evening', 'bright'];
+  return arr[index % arr.length];
+}
+
 function planVisualPrompt(brief, options) {
   const opts = options || {};
   const locale = i18n.normalizeLocale(brief.locale);
@@ -1473,6 +1501,8 @@ function planVisualPrompt(brief, options) {
   const weatherMatch = /rain|باران/i.test(raw) ? 'rain' : (/snow|برف/i.test(raw) ? 'snow' : null);
   const night = /night|شب/i.test(raw) ? 'night' : null;
   const propKind = propsReg.semanticEmblem(raw + ' ' + (brief.title || ''));
+  const shape = storyShapes.choose(raw + ' ' + (brief.title || '') + ' ' + (brief.topic || ''), { shape: brief.storyShape });
+  const castPick = narration.pickCastForText(raw + ' ' + (brief.title || '') + ' ' + (brief.topic || ''));
   const scenes = [];
   const chapters = [];
   const sentences = (raw.match(/[^.!?؟\n]+[.!?؟]?/g) || []).map((x) => x.trim()).filter((x) => x.length > 2);
@@ -1484,14 +1514,17 @@ function planVisualPrompt(brief, options) {
       title: chapterTitle, summary: cleanLabel(brief.logline || brief.title || topic).slice(0, 220),
       duration: durs[i], locale, mode, features, topic,
       setting: baseSetting, weather: weatherMatch, timeOfDay: night,
+      mood: sceneMoodFor(shape.id, i, night),
+      storyShape: shape.id,
       environment: true, chrome: false, textless: !features.captions && !features.popups && !features.text,
       isFirst: i === 0,
       camera: { zoom: 1, push: 1.035 }
     });
-    const lead = builder.addActor({ id: 'alex', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1, enter: false, expression: i === 0 ? 'calm' : 'focused' });
+    const leadName = locale === 'fa' ? castPick.leadNameFa : castPick.leadName;
+    const lead = builder.addActor({ id: 'alex', castId: castPick.lead, name: leadName, role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1, enter: false, height: castPick.leadHeight, expression: i === 0 ? 'calm' : 'focused' });
     let partner = null;
     if (secondary || (sceneCount > 1 && i % 2 === 1)) {
-      partner = builder.addActor({ id: 'sam', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', x: locale === 'fa' ? 1000 : 940, facing: locale === 'fa' ? 1 : -1, height: 345, enter: false });
+      partner = builder.addActor({ id: 'sam', castId: castPick.support, name: locale === 'fa' ? castPick.supportNameFa : castPick.supportName, role: 'support', x: locale === 'fa' ? 1000 : 940, facing: locale === 'fa' ? 1 : -1, height: castPick.supportHeight, enter: false });
     }
     if (propKind && propKind !== 'orb' && !['park', 'office', 'cafe', 'home'].includes(baseSetting)) {
       builder.addProp({ kind: propKind, scale: 0.85, z: 4 });
@@ -1559,10 +1592,10 @@ function planVisualPrompt(brief, options) {
     schemaVersion: 1,
     title: brief.title || L(locale, 'Silent Visual Story', 'روایت بصری بی‌صدا'),
     thesis: brief.logline || '', hook: chapters[0].hook, throughline: brief.logline || '', motifs: [],
-    characters: [{ id: 'alex', castId: 'alex', name: 'Alex', role: 'lead', height: 360, accessories: { scarf: false, hair: true, bag: false } }],
+    characters: [{ id: 'alex', castId: castPick.lead, name: locale === 'fa' ? castPick.leadNameFa : castPick.leadName, role: 'lead', height: castPick.leadHeight, accessories: { scarf: false, hair: true, bag: false } }],
     acts: [{ id: 'act1', title: L(locale, 'Act I', 'پرده اول'), goal: brief.logline || '', durationSec: targetDuration, chapters }],
-    castStatePlan: [{ castId: 'alex', height: 360, accessories: { scarf: false, hair: true, bag: false } }],
-    props: [], locations: [baseSetting], continuityNotes: [], reconciliation: null, blueprint: 'visual-prompt'
+    castStatePlan: [{ castId: castPick.lead, height: castPick.leadHeight, accessories: { scarf: false, hair: true, bag: false } }],
+    props: [], locations: [baseSetting], continuityNotes: [], reconciliation: null, blueprint: 'visual-prompt', storyShape: shape.id, moodProfile: sceneMoodFor(shape.id, 0, night)
   };
   return finalizePlan(brief, story, scenes, { assetsBase: opts.assetsBase, projectDir: opts.projectDir });
 }
@@ -1600,11 +1633,13 @@ function planDialoguePrompt(brief, options) {
   const raw = String(brief.rawPrompt || brief.prompt || brief.topic || '');
   const lines = extractDialogueLines(raw);
   const setting = hintSetting(raw, 'stage');
+  const shape = storyShapes.choose(raw + ' ' + (brief.title || ''), { shape: brief.storyShape });
+  const castPick = narration.pickCastForText(raw + ' ' + (brief.title || ''));
   const speakerNames = [];
   for (const l of lines) if (l.speaker && !speakerNames.includes(l.speaker)) speakerNames.push(l.speaker);
   const actorDefs = [
-    { id: 'alex', name: speakerNames[0] || (locale === 'fa' ? 'الکس' : 'Alex'), role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1 },
-    { id: 'sam', name: speakerNames[1] || (locale === 'fa' ? 'سارا' : 'Sam'), role: 'support', x: locale === 'fa' ? 980 : 960, facing: locale === 'fa' ? 1 : -1, height: 345 }
+    { id: 'alex', castId: castPick.lead, name: speakerNames[0] || (locale === 'fa' ? castPick.leadNameFa : castPick.leadName), role: 'lead', x: locale === 'fa' ? 1360 : 540, facing: locale === 'fa' ? -1 : 1, height: castPick.leadHeight },
+    { id: 'sam', castId: castPick.support, name: speakerNames[1] || (locale === 'fa' ? castPick.supportNameFa : castPick.supportName), role: 'support', x: locale === 'fa' ? 980 : 960, facing: locale === 'fa' ? 1 : -1, height: castPick.supportHeight }
   ];
   const scenes = [];
   const chapters = [];
@@ -1625,7 +1660,7 @@ function planDialoguePrompt(brief, options) {
     const builder = new composer.SceneBuilder({
       id, index: si, number: si + 1, chapterId: 'ch' + String(si + 1).padStart(2, '0'), chapterNumber: si + 1, chapterTitle,
       title: chapterTitle, summary: group[0].text.slice(0, 180), locale, mode, features, topic: brief.topic || '',
-      setting, environment: true, chrome: false, textless: false, isFirst: si === 0, camera: { zoom: 1, push: 1.032 }
+      setting, mood: sceneMoodFor(shape.id, si, brief.timeOfDay || null), storyShape: shape.id, environment: true, chrome: false, textless: false, isFirst: si === 0, camera: { zoom: 1, push: 1.032 }
     });
     const actors = actorDefs.slice(0, group.length > 1 ? 2 : 1).map((a) => builder.addActor(Object.assign({}, a, { enter: false })));
     actors.forEach((a, ai) => builder.act(a.id, ai === 0 ? 'gesture' : 'lookAt', { at: 0.18 + ai * 0.25, dur: 1.0, params: ai === 0 ? { style: 'open' } : { target: actors[0].id }, description: (a.name || a.id) + ' settles into the conversation.' }));
@@ -1662,6 +1697,7 @@ function planDialoguePrompt(brief, options) {
   }
   const story = {
     schemaVersion: 1,
+    storyShape: shape.id,
     title: brief.title || L(locale, 'A Conversation', 'یک گفتگو'),
     thesis: brief.logline || '', hook: chapters[0] ? chapters[0].hook : '', throughline: brief.logline || '', motifs: [],
     characters: actorsMeta(actorDefs, locale),
@@ -1704,7 +1740,7 @@ function planDirectorProject(brief, script, options) {
 
 function planNarrationProject(brief, sourceText, options) {
   const opts = options || {};
-  const built = narration.buildNarrationScenes(brief, sourceText, { locale: brief.locale, features: brief.features, captions: opts.captions, emphasis: opts.emphasis });
+  const built = narration.buildNarrationScenes(brief, sourceText, { locale: brief.locale, features: brief.features, captions: opts.captions, emphasis: opts.emphasis, wordReveal: opts.wordReveal, timing: opts.timing });
   const nextBrief = Object.assign({}, brief, {
     durationSec: built.narration.estimatedDurationSec,
     locale: built.locale,

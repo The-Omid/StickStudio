@@ -385,6 +385,19 @@
           "font": {
             "type": "string",
             "pattern": "^[a-zA-Z0-9 _.-]{1,64}$"
+          },
+          "storyShape": {
+            "type": "string"
+          },
+          "symbol": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
           }
         }
       }
@@ -498,6 +511,12 @@
           "type": "boolean"
         }
       }
+    },
+    "storyShape": {
+      "type": "string"
+    },
+    "contribution": {
+      "type": "object"
     }
   }
 }

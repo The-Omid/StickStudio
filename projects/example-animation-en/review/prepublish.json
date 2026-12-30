@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-animation-en",
+  "title": "Play Break",
+  "locale": "en",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:41:04.958Z",
+  "evaluation_mode": "metadata_and_frames_planning",
+  "disclaimer": "These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.",
+  "originalityQuestion": "Without my channel name, why would someone choose this over ten similar videos?",
+  "originality": {
+    "question": "Without my channel name, why would someone choose this over ten similar videos?",
+    "storyShape": "adventure",
+    "storyShapeLabel": {
+      "en": "Adventure",
+      "fa": "ماجراجویی"
+    },
+    "uniqueAngleNow": false,
+    "castUsed": [
+      "kian",
+      "setareh"
+    ],
+    "sets": [
+      "park"
+    ],
+    "distinctStructure": true,
+    "checklist": [
+      "State your own angle in the creator contribution record.",
+      "Cite sources for factual claims; never present guesses as facts.",
+      "Vary the opening image, sets, shot order and ending from your previous uploads.",
+      "Make motion serve the story (on-the-word reveals, actions, prop participation).",
+      "Ensure the title and thumbnail honestly describe the video."
+    ]
+  },
+  "contribution": {
+    "angle": "",
+    "research": [],
+    "sources": [],
+    "editorialDecisions": [],
+    "personalPerspective": ""
+  },
+  "contributionMissing": [
+    "angle",
+    "sources",
+    "editorialDecisions"
+  ],
+  "stillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "sameness": {
+    "ok": false,
+    "checkedProjects": 12,
+    "reference": {
+      "id": "example-animation-en",
+      "title": "Play Break",
+      "topic": "play and friendship",
+      "opening": "Park Play",
+      "ending": "Home as Light Turns Warm",
+      "structure": "adventure",
+      "sceneCount": 2,
+      "settings": [
+        "park"
+      ],
+      "shotOrder": [],
+      "sceneOrder": [
+        "s01",
+        "s02"
+      ],
+      "castIds": [
+        "kian",
+        "setareh"
+      ],
+      "mood": "bright|warm-evening",
+      "thumbnailCue": "park|bright|kian|"
+    },
+    "matches": [
+      {
+        "projectId": "example-child-adventure-en",
+        "title": "The Kite in the Clover",
+        "flags": [
+          {
+            "dimension": "topic",
+            "similarity": 1
+          }
+        ],
+        "similarity": {
+          "topic": 1,
+          "title": 0,
+          "opening": 0,
+          "structure": 0.75,
+          "sets": 1,
+          "shotOrder": 0,
+          "ending": 0.17,
+          "thumbnail": 0.29
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "sameness_topic",
+        "severity": "warning",
+        "otherProject": "example-child-adventure-en",
+        "dimension": "topic",
+        "similarity": 1,
+        "message": "This project is similar to \"example-child-adventure-en\" on topic (100%). Vary the topic so episodes feel distinct."
+      }
+    ],
+    "thresholds": {
+      "topic": 0.5,
+      "title": 0.65,
+      "opening": 0.55,
+      "structure": 0.8,
+      "sets": 0.85,
+      "shotOrder": 0.75,
+      "ending": 0.55,
+      "thumbnail": 0.75
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "safety": {
+    "ok": true,
+    "evaluation_mode": "metadata_only",
+    "safeDefaults": "No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.",
+    "findings": [],
+    "errors": [],
+    "warnings": []
+  },
+  "sensitiveTopics": [],
+  "honestTitleThumbnail": {
+    "title": "Play Break",
+    "clickbaitWarnings": [],
+    "checks": [
+      "Title matches the actual content",
+      "Thumbnail uses an original frame/character from this video",
+      "No misleading numbers or promises",
+      "Text on the thumbnail is legible and not copied from another channel"
+    ]
+  },
+  "assetLicenses": {
+    "bundled": [
+      {
+        "name": "StickStudio source code",
+        "type": "code",
+        "license": "MIT",
+        "source": "LICENSE (this repository)",
+        "commercialUse": true
+      },
+      {
+        "name": "Poppins (Bold, SemiBold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Poppins-*.ttf + OFL-Poppins.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Archivo Black",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Noto Sans",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/NotoSans.ttf + OFL-NotoSans.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Vazirmatn (Regular, SemiBold, Bold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Font Awesome Free icons",
+        "type": "icons",
+        "license": "CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)",
+        "source": "assets/icons/fontawesome + THIRD_PARTY_NOTICES.md",
+        "commercialUse": true,
+        "attribution": "Font Awesome Free by Fonticons, Inc."
+      },
+      {
+        "name": "Procedural characters, sets, props, samples and sounds",
+        "type": "original content",
+        "license": "Original work created for StickStudio (MIT project license)",
+        "source": "src/video, projects/*, fixtures/*",
+        "commercialUse": true
+      },
+      {
+        "name": "Custom fonts (optional, user supplied)",
+        "type": "font",
+        "license": "Must be documented by the user before commercial use",
+        "source": "assets/fonts/custom/",
+        "commercialUse": false,
+        "note": "Only add fonts whose license permits commercial use."
+      }
+    ],
+    "projectAssets": [],
+    "fontsUsed": [
+      "SS-Display",
+      "SS-FaBold",
+      "SS-Body",
+      "SS-Fa",
+      "SS-FaSemi"
+    ],
+    "customFonts": [],
+    "unknownLicenses": [],
+    "note": "Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing."
+  },
+  "madeForKidsReminder": "Set the \"made for kids\" audience setting truthfully in YouTube Studio; it changes features and ads.",
+  "aiDisclosureReminder": "If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.",
+  "storyboard": {
+    "storyShape": "adventure",
+    "beats": [
+      "playful start",
+      "surprise",
+      "plan",
+      "explore",
+      "small snag",
+      "teamwork",
+      "celebration"
+    ],
+    "descriptions": [
+      {
+        "sceneId": "s01",
+        "text": "Scene s01 \"Park Play\" (8s, en)\nt=0.50s · park · mood bright · actors: kian [kian] center (700) facing right, happy, wave; setareh [setareh] center (1240) facing left, happy, stand · props: ball · text: none\nt=0.75s · park · mood bright · actors: kian [kian] center (700) facing right, happy, wave; setareh [setareh] center (1240) facing left, happy, stand · props: ball · text: none\nt=1.90s · park · mood bright · actors: kian [kian] center (700) facing right, determined, kick; setareh [setareh] center (1240) facing left, happy, stand · props: ball · text: none\nt=2.00s · park · mood bright · actors: kian [kian] center (700) facing right, determined, kick; setareh [setareh] center (1240) facing left, happy, stand · props: ball · text: none\nt=3.20s · park · mood bright · actors: kian [kian] center (700) facing right, excited, stand; setareh [setareh] center (1070) facing left, happy, runTo · props: ball · text: none\nt=4.00s · park · mood bright · actors: kian [kian] center (700) facing right, excited, stand; setareh [setareh] center (900) facing left, happy, stand · props: ball · text: none\nt=4.50s · park · mood bright · actors: kian [kian] center (700) facing right, excited, stand; setareh [setareh] center (900) facing left, determined, kick · props: ball · text: none\nt=5.75s · park · mood bright · actors: kian [kian] center (700) facing right, excited, jumpForJoy; setareh [setareh] center (900) facing left, happy, stand · props: ball · text: none\nt=6.00s · park · mood bright · actors: kian [kian] center (700) facing right, excited, jumpForJoy; setareh [setareh] center (900) facing left, happy, stand · props: ball · text: none\nt=7.50s · park · mood bright · actors: kian [kian] center (700) facing right, excited, stand; setareh [setareh] center (900) facing left, happy, stand · props: ball · text: none"
+      },
+      {
+        "sceneId": "s02",
+        "text": "Scene s02 \"Home as Light Turns Warm\" (8s, en)\nt=0.50s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, follow; setareh [setareh] center (1241) facing left, happy, walkTo · props: none · text: none\nt=1.00s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, follow; setareh [setareh] center (1149) facing left, happy, walkTo · props: none · text: none\nt=1.10s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, follow; setareh [setareh] center (1130) facing left, happy, walkTo · props: none · text: none\nt=2.00s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, follow; setareh [setareh] center (1000) facing left, happy, stand · props: none · text: none\nt=2.90s · park · mood warm-evening · actors: kian [kian] center (680) facing right, calm, gesture; setareh [setareh] center (1000) facing left, happy, stand · props: none · text: none\nt=4.00s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, stand; setareh [setareh] center (1000) facing left, happy, clap · props: none · text: none\nt=4.30s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, stand; setareh [setareh] center (1000) facing left, happy, clap · props: none · text: none\nt=5.50s · park · mood warm-evening · actors: kian [kian] center (680) facing right, excited, cheer; setareh [setareh] center (1000) facing left, happy, stand · props: none · text: none\nt=6.00s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, stand; setareh [setareh] center (1000) facing left, happy, stand · props: none · text: none\nt=6.70s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, stand; setareh [setareh] center (1000) facing left, happy, smile · props: none · text: none\nt=7.40s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, wave; setareh [setareh] center (1000) facing left, happy, stand · props: none · text: none\nt=7.50s · park · mood warm-evening · actors: kian [kian] center (680) facing right, happy, wave; setareh [setareh] center (1000) facing left, happy, stand · props: none · text: none"
+      }
+    ],
+    "cast": [
+      {
+        "id": "kian",
+        "name": "Kian",
+        "ageGroup": "child",
+        "signature": "outlined-eye-ring"
+      },
+      {
+        "id": "setareh",
+        "name": "Setareh",
+        "ageGroup": "child",
+        "signature": "outlined-eye-ring"
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 2,
+      "durationSec": 16,
+      "targetSec": 16,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:41:04.890Z"
+    }
+  },
+  "warnings": [
+    {
+      "code": "sameness_topic",
+      "severity": "warning",
+      "otherProject": "example-child-adventure-en",
+      "dimension": "topic",
+      "similarity": 1,
+      "message": "This project is similar to \"example-child-adventure-en\" on topic (100%). Vary the topic so episodes feel distinct."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "angle",
+      "message": "Creator contribution record is missing \"angle\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "sources",
+      "message": "Creator contribution record is missing \"sources\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "editorialDecisions",
+      "message": "Creator contribution record is missing \"editorialDecisions\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

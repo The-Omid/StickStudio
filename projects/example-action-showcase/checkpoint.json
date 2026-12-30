@@ -28,14 +28,14 @@
       "directionMemory": 0
     },
     "preview": {
-      "completedAt": "2026-12-28T21:51:56.541Z",
+      "completedAt": "2026-12-30T00:46:48.339Z",
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/output/preview.mp4",
       "locale": "en",
-      "frames": 570,
+      "frames": 300,
       "verified": true,
       "accepted": true
     }
   },
   "segments": {},
-  "updatedAt": "2026-12-28T21:51:56.541Z"
+  "updatedAt": "2026-12-30T00:46:48.340Z"
 }

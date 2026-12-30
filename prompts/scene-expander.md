@@ -4,14 +4,14 @@ Turn scene cards into complete SceneSpec JSON objects for the silent renderer. R
 {"scenes":[SceneSpec,...]}
 
 SceneSpec fields:
-- schemaVersion: 1, id, chapterId, title, duration, summary, setting, mood, archetype, seed
+- schemaVersion: 1, id, chapterId, title, duration, summary, setting, mood (bright|warm-evening|night|dramatic|clean), storyShape, symbol, archetype, seed
 - camera: {start:{x,y,zoom}, keyframes:[{at,x,y,zoom,ease}]}
-- actors: [{id,castId,start:{x,y,facing,pose,expression,height,scale,z},accessories:{hair,bag} (plain character; scarf not drawn)}]
+- actors: [{id,castId or cast (mains: mira, dara, setareh, parvin; also niloofar, kian, hossein, tara, omid, rana, sahar, reza), outfit?, profession?, start:{x,y,facing,pose,expression,height,scale,z}}] — never headscarves/wraps/hoods; hats only on top
 - props: [{id,kind,x,y,scale,z,at,vector?}]
 - beats: [{id,at,dur,kind:"action|prop|camera|text|stage|effect|contact",actor?,target?,action,params,description,protected?}]
-- text: [{id,lang:"en|fa|both",text,role:"title|keyword|explanation|quote|chapter|takeaway|body",start,end,emphasis:[],layout}]
+- text: [{id,lang:"en|fa|both",text,role:"title|keyword|explanation|quote|chapter|takeaway|body",start,end,emphasis:[],layout,wordReveal:true,wordTimings:[{start,end}]}]
 - presentation: [{id,type,at,dur?,...type-specific fields}]
-- dialogue: [{id,actor,text,at,end,lang:'en|fa|both',style:'cloud|round|speech|thought'}]
+- dialogue: [{id,actor,text,at,end,lang:'en|fa|both',style:'box'}]
 - assets: [{id,file:'assets/...',alt}]
 - camera: {start,keyframes} or {shots:[{shot:"wide|medium|mediumCloseUp|closeUp|face|extremeCloseUp|twoShot|group|overShoulder|custom", target, at, move, follow, zoom?, x?, y?}]}
 - transitionIn/Out: {type:"cut|fade|wipe|matchCut|pushMatch|carry",dur}

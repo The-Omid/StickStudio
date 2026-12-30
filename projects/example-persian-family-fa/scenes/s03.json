@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "id": "s03",
+  "chapterId": "ch03",
+  "chapterNumber": 3,
+  "chapterTitle": "چای عصر جمعه",
+  "title": "قرار فردا",
+  "duration": 8,
+  "summary": "قرار فردا",
+  "setting": "home",
+  "mood": "bright",
+  "pack": "iranian",
+  "storyShape": "slice-of-life",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 1061261580,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 540,
+        "y": 960,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 8,
+        "x": 540,
+        "y": 960,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "niloofar",
+      "castId": "niloofar",
+      "name": "نیلوفر",
+      "role": "lead",
+      "start": {
+        "x": 250,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 470,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "کیان",
+      "role": "support",
+      "start": {
+        "x": 540,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "excited",
+        "height": 320,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "حسین",
+      "role": "support",
+      "start": {
+        "x": 820,
+        "y": 1236,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 430,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    }
+  ],
+  "props": [
+    {
+      "id": "env-home-window",
+      "kind": "window",
+      "x": 1630,
+      "y": 300,
+      "scale": 1.12,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-home-sofa",
+      "kind": "sofa",
+      "x": 1520,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-home-lamp",
+      "kind": "lampPost",
+      "x": 340,
+      "y": 700,
+      "scale": 0.62,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-home-table",
+      "kind": "table",
+      "x": 840,
+      "y": 718,
+      "scale": 0.7,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-home-plant",
+      "kind": "plant",
+      "x": 190,
+      "y": 730,
+      "scale": 0.74,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s03-b1",
+      "at": 0.4,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "kian",
+      "action": "wave",
+      "params": {},
+      "description": "kian waves"
+    },
+    {
+      "id": "s03-b2",
+      "at": 1.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "clap",
+      "params": {},
+      "description": "niloofar claps"
+    },
+    {
+      "id": "s03-b3",
+      "at": 2.6,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "gesture",
+      "params": {
+        "style": "open"
+      },
+      "description": "hossein gestures"
+    },
+    {
+      "id": "s03-b4",
+      "at": 3.8,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "kian",
+      "action": "hug",
+      "params": {
+        "target": "hossein"
+      },
+      "description": "kian hugs toward hossein"
+    },
+    {
+      "id": "s03-b5",
+      "at": 5.2,
+      "dur": 1,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "smile",
+      "params": {},
+      "description": "niloofar smiles"
+    },
+    {
+      "id": "s03-b6",
+      "at": 6.4,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "cheer",
+      "params": {},
+      "description": "hossein cheers"
+    }
+  ],
+  "text": [
+    {
+      "id": "s03-t1",
+      "lang": "fa",
+      "text": "قرار شد فردا باز هم مهمانی بگیرند.",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 0.957
+        },
+        {
+          "start": 0.957,
+          "end": 1.215
+        },
+        {
+          "start": 1.215,
+          "end": 1.672
+        },
+        {
+          "start": 1.672,
+          "end": 2.03
+        },
+        {
+          "start": 2.03,
+          "end": 2.288
+        },
+        {
+          "start": 2.288,
+          "end": 2.944
+        },
+        {
+          "start": 2.944,
+          "end": 3.6
+        }
+      ]
+    },
+    {
+      "id": "s03-t2",
+      "lang": "fa",
+      "text": "خنده‌ها تا دم در همراهشان است.",
+      "role": "explanation",
+      "start": 3.7,
+      "end": 6.2,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.7,
+          "end": 4.32
+        },
+        {
+          "start": 4.32,
+          "end": 4.565
+        },
+        {
+          "start": 4.565,
+          "end": 4.809
+        },
+        {
+          "start": 4.809,
+          "end": 5.053
+        },
+        {
+          "start": 5.053,
+          "end": 5.862
+        },
+        {
+          "start": 5.862,
+          "end": 6.2
+        }
+      ]
+    },
+    {
+      "id": "s03-t3",
+      "lang": "fa",
+      "text": "این بهترین عصر جمعه بود.",
+      "role": "explanation",
+      "start": 6.3,
+      "end": 7.9,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.3,
+          "end": 6.562
+        },
+        {
+          "start": 6.562,
+          "end": 7.042
+        },
+        {
+          "start": 7.042,
+          "end": 7.304
+        },
+        {
+          "start": 7.304,
+          "end": 7.638
+        },
+        {
+          "start": 7.638,
+          "end": 7.9
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

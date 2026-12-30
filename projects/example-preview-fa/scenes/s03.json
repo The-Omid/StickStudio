@@ -1,17 +1,34 @@
 {
   "schemaVersion": 1,
   "id": "s03",
-  "chapterId": "ch01",
-  "chapterNumber": 1,
-  "chapterTitle": "لحظه‌ای که تکرار می‌شود",
-  "title": "لحظه‌ای که تکرار می‌شود - نقطه چرخش",
-  "duration": 26,
-  "summary": "اینجاست که چرا عادت‌ها ما را شکست می‌دهند سرسخت به نظر می‌رسد. نیروی بیشتر در همان شرایط، معمولاً همان نتیجه را می‌سازد.",
-  "setting": "stage",
-  "mood": "calm",
-  "archetype": "split-screen",
-  "seed": 239934158,
+  "chapterId": "ch03",
+  "chapterNumber": 3,
+  "chapterTitle": "سه نشانه آرام",
+  "title": "نشانه سوم",
+  "duration": 8,
+  "summary": "نشانه سوم",
+  "setting": "explainer",
+  "mood": "bright",
+  "storyShape": "comparison",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 715322451,
   "locked": false,
+  "mode": "presentation",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
   "camera": {
     "start": {
       "x": 960,
@@ -27,57 +44,30 @@
         "ease": "linear"
       },
       {
-        "at": 26,
+        "at": 8,
         "x": 960,
         "y": 540,
-        "zoom": 1.045,
-        "ease": "easeInOutSine"
-      },
-      {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.03,
+        "zoom": 1.035,
         "ease": "easeInOutSine"
       }
     ]
   },
   "actors": [
     {
-      "id": "alex",
-      "castId": "alex",
+      "id": "niloofar",
+      "castId": "niloofar",
+      "name": "نیلوفر",
       "role": "lead",
       "start": {
-        "x": 1240,
+        "x": 1500,
         "y": 760,
         "facing": -1,
         "pose": "stand",
-        "expression": "calm",
-        "height": 540,
+        "expression": "happy",
+        "height": 400,
         "scale": 1,
         "z": 5,
-        "visible": false
-      },
-      "accessories": {
-        "scarf": false,
-        "hair": true,
-        "bag": false
-      }
-    },
-    {
-      "id": "sam",
-      "castId": "sam",
-      "role": "support",
-      "start": {
-        "x": 860,
-        "y": 760,
-        "facing": 1,
-        "pose": "stand",
-        "expression": "calm",
-        "height": 525,
-        "scale": 1,
-        "z": 4,
-        "visible": false
+        "visible": true
       },
       "accessories": {
         "scarf": false,
@@ -86,435 +76,165 @@
       }
     }
   ],
-  "props": [
-    {
-      "id": "prop1",
-      "kind": "target",
-      "x": 990,
-      "y": 650,
-      "scale": 0.9,
-      "z": 4,
-      "at": 1.2
-    }
-  ],
+  "props": [],
   "beats": [
     {
-      "at": 0.25,
-      "dur": 1.4,
+      "id": "s03-b1",
+      "at": 0.3,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "enter",
-      "params": {
-        "from": "right",
-        "x": 1380,
-        "y": 760
-      },
-      "description": "Alex enters the stage and arrives at the mark.",
-      "id": "s03-b1"
-    },
-    {
-      "at": 0.45,
-      "dur": 1.3,
-      "kind": "action",
-      "actor": "sam",
-      "action": "enter",
-      "params": {
-        "from": "left",
-        "x": 1000,
-        "y": 760
-      },
-      "description": "A second character enters to share the moment.",
-      "id": "s03-b2"
-    },
-    {
-      "at": 5.48,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "react",
-      "params": {
-        "expression": "curious"
-      },
-      "description": "Alex reacts to the hidden cost.",
-      "id": "s03-b3"
-    },
-    {
-      "at": 6.28,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "sam",
-      "action": "react",
-      "params": {
-        "expression": "surprised"
-      },
-      "description": "The second character reacts to the turn.",
-      "id": "s03-b4"
-    },
-    {
-      "at": 8.88,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
+      "actor": "niloofar",
       "action": "gesture",
       "params": {
-        "style": "offer"
+        "style": "open"
       },
-      "description": "Alex offers the alternative.",
-      "id": "s03-b5"
+      "description": "niloofar gestures"
     },
     {
-      "at": 10.48,
+      "id": "s03-b2",
+      "at": 2,
       "dur": 1,
       "kind": "action",
-      "actor": "sam",
-      "action": "nod",
-      "params": {
-        "times": 1
-      },
-      "description": "The second character agrees.",
-      "id": "s03-b6"
-    },
-    {
-      "at": 11.88,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "react",
-      "params": {
-        "expression": "focused"
-      },
-      "description": "Alex settles into the design choice.",
-      "id": "s03-b7"
-    },
-    {
-      "id": "s03-bprop",
-      "at": 14.3,
-      "dur": 0.8,
-      "kind": "prop",
-      "target": "prop1",
-      "action": "pulse",
-      "params": {
-        "amount": 0.12
-      },
-      "description": "The anchoring prop pulses as the idea lands."
-    },
-    {
-      "at": 2.7,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "gesture",
-      "params": {
-        "style": "consider"
-      },
-      "description": "Alex gestures while the idea develops.",
-      "id": "s03-b8"
-    },
-    {
-      "at": 14.95,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
+      "actor": "niloofar",
       "action": "think",
       "params": {},
-      "description": "Alex thinks while the idea develops.",
-      "id": "s03-b9"
+      "description": "niloofar thinks"
     },
     {
-      "at": 17.4,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "shrug",
-      "params": {},
-      "description": "Alex shrugs while the idea develops.",
-      "id": "s03-b10"
-    },
-    {
-      "at": 19.85,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "wave",
-      "params": {},
-      "description": "Alex waves while the idea develops.",
-      "id": "s03-b11"
-    },
-    {
-      "at": 22.3,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "reflect",
-      "params": {},
-      "description": "Alex reflects while the idea develops.",
-      "id": "s03-b12"
-    },
-    {
-      "at": 11.7,
-      "dur": 1.2,
-      "kind": "action",
-      "actor": "sam",
-      "action": "gesture",
-      "params": {
-        "style": "consider"
-      },
-      "description": "The second character considers the idea.",
-      "id": "s03-b13"
-    },
-    {
-      "at": 18.72,
-      "dur": 1.2,
-      "kind": "action",
-      "actor": "sam",
-      "action": "lookAt",
-      "params": {
-        "target": "alex"
-      },
-      "description": "The second character looks to Alex.",
-      "id": "s03-b14"
-    },
-    {
-      "id": "s03-txt-1",
-      "at": 0.55,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "اینجاست که چرا عادت‌ها ما را شکست می‌دهند سرسخت به نظر می‌رسد."
-      },
-      "description": "Caption reveal: اینجاست که چرا عادت‌ها ما را شکست…"
-    },
-    {
-      "id": "s03-txt-2",
-      "at": 5.631,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "نیروی بیشتر در همان شرایط، معمولاً همان نتیجه را می‌سازد."
-      },
-      "description": "Caption reveal: نیروی بیشتر در همان شرایط، معمولاً…"
-    },
-    {
-      "id": "s03-txt-3",
-      "at": 9.902,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "نقطه چرخش، تلاش بیشتر نیست؛ تغییر شرایط است."
-      },
-      "description": "Caption reveal: نقطه چرخش، تلاش بیشتر نیست؛ تغییر…"
-    },
-    {
-      "id": "s03-txt-4",
-      "at": 13.363,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "نشانه را عوض کن تا رفتار راه آسان‌تری برای تکرار نداشته باشد."
-      },
-      "description": "Caption reveal: نشانه را عوض کن تا رفتار راه…"
-    },
-    {
-      "id": "s03-txt-5",
-      "at": 18.444,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "قدم بعدی را کمی کوچک‌تر و آسان‌تر کن."
-      },
-      "description": "Caption reveal: قدم بعدی را کمی کوچک‌تر و آسان‌تر…"
-    },
-    {
-      "id": "s03-txt-6",
-      "at": 21.904,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "این حرکت طراحی‌شده، بینش را به تغییر تبدیل می‌کند."
-      },
-      "description": "Caption reveal: این حرکت طراحی‌شده، بینش را به…"
-    },
-    {
-      "id": "s03-fx-1",
-      "at": 24.8,
+      "id": "s03-b3",
+      "at": 4,
       "dur": 1,
-      "kind": "effect",
-      "action": "particles",
-      "params": {
-        "x": 1460,
-        "y": 420,
-        "count": 14
-      },
-      "description": "Sustaining visual accent keeps the picture in motion."
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "clap",
+      "params": {},
+      "description": "niloofar claps"
+    },
+    {
+      "id": "s03-b4",
+      "at": 6.3,
+      "dur": 1,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "cheer",
+      "params": {},
+      "description": "niloofar cheers"
     }
   ],
   "text": [
     {
-      "id": "t1",
+      "id": "s03-t1",
       "lang": "fa",
-      "text": "اینجاست که چرا عادت‌ها ما را شکست می‌دهند سرسخت به نظر می‌رسد.",
+      "text": "اندازه مهم نیست، جا شدن مهم است.",
       "role": "explanation",
-      "start": 0.55,
-      "end": 5.411,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
+      "start": 0.5,
+      "end": 3.8,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 1.272
+        },
+        {
+          "start": 1.272,
+          "end": 1.694
+        },
+        {
+          "start": 1.694,
+          "end": 2.232
+        },
+        {
+          "start": 2.232,
+          "end": 2.536
+        },
+        {
+          "start": 2.536,
+          "end": 2.957
+        },
+        {
+          "start": 2.957,
+          "end": 3.379
+        },
+        {
+          "start": 3.379,
+          "end": 3.8
+        }
+      ]
     },
     {
-      "id": "t2",
+      "id": "s03-t2",
       "lang": "fa",
-      "text": "نیروی بیشتر در همان شرایط، معمولاً همان نتیجه را می‌سازد.",
+      "text": "کوچک و پیوسته، هدف اصلی است.",
       "role": "explanation",
-      "start": 5.631,
-      "end": 9.682,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t3",
-      "lang": "fa",
-      "text": "نقطه چرخش، تلاش بیشتر نیست؛ تغییر شرایط است.",
-      "role": "explanation",
-      "start": 9.902,
-      "end": 13.143,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t4",
-      "lang": "fa",
-      "text": "نشانه را عوض کن تا رفتار راه آسان‌تری برای تکرار نداشته باشد.",
-      "role": "explanation",
-      "start": 13.363,
-      "end": 18.224,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t5",
-      "lang": "fa",
-      "text": "قدم بعدی را کمی کوچک‌تر و آسان‌تر کن.",
-      "role": "explanation",
-      "start": 18.444,
-      "end": 21.684,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t6",
-      "lang": "fa",
-      "text": "این حرکت طراحی‌شده، بینش را به تغییر تبدیل می‌کند.",
-      "role": "explanation",
-      "start": 21.904,
-      "end": 25.55,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
+      "start": 4,
+      "end": 7.6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 4,
+          "end": 4.673
+        },
+        {
+          "start": 4.673,
+          "end": 4.907
+        },
+        {
+          "start": 4.907,
+          "end": 5.873
+        },
+        {
+          "start": 5.873,
+          "end": 6.4
+        },
+        {
+          "start": 6.4,
+          "end": 7.073
+        },
+        {
+          "start": 7.073,
+          "end": 7.6
+        }
+      ]
     }
   ],
+  "dialogue": [],
+  "assets": [],
   "presentation": [
     {
-      "id": "s03-p-bar",
-      "type": "bar",
-      "at": 12.48,
-      "x": 140,
-      "y": 555,
+      "type": "card",
+      "x": 180,
+      "y": 250,
       "w": 720,
-      "h": 150,
-      "title": "تلاش در همان شرایط",
-      "value": 0.32,
-      "caption": "تنها با اراده"
+      "h": 300,
+      "title": "۳ · در روز عادی جا می‌شود",
+      "body": "عادت خوب با زندگی واقعی هم‌خانه می‌شود.",
+      "align": "right",
+      "at": 0.6,
+      "dur": 4.3,
+      "id": "s03-p1"
+    },
+    {
+      "type": "takeawayStrip",
+      "text": "کوچک و تکرارشدنی برنده است.",
+      "align": "right",
+      "at": 5.2,
+      "dur": 2.6,
+      "id": "s03-p2"
     }
   ],
   "effects": [],
   "transitionIn": {
     "type": "fade",
-    "dur": 0.35
+    "dur": 0.3
   },
   "transitionOut": {
     "type": "fade",
-    "dur": 0.3
+    "dur": 0.28
   },
   "continuity": {},
-  "motif": "habit",
-  "directionChoice": {
-    "id": "balanced-left",
-    "label": "Lead on left third, presentation right",
-    "reason": "selected balanced-left with score 1.2 and memory distance 0.125 from metadata fingerprint",
-    "score": 1.2,
-    "frameHash": "013748b4",
-    "candidates": [
-      {
-        "id": "balanced-left",
-        "label": "Lead on left third, presentation right",
-        "score": 1.2,
-        "duplicate": false,
-        "minMemoryDistance": 0.125,
-        "samples": 0
-      },
-      {
-        "id": "centered-wide",
-        "label": "Centered wide composition",
-        "score": 0.63,
-        "duplicate": true,
-        "minMemoryDistance": 0.078,
-        "samples": 0
-      },
-      {
-        "id": "balanced-right",
-        "label": "Lead on right third, presentation left",
-        "score": 0.552,
-        "duplicate": true,
-        "minMemoryDistance": 0.031,
-        "samples": 0
-      }
-    ],
-    "locked": false
-  }
+  "motif": null
 }

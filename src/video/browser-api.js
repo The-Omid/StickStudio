@@ -17,7 +17,7 @@ const registry = {
 };
 const rig = {
   ik: require('./rig/ik'), skeleton: require('./rig/skeleton'), constraints: require('./rig/constraints'), contacts: require('./rig/contacts'),
-  gait: require('./rig/gait'), pose: require('./rig/pose'), character: require('./rig/character'), expressions: require('./rig/expressions'), actor: require('./rig/actor')
+  gait: require('./rig/gait'), pose: require('./rig/pose'), character: require('./rig/character'), expressions: require('./rig/expressions'), actor: require('./rig/actor'), cast: require('./rig/cast')
 };
 const draw = {
   canvas: require('./draw/canvas'), primitives: require('./draw/primitives'), vector: require('./draw/vector'), camera: require('./draw/camera'),
@@ -25,7 +25,7 @@ const draw = {
   bubbles: require('./draw/bubbles'), image: require('./draw/image')
 };
 const scene = { dsl: require('./scene/dsl'), compile: require('./scene/compile'), graph: require('./scene/graph'), transition: require('./scene/transition') };
-const review = { metrics: require('./review/metrics'), frameMetrics: require('./review/frame-metrics'), direction: require('./review/direction'), sanitizeText: require('./review/sanitize-text') };
+const review = { metrics: require('./review/metrics'), frameMetrics: require('./review/frame-metrics'), direction: require('./review/direction'), sanitizeText: require('./review/sanitize-text'), describe: require('./review/describe-scene'), contentChecks: require('./review/content-checks') };
 const frame = require('./render/frame');
 const bidi = require('./bidi');
 const layout = require('./layout');
@@ -35,11 +35,15 @@ const locations = require('./locations');
 const composer = require('./composer');
 const narration = require('./narration');
 const wizard = { questions: require('./wizard/questions') };
+const cast = require('./rig/cast');
+const moods = require('./moods');
+const storyShapes = require('./story-shapes');
+const licenses = require('./licenses');
 
 module.exports = {
   version: '2.0.0',
   util, i18n, text, theme, schema, timing, continuity, validate, planner, story, context, registry, rig, draw, scene, review, wizard,
-  bidi, layout, cameraPlan, modes, locations, composer, narration,
+  bidi, layout, cameraPlan, modes, locations, composer, narration, cast, moods, storyShapes, licenses,
   render: { frame, evaluateCamera: draw.camera.evaluateCamera, renderSceneFrame: frame.renderSceneFrame, drawStaticBackdrop: frame.drawStaticBackdrop },
   compileScene: scene.compile.compileScene,
   compileScenes: scene.compile.compileScenes

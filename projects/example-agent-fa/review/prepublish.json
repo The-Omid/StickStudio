@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-agent-fa",
+  "title": "صبح یک مادر",
+  "locale": "fa",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:42:38.147Z",
+  "evaluation_mode": "metadata_and_frames_planning",
+  "disclaimer": "These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.",
+  "originalityQuestion": "Without my channel name, why would someone choose this over ten similar videos?",
+  "originality": {
+    "question": "Without my channel name, why would someone choose this over ten similar videos?",
+    "storyShape": "slice-of-life",
+    "storyShapeLabel": {
+      "en": "Slice of life",
+      "fa": "برشی از زندگی"
+    },
+    "uniqueAngleNow": true,
+    "castUsed": [
+      "setareh",
+      "kian"
+    ],
+    "sets": [
+      "home"
+    ],
+    "distinctStructure": true,
+    "checklist": [
+      "State your own angle in the creator contribution record.",
+      "Cite sources for factual claims; never present guesses as facts.",
+      "Vary the opening image, sets, shot order and ending from your previous uploads.",
+      "Make motion serve the story (on-the-word reveals, actions, prop participation).",
+      "Ensure the title and thumbnail honestly describe the video."
+    ]
+  },
+  "contribution": {
+    "angle": "یک صحنه کوتاه و گرم از زندگی روزمره مادر و کودک، با تمرکز بر آرامش.",
+    "research": [],
+    "sources": [],
+    "editorialDecisions": [
+      "متن اصلی و بدون آمار یا نقل قول بیرونی."
+    ],
+    "personalPerspective": ""
+  },
+  "contributionMissing": [
+    "sources"
+  ],
+  "stillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 28,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "sameness": {
+    "ok": false,
+    "checkedProjects": 12,
+    "reference": {
+      "id": "example-agent-fa",
+      "title": "صبح یک مادر",
+      "topic": "صبح یک مادر",
+      "opening": "صبح یک مادر",
+      "ending": "صبح یک مادر",
+      "structure": "slice-of-life",
+      "sceneCount": 1,
+      "settings": [
+        "home"
+      ],
+      "shotOrder": [
+        "twoShot",
+        "medium"
+      ],
+      "sceneOrder": [
+        "s01"
+      ],
+      "castIds": [
+        "setareh",
+        "kian"
+      ],
+      "mood": "bright",
+      "thumbnailCue": "home|bright|setareh|صبح زود، مادر پرده را کنار می‌زند و نور "
+    },
+    "matches": [
+      {
+        "projectId": "example-action-showcase",
+        "title": "Acting Showcase",
+        "flags": [
+          {
+            "dimension": "shotOrder",
+            "similarity": 0.75
+          }
+        ],
+        "similarity": {
+          "topic": 0,
+          "title": 0,
+          "opening": 0,
+          "structure": 0,
+          "sets": 0,
+          "shotOrder": 0.75,
+          "ending": 0,
+          "thumbnail": 0
+        }
+      },
+      {
+        "projectId": "example-word-reveal-en",
+        "title": "Why small steps grow",
+        "flags": [
+          {
+            "dimension": "shotOrder",
+            "similarity": 1
+          }
+        ],
+        "similarity": {
+          "topic": 0,
+          "title": 0,
+          "opening": 0,
+          "structure": 0.25,
+          "sets": 0,
+          "shotOrder": 1,
+          "ending": 0,
+          "thumbnail": 0.06
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "sameness_shotOrder",
+        "severity": "warning",
+        "otherProject": "example-action-showcase",
+        "dimension": "shotOrder",
+        "similarity": 0.75,
+        "message": "This project is similar to \"example-action-showcase\" on shotOrder (75%). Vary the shotOrder so episodes feel distinct."
+      },
+      {
+        "code": "sameness_shotOrder",
+        "severity": "warning",
+        "otherProject": "example-word-reveal-en",
+        "dimension": "shotOrder",
+        "similarity": 1,
+        "message": "This project is similar to \"example-word-reveal-en\" on shotOrder (100%). Vary the shotOrder so episodes feel distinct."
+      }
+    ],
+    "thresholds": {
+      "topic": 0.5,
+      "title": 0.65,
+      "opening": 0.55,
+      "structure": 0.8,
+      "sets": 0.85,
+      "shotOrder": 0.75,
+      "ending": 0.55,
+      "thumbnail": 0.75
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "safety": {
+    "ok": true,
+    "evaluation_mode": "metadata_only",
+    "safeDefaults": "No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.",
+    "findings": [],
+    "errors": [],
+    "warnings": []
+  },
+  "sensitiveTopics": [],
+  "honestTitleThumbnail": {
+    "title": "صبح یک مادر",
+    "clickbaitWarnings": [],
+    "checks": [
+      "Title matches the actual content",
+      "Thumbnail uses an original frame/character from this video",
+      "No misleading numbers or promises",
+      "Text on the thumbnail is legible and not copied from another channel"
+    ]
+  },
+  "assetLicenses": {
+    "bundled": [
+      {
+        "name": "StickStudio source code",
+        "type": "code",
+        "license": "MIT",
+        "source": "LICENSE (this repository)",
+        "commercialUse": true
+      },
+      {
+        "name": "Poppins (Bold, SemiBold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Poppins-*.ttf + OFL-Poppins.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Archivo Black",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Noto Sans",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/NotoSans.ttf + OFL-NotoSans.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Vazirmatn (Regular, SemiBold, Bold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Font Awesome Free icons",
+        "type": "icons",
+        "license": "CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)",
+        "source": "assets/icons/fontawesome + THIRD_PARTY_NOTICES.md",
+        "commercialUse": true,
+        "attribution": "Font Awesome Free by Fonticons, Inc."
+      },
+      {
+        "name": "Procedural characters, sets, props, samples and sounds",
+        "type": "original content",
+        "license": "Original work created for StickStudio (MIT project license)",
+        "source": "src/video, projects/*, fixtures/*",
+        "commercialUse": true
+      },
+      {
+        "name": "Custom fonts (optional, user supplied)",
+        "type": "font",
+        "license": "Must be documented by the user before commercial use",
+        "source": "assets/fonts/custom/",
+        "commercialUse": false,
+        "note": "Only add fonts whose license permits commercial use."
+      }
+    ],
+    "projectAssets": [],
+    "fontsUsed": [
+      "SS-Display",
+      "SS-FaBold",
+      "SS-Body",
+      "SS-Fa",
+      "SS-FaSemi"
+    ],
+    "customFonts": [],
+    "unknownLicenses": [],
+    "note": "Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing."
+  },
+  "madeForKidsReminder": "Set the \"made for kids\" audience setting truthfully in YouTube Studio; it changes features and ads.",
+  "aiDisclosureReminder": "If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.",
+  "storyboard": {
+    "storyShape": "slice-of-life",
+    "beats": [
+      "ordinary moment",
+      "small need",
+      "misunderstanding",
+      "kind gesture",
+      "shared effort",
+      "warm resolution",
+      "quiet afterglow"
+    ],
+    "descriptions": [
+      {
+        "sceneId": "s01",
+        "text": "Scene s01 \"صبح یک مادر\" (28s, fa)\nt=0.50s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, gesture; sam [kian] center (1000) facing right, focused, lookAt · props: none · text: none\nt=0.75s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, gesture; sam [kian] center (1000) facing right, focused, lookAt · props: none · text: caption \"صبح\"\nt=0.85s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, gesture; sam [kian] center (1000) facing right, focused, lookAt · props: none · text: caption \"صبح\"\nt=1.50s · home · mood bright · actors: alex [setareh] right (1360) facing left, focused, lookAt; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"صبح زود، مادر\"\nt=3.50s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, reflect; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"صبح زود، مادر پرده را کنار می‌زند\"\nt=5.45s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, nod; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"صبح زود، مادر پرده را کنار می‌زند و نور به اتاق\"\nt=7.00s · home · mood bright · actors: alex [setareh] right (1360) facing left, curious, search; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"دختر کوچکش\"\nt=7.07s · home · mood bright · actors: alex [setareh] right (1360) facing left, curious, search; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"دختر کوچکش\"\nt=9.07s · home · mood bright · actors: alex [setareh] right (1360) facing left, thinking, gesture; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"دختر کوچکش کیف مدرسه را پیدا\"\nt=10.74s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, stand; sam [kian] center (1000) facing right, calm, reflect · props: none · text: caption \"مادر آرام\"\nt=12.74s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, stand; sam [kian] center (1000) facing right, thinking, think · props: none · text: caption \"مادر آرام کنارش می‌نشیند و می‌گوید\"\nt=14.00s · home · mood bright · actors: alex [setareh] right (1360) facing left, calm, stand; sam [kian] center (1000) facing right, calm, stand · props: none · text: caption \"مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم.\""
+      }
+    ],
+    "cast": [
+      {
+        "id": "setareh",
+        "name": "Setareh",
+        "ageGroup": "child",
+        "signature": "outlined-eye-ring"
+      },
+      {
+        "id": "kian",
+        "name": "Kian",
+        "ageGroup": "child",
+        "signature": "outlined-eye-ring"
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 1,
+      "durationSec": 28,
+      "targetSec": 28,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:42:38.081Z"
+    }
+  },
+  "warnings": [
+    {
+      "code": "sameness_shotOrder",
+      "severity": "warning",
+      "otherProject": "example-action-showcase",
+      "dimension": "shotOrder",
+      "similarity": 0.75,
+      "message": "This project is similar to \"example-action-showcase\" on shotOrder (75%). Vary the shotOrder so episodes feel distinct."
+    },
+    {
+      "code": "sameness_shotOrder",
+      "severity": "warning",
+      "otherProject": "example-word-reveal-en",
+      "dimension": "shotOrder",
+      "similarity": 1,
+      "message": "This project is similar to \"example-word-reveal-en\" on shotOrder (100%). Vary the shotOrder so episodes feel distinct."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "sources",
+      "message": "Creator contribution record is missing \"sources\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

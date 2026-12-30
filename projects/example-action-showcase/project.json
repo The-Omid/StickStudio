@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-action-showcase",
   "createdAt": "2026-12-28T20:14:08.771Z",
-  "updatedAt": "2026-12-28T21:51:56.524Z",
+  "updatedAt": "2026-12-30T00:46:48.307Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-action-showcase",
@@ -145,17 +145,16 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/output/preview.mp4",
       "locale": "en",
-      "seconds": 20,
-      "durationSec": 19,
-      "frames": 570,
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
       "verified": true,
-      "packetCount": 570,
-      "renderedAt": "2026-12-28T21:51:56.518Z",
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:46:48.302Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T21:51:56.518Z",
+      "acceptedAt": "2026-12-30T00:46:48.302Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/preview-review.json",
-      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-action-showcase/review/preview-contact-sheet.png",
       "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
@@ -166,7 +165,7 @@
     "story": "966b6de514df4759a2a283fed0c19e7f855622c94c6399c0e333b7b6208016b0",
     "scenes": "ff89ded3a0405bd249c828cc107014fbba528253d5fc2e0d865a0ae631ba7a89",
     "validation": "8cbcd2e85531de1717112a794b6288d01882f9698fa3cd82e7fdaeff9dd30c52",
-    "preview": "f369e8d168a0f92c6ca984fc46b973195fe1ba1802413447dc85e8ba5abe984c"
+    "preview": "d0a614b069fb4793e414219a805f9b3139f9407fd9144656846592017e70f26c"
   },
   "directions": [],
   "validation": {
@@ -179,7 +178,7 @@
       "targetSec": 19,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T21:50:11.757Z"
+      "generatedAt": "2026-12-30T00:45:41.756Z"
     },
     "checks": {
       "schema": {

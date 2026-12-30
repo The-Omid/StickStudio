@@ -6,9 +6,11 @@ const skeleton = require('./skeleton');
 const poseLib = require('./pose');
 const gait = require('./gait');
 const contacts = require('./contacts');
+const castLib = require('./cast');
 
 function startState(actor) {
   const s = actor.start || actor.base || {};
+  const cast = castLib.resolve(actor.castId, actor.name || s.name, actor.id);
   return {
     x: s.x === undefined ? 640 : s.x,
     y: s.y === undefined ? 760 : s.y,
@@ -20,6 +22,13 @@ function startState(actor) {
     accessories: Object.assign({ scarf: false, hair: true, bag: false }, actor.accessories || s.accessories || {}),
     z: s.z === undefined ? (actor.z === undefined ? 5 : actor.z) : s.z,
     castId: actor.castId || actor.id,
+    cast,
+    bodyType: (cast && cast.ageGroup === 'child') ? 'child' : 'adult',
+    outfitId: s.outfit !== undefined ? s.outfit : (actor.outfit !== undefined ? actor.outfit : null),
+    profession: s.profession || actor.profession || cast.profession || null,
+    packId: s.pack || actor.pack || (cast && cast.pack) || 'international',
+    name: actor.name || s.name || cast.name,
+    stoop: s.stoop !== undefined ? s.stoop : ((cast && cast.stoop) || 0),
     color: actor.color || null,
     variant: actor.variant || s.variant || null,
     stage: actor.stage || null,
@@ -873,7 +882,7 @@ function evaluateActor(actor, t, options) {
 
   if (!active) groundY = y;
   const stateOut = {
-    id: actor.id, castId: st.castId, x, y, facing: st.facing, height: st.height,
+    id: actor.id, castId: st.castId, cast: st.cast, name: st.name, bodyType: st.bodyType, outfitId: st.outfitId, profession: st.profession, packId: st.packId, stoop: st.stoop, x, y, facing: st.facing, height: st.height,
     pose: finalPose, poseName: active ? active.action.action : basePoseName,
     expression, visible: st.visible, accessories: st.accessories, z: st.z,
     moving: Boolean(motion && motion.moving), motion, rotate, handTarget, color: st.color,

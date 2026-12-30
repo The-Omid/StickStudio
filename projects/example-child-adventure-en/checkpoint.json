@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "stages": {
+    "brief": {
+      "completedAt": "2026-12-29T21:36:53.277Z",
+      "questions": 0,
+      "approved": true,
+      "auto": true
+    },
+    "plan": {
+      "completedAt": "2026-12-29T21:36:53.747Z",
+      "scenes": 3,
+      "durationSec": 24,
+      "validationOk": true,
+      "errors": 0,
+      "warnings": 0,
+      "provider": {
+        "name": "mock",
+        "model": "mock",
+        "stats": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "totalTokens": 0
+        },
+        "mock": true
+      },
+      "directionMemory": 0
+    },
+    "preview": {
+      "completedAt": "2026-12-30T00:35:27.418Z",
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/output/preview.mp4",
+      "locale": "en",
+      "frames": 300,
+      "verified": true,
+      "accepted": true
+    }
+  },
+  "segments": {},
+  "updatedAt": "2026-12-30T00:35:27.418Z"
+}

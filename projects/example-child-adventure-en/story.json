@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "title": "The Kite in the Clover",
+  "thesis": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+  "hook": "A Find in the Clover",
+  "throughline": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+  "motifs": [],
+  "characters": [
+    {
+      "id": "setareh",
+      "castId": "setareh",
+      "name": "Setareh",
+      "role": "lead",
+      "height": 300,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "Kian",
+      "role": "support",
+      "height": 310,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Act I",
+      "goal": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+      "durationSec": 24,
+      "chapters": [
+        {
+          "id": "ch01",
+          "title": "The Kite in the Clover",
+          "hook": "A Find in the Clover",
+          "summary": "A Find in the Clover",
+          "beats": [
+            "A Find in the Clover"
+          ],
+          "payoff": "A Find in the Clover",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s01"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "The Kite in the Clover",
+          "hook": "One Big Kick",
+          "summary": "One Big Kick",
+          "beats": [
+            "One Big Kick"
+          ],
+          "payoff": "One Big Kick",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s02"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch03",
+          "title": "The Kite in the Clover",
+          "hook": "Home Before Sunset",
+          "summary": "Home Before Sunset",
+          "beats": [
+            "Home Before Sunset"
+          ],
+          "payoff": "Home Before Sunset",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s03"
+          ],
+          "durationSec": 8,
+          "guideSceneId": null
+        }
+      ]
+    }
+  ],
+  "castStatePlan": [
+    {
+      "castId": "setareh",
+      "height": 300,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "kian",
+      "height": 310,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    "ball"
+  ],
+  "locations": [
+    "park"
+  ],
+  "continuityNotes": [],
+  "reconciliation": null,
+  "blueprint": "director",
+  "storyShape": "adventure",
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  }
+}

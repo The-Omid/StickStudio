@@ -79,10 +79,11 @@ function prepareSceneCache(compiled, themeInput, width, height, images) {
   const theme = frame.resolveRenderTheme(baseTheme, compiled, { width, height });
   const bgCanvas = getCanvas(width, height);
   const bgCtx = bgCanvas.getContext('2d');
-  frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, compiled.timeOfDay || null);
+  const effTime = theme._moodTime === 'night' ? 'night' : (compiled.timeOfDay || null);
+  frame.drawStaticBackdrop(bgCtx, theme, compiled.setting || 'stage', { width, height }, compiled.seed || 11, effTime);
   let bgImageData;
   try { bgImageData = bgCtx.getImageData(0, 0, width, height); } catch (e) { bgImageData = null; }
-  return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, bgTime: compiled.timeOfDay || null, theme, images: images || {} };
+  return { textLayouts: new Map(), bgCanvas, bgImageData, bgWidth: width, bgHeight: height, bgSetting: compiled.setting || 'stage', bgTheme: theme.id, bgTime: effTime, theme, images: images || {} };
 }
 
 async function prepareSceneCacheAsync(compiled, themeInput, width, height) {

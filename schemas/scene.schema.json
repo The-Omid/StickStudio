@@ -239,6 +239,22 @@
               "simple",
               "fingers"
             ]
+          },
+          "cast": {
+            "type": "string"
+          },
+          "outfit": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "profession": {
+            "type": "string"
           }
         }
       }
@@ -306,6 +322,36 @@
               "pop",
               "caption"
             ]
+          },
+          "wordReveal": {
+            "type": "boolean"
+          },
+          "reveal": {
+            "enum": [
+              "word",
+              "line",
+              "none"
+            ]
+          },
+          "wordTimings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "number"
+                },
+                "end": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "timingSource": {
+            "type": "string"
           }
         }
       }
@@ -449,6 +495,33 @@
           "type": "object"
         }
       ]
+    },
+    "storyShape": {
+      "type": "string"
+    },
+    "symbol": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "pack": {
+      "type": "string"
     }
   }
 }

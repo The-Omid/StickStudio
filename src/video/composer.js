@@ -12,6 +12,9 @@ const movement = require('./movement');
 const cameraPlan = require('./camera-plan');
 const dsl = require('./scene/dsl');
 const format = require('./format');
+const castLib = require('./rig/cast');
+const storyShapes = require('./story-shapes');
+const propFit = require('./prop-fit');
 
 const ACTION_ALIASES = {
   walk: 'walkTo', run: 'runTo', sneak: 'sneakTo', look: 'lookAt', lookat: 'lookAt', turn: 'turn',
@@ -97,7 +100,10 @@ class SceneBuilder {
     this.summary = o.summary || this.title;
     this.duration = asNumber(o.duration, null);
     this.seed = o.seed === undefined ? util.seedFrom(this.id, this.title, o.topic || '') : o.seed;
-    this.mood = o.mood || 'calm';
+    this.mood = o.mood || 'bright';
+    this.pack = o.pack || null;
+    this.storyShape = o.storyShape || null;
+    this.symbol = o.symbol || null;
     this.archetype = o.archetype || 'character-stage';
     this.setting = locations.normalizeLocation(o.setting || o.location || 'stage');
     this.environment = o.environment === undefined ? true : o.environment;
@@ -160,10 +166,14 @@ class SceneBuilder {
     const nonFaX = pair ? (idx === 0 ? st.pairLeadX : st.pairSupportX) : st.leadX;
     const defaultX = fa ? Math.round(st.width - nonFaX) : nonFaX;
     const defaultFacing = idx === 0 ? (fa ? -1 : 1) : (fa ? 1 : -1);
+    const castKey = s.castId || s.cast || s.name || id;
+    const castMember = castLib.resolve(castKey, s.name, id);
+    const baseStageHeight = idx === 0 ? st.actorHeight : st.supportHeight;
+    const defaultHeight = castMember && castMember.height ? Math.round(baseStageHeight * (castMember.height / 360)) : baseStageHeight;
     const actor = {
       id,
-      castId: s.castId || s.cast || s.name || id,
-      name: s.name || id,
+      castId: castKey,
+      name: s.name || castMember.name || id,
       role: s.role || (idx === 0 ? 'lead' : 'support'),
       start: {
         x: asNumber(s.x, defaultX),
@@ -171,7 +181,7 @@ class SceneBuilder {
         facing: s.facing === -1 || s.facing === 'left' ? -1 : (s.facing === 1 || s.facing === 'right' ? 1 : defaultFacing),
         pose: s.pose || 'stand',
         expression: s.expression || s.emotion || 'calm',
-        height: asNumber(s.height, idx === 0 ? st.actorHeight : st.supportHeight),
+        height: asNumber(s.height, defaultHeight),
         scale: asNumber(s.scale, 1),
         z: asNumber(s.z, idx === 0 ? 5 : 4),
         visible: s.visible === undefined ? (s.enter === false) : s.visible
@@ -180,6 +190,10 @@ class SceneBuilder {
     };
     const handStyle = s.handStyle || (s.start && s.start.handStyle);
     if (handStyle) actor.start.handStyle = handStyle;
+    if (s.outfit !== undefined) actor.outfit = s.outfit;
+    if (s.profession) actor.profession = s.profession;
+    if (s.pack) actor.pack = s.pack;
+    else if (this.pack) actor.pack = this.pack;
     if (s.variant || s.kind === 'zombie' || s.zombie) actor.variant = 'zombie';
     if (s.color && /^#[0-9a-fA-F]{6}$/.test(s.color)) actor.color = s.color;
     this.actors.push(actor);
@@ -200,11 +214,13 @@ class SceneBuilder {
     if (this.props.some((p) => p.id === id)) return this.props.find((p) => p.id === id);
     const def = propsReg.get(kind);
     const pos = s.x === undefined || s.y === undefined ? this._freePropSlot(def, s) : null;
+    const actorH = (this.actors[0] && this.actors[0].start && this.actors[0].start.height) || (this.actors[1] && this.actors[1].start && this.actors[1].start.height) || this.stage.actorHeight || 360;
+    const autoScale = s.scale === undefined ? propFit.recommendedScale(kind, def.h, actorH) : null;
     const prop = {
       id, kind,
       x: asNumber(s.x, pos ? pos.x : this.stage.propX),
       y: asNumber(s.y, pos ? pos.y : this.stage.propY),
-      scale: asNumber(s.scale, 1),
+      scale: asNumber(s.scale, autoScale !== null && autoScale !== undefined ? autoScale : (pos ? pos.scale : 1)),
       z: asNumber(s.z, 4),
       at: s.at === undefined ? undefined : asNumber(s.at, 0)
     };
@@ -403,6 +419,10 @@ class SceneBuilder {
     if (o.align) cue.align = o.align;
     if (o.color) cue.color = o.color;
     if (o.style) cue.style = o.style;
+    if (o.wordReveal !== undefined) cue.wordReveal = Boolean(o.wordReveal);
+    if (o.reveal !== undefined) cue.reveal = String(o.reveal);
+    if (Array.isArray(o.wordTimings)) cue.wordTimings = o.wordTimings.map((wt) => ({ start: Number(wt.start), end: Number(wt.end) }));
+    if (o.timingSource !== undefined) cue.timingSource = String(o.timingSource);
     this.text.push(cue);
     return cue;
   }
@@ -694,6 +714,9 @@ class SceneBuilder {
       summary: this.summary,
       setting: this.setting,
       mood: this.mood,
+      pack: this.pack || 'international',
+      storyShape: this.storyShape || null,
+      symbol: this.symbol || null,
       archetype: this.archetype,
       seed: this.seed,
       locked: false,
@@ -746,6 +769,9 @@ function buildSceneFromSpec(spec, options) {
     topic: o.topic || '',
     seed: s.seed,
     mood: s.mood || o.mood,
+    pack: s.pack || o.pack || null,
+    storyShape: s.storyShape || o.storyShape || null,
+    symbol: s.symbol || o.symbol || null,
     archetype: s.archetype,
     setting: s.setting || s.location || o.setting || 'stage',
     environment: s.environment === undefined ? (o.environment === undefined ? true : o.environment) : s.environment,
@@ -767,6 +793,9 @@ function buildSceneFromSpec(spec, options) {
   if (s.audio && typeof s.audio === 'object') builder.audioSpec = util.clone(s.audio);
   if (s.sound && typeof s.sound === 'object') builder.audioSpec = Object.assign({}, builder.audioSpec || {}, util.clone(s.sound));
   if (s.mood) builder.mood = s.mood;
+  if (s.storyShape) builder.storyShape = s.storyShape;
+  if (s.pack) builder.pack = s.pack;
+  if (s.symbol !== undefined) builder.symbol = s.symbol;
   if (s.archetype) builder.archetype = s.archetype;
   if (s.title) builder.title = s.title;
 
@@ -874,7 +903,10 @@ function buildSceneFromSpec(spec, options) {
 
   if (s.transitions) builder.transition(s.transitions);
   if (s.chapterTitle && !builder.chapterTitle) builder.chapterTitle = s.chapterTitle;
-  return builder.build();
+  const built = builder.build();
+  if (s.storyShape || o.storyShape) built.storyShape = s.storyShape || o.storyShape;
+  if (s.symbol !== undefined) built.symbol = s.symbol;
+  return built;
 }
 
 function buildStory(scenes, meta) {
@@ -919,6 +951,7 @@ function buildStory(scenes, meta) {
     continuityNotes: [],
     reconciliation: null,
     blueprint: meta.blueprint || 'director',
+    storyShape: meta.storyShape || null,
     mode: meta.mode || null,
     features: meta.features || null
   };
@@ -940,8 +973,10 @@ function compileDirector(input, options) {
     if (script.features && !rs.features) rs.features = script.features;
     if (script.mode && !rs.mode) rs.mode = script.mode;
     if (script.font && !rs.font) rs.font = script.font;
+    if (script.pack && !rs.pack) rs.pack = script.pack;
     const scene = buildSceneFromSpec(rs, {
       locale, mode, features, index: i, topic: script.topic || script.title || '',
+      storyShape: rs.storyShape || script.storyShape || null,
       chapterId: rs.chapterId || ('ch' + String(i + 1).padStart(2, '0')),
       chapterNumber: rs.chapterNumber || (i + 1),
       chapterTitle: rs.chapterTitle || script.title || '',
@@ -972,10 +1007,13 @@ function compileDirector(input, options) {
     scenes.push(scene);
   }
   // inherit chapter metadata when scenes belong to same chapter
+  const scriptShape = storyShapes.choose([script.title, script.logline, script.topic].filter(Boolean).join(' '), { shape: script.storyShape });
+  for (const sc of scenes) if (!sc.storyShape) sc.storyShape = scriptShape.id;
   const story = script.story && script.story.acts ? script.story : buildStory(scenes, {
     title: script.title, logline: script.logline || script.description, locale, mode, features,
-    blueprint: 'director'
+    blueprint: 'director', storyShape: scriptShape.id
   });
+  if (story && !story.storyShape) story.storyShape = scriptShape.id;
   if (!story.acts || !story.acts.length) {
     const rebuilt = buildStory(scenes, { title: script.title, logline: script.logline, locale, mode, features });
     Object.assign(story, rebuilt);
@@ -999,12 +1037,12 @@ function compileDirector(input, options) {
 
 const TOOLS = {
   direction: 'scene.direction = {character, verb, emotion, intensity, gesture, gaze, stance, locomotion, propInteraction:{prop,interaction,approach}, beats, shot, cameraMove, lightingMood, transition, caption, emphasis, duration:"auto"|seconds} — semantic direction; a deterministic resolver computes poses, IK, contact, camera and light. Allowed values are generated from engine code (see promptVocabulary).',
-  actor: 'SceneBuilder.addActor({id,name,castId,x,y,height,facing,pose,expression,accessories,color,variant:"zombie",handStyle:"simple"|"fingers"}) — place a character; coordinates use the project frame (1920x1080 landscape ground y=760, or 1080x1920 vertical ground y=1236). Stickman hands are simple rounded ends with no visible fingers by default; finger hand poses (open/fist/grip/point/palmOut) require the explicit opt-in handStyle:"fingers" on a finger-capable character model.',
-  setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom, library, street, gym, beach, forest, mountain, space, studio, room, stage. Adds readable background props.',
+  actor: 'SceneBuilder.addActor({id,cast,outfit,profession,pack,x,y,height,facing,pose,expression,accessories,color,handStyle:"simple"|"fingers"}) — place a layered storybook character. Character ids: mira, dara, setareh, parvin (main story cast), niloofar, kian, hossein, tara, omid, rana, sahar, reza. Outfits/professions are separate data (outfit id, profession: everyday|doctor|nurse|teacher|student|chef|shopkeeper|officeWorker|farmer|builder|driver|policeOfficer|firefighter|scientist|artist|athlete). Every character has the same plain white fill; no skin-tone settings, ethnic features or culture-specific designs. No head coverings, wraps or hoods exist; hats sit only on top of the head. Hair styles: sidepart, crop, quiff, childtuft, ponytail, topbun, pigtails, bob, elder (global setting turns hair off). Adults: head 38%, neck 4%, torso 31%, legs 27%; children: 44/3/30/23. Hands are rounded mittens with a thumb (fingers opt-in).',
+  setting: 'SceneBuilder.location(name,{weather,timeOfDay}) — park, office, cafe, home, bedroom, classroom/school, library, street, supermarket/shop, gym, beach, forest, mountain, space, studio, kitchen, hospital, transit, explainer (clean white), stage. Scene mood sets the palette: bright (default), warm-evening, night, dramatic, clean. Adds layered background props sized from character landmarks (chair near knee, table hip/waist, door taller than an adult).',
   prop: 'SceneBuilder.addProp({kind,x,y,scale,color}) — bench, lampPost, monitor, laptop, keyboard, chair, table, sofa, bed, whiteboard, cup, ball, mountain, sun, moon, building, sign, guitar, microphone, trophy, flag, umbrella, backpack, tree, box, lightbulb, heart, clock, target, chart, book, phone, plant, car, house, door, window, etc.',
   act: 'SceneBuilder.act(actorId, action, {at,dur,params,expression,description}) — locomotion/acting/emotion actions: enter, exit, walkTo, runTo, jump, sit, stand, lookAt, point, gesture, reach, grab, push, pull, press, open, close, react, smile, frown, grieve, sigh, cheer, clap, tremble, pace, kneel, bow, stretch, dance, read, eat, drink, listen, whisper, give, take, celebrate, think, reflect, facepalm, cry, laugh, type, write, draw, etc.',
   say: 'SceneBuilder.say(actorId, text, {at,dur,style:"cloud|round|speech|thought",lang}) — speech bubble above the speaker with mouth animation.',
-  textCue: 'SceneBuilder.textCue(text, {role,layout,at,start,end,emphasis,x,y,pop}) — on-screen caption/title; layout:"pop" renders large pop-styled text.',
+  textCue: 'SceneBuilder.textCue(text, {role,layout,at,start,end,emphasis,wordReveal,wordTimings,x,y,pop}) — on-screen caption/title; layout:"pop" renders large pop-styled text. wordReveal:true reveals each word on its wordTimings (on-the-word narration reveal).',
   popText: 'SceneBuilder.popText(text,{at,dur,size,color,x,y,align}) — big pop-styled text overlay.',
   popup: 'SceneBuilder.popup(type, fields) — card, callout, quote, counter, bar, timeline, diagram, icon, split, image, popText, takeawayStrip, etc. Only add when the brief asks for pop-ups/presentation.',
   image: 'SceneBuilder.addImage({asset,at,dur,x,y,w,h,fit:"cover|contain",filter:{grayscale,sepia,brightness,contrast,saturate,blur,hue},duotone,tint,frame:"polaroid|photo|none",shape:"rounded|circle|arch|rect",kenBurns:{zoomFrom,zoomTo,panX,panY},caption,topText,bottomText,label,reveal}) — image/asset with cinematic processing.',
@@ -1014,7 +1052,8 @@ const TOOLS = {
   dialogue: 'dialogue:[{actor,text,at,dup? ,end,style}] or dialogue:[{actor,text}] — alternating conversation; bubbles are scheduled sequentially when at is omitted.',
   text: 'text:[{text,role,start,end,layout,emphasis,x,y}] — subtitles/captions.',
   assets: 'assets:[{id,file:"assets/photo.png",alt,source,license}] + images:[{asset,at,dur,frame,filter,kenBurns}] — downloaded/local imagery.',
-  transitions: 'transitionIn/transitionOut:{type:"cut|fade|wipe|pushMatch",dur} or transitions:{in,out}.'
+  transitions: 'transitionIn/transitionOut:{type:"cut|fade|wipe|pushMatch",dur} or transitions:{in,out}.',
+  scene: 'scene fields: setting, mood (bright|warm-evening|night|dramatic|clean), storyShape (' + storyShapes.list().map((x) => x.id).join('|') + '), symbol (string or {kind,label,icon}), reveal:"word" captions with wordTimings, camera.shots, lightingMood. Describe intent; the engine computes positions.'
 };
 
 function describeTools() {

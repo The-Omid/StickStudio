@@ -35,11 +35,11 @@ function resolveFeatures(modeInput, input) {
   const src = input || {};
   const out = Object.assign({}, base);
   if (src.features && typeof src.features === 'object') {
-    for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome']) {
+    for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome', 'wordReveal']) {
       if (src.features[key] !== undefined) out[key] = Boolean(src.features[key]);
     }
   }
-  for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome']) {
+  for (const key of ['captions', 'popups', 'text', 'bubbles', 'chrome', 'wordReveal']) {
     if (src[key] === true || src[key] === false) out[key] = src[key];
     if (src[key] === 'true') out[key] = true;
     if (src[key] === 'false') out[key] = false;

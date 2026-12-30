@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-action-showcase",
+  "generatedAt": "2026-12-30T00:48:42.203Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s03",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s04",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 4.5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 4.5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s04",
+        "duration": 5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 4,
+      "durationSec": 19,
+      "targetSec": 19,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:41.658Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"Notice and wave\" (4.5s, en)\nt=0.50s · park · mood happy · actors: alex [Alex] left (620) facing right, curious, notice · props: bench · text: caption \"Notice, then wave hello.\"\nt=1.00s · park · mood happy · actors: alex [Alex] left (620) facing right, surprised, notice · props: bench · text: caption \"Notice, then wave hello.\"\nt=1.13s · park · mood happy · actors: alex [Alex] left (620) facing right, surprised, notice · props: bench · text: caption \"Notice, then wave hello.\"\nt=2.05s · park · mood happy · actors: alex [Alex] left (620) facing right, calm, gesture · props: bench · text: caption \"Notice, then wave hello.\"\nt=2.25s · park · mood happy · actors: alex [Alex] left (620) facing right, calm, gesture · props: bench · text: none\nt=2.90s · park · mood happy · actors: alex [Alex] left (620) facing right, focused, lookAt · props: bench · text: none\nt=3.38s · park · mood happy · actors: alex [Alex] left (620) facing right, happy, stand · props: bench · text: none\nt=4.00s · park · mood happy · actors: alex [Alex] left (620) facing right, happy, stand · props: bench · text: none"
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"Close and block\" (5s, en)\nt=0.50s · office · mood determined · actors: alex [Alex] center (688) facing right, determined, walkTo · props: none · text: caption \"Alex shoves the door shut.\"\nt=0.75s · office · mood determined · actors: alex [Alex] center (717) facing right, determined, walkTo · props: none · text: caption \"Alex shoves the door shut.\"\nt=1.25s · office · mood determined · actors: alex [Alex] center (773) facing right, focused, closeDoor, touching door · props: none · text: caption \"Alex shoves the door shut.\"\nt=1.80s · office · mood determined · actors: alex [Alex] center (773) facing right, focused, closeDoor, touching door · props: none · text: caption \"Alex shoves the door shut.\"\nt=2.50s · office · mood determined · actors: alex [Alex] center (773) facing right, focused, lookAt, touching door · props: none · text: none\nt=2.70s · office · mood determined · actors: alex [Alex] center (773) facing right, focused, lookAt, touching door · props: none · text: none\nt=3.50s · office · mood determined · actors: alex [Alex] center (773) facing right, determined, react · props: none · text: none\nt=3.75s · office · mood determined · actors: alex [Alex] center (773) facing right, determined, react · props: none · text: none\nt=4.50s · office · mood determined · actors: alex [Alex] center (773) facing right, determined, stand · props: none · text: none"
+    },
+    {
+      "sceneId": "s03",
+      "text": "Scene s03 \"Jump for joy\" (4.5s, en)\nt=0.50s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, jumpForJoy · props: none · text: caption \"A real jump for joy with takeoff and landing.\"\nt=1.00s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, jumpForJoy · props: none · text: caption \"A real jump for joy with takeoff and landing.\"\nt=1.13s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, jumpForJoy · props: none · text: caption \"A real jump for joy with takeoff and landing.\"\nt=2.00s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, celebrate · props: none · text: caption \"A real jump for joy with takeoff and landing.\"\nt=2.25s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, celebrate · props: none · text: caption \"A real jump for joy with takeoff and landing.\"\nt=3.38s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, stand · props: none · text: none\nt=4.00s · street · mood excited · actors: alex [Alex] left (540) facing right, excited, stand · props: none · text: none"
+    },
+    {
+      "sceneId": "s04",
+      "text": "Scene s04 \"Think it through\" (5s, en)\nt=0.50s · library · mood curious · actors: alex [Alex] left (600) facing right, thinking, think · props: none · text: caption \"Thinking it through, slowly.\"\nt=1.00s · library · mood curious · actors: alex [Alex] left (600) facing right, thinking, think · props: none · text: caption \"Thinking it through, slowly.\"\nt=1.25s · library · mood curious · actors: alex [Alex] left (600) facing right, thinking, think · props: none · text: caption \"Thinking it through, slowly.\"\nt=2.05s · library · mood curious · actors: alex [Alex] left (600) facing right, calm, gesture · props: none · text: caption \"Thinking it through, slowly.\"\nt=2.50s · library · mood curious · actors: alex [Alex] left (600) facing right, calm, gesture · props: none · text: none\nt=2.90s · library · mood curious · actors: alex [Alex] left (600) facing right, focused, lookAt · props: none · text: none\nt=3.70s · library · mood curious · actors: alex [Alex] left (600) facing right, curious, react · props: none · text: none\nt=3.75s · library · mood curious · actors: alex [Alex] left (600) facing right, curious, react · props: none · text: none\nt=4.50s · library · mood curious · actors: alex [Alex] left (600) facing right, curious, stand · props: none · text: none"
+    }
+  ]
+}

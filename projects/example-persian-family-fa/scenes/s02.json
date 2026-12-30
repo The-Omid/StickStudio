@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "id": "s02",
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "چای عصر جمعه",
+  "title": "قصه‌های قدیمی",
+  "duration": 8,
+  "summary": "قصه‌های قدیمی",
+  "setting": "home",
+  "mood": "warm-evening",
+  "pack": "iranian",
+  "storyShape": "slice-of-life",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 1280020740,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 540,
+        "y": 960,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 8,
+        "x": 540,
+        "y": 960,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "niloofar",
+      "castId": "niloofar",
+      "name": "نیلوفر",
+      "role": "lead",
+      "start": {
+        "x": 250,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 470,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "کیان",
+      "role": "support",
+      "start": {
+        "x": 540,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "curious",
+        "height": 320,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "حسین",
+      "role": "support",
+      "start": {
+        "x": 820,
+        "y": 1236,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 430,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    }
+  ],
+  "props": [
+    {
+      "id": "env-home-window",
+      "kind": "window",
+      "x": 1630,
+      "y": 300,
+      "scale": 1.12,
+      "z": 0,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-home-sofa",
+      "kind": "sofa",
+      "x": 1520,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-home-lamp",
+      "kind": "lampPost",
+      "x": 340,
+      "y": 700,
+      "scale": 0.62,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-home-table",
+      "kind": "table",
+      "x": 840,
+      "y": 718,
+      "scale": 0.7,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-home-plant",
+      "kind": "plant",
+      "x": 190,
+      "y": 730,
+      "scale": 0.74,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s02-b1",
+      "at": 0.4,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "hossein gestures"
+    },
+    {
+      "id": "s02-b2",
+      "at": 1.6,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "kian",
+      "action": "listen",
+      "params": {},
+      "description": "kian listens"
+    },
+    {
+      "id": "s02-b3",
+      "at": 4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "gesture",
+      "params": {
+        "style": "explain"
+      },
+      "description": "hossein gestures"
+    },
+    {
+      "id": "s02-b4",
+      "at": 5.3,
+      "dur": 1,
+      "kind": "action",
+      "actor": "kian",
+      "action": "think",
+      "params": {},
+      "description": "kian thinks"
+    },
+    {
+      "id": "s02-b5",
+      "at": 6.4,
+      "dur": 1,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "smile",
+      "params": {},
+      "description": "niloofar smiles"
+    }
+  ],
+  "text": [
+    {
+      "id": "s02-t1",
+      "lang": "fa",
+      "text": "پدربزرگ قصه‌ای تعریف می‌کند.",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.3,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 1.372
+        },
+        {
+          "start": 1.372,
+          "end": 2.015
+        },
+        {
+          "start": 2.015,
+          "end": 2.657
+        },
+        {
+          "start": 2.657,
+          "end": 3.3
+        }
+      ]
+    },
+    {
+      "id": "s02-t2",
+      "lang": "fa",
+      "text": "کیان با دقت گوش می‌دهد.",
+      "role": "explanation",
+      "start": 3.4,
+      "end": 6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.4,
+          "end": 3.998
+        },
+        {
+          "start": 3.998,
+          "end": 4.336
+        },
+        {
+          "start": 4.336,
+          "end": 4.804
+        },
+        {
+          "start": 4.804,
+          "end": 5.272
+        },
+        {
+          "start": 5.272,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "s02-t3",
+      "lang": "fa",
+      "text": "خانه پر از خنده می‌شود.",
+      "role": "explanation",
+      "start": 6.1,
+      "end": 7.9,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.1,
+          "end": 6.514
+        },
+        {
+          "start": 6.514,
+          "end": 6.748
+        },
+        {
+          "start": 6.748,
+          "end": 6.982
+        },
+        {
+          "start": 6.982,
+          "end": 7.396
+        },
+        {
+          "start": 7.396,
+          "end": 7.9
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.3
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

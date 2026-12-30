@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-childhood-amnesia",
   "createdAt": "2026-12-25T13:57:58.135Z",
-  "updatedAt": "2026-12-28T21:58:51.175Z",
+  "updatedAt": "2026-12-30T00:56:04.578Z",
   "brief": {
     "id": "example-childhood-amnesia",
     "rawPrompt": "Context guide: Childhood Amnesia — Context Guide Sample",
@@ -22,7 +22,7 @@
     "tone": "curious, calm, editorial, warm at the ending; no forced CTA",
     "stylePack": "ink-paper",
     "theme": "ink-paper",
-    "audio": false,
+    "audio": true,
     "voice_over": false,
     "mustInclude": [
       "birthday cake",
@@ -85,7 +85,7 @@
   "cast": [
     {
       "castId": "alex",
-      "height": 360,
+      "height": 540,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -94,7 +94,7 @@
     },
     {
       "castId": "alex-young",
-      "height": 300,
+      "height": 450,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -103,7 +103,7 @@
     },
     {
       "castId": "sam",
-      "height": 350,
+      "height": 525,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -218,7 +218,7 @@
     "height": 1080,
     "fps": 30,
     "ratio": "16:9",
-    "audio": false,
+    "audio": true,
     "voice_over": false,
     "codec": "h264",
     "pix_fmt": "yuv420p",
@@ -233,17 +233,16 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/output/preview-fa.mp4",
       "locale": "fa",
-      "seconds": 20,
-      "durationSec": 20,
-      "frames": 600,
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
       "verified": true,
-      "packetCount": 600,
-      "renderedAt": "2026-12-28T21:58:51.171Z",
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:56:04.575Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T21:58:51.171Z",
+      "acceptedAt": "2026-12-30T00:56:04.575Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-review.json",
-      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-childhood-amnesia/review/preview-fa-contact-sheet.png",
       "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
@@ -254,7 +253,7 @@
     "story": "13aa9ff4d14bedd815299737d59946919ed39ed5838a63c9e38ebaae591ae4b0",
     "scenes": "f1c38d36972dc8462008a9557ccd1ed7a06f90e36f58898b101a5cd035ff3687",
     "validation": "c9c7532648751fe0cb1a2cde34844e6d45bea9d5ce291caedd606aa2fe629c0e",
-    "preview": "a4fefb6f07d6f7bcbbc4b3419686601393d80148094e8ad4d6543192d38cce3a"
+    "preview": "c9a352539363fa5db07d155a6b531b69efe4fa7325f11f03aa1296398a87eb81"
   },
   "directions": [
     {
@@ -308,7 +307,7 @@
       "targetSec": 418,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T21:56:50.934Z"
+      "generatedAt": "2026-12-30T00:55:40.092Z"
     },
     "checks": {
       "schema": {

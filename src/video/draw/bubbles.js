@@ -78,10 +78,10 @@ function headInfo(speaker) {
 
 function tailForBox(box, head, placement) {
   if (placement === 'above') {
-    const tip = { x: util.clamp(head.x + (box.cxHint || 0), box.x + 28, box.x + box.w - 28), y: head.top - 16 };
+    const tip = { x: util.clamp(head.x + (box.cxHint || 0), box.x + 28, box.x + box.w - 28), y: head.top - 5 };
     const cx = util.clamp(tip.x, box.x + 26, box.x + box.w - 26);
     return {
-      kind: 'above', tip: { x: cx, y: head.top - 16 },
+      kind: 'above', tip: { x: cx, y: head.top - 5 },
       base: [{ x: cx - 13, y: box.y + box.h - 2 }, { x: cx + 13, y: box.y + box.h - 2 }]
     };
   }
@@ -124,7 +124,7 @@ function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorS
   const L = theme.layout || {};
   const portrait = H > W;
   const safeX = L.safeX || 60;
-  const safeTop = Math.max(96, (L.safeTop || 72) + 24);
+  const safeTop = Math.max(56, (L.safeTop || 72));
   const captionTop = L.captionTop || 780;
   const rawStates = actorStates || (compiled.actors || []).map((a) => actorLib.evaluateActor(a, t));
   const states = camera ? rawStates.map((st) => cameraPlan.projectActorState(st, camera, W, H)) : rawStates;
@@ -133,21 +133,36 @@ function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorS
   const obstacles = activeObstacles(compiled, t, theme, locale, dims, cache);
   const placed = [];
   const results = [];
-  const TAIL_GAP = 30;
+  const TAIL_GAP = 12;
 
   for (const bubble of active) {
     const speaker = byId[bubble.actor] || states[0];
     if (!speaker || speaker.visible === false) continue;
-    const fitted = fitBubbleText(ctx, bubble.text, bubble, theme, locale);
+    let fitted = fitBubbleText(ctx, bubble.text, bubble, theme, locale);
     const padX = 36;
     const padY = 22;
-    const w = Math.max(180, Math.min(W - 2 * safeX, fitted.width + padX * 2 + 8));
-    const h = Math.max(84, fitted.height + padY * 2 + 4);
     const face = speaker.facing === -1 ? -1 : 1;
     const head = headInfo(speaker);
-    const anchorAbove = { x: head.x + face * head.r * 0.16, y: head.top - 16 };
-    const maxBottom = anchorAbove.y - TAIL_GAP;
-    const maxY = maxBottom - h;
+    const anchorAbove = { x: head.x + face * head.r * 0.16, y: head.top - 5 };
+    let w = Math.max(180, Math.min(W - 2 * safeX, fitted.width + padX * 2 + 8));
+    let h = Math.max(84, fitted.height + padY * 2 + 4);
+    let maxBottom = anchorAbove.y - TAIL_GAP;
+    let maxY = maxBottom - h;
+    // In tight close-ups, refit the box to the available side space instead of
+    // clamping it back over the speaker's head.
+    if (maxY < safeTop) {
+      const sideSpace = Math.max(head.x - safeX, W - safeX - head.x);
+      const available = Math.max(160, Math.min(head.x - head.r * 1.12 - safeX, W - safeX - head.x - head.r * 1.12));
+      if (w > available && available > 160) {
+        const refit = Object.assign({}, bubble, { maxWidth: Math.min(bubble.maxWidth || 520, available - padX * 2 - 8) });
+        fitted = fitBubbleText(ctx, bubble.text, refit, theme, locale);
+        w = Math.max(160, Math.min(available, fitted.width + padX * 2 + 8));
+        h = Math.max(84, fitted.height + padY * 2 + 4);
+        maxBottom = anchorAbove.y - TAIL_GAP;
+        maxY = maxBottom - h;
+      }
+      void sideSpace;
+    }
     const baseX = speaker.x - w / 2;
     const candidates = [];
 
@@ -158,7 +173,7 @@ function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorS
     }
     // Preferred: directly above the head when there is enough headroom.
     if (maxY >= safeTop) {
-      const xShifts = [0, -w * 0.46, w * 0.46, -w * 0.82, w * 0.82];
+      const xShifts = [0, -w * 0.46, w * 0.46, -w * 0.82, w * 0.82, -w * 1.15, w * 1.15];
       const lifts = [0, Math.min(h * 0.42, maxY - safeTop)];
       for (const lift of lifts) {
         for (const dx of xShifts) candidates.push({ x: baseX + dx, y: maxY - lift, placement: 'above' });
@@ -166,7 +181,7 @@ function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorS
     }
     // Side fallback (also preferred when above cannot fit in close shots): box
     // sits cleanly beside the head; the tail tip stops outside the head halo.
-    const sideGap = head.r * 1.55 + 16;
+    const sideGap = head.r * 1.12 + 16;
     const sideYOptions = [head.y - head.r * 0.35 - h * 0.45, head.y - h * 0.5, head.y + head.r * 0.1 - h * 0.5];
     for (const side of [1, -1]) {
       for (const sy of sideYOptions) {
@@ -204,14 +219,14 @@ function layoutBubbles(ctx, compiled, t, themeInput, locale, dims, cache, actorS
       for (const st of states) {
         if (st.id === speaker.id || st.visible === false) continue;
         const ab = { x: st.x - st.height * 0.24, y: st.y - st.height * 1.02, w: st.height * 0.48, h: st.height * 1.02 };
-        if (rectsOverlap(box, ab, 8)) score += overlapArea(box, ab) + 200;
+        if (rectsOverlap(box, ab, 8)) score += overlapArea(box, ab) * 2 + 900;
       }
-      if (rectsOverlap(box, speakerBox, 4)) score += 6000;
-      if (rectsOverlap(box, headBox, 2)) score += 9000;
+      if (rectsOverlap(box, speakerBox, 4)) score += 12000;
+      if (rectsOverlap(box, headBox, 2)) score += 30000;
       if (tail) {
         // Tip must stay outside the head circle (with a small halo margin).
         const tipDist = Math.hypot(tail.tip.x - head.x, tail.tip.y - head.y);
-        if (tipDist < head.r + 8) score += 9000;
+        if (tipDist < head.r + 3) score += 30000;
       }
       if (placement !== 'above') score += 120;
       if (bubble.x !== undefined && bubble.y !== undefined && c.custom) score -= 10000 - ci;

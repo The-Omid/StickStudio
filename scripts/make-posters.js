@@ -15,17 +15,17 @@ const validate = require(path.join(src, 'validate'));
 const { createCanvas } = require('@napi-rs/canvas');
 
 const DEFAULT_SAMPLES = [
-  { id: 'example-animation-en', scene: 's01', time: 5.6, locale: 'en' },
-  { id: 'example-agent-en', scene: 's01', time: 5.2, locale: 'en' },
+  { id: 'example-child-adventure-en', scene: 's01', time: 3.2, locale: 'en' },
+  { id: 'example-night-mystery-en', scene: 's01', time: 4.0, locale: 'en' },
+  { id: 'example-persian-family-fa', scene: 's01', time: 3.0, locale: 'fa' },
+  { id: 'example-word-reveal-en', scene: 's01', time: 6.0, locale: 'en' },
+  { id: 'example-agent-en', scene: 's01', time: 4.2, locale: 'en' },
   { id: 'example-explainer-en', scene: 's02', time: 2.4, locale: 'en' },
-  { id: 'example-agent-fa', scene: 's01', time: 2.2, locale: 'fa' },
+  { id: 'example-animation-en', scene: 's01', time: 3.0, locale: 'en' },
+  { id: 'example-agent-fa', scene: 's01', time: 2.4, locale: 'fa' },
   { id: 'example-preview-en', scene: 's01', time: 2.4, locale: 'en' },
   { id: 'example-preview-fa', scene: 's01', time: 2.4, locale: 'fa' },
   { id: 'example-childhood-amnesia', scene: 's01', time: 2.4, locale: 'en' },
-  { id: 'example-zombie-supermarket', scene: 's01', time: 2.8, locale: 'en' },
-  { id: 'example-zombie-supermarket-fa', scene: 's01', time: 2.8, locale: 'fa' },
-  { id: 'example-last-human', scene: 's01b', time: 2.2, locale: 'en' },
-  { id: 'example-last-human-fa', scene: 's01b', time: 2.2, locale: 'fa' },
   { id: 'example-story-continuity', scene: 's02', time: 2.0, locale: 'en' },
   { id: 'example-action-showcase', scene: 's02', time: 2.2, locale: 'en' }
 ];
@@ -45,7 +45,7 @@ async function renderPoster(sample, opts) {
   if (!bundle) throw new Error('sample not found: ' + sample.id);
   const project = bundle.project;
   const brief = bundle.brief;
-  const theme = project.theme || brief.theme || 'midnight-glass';
+  const theme = project.theme || brief.theme || 'storybook-bright';
   const locale = sample.locale || brief.locale || 'en';
   const compiled = compile.compileScenes(bundle.scenes, { fps: project.render.fps, width: project.render.width, height: project.render.height, assetsBase: bundle.paths.root });
   const scene = compiled.find((s) => s.sceneId === sample.scene) || compiled[0];

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-story-continuity",
+  "generatedAt": "2026-12-30T00:48:50.992Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s03",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": null,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 3.5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 4,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 5,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 3,
+      "durationSec": 12.5,
+      "targetSec": 13,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:50.835Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"Notice\" (3.5s, en)\nt=0.50s · office · mood curious · actors: alex [Alex] left (620) facing right, curious, notice · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=0.88s · office · mood curious · actors: alex [Alex] left (620) facing right, surprised, notice · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=1.00s · office · mood curious · actors: alex [Alex] left (620) facing right, surprised, notice · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=1.75s · office · mood curious · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=1.90s · office · mood curious · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=2.63s · office · mood curious · actors: alex [Alex] left (620) facing right, curious, stand · props: clock · text: caption \"Alex notices the clock on the wall.\"\nt=3.00s · office · mood curious · actors: alex [Alex] left (620) facing right, curious, stand · props: clock · text: none"
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"Point\" (4s, en)\nt=0.50s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, point · props: clock · text: caption \"He points at the minute hand.\"\nt=0.90s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, point · props: clock · text: caption \"He points at the minute hand.\"\nt=1.00s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, point · props: clock · text: caption \"He points at the minute hand.\"\nt=1.70s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"He points at the minute hand.\"\nt=2.00s · office · mood determined · actors: alex [Alex] left (620) facing right, focused, lookAt, touching clock · props: clock · text: caption \"He points at the minute hand.\"\nt=2.50s · office · mood determined · actors: alex [Alex] left (620) facing right, determined, react · props: clock · text: none\nt=3.00s · office · mood determined · actors: alex [Alex] left (620) facing right, determined, stand · props: clock · text: none\nt=3.50s · office · mood determined · actors: alex [Alex] left (620) facing right, determined, stand · props: clock · text: none"
+    },
+    {
+      "sceneId": "s03",
+      "text": "Scene s03 \"Payoff\" (5s, en)\nt=0.50s · office · mood happy · actors: alex [Alex] left (620) facing right, excited, jumpForJoy · props: clock · text: caption \"Today starts right on time.\"\nt=1.00s · office · mood happy · actors: alex [Alex] left (620) facing right, excited, jumpForJoy · props: clock · text: caption \"Today starts right on time.\"\nt=1.25s · office · mood happy · actors: alex [Alex] left (620) facing right, excited, jumpForJoy · props: clock · text: caption \"Today starts right on time.\"\nt=2.05s · office · mood happy · actors: alex [Alex] left (620) facing right, calm, gesture · props: clock · text: caption \"Today starts right on time.\"\nt=2.50s · office · mood happy · actors: alex [Alex] left (620) facing right, calm, gesture · props: clock · text: none\nt=2.90s · office · mood happy · actors: alex [Alex] left (620) facing right, focused, lookAt · props: clock · text: none\nt=3.70s · office · mood happy · actors: alex [Alex] left (620) facing right, happy, react · props: clock · text: none\nt=3.75s · office · mood happy · actors: alex [Alex] left (620) facing right, happy, react · props: clock · text: none\nt=4.50s · office · mood happy · actors: alex [Alex] left (620) facing right, happy, stand · props: clock · text: none"
+    }
+  ]
+}

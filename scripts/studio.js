@@ -10,10 +10,10 @@ const core = StickStudio.studio;
 const parse = StickStudio.video.context.parse;
 
 const VALUE_FLAGS = new Set(['context', 'lang', 'locale', 'duration', 'style', 'theme', 'audience', 'tone', 'title', 'id', 'set', 'seconds', 'workers', 'preset', 'crf', 'output', 'frames', 'mock', 'logline', 'prompt', 'owner',
-  'mode', 'narration', 'source', 'director', 'script', 'query', 'limit', 'scene', 'item-id', 'name', 'url', 'file', 'alt', 'license', 'creator', 'fit', 'frame', 'shape', 'reveal', 'filter', 'duotone', 'tint', 'caption', 'label', 'top-text', 'bottom-text',
+  'mode', 'narration', 'source', 'director', 'script', 'timing', 'shape', 'angle', 'source-note', 'editorial', 'perspective', 'research', 'query', 'limit', 'scene', 'item-id', 'name', 'url', 'file', 'alt', 'license', 'creator', 'fit', 'frame', 'shape', 'reveal', 'filter', 'duotone', 'tint', 'caption', 'label', 'top-text', 'bottom-text',
     'x', 'y', 'w', 'h', 'at', 'dur', 'rotate', 'op', 'edit', 'nudge', 'delete', 'scene-json', 'source-url', 'timeout', 'project', 'format', 'ratio', 'resolution', 'fps', 'ssaa', 'codec']);
 const BOOL_FLAGS = new Set(['auto', 'json', 'yes', 'accept', 'preview', 'force', 'help', 'version', 'no-cache', 'render-preview', 'render', 'mock',
-  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns', 'no-audio', 'audio', 'silent', 'vertical', 'horizontal', 'no-music', 'no-sfx', 'no-ambience', 'draft', '4k', 'transparent', 'png-sequence']);
+  'captions', 'popups', 'bubbles', 'text', 'chrome', 'no-captions', 'no-popups', 'no-bubbles', 'no-text', 'word-reveal', 'no-word-reveal', 'allow-network', 'place', 'no-place', 'place-only', 'approve', 'ken-burns', 'no-audio', 'audio', 'silent', 'vertical', 'horizontal', 'no-music', 'no-sfx', 'no-ambience', 'draft', '4k', 'transparent', 'png-sequence']);
 
 function parseArgs(argv) {
   const flags = {};
@@ -108,6 +108,12 @@ Commands:
   list                          List projects.
   brief <id>                    Print the confirmed brief.
   review <id>                   Print review artifact locations.
+  describe <id>                 Text description of each scene's key moments (who, where, expression, held props, text).
+  prepublish <id>               Pre-publish report: originality, stillness, sameness, safety, licenses, reminders.
+  audit <id>                    Geometry + rendered-pixel visual audit (automated evidence, not visual approval).
+  licenses                      List bundled font/icon/code/content licenses.
+  cast                          List the original StickStudio cast and their traits.
+  outfits [--pack id]           List outfit packs, outfits, skin tones and professions.
   parse-context <file>          Parse and summarize a context guide.
   doctor                        Environment, fonts, renderer and Persian shaping probe.
   benchmark                     Measure 1080p rendering speed.
@@ -118,6 +124,7 @@ Common flags:
   --context <file>   --narration <file>   --director <file>   --auto   --yes   --accept   --workers N   --seconds N   --preset fast|medium|veryfast
   --mock   --json   --id <projectId>   --title <title>   --audience <text>   --tone <text>   --allow-network
   --format 9:16|16:9|1:1|4:5   --vertical   --horizontal   --no-audio   --silent   --no-music   --no-sfx   --no-ambience
+  --word-reveal/--no-word-reveal   --timing <file>   --shape <storyShape>   --angle <text>   --source-note <text>   --editorial <text>   --perspective <text>
   --fps 30|60   --4k   --ssaa 2   --draft   --transparent (VP9 WebM / ProRes 4444 .mov)
 `);
 }
@@ -241,6 +248,8 @@ function featureOpts(flags) {
   if (flags.popups !== undefined) f.popups = true;
   if (flags.bubbles !== undefined) f.bubbles = true;
   if (flags.text !== undefined) f.text = true;
+  if (flags['word-reveal']) f.wordReveal = true;
+  if (flags['no-word-reveal']) f.wordReveal = false;
   if (flags.chrome !== undefined) f.chrome = true;
   if (flags['no-captions']) f.noCaptions = true;
   if (flags['no-popups']) f.noPopups = true;
@@ -248,6 +257,8 @@ function featureOpts(flags) {
   if (flags['no-text']) f.noText = true;
   return f;
 }
+
+function packLine(p) { return p.id + ' — ' + p.label + ' · ' + p.outfits.length + ' outfits: ' + p.description; }
 
 async function cmdCreate(pos, flags) {
   const contextPath = flags.context && flags.context !== true ? path.resolve(process.cwd(), String(flags.context)) : null;
@@ -265,7 +276,14 @@ async function cmdCreate(pos, flags) {
     prompt: prompt || undefined, contextPath,
     auto: Boolean(flags.auto), approve: Boolean(flags.approve || flags.yes), id: flags.id === true ? undefined : flags.id,
     locale: flags.lang || flags.locale, durationSec: flags.duration, stylePack: flags.style || flags.theme, audience: flags.audience, tone: flags.tone, title: flags.title,
-    mock: flags.mock, preview: flags.preview, mode: flags.mode, allowNetwork: Boolean(flags['allow-network'])
+    mock: flags.mock, preview: flags.preview, mode: flags.mode, allowNetwork: Boolean(flags['allow-network']),
+    timingPath: flags.timing && flags.timing !== true ? path.resolve(process.cwd(), String(flags.timing)) : undefined,
+    shape: flags.shape && flags.shape !== true ? flags.shape : undefined,
+    angle: flags.angle && flags.angle !== true ? flags.angle : undefined,
+    perspective: flags.perspective && flags.perspective !== true ? flags.perspective : undefined,
+    research: flags.research && flags.research !== true ? flags.research : undefined,
+    sources: flags['source-note'] && flags['source-note'] !== true ? [flags['source-note']] : undefined,
+    editorialDecisions: flags.editorial && flags.editorial !== true ? [flags.editorial] : undefined
   }, formatOpts(flags), audioOpts(flags), featureOpts(flags));
   if (narr) { if (narr.path) opts.narrationPath = narr.path; else opts.narration = narr.text; }
   if (dirInput) { if (dirInput.path) opts.directorPath = dirInput.path; else opts.director = dirInput.text; }
@@ -426,7 +444,10 @@ async function cmdAnswer(id, flags) {
 async function cmdConfirm(id, flags) {
   if (!id) { console.error('confirm requires a project id'); return 2; }
   const edits = {};
-  for (const key of ['title', 'logline', 'audience', 'tone']) if (flags[key] !== undefined) edits[key] = flags[key];
+  for (const key of ['title', 'logline', 'audience', 'tone', 'shape', 'angle', 'perspective']) if (flags[key] !== undefined) edits[key] = flags[key];
+  if (flags['source-note'] !== undefined) edits.sources = [String(flags['source-note'])];
+  if (flags.editorial !== undefined) edits.editorialDecisions = [String(flags.editorial)];
+  if (flags.research !== undefined) edits.research = [String(flags.research)];
   if (flags.duration !== undefined) edits.duration = flags.duration;
   if (flags.durationSec !== undefined) edits.durationSec = Number(flags.durationSec);
   if (flags.lang !== undefined || flags.locale !== undefined) edits.locale = flags.lang || flags.locale;
@@ -577,6 +598,13 @@ async function main() {
         props: StickStudio.video.registry.props.list(),
         locations: Object.keys(require('../src/video/locations').CATALOG),
         expressions: Object.keys(require('../src/video/rig/expressions').EXPRESSIONS),
+        cast: require('../src/video/rig/cast').list(),
+        outfits: require('../src/video/rig/outfits').listOutfits(),
+        packs: require('../src/video/rig/outfits').listPacks(),
+        professions: require('../src/video/rig/outfits').listProfessions(),
+        moods: require('../src/video/moods').list(),
+        storyShapes: require('../src/video/story-shapes').list().map((x) => x.id),
+        themes: StickStudio.video.theme.list(),
         directorSchema: path.join(schemaDir, 'director.schema.json'), sceneSchema: path.join(schemaDir, 'scene.schema.json')
       };
       if (flags.json) out(outObj, flags); else console.log(JSON.stringify(outObj, null, 2));
@@ -618,6 +646,86 @@ async function main() {
       console.log('Report: ' + outPath);
       return report.ok ? 0 : 1;
     }
+
+    case 'describe': {
+      const id = args[0];
+      if (!id) { console.error('describe requires a project id'); return 2; }
+      const projectLib = require('../src/video/project');
+      const compileLib = require('../src/video/scene/compile');
+      const describeScene = require('../src/video/review/describe-scene');
+      const b = projectLib.loadBundle(id);
+      const locale = flags.lang || flags.locale || b.project.activeLocale || b.brief.locale || 'en';
+      const dims = { width: b.project.render.width || 1920, height: b.project.render.height || 1080 };
+      const compiled = compileLib.compileScenes(b.scenes, { fps: b.project.render.fps || 30, width: dims.width, height: dims.height });
+      const report = describeScene.describeProject(compiled, { locale });
+      const text = report.map((d) => describeScene.describeCompiledSceneText(compiled.find((c) => c.sceneId === d.sceneId), { locale })).join('\n\n');
+      if (flags.json) out(report, flags); else console.log(text);
+      return 0;
+    }
+    case 'prepublish': {
+      const id = args[0];
+      if (!id) { console.error('prepublish requires a project id'); return 2; }
+      const prepub = require('../src/video/review/prepublish');
+      const report = prepub.buildPrepublishReport(id, {});
+      const b = core.load(id);
+      const paths = prepub.writePrepublishReport(report, b.paths.reviewDir);
+      if (flags.json) out(report, flags);
+      else {
+        console.log('Pre-publish report — ' + report.title + ' (' + id + ')');
+        console.log('  Originality question: ' + report.originalityQuestion);
+        console.log('  Story shape: ' + report.originality.storyShape + ' · cast: ' + report.originality.castUsed.join(', '));
+        console.log('  Stillness: longest ' + report.stillness.longestStillSec + 's (warn above ' + report.stillness.maxGapSec + 's)');
+        console.log('  Sameness: ' + report.sameness.warnings.length + ' warning(s) vs ' + report.sameness.checkedProjects + ' previous project(s)');
+        console.log('  Safety: ' + report.safety.errors.length + ' error(s), ' + report.safety.warnings.length + ' warning(s)');
+        console.log('  Contribution record: ' + (report.contributionMissing.length ? 'missing ' + report.contributionMissing.join(', ') : 'complete'));
+        console.log('  Warnings: ' + report.warnings.length + ' · Errors: ' + report.errors.length);
+        console.log('  Report: ' + paths.htmlPath + ' · ' + paths.jsonPath);
+      }
+      return 0;
+    }
+    case 'audit': {
+      const id = args[0];
+      if (!id) { console.error('audit requires a project id'); return 2; }
+      const va = require('../src/video/review/visual-audit');
+      const res = va.auditProject(id, { previewSeconds: flags.seconds ? Number(flags.seconds) : undefined, locale: flags.lang || flags.locale });
+      const outPath = va.writeVisualAudit(res.report, res.bundle.paths.reviewDir);
+      if (flags.json) out(res.report, flags);
+      else {
+        console.log('Visual audit — ' + id + ': ' + (res.report.ok ? 'automated checks pass' : 'issues found'));
+        console.log('  Geometry: ' + (res.report.geometry.ok ? 'OK' : 'issues') + ' · Pixels: ' + (res.report.pixels.ok ? 'OK' : 'issues') + ' · Timeline stillness: ' + res.report.timelineStillness.longestStillSec + 's');
+        console.log('  Validation: ' + (res.report.validation.ok ? 'PASS' : 'FAIL') + ' · Lint: ' + (res.report.lint.ok ? 'PASS' : res.report.lint.errors.length + ' errors'));
+        console.log('  Report: ' + outPath);
+        console.log('  Note: ' + res.report.honestNote);
+      }
+      return res.report.ok ? 0 : 1;
+    }
+    case 'outfits': {
+      const o = require('../src/video/rig/outfits');
+      if (flags.json) out({ packs: o.listPacks(), professions: o.listProfessions(), outfits: o.listOutfits(flags.pack) }, flags);
+      else {
+        for (const p of o.listPacks()) console.log(packLine(p));
+        console.log('Professions: ' + o.listProfessions().join(', '));
+        for (const x of o.listOutfits(flags.pack || null)) console.log('  ' + x.id + ' — ' + x.label + ' · ' + x.profession + ' · ' + x.clothing.style + ' · ' + x.clothing.top + (x.clothing.pattern ? ' · ' + x.clothing.pattern : ''));
+      }
+      return 0;
+    }
+    case 'licenses': {
+      const lib = require('../src/video/licenses');
+      if (flags.json) out({ bundled: lib.list(), rules: lib.EXTERNAL_RULES }, flags);
+      else {
+        for (const item of lib.list()) console.log(item.name + ' — ' + item.license + ' — ' + item.source);
+        for (const r of lib.EXTERNAL_RULES) console.log('  note: ' + r);
+      }
+      return 0;
+    }
+    case 'cast': {
+      const castLib = require('../src/video/rig/cast');
+      const rows = castLib.list();
+      if (flags.json) out(rows, flags);
+      else for (const c of rows) console.log(c.id + ' — ' + c.name + (c.main ? ' [main]' : '') + ' · ' + c.ageGroup + ' · ' + c.gender + ' · hair: ' + c.hair + ' · profession: ' + c.profession + ' · feature: ' + (c.feature || '') + ' · signature: ' + c.signature);
+      return 0;
+    }
+
     default: console.error('Unknown command: ' + cmd + ' (run with --help)'); return 2;
   }
 }

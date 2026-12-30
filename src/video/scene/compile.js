@@ -412,7 +412,7 @@ function compileScene(input, options) {
     const start = Object.assign({ facing: 1, pose: 'stand', expression: 'neutral', height: 360, scale: 1, z: 5, visible: true }, actor.start || {});
     start.height = start.height || actor.height || 360;
     return {
-      id: actor.id, castId: actor.castId, role: actor.role || 'lead',
+      id: actor.id, castId: actor.castId, name: actor.name || null, role: actor.role || 'lead',
       start, actions: (resolved.actorActions[actor.id] || []).sort((a, b) => a.at - b.at),
       accessories: actor.accessories || start.accessories || { scarf: false, hair: true, bag: false },
       z: start.z,
@@ -451,6 +451,8 @@ function compileScene(input, options) {
     summary: scene.summary,
     setting: scene.setting,
     mood: scene.mood,
+    storyShape: scene.storyShape || null,
+    symbol: scene.symbol || null,
     archetype: scene.archetype || 'character-stage',
     seed: scene.seed,
     duration: scene.duration,

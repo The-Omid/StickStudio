@@ -7,6 +7,8 @@ const modes = require('./modes');
 const sanitize = require('./review/sanitize-text');
 const locations = require('./locations');
 const { SceneBuilder } = require('./composer');
+const storyShapes = require('./story-shapes');
+const castLib = require('./rig/cast');
 
 const KEYWORDS = {
   verbs: [
@@ -226,15 +228,137 @@ function hasSecondCharacter(text) {
   return /\b(we|us|our|friend|friends|together|colleague|partner|brother|sister|mother|father|two of us|they)\b|ما |دوست|با هم|همکار|برادر|خواهر|مادر|پدر|آن‌ها|آنها/i.test(String(text || ''));
 }
 
+
+function wordTimingsFor(text, start, end) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const span = Math.max(0.2, end - start);
+  const weights = words.map((w) => Math.max(1, w.replace(/[\u200c\-.,،؛;:!?؟"'«»()]/g, '').length + 0.6));
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
+  let cursor = start;
+  return words.map((word, i) => {
+    const dur = span * (weights[i] / total);
+    const s0 = Math.round(cursor * 1000) / 1000;
+    const e0 = Math.round(Math.min(end, cursor + dur) * 1000) / 1000;
+    cursor += dur;
+    return { start: s0, end: e0, text: word };
+  });
+}
+
+function parseTimingInput(timing) {
+  if (!timing) return null;
+  let data = timing;
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data); } catch (e) { return null; }
+  }
+  if (Array.isArray(data)) return { cues: data };
+  if (data && Array.isArray(data.cues)) return data;
+  if (data && Array.isArray(data.words)) return { cues: [{ words: data.words }] };
+  return null;
+}
+
+// Align cues with a creator's own recorded human voice timing (global seconds)
+// or a supplied per-cue word timing track. Converts global times to scene-local
+// cue times and rescales scene actions/presentation to the new duration.
+function applyExternalTiming(scenes, timingInput, locale) {
+  const data = parseTimingInput(timingInput);
+  if (!data) return { applied: 0, wordTimings: 0 };
+  const cues = scenes.flatMap((sc) => (sc.text || []).filter((c) => !c.lang || c.lang === locale || c.lang === 'both').map((cue) => ({ scene: sc, cue })));
+  let applied = 0;
+  let wordTimings = 0;
+  const entries = data.cues || [];
+  let sceneGlobalStart = 0;
+  for (let si = 0; si < scenes.length; si++) {
+    const sc = scenes[si];
+    const sceneCues = (sc.text || []).filter((c) => !c.lang || c.lang === locale || c.lang === 'both');
+    if (!sceneCues.length) continue;
+    let localCursor = 0.55;
+    const firstEntryIndex = cues.findIndex((x) => x.cue === sceneCues[0]);
+    const firstEntry = firstEntryIndex >= 0 ? entries[firstEntryIndex] : null;
+    if (firstEntry && typeof firstEntry.start === 'number') localCursor = 0.55;
+    const oldDur = sc.duration;
+    let newEnd = 0.55;
+    for (const cue of sceneCues) {
+      const gi = cues.findIndex((x) => x.cue === cue);
+      const entry = gi >= 0 ? entries[gi] : null;
+      if (entry && typeof entry.start === 'number' && typeof entry.end === 'number' && entry.end > entry.start) {
+        const cueStart = Math.max(0.1, entry.start);
+        const cueEnd = Math.max(cueStart + 0.35, entry.end);
+        // Global timing is normalized to scene-local by subtracting scene's first global start.
+        const baseGlobal = (entries[cues.findIndex((x) => x.scene === sc)] || {}).start;
+        const shift = typeof baseGlobal === 'number' ? baseGlobal - 0.55 : 0;
+        const ls = Math.max(0.1, cueStart - shift);
+        const le = Math.max(ls + 0.35, cueEnd - shift);
+        cue.start = Math.round(ls * 1000) / 1000;
+        cue.end = Math.round(le * 1000) / 1000;
+        if (Array.isArray(entry.words) && entry.words.length) {
+          const wt = entry.words.map((w) => ({ start: Math.max(cue.start, Number(w.start) - shift), end: Math.max(cue.start + 0.05, Number(w.end) - shift), text: w.text ? String(w.text) : undefined })).filter((w) => Number.isFinite(w.start) && Number.isFinite(w.end));
+          if (wt.length) { cue.wordTimings = wt; cue.wordReveal = true; wordTimings++; }
+        } else if (cue.wordReveal) {
+          cue.wordTimings = wordTimingsFor(cue.text, cue.start, cue.end);
+          wordTimings++;
+        }
+        newEnd = Math.max(newEnd, cue.end);
+        applied++;
+      } else if (cue.wordReveal) {
+        cue.wordTimings = wordTimingsFor(cue.text, cue.start, cue.end);
+        wordTimings++;
+      }
+    }
+    const nextDur = Math.max(oldDur, Math.round((newEnd + 0.5) * 100) / 100);
+    if (nextDur > oldDur) {
+      const ratio = oldDur > 0 ? nextDur / oldDur : 1;
+      for (const b of sc.beats || []) { if (b.at * ratio + b.dur <= nextDur) { b.at = Math.round(b.at * ratio * 1000) / 1000; } else { b.at = Math.min(b.at, Math.max(0, nextDur - 0.2)); b.dur = Math.min(b.dur, Math.max(0.2, nextDur - b.at - 0.05)); } }
+      for (const p of sc.presentation || []) { if (p.at !== undefined) p.at = Math.round(p.at * ratio * 1000) / 1000; }
+      sc.duration = nextDur;
+      const cam = sc.camera && sc.camera.keyframes ? sc.camera.keyframes[sc.camera.keyframes.length - 1] : null;
+      if (cam) cam.at = nextDur;
+    }
+    sceneGlobalStart += newEnd;
+  }
+  void sceneGlobalStart;
+  return { applied, wordTimings };
+}
+
+function pickCastForText(text) {
+  const t = String(text || '');
+  const fa = /[\u0600-\u06FF]/.test(t);
+  const hasGirl = /\bgirl\b|schoolgirl|دختر|دختربچه/i.test(t);
+  const hasBoy = /\bboy\b|schoolboy|پسر|پسربچه/i.test(t);
+  const hasChild = /child|kid|school|کودک|بچه|مدرسه|بازی/i.test(t) || hasGirl || hasBoy;
+  const hasElder = /grand|elder|old man|old woman|retire|پدربزرگ|مادربزرگ|پیر|سالمند|بازنشسته/i.test(t);
+  const hasWoman = /woman|mother|mom|\bshe\b|\bher\b|زن|مادر|خانم/i.test(t) && !hasGirl;
+  const hasMan = /\bman\b|father|dad|\bhe\b|\bhis\b|مرد|پدر|آقا/i.test(t) && !hasBoy;
+  let lead = 'dara';
+  if (hasElder) lead = hasWoman || /grandmother|مادربزرگ|old woman|زنان سالمند/i.test(t) ? 'parvin' : 'hossein';
+  else if (hasChild) lead = hasGirl ? 'setareh' : (hasBoy ? 'kian' : (hasWoman ? 'setareh' : 'kian'));
+  else if (hasWoman) lead = fa ? 'niloofar' : 'mira';
+  else if (hasMan) lead = fa ? 'omid' : 'dara';
+  const leadFemale = lead === 'mira' || lead === 'niloofar' || lead === 'setareh' || lead === 'parvin';
+  let support = leadFemale ? (hasChild ? 'kian' : 'dara') : (hasChild ? 'setareh' : 'mira');
+  if (hasChild && hasElder) support = lead === 'kian' || lead === 'setareh' ? (hasWoman ? 'parvin' : 'hossein') : (/girl|دختر/i.test(t) ? 'setareh' : 'kian');
+  if (lead === 'kian' && /girl|دختر/i.test(t)) { lead = 'setareh'; support = 'kian'; }
+  const C = require('./rig/cast');
+  const L = (id, faName, enName) => {
+    const c = C.get(id) || C.resolve(id);
+    return { name: c.label && c.label.en || c.name, nameFa: c.label && c.label.fa || c.name, height: c.height || 360 };
+  };
+  const a = L(lead), b = L(support);
+  return { lead, leadName: a.name, leadNameFa: a.nameFa, leadHeight: a.height, support, supportName: b.name, supportNameFa: b.nameFa, supportHeight: b.height };
+}
+
 function buildNarrationScenes(brief, sourceText, options) {
   const opts = options || {};
   const locale = i18n.normalizeLocale(opts.locale || (brief && brief.locale) || 'en');
   const mode = 'explainer';
-  const features = modes.resolveFeatures(mode, Object.assign({}, { captions: true }, opts.features || (brief && brief.features) || {}));
+  const features = modes.resolveFeatures(mode, Object.assign({}, { captions: true, wordReveal: true }, opts.features || (brief && brief.features) || {}));
+  const wordRevealOn = opts.wordReveal !== false && features.wordReveal !== false;
   // narration-first always displays the narration as captions unless explicitly disabled
   if (opts.captions === false || (brief && brief.features && brief.features.captions === false)) features.captions = false;
   const sections = parseSource(sourceText);
   if (!sections.length) throw new Error('narration: no readable source text');
+  const allSource = sections.map((sec) => (sec.heading || '') + ' ' + sec.paragraphs.join(' ')).join(' ');
+  const shape = storyShapes.choose((brief && brief.title ? brief.title + ' ' : '') + allSource, { shape: opts.shape || (brief && brief.storyShape) });
 
   // Build continuous cue stream with section boundaries preserved.
   const cueUnits = [];
@@ -289,14 +413,17 @@ function buildNarrationScenes(brief, sourceText, options) {
       locale, mode, features: Object.assign({}, features, { captions: features.captions }),
       thread: true,
       setting, weather: weather.weather, timeOfDay: weather.timeOfDay,
+      mood: weather.timeOfDay === 'night' ? 'night' : (shape.id === 'mystery' ? 'night' : (shape.id === 'adventure' ? 'bright' : (pi % 3 === 1 ? 'warm-evening' : 'bright'))),
+      storyShape: shape.id,
       environment: true, chrome: false, textless: false,
       isFirst: pi === 0
     });
     builder.setSetting(setting, { weather: weather.weather, timeOfDay: weather.timeOfDay });
-    const lead = builder.addActor({ id: 'alex', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', x: locale === 'fa' ? 1360 : 560, facing: locale === 'fa' ? -1 : 1, enter: false });
+    const castPick = pickCastForText(plan.heading + ' ' + sceneText);
+    const lead = builder.addActor({ id: 'alex', castId: castPick.lead, name: locale === 'fa' ? castPick.leadNameFa : castPick.leadName, role: 'lead', x: locale === 'fa' ? 1360 : 560, facing: locale === 'fa' ? -1 : 1, enter: false, height: castPick.leadHeight });
     let support = null;
     if (second) {
-      support = builder.addActor({ id: 'sam', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', x: locale === 'fa' ? 1000 : 960, facing: locale === 'fa' ? 1 : -1, height: 345, enter: false });
+      support = builder.addActor({ id: 'sam', castId: castPick.support, name: locale === 'fa' ? castPick.supportNameFa : castPick.supportName, role: 'support', x: locale === 'fa' ? 1000 : 960, facing: locale === 'fa' ? 1 : -1, height: castPick.supportHeight, enter: false });
     }
     // Build cue timing. Lead time 0.55s, cue-to-cue gap 0.18s.
     let cursor = 0.55;
@@ -305,10 +432,16 @@ function buildNarrationScenes(brief, sourceText, options) {
       for (const unit of plan.cues) {
         const start = Math.round(cursor * 1000) / 1000;
         const end = Math.round((start + unit.hold) * 1000) / 1000;
-        builder.textCue(unit.text, {
+        const cueOpts = {
           id: sceneId + '-cue-' + (cueEnds.length + 1), role: 'explanation', layout: 'auto',
           start, end, emphasis: opts.emphasis || []
-        });
+        };
+        if (wordRevealOn) {
+          cueOpts.wordReveal = true;
+          cueOpts.wordTimings = wordTimingsFor(unit.text, start, end);
+          cueOpts.timingSource = opts.timing ? 'external' : 'estimated';
+        }
+        builder.textCue(unit.text, cueOpts);
         cueEnds.push({ start, end, text: unit.text });
         cursor = end + 0.18;
       }
@@ -411,6 +544,12 @@ function buildNarrationScenes(brief, sourceText, options) {
     total += duration;
     sceneIndex++;
   }
+  let timingMeta = null;
+  if (opts.timing) {
+    timingMeta = applyExternalTiming(scenes, opts.timing, locale);
+    total = scenes.reduce((n, sc) => n + sc.duration, 0);
+    for (let i = 0; i < scenes.length && i < storyChapters.length; i++) storyChapters[i].durationSec = scenes[i].duration;
+  }
   // Round total to the next whole second by extending the last scene tail.
   const target = Math.max(2, Math.ceil(total));
   const diff = Math.max(0, Math.round((target - total) * 100) / 100);
@@ -426,8 +565,10 @@ function buildNarrationScenes(brief, sourceText, options) {
     storyChapters[storyChapters.length - 1].durationSec = nextDur;
     total = target;
   }
-  const chars = [{ id: 'alex', castId: 'alex', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', height: 360, accessories: { scarf: false, hair: true, bag: false } }];
-  if (scenes.some((s) => s.actors.some((a) => a.id === 'sam'))) chars.push({ id: 'sam', castId: 'sam', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', height: 345, accessories: { scarf: false, hair: true, bag: false } });
+  const firstLead = scenes[0] && scenes[0].actors.find((a) => a.id === 'alex');
+  const firstSupport = scenes[0] && scenes[0].actors.find((a) => a.id === 'sam');
+  const chars = [{ id: 'alex', castId: firstLead ? firstLead.castId : 'dara', name: locale === 'fa' ? 'الکس' : 'Alex', role: 'lead', height: firstLead ? firstLead.start.height : 360, accessories: { scarf: false, hair: true, bag: false } }];
+  if (scenes.some((s) => s.actors.some((a) => a.id === 'sam'))) chars.push({ id: 'sam', castId: firstSupport ? firstSupport.castId : 'mira', name: locale === 'fa' ? 'سارا' : 'Sam', role: 'support', height: firstSupport ? firstSupport.start.height : 345, accessories: { scarf: false, hair: true, bag: false } });
   const story = {
     schemaVersion: 1,
     title: (brief && brief.title) || (sections[0] && sections[0].heading) || (locale === 'fa' ? 'روایت' : 'Narration'),
@@ -446,6 +587,7 @@ function buildNarrationScenes(brief, sourceText, options) {
     continuityNotes: [],
     reconciliation: null,
     blueprint: 'narration',
+    storyShape: shape.id,
     mode,
     features
   };
@@ -457,10 +599,12 @@ function buildNarrationScenes(brief, sourceText, options) {
       cues: cueUnits.length,
       words: i18n.wordCount(cueUnits.map((u) => u.text).join(' ')),
       estimatedDurationSec: total,
+      wordReveal: wordRevealOn,
+      timing: timingMeta,
       exactTextPreserved: true,
       note: 'Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten.'
     }
   };
 }
 
-module.exports = { buildNarrationScenes, parseSource, sentenceSplit, chunkText, cueHold, detectSetting, stripMarkdown };
+module.exports = { buildNarrationScenes, parseSource, sentenceSplit, chunkText, cueHold, detectSetting, stripMarkdown, wordTimingsFor, applyExternalTiming, parseTimingInput, pickCastForText };

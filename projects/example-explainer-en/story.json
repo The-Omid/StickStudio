@@ -1,17 +1,29 @@
 {
   "schemaVersion": 1,
-  "title": "Clear the Desk, Clear the Mind",
-  "thesis": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
-  "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
-  "throughline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+  "title": "One Small List",
+  "thesis": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
+  "hook": "Too Many Tabs",
+  "throughline": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
   "motifs": [],
   "characters": [
     {
-      "id": "alex",
-      "castId": "Alex",
-      "name": "Alex",
+      "id": "rana",
+      "castId": "rana",
+      "name": "Rana",
       "role": "lead",
-      "height": 540,
+      "height": 390,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "omid",
+      "castId": "omid",
+      "name": "Omid",
+      "role": "support",
+      "height": 400,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -23,27 +35,39 @@
     {
       "id": "act1",
       "title": "Act I",
-      "goal": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+      "goal": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
       "durationSec": 18,
       "chapters": [
         {
           "id": "ch01",
-          "title": "A Small Reset",
-          "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
-          "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+          "title": "One Small List",
+          "hook": "Too Many Tabs",
+          "summary": "Too Many Tabs",
           "beats": [
-            "Overwhelmed",
-            "Park Walk",
-            "Focused Return"
+            "Too Many Tabs"
           ],
-          "payoff": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
+          "payoff": "Too Many Tabs",
           "transitionOut": "fade",
           "sceneIds": [
-            "s01",
-            "s02",
-            "s03"
+            "s01"
           ],
-          "durationSec": 18,
+          "durationSec": 9,
+          "guideSceneId": null
+        },
+        {
+          "id": "ch02",
+          "title": "One Small List",
+          "hook": "Start With One",
+          "summary": "Start With One",
+          "beats": [
+            "Start With One"
+          ],
+          "payoff": "Start With One",
+          "transitionOut": "fade",
+          "sceneIds": [
+            "s02"
+          ],
+          "durationSec": 9,
           "guideSceneId": null
         }
       ]
@@ -51,8 +75,17 @@
   ],
   "castStatePlan": [
     {
-      "castId": "Alex",
-      "height": 540,
+      "castId": "rana",
+      "height": 390,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "omid",
+      "height": 400,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -68,12 +101,14 @@
   "continuityNotes": [],
   "reconciliation": null,
   "blueprint": "director",
+  "storyShape": "problem-solution",
   "mode": "explainer",
   "features": {
-    "captions": false,
+    "captions": true,
     "popups": false,
-    "text": false,
+    "text": true,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   }
 }

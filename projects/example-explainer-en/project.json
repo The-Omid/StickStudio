@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "id": "example-explainer-en",
-  "createdAt": "2026-12-25T23:52:11.392Z",
-  "updatedAt": "2026-12-28T22:00:23.248Z",
+  "createdAt": "2026-12-29T21:27:02.269Z",
+  "updatedAt": "2026-12-30T00:40:02.016Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-explainer-en",
-    "createdAt": "2026-12-25T23:52:11.391Z",
-    "rawPrompt": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "createdAt": "2026-12-29T21:27:02.268Z",
+    "rawPrompt": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
     "locale": "en",
     "secondaryLocale": null,
-    "title": "Clear the Desk, Clear the Mind",
-    "logline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
-    "topic": "focus and a clear mind",
+    "title": "One Small List",
+    "logline": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
+    "topic": "problem-solution for everyday focus",
     "durationSec": 18,
     "ratio": "16:9",
     "resolution": {
@@ -23,17 +23,18 @@
     "audience": "Curious general audience",
     "purpose": "Composed by the director/agent tools.",
     "tone": "expressive, visual",
-    "stylePack": "ink-paper",
-    "theme": "ink-paper",
-    "audio": false,
+    "stylePack": "storybook-bright",
+    "theme": "storybook-bright",
+    "audio": true,
     "voice_over": false,
     "mode": "explainer",
     "features": {
-      "captions": false,
+      "captions": true,
       "popups": false,
-      "text": false,
+      "text": true,
       "bubbles": false,
-      "chrome": false
+      "chrome": false,
+      "wordReveal": true
     },
     "inputType": "director",
     "mustInclude": [],
@@ -54,19 +55,39 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T23:52:11.391Z",
+    "approvedAt": "2026-12-29T21:27:02.268Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
     "fromContextGuide": false,
-    "autoMode": true
+    "autoMode": true,
+    "storyShape": "problem-solution",
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    }
   },
-  "theme": "ink-paper",
-  "stylePack": "ink-paper",
+  "theme": "storybook-bright",
+  "stylePack": "storybook-bright",
   "cast": [
     {
-      "castId": "Alex",
-      "height": 360,
+      "castId": "rana",
+      "height": 390,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "omid",
+      "height": 400,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -82,34 +103,51 @@
   "chapters": [
     {
       "id": "ch01",
-      "title": "A Small Reset",
+      "title": "One Small List",
       "actId": "act1",
       "sceneIds": [
-        "s01",
-        "s02",
-        "s03"
+        "s01"
       ],
-      "durationSec": 18
+      "durationSec": 9
+    },
+    {
+      "id": "ch02",
+      "title": "One Small List",
+      "actId": "act1",
+      "sceneIds": [
+        "s02"
+      ],
+      "durationSec": 9
     }
   ],
   "sceneIds": [
     "s01",
-    "s02",
-    "s03"
+    "s02"
   ],
   "render": {
     "width": 1920,
     "height": 1080,
     "fps": 30,
     "ratio": "16:9",
-    "audio": false,
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
     "voice_over": false,
     "codec": "h264",
+    "codec_audio": "aac",
     "pix_fmt": "yuv420p",
     "crf": 19,
     "preset": "medium",
     "movflags": "+faststart",
-    "ffmpeg_audio_flag": "-an"
+    "ffmpeg_audio_flag": "-c:a aac"
   },
   "pipeline": {
     "stage": "previewed",
@@ -117,17 +155,16 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/output/preview.mp4",
       "locale": "en",
-      "seconds": 20,
-      "durationSec": 18,
-      "frames": 540,
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
       "verified": true,
-      "packetCount": 540,
-      "renderedAt": "2026-12-28T22:00:23.244Z",
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:40:02.013Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T22:00:23.244Z",
+      "acceptedAt": "2026-12-30T00:40:02.013Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-review.json",
-      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-explainer-en/review/preview-contact-sheet.png",
       "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
@@ -135,10 +172,10 @@
     "lastError": null
   },
   "hashes": {
-    "story": "de1ce6f4b44435c22eeff5605545a53d19a1fbd3ba0af55632a43fdd2291eef9",
-    "scenes": "144a6c29d2280eeb83bc65280f2e4fb35e5f24d74511a8c39b5ab133992d824a",
-    "validation": "7ebec9beb8014fca338c383f0282081353e0c09ae9d8e9f35b1cd1cbc6b9af39",
-    "preview": "78e0315c5e5c79fb2baafdc8c17977f464c59c493156f7c28e11474b34bbf58a"
+    "story": "34c0b0ce6e6ec680d58b37c8e4823b32b9f558579d5ac740883e9f079c1b6f8e",
+    "scenes": "87afd5055d702d48d151cb54dfebd95789be1edae98d636077c338fe3777c3e0",
+    "validation": "ba8c38933b1f014936ad8f55001fb30f8d66580a36a381430c746fbab4329a4f",
+    "preview": "ab4a0626a3676a5ac91fcb6ad56e2befe544c2180e7198b1259e2acdd4fd724e"
   },
   "directions": [],
   "validation": {
@@ -146,89 +183,89 @@
     "errors": 0,
     "warnings": 0,
     "summary": {
-      "scenes": 3,
+      "scenes": 2,
       "durationSec": 18,
       "targetSec": 18,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T21:58:51.346Z"
+      "generatedAt": "2026-12-30T00:38:45.871Z"
     },
     "checks": {
       "schema": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "ik": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "contact": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "gait": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "movement": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "camera": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "text": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "readingTime": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "contrast": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "motion": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "vector": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "sanitize": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "antiRepetition": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "story": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "timeline": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "layout": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "dialogue": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "composition": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "audio": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "continuity": {
         "ok": true,
@@ -237,7 +274,7 @@
       },
       "contextCoverage": {
         "ok": true,
-        "scenes": 3
+        "scenes": 2
       },
       "duration": {
         "ok": true,
@@ -272,236 +309,409 @@
     },
     "mock": true
   },
+  "format": {
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "orientation": "landscape",
+    "label": "Horizontal 16:9"
+  },
+  "attributions": [],
   "directorScript": {
-    "title": "Clear the Desk, Clear the Mind",
-    "logline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
-    "topic": "focus and a clear mind",
+    "title": "One Small List",
+    "logline": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
+    "topic": "problem-solution for everyday focus",
     "locale": "en",
     "mode": "explainer",
-    "theme": "ink-paper",
+    "theme": "storybook-bright",
+    "format": "16:9",
     "features": {
-      "captions": false,
+      "captions": true,
       "popups": false,
       "bubbles": false,
-      "text": false,
-      "chrome": false
+      "text": true,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "storyShape": "problem-solution",
+    "contribution": {
+      "angle": "A tiny practical focus story: fewer open tabs, write one short list, start with one item.",
+      "research": [],
+      "sources": [],
+      "editorialDecisions": [
+        "No claims about productivity science or health outcomes."
+      ],
+      "personalPerspective": "A tiny practical focus story: fewer open tabs, write one short list, start with one item."
     },
     "scenes": [
       {
         "id": "s01",
-        "title": "Overwhelmed",
-        "chapterId": "ch01",
-        "chapterTitle": "A Small Reset",
-        "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+        "title": "Too Many Tabs",
         "setting": "office",
-        "duration": 6,
-        "camera": {
-          "shots": [
-            {
-              "shot": "medium",
-              "target": "alex",
-              "at": 0.1,
-              "move": 0.7
-            }
-          ]
-        },
-        "actors": [
+        "mood": "clean",
+        "duration": 9,
+        "cast": [
           {
-            "id": "alex",
-            "name": "Alex",
-            "x": 700,
+            "id": "rana",
+            "cast": "rana",
+            "name": "Rana",
+            "x": 640,
             "y": 760,
             "facing": 1,
-            "height": 360,
-            "visible": true,
-            "expression": "worried"
+            "height": 390,
+            "expression": "worried",
+            "enter": false
+          },
+          {
+            "id": "omid",
+            "cast": "omid",
+            "name": "Omid",
+            "x": 1280,
+            "y": 760,
+            "facing": -1,
+            "height": 400,
+            "expression": "thinking",
+            "enter": false
           }
         ],
+        "props": [],
         "actions": [
           {
-            "actor": "alex",
-            "action": "sigh",
-            "at": 0.3,
-            "dur": 1.15
+            "actor": "rana",
+            "action": "facepalm",
+            "at": 0.4,
+            "dur": 1.1
           },
           {
-            "actor": "alex",
-            "action": "reflect",
-            "at": 1.55,
-            "dur": 1
-          },
-          {
-            "actor": "alex",
+            "actor": "omid",
             "action": "type",
-            "at": 2.7,
+            "at": 1.7,
+            "dur": 1.2
+          },
+          {
+            "actor": "rana",
+            "action": "gesture",
+            "at": 3.2,
+            "dur": 1.1,
+            "params": {
+              "style": "explain"
+            }
+          },
+          {
+            "actor": "omid",
+            "action": "think",
+            "at": 4.8,
+            "dur": 1.1
+          },
+          {
+            "actor": "rana",
+            "action": "sigh",
+            "at": 6.2,
             "dur": 1
           },
           {
-            "actor": "alex",
-            "action": "grieve",
-            "at": 3.9,
-            "dur": 1.35
-          },
-          {
-            "actor": "alex",
-            "action": "lookAt",
-            "at": 5.35,
-            "dur": 0.5,
-            "params": {
-              "x": 900,
-              "y": 620
-            }
+            "actor": "omid",
+            "action": "react",
+            "at": 7.4,
+            "dur": 1,
+            "expression": "curious"
           }
         ],
+        "text": [
+          {
+            "text": "Three tabs are open.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 1.261,
+                "text": "Three"
+              },
+              {
+                "start": 1.261,
+                "end": 1.886,
+                "text": "tabs"
+              },
+              {
+                "start": 1.886,
+                "end": 2.375,
+                "text": "are"
+              },
+              {
+                "start": 2.375,
+                "end": 3,
+                "text": "open."
+              }
+            ]
+          },
+          {
+            "text": "Rana cannot choose one.",
+            "role": "explanation",
+            "start": 3.2,
+            "end": 5.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.2,
+                "end": 3.759,
+                "text": "Rana"
+              },
+              {
+                "start": 3.759,
+                "end": 4.561,
+                "text": "cannot"
+              },
+              {
+                "start": 4.561,
+                "end": 5.363,
+                "text": "choose"
+              },
+              {
+                "start": 5.363,
+                "end": 5.8,
+                "text": "one."
+              }
+            ]
+          },
+          {
+            "text": "Omid writes a tiny list.",
+            "role": "explanation",
+            "start": 6,
+            "end": 8.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6,
+                "end": 6.585,
+                "text": "Omid"
+              },
+              {
+                "start": 6.585,
+                "end": 7.425,
+                "text": "writes"
+              },
+              {
+                "start": 7.425,
+                "end": 7.629,
+                "text": "a"
+              },
+              {
+                "start": 7.629,
+                "end": 8.215,
+                "text": "tiny"
+              },
+              {
+                "start": 8.215,
+                "end": 8.8,
+                "text": "list."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
         "assets": []
       },
       {
         "id": "s02",
-        "title": "Park Walk",
-        "chapterId": "ch01",
-        "chapterTitle": "A Small Reset",
-        "summary": "In the park, Alex walks, breathes, looks around, stretches, and smiles.",
+        "title": "Start With One",
         "setting": "park",
-        "duration": 6,
-        "camera": {
-          "shots": [
-            {
-              "shot": "wide",
-              "at": 0.1,
-              "move": 0.7
-            },
-            {
-              "shot": "medium",
-              "target": "alex",
-              "at": 2.8,
-              "move": 1
-            }
-          ]
-        },
-        "actors": [
+        "mood": "bright",
+        "duration": 9,
+        "cast": [
           {
-            "id": "alex",
-            "name": "Alex",
-            "x": 900,
+            "id": "rana",
+            "cast": "rana",
+            "name": "Rana",
+            "x": 640,
             "y": 760,
             "facing": 1,
-            "height": 360,
-            "visible": true,
-            "expression": "sad"
+            "height": 390,
+            "expression": "hopeful",
+            "enter": false
+          },
+          {
+            "id": "omid",
+            "cast": "omid",
+            "name": "Omid",
+            "x": 1280,
+            "y": 760,
+            "facing": -1,
+            "height": 400,
+            "expression": "happy",
+            "enter": false
           }
         ],
+        "props": [],
         "actions": [
           {
-            "actor": "alex",
+            "actor": "rana",
             "action": "walkTo",
-            "at": 0.2,
-            "dur": 1.5,
+            "at": 0.4,
+            "dur": 1.3,
             "params": {
-              "x": 1120
+              "x": 860
             }
           },
           {
-            "actor": "alex",
-            "action": "reflect",
-            "at": 1.85,
-            "dur": 1.05
-          },
-          {
-            "actor": "alex",
-            "action": "lookAt",
-            "at": 3,
-            "dur": 0.85,
-            "params": {
-              "x": 1380,
-              "y": 410
-            }
-          },
-          {
-            "actor": "alex",
-            "action": "stretch",
-            "at": 3.95,
-            "dur": 1.05
-          },
-          {
-            "actor": "alex",
-            "action": "smile",
-            "at": 5.15,
-            "dur": 0.7
-          }
-        ],
-        "assets": []
-      },
-      {
-        "id": "s03",
-        "title": "Focused Return",
-        "chapterId": "ch01",
-        "chapterTitle": "A Small Reset",
-        "summary": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
-        "setting": "office",
-        "duration": 6,
-        "camera": {
-          "shots": [
-            {
-              "shot": "medium",
-              "target": "alex",
-              "at": 0.1,
-              "move": 0.7
-            },
-            {
-              "shot": "mediumCloseUp",
-              "target": "alex",
-              "at": 3.4,
-              "move": 1.1
-            }
-          ]
-        },
-        "actors": [
-          {
-            "id": "alex",
-            "name": "Alex",
-            "x": 720,
-            "y": 760,
-            "facing": 1,
-            "height": 360,
-            "visible": true,
-            "expression": "focused"
-          }
-        ],
-        "actions": [
-          {
-            "actor": "alex",
-            "action": "type",
-            "at": 0.2,
-            "dur": 1.5
-          },
-          {
-            "actor": "alex",
-            "action": "think",
-            "at": 1.8,
-            "dur": 0.8
-          },
-          {
-            "actor": "alex",
-            "action": "clap",
-            "at": 2.7,
+            "actor": "omid",
+            "action": "gesture",
+            "at": 1.9,
             "dur": 1,
             "params": {
-              "times": 2
+              "style": "offer"
             }
           },
           {
-            "actor": "alex",
-            "action": "cheer",
-            "at": 3.85,
-            "dur": 1.3
+            "actor": "rana",
+            "action": "nod",
+            "at": 3.2,
+            "dur": 1
           },
           {
-            "actor": "alex",
+            "actor": "rana",
+            "action": "write",
+            "at": 4.4,
+            "dur": 1.1
+          },
+          {
+            "actor": "omid",
             "action": "smile",
-            "at": 5.25,
-            "dur": 0.65
+            "at": 5.8,
+            "dur": 1
+          },
+          {
+            "actor": "rana",
+            "action": "cheer",
+            "at": 6.8,
+            "dur": 1
+          },
+          {
+            "actor": "omid",
+            "action": "clap",
+            "at": 7.6,
+            "dur": 0.9
           }
         ],
+        "text": [
+          {
+            "text": "They pick just one task.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.1,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 1.044,
+                "text": "They"
+              },
+              {
+                "start": 1.044,
+                "end": 1.587,
+                "text": "pick"
+              },
+              {
+                "start": 1.587,
+                "end": 2.131,
+                "text": "just"
+              },
+              {
+                "start": 2.131,
+                "end": 2.556,
+                "text": "one"
+              },
+              {
+                "start": 2.556,
+                "end": 3.1,
+                "text": "task."
+              }
+            ]
+          },
+          {
+            "text": "Rana starts for five minutes.",
+            "role": "explanation",
+            "start": 3.3,
+            "end": 6,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.3,
+                "end": 3.76,
+                "text": "Rana"
+              },
+              {
+                "start": 3.76,
+                "end": 4.42,
+                "text": "starts"
+              },
+              {
+                "start": 4.42,
+                "end": 4.78,
+                "text": "for"
+              },
+              {
+                "start": 4.78,
+                "end": 5.24,
+                "text": "five"
+              },
+              {
+                "start": 5.24,
+                "end": 6,
+                "text": "minutes."
+              }
+            ]
+          },
+          {
+            "text": "The list begins to shrink.",
+            "role": "explanation",
+            "start": 6.2,
+            "end": 8.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.2,
+                "end": 6.59,
+                "text": "The"
+              },
+              {
+                "start": 6.59,
+                "end": 7.088,
+                "text": "list"
+              },
+              {
+                "start": 7.088,
+                "end": 7.803,
+                "text": "begins"
+              },
+              {
+                "start": 7.803,
+                "end": 8.085,
+                "text": "to"
+              },
+              {
+                "start": 8.085,
+                "end": 8.8,
+                "text": "shrink."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
         "assets": []
       }
     ],
@@ -511,27 +721,40 @@
   "assets": [],
   "mode": "explainer",
   "features": {
-    "captions": false,
+    "captions": true,
     "popups": false,
-    "text": false,
+    "text": true,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   },
   "inputType": "director",
   "story": {
     "schemaVersion": 1,
-    "title": "Clear the Desk, Clear the Mind",
-    "thesis": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
-    "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
-    "throughline": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+    "title": "One Small List",
+    "thesis": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
+    "hook": "Too Many Tabs",
+    "throughline": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
     "motifs": [],
     "characters": [
       {
-        "id": "alex",
-        "castId": "Alex",
-        "name": "Alex",
+        "id": "rana",
+        "castId": "rana",
+        "name": "Rana",
         "role": "lead",
-        "height": 360,
+        "height": 390,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "omid",
+        "castId": "omid",
+        "name": "Omid",
+        "role": "support",
+        "height": 400,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -543,27 +766,39 @@
       {
         "id": "act1",
         "title": "Act I",
-        "goal": "An overwhelmed student steps away from a messy desk, walks in a sunny park, and returns focused.",
+        "goal": "A busy morning turns calm when two colleagues try one short list and start with a single task.",
         "durationSec": 18,
         "chapters": [
           {
             "id": "ch01",
-            "title": "A Small Reset",
-            "hook": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
-            "summary": "At the office desk, Alex sighs, tries to type, and slumps under the pressure.",
+            "title": "One Small List",
+            "hook": "Too Many Tabs",
+            "summary": "Too Many Tabs",
             "beats": [
-              "Overwhelmed",
-              "Park Walk",
-              "Focused Return"
+              "Too Many Tabs"
             ],
-            "payoff": "Back at the desk, Alex types with focus, thinks, claps, and cheers.",
+            "payoff": "Too Many Tabs",
             "transitionOut": "fade",
             "sceneIds": [
-              "s01",
-              "s02",
-              "s03"
+              "s01"
             ],
-            "durationSec": 18,
+            "durationSec": 9,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch02",
+            "title": "One Small List",
+            "hook": "Start With One",
+            "summary": "Start With One",
+            "beats": [
+              "Start With One"
+            ],
+            "payoff": "Start With One",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s02"
+            ],
+            "durationSec": 9,
             "guideSceneId": null
           }
         ]
@@ -571,8 +806,17 @@
     ],
     "castStatePlan": [
       {
-        "castId": "Alex",
-        "height": 360,
+        "castId": "rana",
+        "height": 390,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "omid",
+        "height": 400,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -588,15 +832,17 @@
     "continuityNotes": [],
     "reconciliation": null,
     "blueprint": "director",
+    "storyShape": "problem-solution",
     "mode": "explainer",
     "features": {
-      "captions": false,
+      "captions": true,
       "popups": false,
-      "text": false,
+      "text": true,
       "bubbles": false,
-      "chrome": false
+      "chrome": false,
+      "wordReveal": true
     }
   },
-  "storyTitle": "Clear the Desk, Clear the Mind",
+  "storyTitle": "One Small List",
   "activeLocale": "en"
 }

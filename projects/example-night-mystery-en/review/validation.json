@@ -1,0 +1,517 @@
+{
+  "ok": true,
+  "strict": false,
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "schema": {
+      "ok": true,
+      "scenes": 2
+    },
+    "ik": {
+      "ok": true,
+      "scenes": 2
+    },
+    "contact": {
+      "ok": true,
+      "scenes": 2
+    },
+    "gait": {
+      "ok": true,
+      "scenes": 2
+    },
+    "movement": {
+      "ok": true,
+      "scenes": 2
+    },
+    "camera": {
+      "ok": true,
+      "scenes": 2
+    },
+    "text": {
+      "ok": true,
+      "scenes": 2
+    },
+    "readingTime": {
+      "ok": true,
+      "scenes": 2
+    },
+    "contrast": {
+      "ok": true,
+      "scenes": 2
+    },
+    "motion": {
+      "ok": true,
+      "scenes": 2
+    },
+    "vector": {
+      "ok": true,
+      "scenes": 2
+    },
+    "sanitize": {
+      "ok": true,
+      "scenes": 2
+    },
+    "antiRepetition": {
+      "ok": true,
+      "scenes": 2
+    },
+    "story": {
+      "ok": true,
+      "scenes": 2
+    },
+    "timeline": {
+      "ok": true,
+      "scenes": 2
+    },
+    "layout": {
+      "ok": true,
+      "scenes": 2
+    },
+    "dialogue": {
+      "ok": true,
+      "scenes": 2
+    },
+    "composition": {
+      "ok": true,
+      "scenes": 2
+    },
+    "audio": {
+      "ok": true,
+      "scenes": 2
+    },
+    "continuity": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "contextCoverage": {
+      "ok": true,
+      "scenes": 2
+    },
+    "duration": {
+      "ok": true,
+      "actual": 18,
+      "target": 18
+    },
+    "chapterCoverage": {
+      "ok": true
+    },
+    "ffprobe": {
+      "ok": null,
+      "not_checked": true,
+      "reason": "ffprobe runs during render verification"
+    },
+    "hashes": {
+      "ok": null,
+      "not_checked": true,
+      "reason": "hashes recorded at render time"
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "scenes": [
+    {
+      "sceneId": "s01",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
+        "camera": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "shots": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 4.5,
+          "gaps": [],
+          "activityIntervals": 11
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 8.8,
+          "duration": 9,
+          "wordCount": 14
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 6,
+          "presentation": 0
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "not_applicable": true
+        }
+      }
+    },
+    {
+      "sceneId": "s02",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "checks": {
+        "contact": {
+          "ok": true,
+          "issues": 0
+        },
+        "ik": {
+          "ok": true,
+          "errors": 0
+        },
+        "actorSeparation": {
+          "ok": true,
+          "errors": 0
+        },
+        "gait": {
+          "ok": true,
+          "errors": 0
+        },
+        "movement": {
+          "ok": true,
+          "errors": 0
+        },
+        "camera": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "shots": 0
+        },
+        "text": {
+          "ok": true,
+          "errors": 0
+        },
+        "dialogue": {
+          "ok": true,
+          "errors": 0
+        },
+        "readingTime": {
+          "ok": true,
+          "errors": 0
+        },
+        "contrast": {
+          "ok": true,
+          "errors": 0
+        },
+        "vector": {
+          "ok": true,
+          "errors": 0
+        },
+        "motion": {
+          "ok": true,
+          "maxStaticGap": 4.5,
+          "gaps": [],
+          "activityIntervals": 12
+        },
+        "timeline": {
+          "ok": true,
+          "maxContentEnd": 8.8,
+          "duration": 9,
+          "wordCount": 16
+        },
+        "story": {
+          "ok": true,
+          "hasCausalAction": true,
+          "beats": 6,
+          "presentation": 0
+        },
+        "sanitize": {
+          "ok": true,
+          "errors": 0
+        },
+        "antiRepetition": {
+          "ok": true,
+          "errors": 0
+        },
+        "layout": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0
+        },
+        "audio": {
+          "ok": true,
+          "errors": 0
+        },
+        "composition": {
+          "ok": true,
+          "errors": 0,
+          "warnings": 0,
+          "issues": 0,
+          "elementFixes": 0
+        },
+        "schema": {
+          "ok": true
+        },
+        "contextCoverage": {
+          "ok": true,
+          "not_applicable": true
+        }
+      }
+    }
+  ],
+  "continuity": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "ledger": [
+      {
+        "sceneId": "s01",
+        "actors": [
+          {
+            "castId": "tara",
+            "height": 470,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "hossein",
+            "height": 440,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "tara",
+              "castId": "tara",
+              "x": 330,
+              "y": 1236,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "hossein",
+              "castId": "hossein",
+              "x": 760,
+              "y": 1236,
+              "facing": -1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "env-park-tree-l",
+              "kind": "tree",
+              "x": 200,
+              "y": 720,
+              "lit": false
+            },
+            {
+              "id": "env-park-bench",
+              "kind": "bench",
+              "x": 1560,
+              "y": 726,
+              "lit": false
+            },
+            {
+              "id": "env-park-lamp",
+              "kind": "lampPost",
+              "x": 360,
+              "y": 700,
+              "lit": false
+            }
+          ],
+          "location": "park",
+          "motif": null
+        }
+      },
+      {
+        "sceneId": "s02",
+        "actors": [
+          {
+            "castId": "tara",
+            "height": 470,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "hossein",
+            "height": 440,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          }
+        ],
+        "out": {
+          "actors": [
+            {
+              "id": "tara",
+              "castId": "tara",
+              "x": 360,
+              "y": 1236,
+              "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "hossein",
+              "castId": "hossein",
+              "x": 760,
+              "y": 1236,
+              "facing": -1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "env-park-tree-l",
+              "kind": "tree",
+              "x": 200,
+              "y": 720,
+              "lit": false
+            },
+            {
+              "id": "env-park-bench",
+              "kind": "bench",
+              "x": 1560,
+              "y": 726,
+              "lit": false
+            },
+            {
+              "id": "env-park-lamp",
+              "kind": "lampPost",
+              "x": 360,
+              "y": 700,
+              "lit": false
+            }
+          ],
+          "location": "park",
+          "motif": null
+        }
+      }
+    ],
+    "cast": {
+      "tara": {
+        "id": "tara",
+        "castId": "tara",
+        "height": 470,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      },
+      "hossein": {
+        "id": "hossein",
+        "castId": "hossein",
+        "height": 440,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      }
+    }
+  },
+  "summary": {
+    "scenes": 2,
+    "durationSec": 18,
+    "targetSec": 18,
+    "errors": 0,
+    "warnings": 0,
+    "generatedAt": "2026-12-30T00:35:27.658Z"
+  }
+}

@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "The Kite in the Clover",
+  "title": "A Find in the Clover",
+  "duration": 8,
+  "summary": "A Find in the Clover",
+  "setting": "park",
+  "mood": "bright",
+  "storyShape": "adventure",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 3702016903,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 960,
+      "y": 540,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 960,
+        "y": 540,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 8,
+        "x": 960,
+        "y": 540,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "setareh",
+      "castId": "setareh",
+      "name": "Setareh",
+      "role": "lead",
+      "start": {
+        "x": 680,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "curious",
+        "height": 300,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "Kian",
+      "role": "support",
+      "start": {
+        "x": 1260,
+        "y": 760,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 310,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "ball",
+      "kind": "ball",
+      "x": 1130,
+      "y": 730,
+      "scale": 0.5,
+      "z": 4,
+      "color": "accent1"
+    },
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.3,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "setareh",
+      "action": "wave",
+      "params": {},
+      "description": "setareh waves"
+    },
+    {
+      "id": "s01-b2",
+      "at": 1.3,
+      "dur": 1.2,
+      "kind": "action",
+      "actor": "kian",
+      "action": "walkTo",
+      "params": {
+        "x": 1040
+      },
+      "description": "kian walkTos"
+    },
+    {
+      "id": "s01-b3",
+      "at": 2.8,
+      "dur": 1,
+      "kind": "action",
+      "actor": "setareh",
+      "action": "point",
+      "params": {
+        "x": 1130,
+        "y": 700
+      },
+      "description": "setareh points"
+    },
+    {
+      "id": "s01-b4",
+      "at": 4,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "kian",
+      "action": "crouch",
+      "params": {},
+      "description": "kian crouchs"
+    },
+    {
+      "id": "s01-b5",
+      "at": 5.2,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "setareh",
+      "action": "cheer",
+      "params": {},
+      "description": "setareh cheers"
+    },
+    {
+      "id": "s01-b6",
+      "at": 6.3,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "kian",
+      "action": "jumpForJoy",
+      "params": {},
+      "description": "kian jumpForJoys"
+    }
+  ],
+  "text": [
+    {
+      "id": "s01-t1",
+      "lang": "en",
+      "text": "Look what we found!",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.1,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 1.187
+        },
+        {
+          "start": 1.187,
+          "end": 1.875
+        },
+        {
+          "start": 1.875,
+          "end": 2.263
+        },
+        {
+          "start": 2.263,
+          "end": 3.1
+        }
+      ]
+    },
+    {
+      "id": "s01-t2",
+      "lang": "en",
+      "text": "A bright ball in the clover!",
+      "role": "explanation",
+      "start": 3.3,
+      "end": 6.2,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.3,
+          "end": 3.481
+        },
+        {
+          "start": 3.481,
+          "end": 4.229
+        },
+        {
+          "start": 4.229,
+          "end": 4.75
+        },
+        {
+          "start": 4.75,
+          "end": 5.045
+        },
+        {
+          "start": 5.045,
+          "end": 5.452
+        },
+        {
+          "start": 5.452,
+          "end": 6.2
+        }
+      ]
+    },
+    {
+      "id": "s01-t3",
+      "lang": "en",
+      "text": "Let us play together.",
+      "role": "explanation",
+      "start": 6.2,
+      "end": 7.9,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.2,
+          "end": 6.515
+        },
+        {
+          "start": 6.515,
+          "end": 6.743
+        },
+        {
+          "start": 6.743,
+          "end": 7.146
+        },
+        {
+          "start": 7.146,
+          "end": 7.9
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

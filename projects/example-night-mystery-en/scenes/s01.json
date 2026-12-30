@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "The Tiny Light",
+  "title": "Where Did the Light Go?",
+  "duration": 9,
+  "summary": "Where Did the Light Go?",
+  "setting": "park",
+  "mood": "night",
+  "storyShape": "mystery",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 1534177535,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "night",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 540,
+        "y": 960,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 9,
+        "x": 540,
+        "y": 960,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "tara",
+      "castId": "tara",
+      "name": "Tara",
+      "role": "lead",
+      "start": {
+        "x": 330,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "curious",
+        "height": 470,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "Hossein",
+      "role": "support",
+      "start": {
+        "x": 760,
+        "y": 1236,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "thinking",
+        "height": 440,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "env-park-tree-l",
+      "kind": "tree",
+      "x": 200,
+      "y": 720,
+      "scale": 0.88,
+      "z": 1,
+      "environment": true,
+      "lockLayout": true,
+      "background": true
+    },
+    {
+      "id": "env-park-bench",
+      "kind": "bench",
+      "x": 1560,
+      "y": 726,
+      "scale": 0.9,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    },
+    {
+      "id": "env-park-lamp",
+      "kind": "lampPost",
+      "x": 360,
+      "y": 700,
+      "scale": 0.8,
+      "z": 2,
+      "environment": true,
+      "lockLayout": false,
+      "background": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.4,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "tara",
+      "action": "lookAt",
+      "params": {
+        "target": "hossein"
+      },
+      "description": "tara lookAts toward hossein"
+    },
+    {
+      "id": "s01-b2",
+      "at": 1.5,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "gesture",
+      "params": {
+        "style": "consider"
+      },
+      "description": "hossein gestures"
+    },
+    {
+      "id": "s01-b3",
+      "at": 2.8,
+      "dur": 1.3,
+      "kind": "action",
+      "actor": "tara",
+      "action": "search",
+      "params": {},
+      "description": "tara searchs"
+    },
+    {
+      "id": "s01-b4",
+      "at": 4.2,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "point",
+      "params": {
+        "x": 540,
+        "y": 816
+      },
+      "description": "hossein points"
+    },
+    {
+      "id": "s01-b5",
+      "at": 5.4,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "tara",
+      "action": "crouch",
+      "params": {},
+      "description": "tara crouchs"
+    },
+    {
+      "id": "s01-b6",
+      "at": 6.8,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "react",
+      "params": {
+        "expression": "surprised"
+      },
+      "description": "hossein reacts"
+    }
+  ],
+  "text": [
+    {
+      "id": "s01-t1",
+      "lang": "en",
+      "text": "The garden lantern is gone.",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.4,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 0.918
+        },
+        {
+          "start": 0.918,
+          "end": 1.683
+        },
+        {
+          "start": 1.683,
+          "end": 2.565
+        },
+        {
+          "start": 2.565,
+          "end": 2.866
+        },
+        {
+          "start": 2.866,
+          "end": 3.4
+        }
+      ]
+    },
+    {
+      "id": "s01-t2",
+      "lang": "en",
+      "text": "Everything else is quiet.",
+      "role": "explanation",
+      "start": 3.6,
+      "end": 6.2,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.6,
+          "end": 4.778
+        },
+        {
+          "start": 4.778,
+          "end": 5.289
+        },
+        {
+          "start": 5.289,
+          "end": 5.578
+        },
+        {
+          "start": 5.578,
+          "end": 6.2
+        }
+      ]
+    },
+    {
+      "id": "s01-t3",
+      "lang": "en",
+      "text": "Wait — a tiny glow!",
+      "role": "explanation",
+      "start": 6.3,
+      "end": 8.8,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.3,
+          "end": 6.976
+        },
+        {
+          "start": 6.976,
+          "end": 7.212
+        },
+        {
+          "start": 7.212,
+          "end": 7.447
+        },
+        {
+          "start": 7.447,
+          "end": 8.124
+        },
+        {
+          "start": 8.124,
+          "end": 8.8
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

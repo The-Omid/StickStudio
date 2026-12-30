@@ -121,6 +121,21 @@ function tokenMatches(token, emphasis) {
   return bidi.tokenMatches(token, emphasis);
 }
 
+function wordTimingState(timings, t) {
+  // Returns a per-word state resolver for on-the-word reveal.
+  if (!Array.isArray(timings) || !timings.length) return null;
+  return (index) => {
+    const wt = timings[index];
+    if (!wt) return 'done';
+    const start = Number(wt.start);
+    const next = timings[index + 1] ? Number(timings[index + 1].start) : Number(wt.end);
+    if (!Number.isFinite(start)) return 'done';
+    if (t < start) return 'hidden';
+    if (t < Math.max(start + 0.04, next)) return 'current';
+    return 'done';
+  };
+}
+
 function drawWrappedText(ctx, layout, theme, options) {
   const fit = layout.text;
   const box = layout.box;
@@ -136,11 +151,15 @@ function drawWrappedText(ctx, layout, theme, options) {
   const innerH = Math.max(0, box.h - layout.padTop - layout.padBottom);
   let y = box.y + layout.padTop + Math.max(0, (innerH - blockH) / 2);
   const align = box.align || (rtl ? 'right' : 'left');
+  const reveal = o.wordReveal && Array.isArray(o.wordTimings) ? wordTimingState(o.wordTimings, o.time || 0) : null;
+  let wordOffset = 0;
   for (const line of bidiLines) {
     let startX;
     if (align === 'center') startX = x0 + (maxW - line.width) / 2;
     else if (align === 'right') startX = x0 + maxW - line.width;
     else startX = x0;
+    const lineWords = Math.max(0, ...line.tokens.map((tok) => tok.wordIndex + 1));
+    const tokenState = reveal ? ((tok) => reveal(wordOffset + tok.wordIndex)) : null;
     if (o.stroke) {
       ctx.save();
       ctx.font = fit.font;
@@ -150,16 +169,21 @@ function drawWrappedText(ctx, layout, theme, options) {
       ctx.strokeStyle = o.stroke;
       ctx.lineWidth = o.strokeWidth || 12;
       ctx.lineJoin = 'round';
-      for (const tok of line.tokens) ctx.strokeText(tok.text, startX + tok.x, y);
+      for (const tok of line.tokens) {
+        if (tokenState && tokenState(tok) === 'hidden') continue;
+        ctx.strokeText(tok.text, startX + tok.x, y);
+      }
       ctx.restore();
     }
     textLib.drawBidiLine(ctx, line, startX, y, {
       ink: baseInk, accent: o.highlightAccent || accent, emphasis,
-      highlight: o.highlight === true, highlightBg: o.highlightBg || util.rgba(accent, 0.18),
+      highlight: o.highlight === true || Boolean(reveal), highlightBg: o.highlightBg || util.rgba(accent, 0.18),
       highlightHeight: fit.lineHeight, lineHeight: fit.lineHeight, font: fit.font,
-      highlightPadX: 5, highlightPadY: 2
+      highlightPadX: 5, highlightPadY: 2,
+      tokenState
     });
     y += fit.lineHeight;
+    wordOffset += lineWords;
   }
   return y;
 }
@@ -196,6 +220,9 @@ function drawCue(ctx, cue, theme, locale, t, cache, dims) {
       highlight: true,
       highlightBg: util.rgba(theme.palette.accent2, 0.22),
       emphasis: cue.emphasis || [],
+      wordReveal: Boolean(cue.wordReveal || cue.reveal === 'word'),
+      wordTimings: cue.wordTimings,
+      time: t,
       stroke: theme.palette.bg || '#000000',
       strokeWidth: Math.max(8, Math.round(layout.text.fontSize * 0.14))
     });
@@ -249,7 +276,10 @@ function drawCue(ctx, cue, theme, locale, t, cache, dims) {
     ink: box.takeaway ? (theme.palette.textOnAccent || '#0b1020') : captionInk,
     accent: box.takeaway ? (theme.palette.textOnAccent || '#0b1020') : accent,
     emphasis: cue.emphasis || [],
-    highlight: true
+    highlight: true,
+    wordReveal: Boolean(cue.wordReveal || cue.reveal === 'word'),
+    wordTimings: cue.wordTimings,
+    time: t
   });
   ctx.restore();
   return layout;
@@ -276,4 +306,4 @@ function layoutCaptionText(ctx, cue, theme, locale, dims, cache) {
   return layoutCue(ctx, cue, theme, locale, dims, cache);
 }
 
-module.exports = { boxForCue, layoutCue, drawCue, drawWrappedText, activeCues, validateCueLayout, layoutCaptionText };
+module.exports = { boxForCue, layoutCue, drawCue, drawWrappedText, activeCues, validateCueLayout, layoutCaptionText, wordTimingState };

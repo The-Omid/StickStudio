@@ -1,17 +1,34 @@
 {
   "schemaVersion": 1,
   "id": "s02",
-  "chapterId": "ch01",
-  "chapterNumber": 1,
-  "chapterTitle": "لحظه‌ای که تکرار می‌شود",
-  "title": "لحظه‌ای که تکرار می‌شود - چگونه کار می‌کند",
-  "duration": 26,
-  "summary": "به سازوکار پنهان در «لحظه‌ای که تکرار می‌شود» نگاه کن. اینجا حلقه‌ای کوچک در کار است: نشانه، رفتار، پاداش.",
-  "setting": "room",
-  "mood": "calm",
-  "archetype": "diagram-build",
-  "seed": 1802822814,
+  "chapterId": "ch02",
+  "chapterNumber": 2,
+  "chapterTitle": "سه نشانه آرام",
+  "title": "نشانه دوم",
+  "duration": 8,
+  "summary": "نشانه دوم",
+  "setting": "explainer",
+  "mood": "clean",
+  "storyShape": "comparison",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 1433015002,
   "locked": false,
+  "mode": "presentation",
+  "features": {
+    "captions": true,
+    "popups": true,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": null,
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
   "camera": {
     "start": {
       "x": 960,
@@ -27,36 +44,30 @@
         "ease": "linear"
       },
       {
-        "at": 26,
+        "at": 8,
         "x": 960,
         "y": 540,
-        "zoom": 1.045,
-        "ease": "easeInOutSine"
-      },
-      {
-        "at": 26,
-        "x": 960,
-        "y": 540,
-        "zoom": 1.045,
+        "zoom": 1.035,
         "ease": "easeInOutSine"
       }
     ]
   },
   "actors": [
     {
-      "id": "alex",
-      "castId": "alex",
+      "id": "omid",
+      "castId": "omid",
+      "name": "امید",
       "role": "lead",
       "start": {
-        "x": 1750,
+        "x": 1500,
         "y": 760,
         "facing": -1,
         "pose": "stand",
-        "expression": "calm",
-        "height": 540,
+        "expression": "focused",
+        "height": 410,
         "scale": 1,
         "z": 5,
-        "visible": false
+        "visible": true
       },
       "accessories": {
         "scarf": false,
@@ -65,400 +76,169 @@
       }
     }
   ],
-  "props": [
-    {
-      "id": "prop1",
-      "kind": "plant",
-      "x": 1830,
-      "y": 650,
-      "scale": 0.9,
-      "z": 4,
-      "at": 1.2
-    }
-  ],
+  "props": [],
   "beats": [
     {
-      "at": 0.25,
-      "dur": 1.4,
+      "id": "s02-b1",
+      "at": 0.3,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "enter",
-      "params": {
-        "from": "right",
-        "x": 1380,
-        "y": 760
-      },
-      "description": "Alex enters the stage and arrives at the mark.",
-      "id": "s02-b1"
-    },
-    {
-      "at": 5.48,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
-      "action": "point",
-      "params": {
-        "target": "prop1"
-      },
-      "description": "Alex points at the first part of the mechanism.",
-      "id": "s02-b2"
-    },
-    {
-      "at": 8.68,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
+      "actor": "omid",
       "action": "gesture",
       "params": {
-        "style": "explain"
+        "style": "offer"
       },
-      "description": "Alex explains how the parts connect.",
-      "id": "s02-b3"
+      "description": "omid gestures"
     },
     {
-      "at": 11.88,
-      "dur": 1.4,
+      "id": "s02-b2",
+      "at": 2,
+      "dur": 1.1,
       "kind": "action",
-      "actor": "alex",
-      "action": "think",
-      "params": {},
-      "description": "Alex pauses to consider the consequence.",
-      "id": "s02-b4"
-    },
-    {
-      "id": "s02-bprop",
-      "at": 14.3,
-      "dur": 0.8,
-      "kind": "prop",
-      "target": "prop1",
-      "action": "pulse",
-      "params": {
-        "amount": 0.12
-      },
-      "description": "The anchoring prop pulses as the idea lands."
-    },
-    {
-      "at": 2.7,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "gesture",
-      "params": {
-        "style": "consider"
-      },
-      "description": "Alex gestures while the idea develops.",
-      "id": "s02-b5"
-    },
-    {
-      "at": 14.95,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "think",
-      "params": {},
-      "description": "Alex thinks while the idea develops.",
-      "id": "s02-b6"
-    },
-    {
-      "at": 17.4,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "shrug",
-      "params": {},
-      "description": "Alex shrugs while the idea develops.",
-      "id": "s02-b7"
-    },
-    {
-      "at": 19.85,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
-      "action": "wave",
-      "params": {},
-      "description": "Alex waves while the idea develops.",
-      "id": "s02-b8"
-    },
-    {
-      "at": 22.3,
-      "dur": 1.4,
-      "kind": "action",
-      "actor": "alex",
+      "actor": "omid",
       "action": "reflect",
       "params": {},
-      "description": "Alex reflects while the idea develops.",
-      "id": "s02-b9"
+      "description": "omid reflects"
     },
     {
-      "id": "s02-txt-1",
-      "at": 0.55,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
+      "id": "s02-b3",
+      "at": 4,
+      "dur": 1.1,
+      "kind": "action",
+      "actor": "omid",
+      "action": "point",
       "params": {
-        "text": "به سازوکار پنهان در «لحظه‌ای که تکرار می‌شود» نگاه کن."
+        "x": 550,
+        "y": 460
       },
-      "description": "Caption reveal: به سازوکار پنهان در «لحظه‌ای که…"
+      "description": "omid points"
     },
     {
-      "id": "s02-txt-2",
-      "at": 4.529,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "اینجا حلقه‌ای کوچک در کار است: نشانه، رفتار، پاداش."
-      },
-      "description": "Caption reveal: اینجا حلقه‌ای کوچک در کار است:…"
-    },
-    {
-      "id": "s02-txt-3",
-      "at": 8.132,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "نشانه می‌آید و ذهن پیش‌بینی می‌کند چه چیزی در راه است."
-      },
-      "description": "Caption reveal: نشانه می‌آید و ذهن پیش‌بینی می‌کند…"
-    },
-    {
-      "id": "s02-txt-4",
-      "at": 12.486,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "رفتار تقریباً بی‌تلاش دنبال می‌شود."
-      },
-      "description": "Caption reveal: رفتار تقریباً بی‌تلاش دنبال می‌شود."
-    },
-    {
-      "id": "s02-txt-5",
-      "at": 14.586,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "پاداشی کوچک تأیید می‌کند که این حلقه کار کرده است."
-      },
-      "description": "Caption reveal: پاداشی کوچک تأیید می‌کند که این…"
-    },
-    {
-      "id": "s02-txt-6",
-      "at": 18.564,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "با تکرار، این مسیر راحت‌تر طی می‌شود."
-      },
-      "description": "Caption reveal: با تکرار، این مسیر راحت‌تر طی…"
-    },
-    {
-      "id": "s02-txt-7",
-      "at": 21.415,
-      "dur": 0.6,
-      "kind": "text",
-      "action": "showText",
-      "params": {
-        "text": "شناختن چرا عادت‌ها ما را شکست می‌دهند یعنی دیدن همین حلقه."
-      },
-      "description": "Caption reveal: شناختن چرا عادت‌ها ما را شکست…"
-    },
-    {
-      "id": "s02-fx-1",
-      "at": 24.8,
+      "id": "s02-b4",
+      "at": 6.4,
       "dur": 1,
-      "kind": "effect",
-      "action": "particles",
-      "params": {
-        "x": 1460,
-        "y": 420,
-        "count": 14
-      },
-      "description": "Sustaining visual accent keeps the picture in motion."
+      "kind": "action",
+      "actor": "omid",
+      "action": "nod",
+      "params": {},
+      "description": "omid nods"
     }
   ],
   "text": [
     {
-      "id": "t1",
+      "id": "s02-t1",
       "lang": "fa",
-      "text": "به سازوکار پنهان در «لحظه‌ای که تکرار می‌شود» نگاه کن.",
+      "text": "به بازگشت دقت کنید.",
       "role": "explanation",
-      "start": 0.55,
-      "end": 4.309,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
+      "start": 0.5,
+      "end": 3.4,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 0.933
+        },
+        {
+          "start": 0.933,
+          "end": 2.033
+        },
+        {
+          "start": 2.033,
+          "end": 2.633
+        },
+        {
+          "start": 2.633,
+          "end": 3.4
+        }
+      ]
     },
     {
-      "id": "t2",
+      "id": "s02-t2",
       "lang": "fa",
-      "text": "اینجا حلقه‌ای کوچک در کار است: نشانه، رفتار، پاداش.",
+      "text": "برگشتن راحت، نشانه دوم است.",
       "role": "explanation",
-      "start": 4.529,
-      "end": 7.912,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t3",
-      "lang": "fa",
-      "text": "نشانه می‌آید و ذهن پیش‌بینی می‌کند چه چیزی در راه است.",
-      "role": "explanation",
-      "start": 8.132,
-      "end": 12.266,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t4",
-      "lang": "fa",
-      "text": "رفتار تقریباً بی‌تلاش دنبال می‌شود.",
-      "role": "explanation",
-      "start": 12.486,
-      "end": 14.55,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t5",
-      "lang": "fa",
-      "text": "پاداشی کوچک تأیید می‌کند که این حلقه کار کرده است.",
-      "role": "explanation",
-      "start": 14.68,
-      "end": 18.44,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t6",
-      "lang": "fa",
-      "text": "با تکرار، این مسیر راحت‌تر طی می‌شود.",
-      "role": "explanation",
-      "start": 18.564,
-      "end": 21.195,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
-    },
-    {
-      "id": "t7",
-      "lang": "fa",
-      "text": "شناختن چرا عادت‌ها ما را شکست می‌دهند یعنی دیدن همین حلقه.",
-      "role": "explanation",
-      "start": 21.415,
-      "end": 25.55,
-      "emphasis": [
-        "حلقه",
-        "نشانه",
-        "رفتار",
-        "پاداش",
-        "سیستم",
-        "انتخاب"
-      ],
-      "layout": "auto"
+      "start": 3.6,
+      "end": 7.6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.6,
+          "end": 4.7
+        },
+        {
+          "start": 4.7,
+          "end": 5.467
+        },
+        {
+          "start": 5.467,
+          "end": 6.4
+        },
+        {
+          "start": 6.4,
+          "end": 7
+        },
+        {
+          "start": 7,
+          "end": 7.6
+        }
+      ]
     }
   ],
+  "dialogue": [],
+  "assets": [],
   "presentation": [
     {
-      "id": "s02-p-callout",
-      "type": "callout",
-      "at": 13,
-      "x": 1060,
-      "y": 590,
+      "type": "card",
+      "x": 180,
+      "y": 250,
       "w": 720,
-      "h": 112,
-      "icon": "plant",
-      "title": "حلقه در یک نگاه",
-      "body": "نشانه‌ای که پیش از تصمیم می‌رسد"
+      "h": 300,
+      "title": "۲ · بازگشت راحت‌تر است",
+      "body": "هر بار برگشتن کمی ساده‌تر می‌شود.",
+      "align": "right",
+      "at": 0.6,
+      "dur": 4.3,
+      "id": "s02-p1"
+    },
+    {
+      "type": "bar",
+      "x": 900,
+      "y": 610,
+      "w": 520,
+      "h": 260,
+      "title": "بازگشت روان‌تر",
+      "values": [
+        {
+          "label": "هفته ۱",
+          "value": 3
+        },
+        {
+          "label": "هفته ۲",
+          "value": 5
+        },
+        {
+          "label": "هفته ۳",
+          "value": 7
+        }
+      ],
+      "at": 5,
+      "dur": 2.8,
+      "id": "s02-p2"
     }
   ],
   "effects": [],
   "transitionIn": {
     "type": "fade",
-    "dur": 0.35
+    "dur": 0.3
   },
   "transitionOut": {
     "type": "fade",
-    "dur": 0.3
+    "dur": 0.28
   },
   "continuity": {},
-  "motif": "habit",
-  "directionChoice": {
-    "id": "balanced-right",
-    "label": "Lead on right third, presentation left",
-    "reason": "selected balanced-right with score 1.2 and memory distance 0.156 from metadata fingerprint",
-    "score": 1.2,
-    "frameHash": "bbc587e4",
-    "candidates": [
-      {
-        "id": "balanced-right",
-        "label": "Lead on right third, presentation left",
-        "score": 1.2,
-        "duplicate": false,
-        "minMemoryDistance": 0.156,
-        "samples": 0
-      },
-      {
-        "id": "balanced-left",
-        "label": "Lead on left third, presentation right",
-        "score": 0.63,
-        "duplicate": true,
-        "minMemoryDistance": 0.078,
-        "samples": 0
-      },
-      {
-        "id": "centered-wide",
-        "label": "Centered wide composition",
-        "score": 0.63,
-        "duplicate": true,
-        "minMemoryDistance": 0.078,
-        "samples": 0
-      }
-    ],
-    "locked": false
-  },
-  "chrome": false
+  "motif": null
 }

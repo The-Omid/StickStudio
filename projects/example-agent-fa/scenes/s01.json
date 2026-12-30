@@ -3,22 +3,25 @@
   "id": "s01",
   "chapterId": "ch01",
   "chapterNumber": 1,
-  "chapterTitle": "صبح در پارک",
-  "title": "صبح در پارک",
-  "duration": 21.01,
-  "summary": "صبح در پارک",
-  "setting": "park",
-  "mood": "calm",
+  "chapterTitle": "صبح یک مادر",
+  "title": "صبح یک مادر",
+  "duration": 28,
+  "summary": "صبح یک مادر",
+  "setting": "home",
+  "mood": "bright",
+  "storyShape": "slice-of-life",
+  "symbol": null,
   "archetype": "character-stage",
-  "seed": 3432044188,
+  "seed": 353079436,
   "locked": false,
   "mode": "explainer",
   "features": {
     "captions": true,
-    "popups": true,
+    "popups": false,
     "text": false,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   },
   "weather": null,
   "timeOfDay": null,
@@ -35,18 +38,18 @@
     "shots": [
       {
         "id": "shot-1",
-        "shot": "medium",
+        "shot": "twoShot",
         "at": 0.08,
         "move": 0.8,
-        "target": "alex",
+        "target": null,
         "follow": true,
         "ease": "easeInOutSine",
         "normalized": true
       },
       {
         "id": "shot-2",
-        "shot": "mediumCloseUp",
-        "at": 9.45,
+        "shot": "medium",
+        "at": 12.24,
         "move": 1.15,
         "target": "alex",
         "follow": true,
@@ -58,8 +61,8 @@
   "actors": [
     {
       "id": "alex",
-      "castId": "الکس",
-      "name": "الکس",
+      "castId": "setareh",
+      "name": "ستاره",
       "role": "lead",
       "start": {
         "x": 1360,
@@ -67,9 +70,31 @@
         "facing": -1,
         "pose": "stand",
         "expression": "calm",
-        "height": 540,
+        "height": 238,
         "scale": 1,
         "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "id": "sam",
+      "castId": "kian",
+      "name": "کیان",
+      "role": "support",
+      "start": {
+        "x": 1000,
+        "y": 760,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 242,
+        "scale": 1,
+        "z": 4,
         "visible": true
       },
       "accessories": {
@@ -81,20 +106,20 @@
   ],
   "props": [
     {
-      "id": "env-park-tree-l",
-      "kind": "tree",
-      "x": 200,
-      "y": 720,
-      "scale": 0.88,
-      "z": 1,
+      "id": "env-home-window",
+      "kind": "window",
+      "x": 1630,
+      "y": 300,
+      "scale": 1.12,
+      "z": 0,
       "environment": true,
       "lockLayout": true,
       "background": true
     },
     {
-      "id": "env-park-bench",
-      "kind": "bench",
-      "x": 1560,
+      "id": "env-home-sofa",
+      "kind": "sofa",
+      "x": 1520,
       "y": 726,
       "scale": 0.9,
       "z": 2,
@@ -103,36 +128,36 @@
       "background": true
     },
     {
-      "id": "env-park-lamp",
+      "id": "env-home-lamp",
       "kind": "lampPost",
-      "x": 360,
+      "x": 340,
       "y": 700,
-      "scale": 0.8,
+      "scale": 0.62,
       "z": 2,
       "environment": true,
       "lockLayout": false,
       "background": true
     },
     {
-      "id": "env-park-cloud-1",
-      "kind": "cloud",
-      "x": 620,
-      "y": 190,
-      "scale": 1.1,
-      "z": 0,
+      "id": "env-home-table",
+      "kind": "table",
+      "x": 840,
+      "y": 718,
+      "scale": 0.7,
+      "z": 2,
       "environment": true,
-      "lockLayout": true,
+      "lockLayout": false,
       "background": true
     },
     {
-      "id": "env-park-sun",
-      "kind": "sun",
-      "x": 1640,
-      "y": 150,
-      "scale": 0.55,
-      "z": 0,
+      "id": "env-home-plant",
+      "kind": "plant",
+      "x": 190,
+      "y": 730,
+      "scale": 0.74,
+      "z": 2,
       "environment": true,
-      "lockLayout": true,
+      "lockLayout": false,
       "background": true
     }
   ],
@@ -147,184 +172,448 @@
       "params": {
         "style": "open"
       },
-      "description": "الکس opens the scene with a gentle gesture."
+      "description": "ستاره opens the scene with a gentle gesture."
     },
     {
       "id": "s01-b2",
-      "at": 0.9,
-      "dur": 1.6,
+      "at": 0.35,
+      "dur": 1,
       "kind": "action",
-      "actor": "alex",
-      "action": "sleep",
-      "params": {},
-      "description": "Visual beat for: امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم."
+      "actor": "sam",
+      "action": "lookAt",
+      "params": {
+        "target": "alex"
+      },
+      "description": "کیان looks toward ستاره."
     },
     {
       "id": "s01-b3",
-      "at": 2.9,
+      "at": 0.9,
       "dur": 1.6,
       "kind": "action",
       "actor": "alex",
       "action": "lookAt",
       "params": {
-        "x": 1210,
-        "y": 480
+        "target": "sam"
       },
-      "description": "Visual beat for: امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم."
+      "description": "Visual beat for: صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید."
     },
     {
       "id": "s01-b4",
-      "at": 4.9,
-      "dur": 1.09,
+      "at": 2.9,
+      "dur": 1.6,
       "kind": "action",
       "actor": "alex",
       "action": "reflect",
       "params": {},
-      "description": "Visual beat for: امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم."
+      "description": "Visual beat for: صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید."
     },
     {
       "id": "s01-b5",
-      "at": 6.47,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
-      "action": "gesture",
-      "params": {
-        "style": "consider"
-      },
-      "description": "Visual beat for: هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد."
-    },
-    {
-      "id": "s01-b6",
-      "at": 8.47,
-      "dur": 1.6,
+      "at": 4.9,
+      "dur": 1.09,
       "kind": "action",
       "actor": "alex",
       "action": "nod",
       "params": {},
-      "description": "Visual beat for: هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد."
+      "description": "Visual beat for: صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید."
+    },
+    {
+      "id": "s01-b6",
+      "at": 6.47,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "search",
+      "params": {},
+      "description": "Visual beat for: دختر کوچکش کیف مدرسه را پیدا نمی‌کند."
     },
     {
       "id": "s01-b7",
-      "at": 10.47,
-      "dur": 1.29,
+      "at": 8.47,
+      "dur": 1.19,
       "kind": "action",
       "actor": "alex",
       "action": "gesture",
       "params": {
         "style": "consider"
       },
-      "description": "Visual beat for: هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد."
+      "description": "Visual beat for: دختر کوچکش کیف مدرسه را پیدا نمی‌کند."
     },
     {
       "id": "s01-b8",
-      "at": 12.24,
+      "at": 10.14,
       "dur": 1.6,
       "kind": "action",
-      "actor": "alex",
-      "action": "walkTo",
-      "params": {
-        "x": 1270
-      },
-      "description": "Visual beat for: چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:"
+      "actor": "sam",
+      "action": "reflect",
+      "params": {},
+      "description": "Visual beat for: مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم."
     },
     {
       "id": "s01-b9",
-      "at": 14.24,
+      "at": 12.14,
       "dur": 1.6,
       "kind": "action",
-      "actor": "alex",
+      "actor": "sam",
       "action": "think",
       "params": {},
-      "description": "Visual beat for: چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:"
+      "description": "Visual beat for: مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم."
     },
     {
       "id": "s01-b10",
-      "at": 16.24,
-      "dur": 0.87,
+      "at": 14.65,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "search",
+      "params": {},
+      "description": "Visual beat for: آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود."
+    },
+    {
+      "id": "s01-b11",
+      "at": 16.65,
+      "dur": 1.6,
       "kind": "action",
       "actor": "alex",
       "action": "smile",
       "params": {},
-      "description": "Visual beat for: چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:"
-    },
-    {
-      "id": "s01-b11",
-      "at": 17.59,
-      "dur": 1.6,
-      "kind": "action",
-      "actor": "alex",
-      "action": "gesture",
-      "params": {
-        "style": "consider"
-      },
-      "description": "Visual beat for: «فقط یک قدم کوچک کافی است.»"
+      "description": "Visual beat for: آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود."
     },
     {
       "id": "s01-b12",
-      "at": 19.59,
-      "dur": 0.77,
+      "at": 18.65,
+      "dur": 1.6,
       "kind": "action",
       "actor": "alex",
       "action": "shrug",
       "params": {},
-      "description": "Visual beat for: «فقط یک قدم کوچک کافی است.»"
+      "description": "Visual beat for: آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود."
+    },
+    {
+      "id": "s01-b13",
+      "at": 20.84,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "reflect",
+      "params": {},
+      "description": "Visual beat for: خنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود"
+    },
+    {
+      "id": "s01-b14",
+      "at": 22.84,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "listen",
+      "params": {},
+      "description": "Visual beat for: خنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود"
+    },
+    {
+      "id": "s01-b15",
+      "at": 24.84,
+      "dur": 1.6,
+      "kind": "action",
+      "actor": "alex",
+      "action": "lookAt",
+      "params": {
+        "target": "sam"
+      },
+      "description": "Visual beat for: خنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود"
     }
   ],
   "text": [
     {
       "id": "s01-cue-1",
       "lang": "fa",
-      "text": "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
+      "text": "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
       "role": "explanation",
       "start": 0.55,
       "end": 6.14,
       "emphasis": [],
-      "layout": "auto"
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.55,
+          "end": 0.976
+        },
+        {
+          "start": 0.976,
+          "end": 1.403
+        },
+        {
+          "start": 1.403,
+          "end": 1.947
+        },
+        {
+          "start": 1.947,
+          "end": 2.492
+        },
+        {
+          "start": 2.492,
+          "end": 2.8
+        },
+        {
+          "start": 2.8,
+          "end": 3.345
+        },
+        {
+          "start": 3.345,
+          "end": 4.008
+        },
+        {
+          "start": 4.008,
+          "end": 4.198
+        },
+        {
+          "start": 4.198,
+          "end": 4.624
+        },
+        {
+          "start": 4.624,
+          "end": 4.932
+        },
+        {
+          "start": 4.932,
+          "end": 5.477
+        },
+        {
+          "start": 5.477,
+          "end": 6.14
+        }
+      ],
+      "timingSource": "estimated"
     },
     {
       "id": "s01-cue-2",
       "lang": "fa",
-      "text": "هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد.",
+      "text": "دختر کوچکش کیف مدرسه را پیدا نمی‌کند.",
       "role": "explanation",
       "start": 6.32,
-      "end": 11.91,
+      "end": 9.81,
       "emphasis": [],
-      "layout": "auto"
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.32,
+          "end": 6.804
+        },
+        {
+          "start": 6.804,
+          "end": 7.392
+        },
+        {
+          "start": 7.392,
+          "end": 7.771
+        },
+        {
+          "start": 7.771,
+          "end": 8.359
+        },
+        {
+          "start": 8.359,
+          "end": 8.633
+        },
+        {
+          "start": 8.633,
+          "end": 9.116
+        },
+        {
+          "start": 9.116,
+          "end": 9.81
+        }
+      ],
+      "timingSource": "estimated"
     },
     {
       "id": "s01-cue-3",
       "lang": "fa",
-      "text": "چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:",
+      "text": "مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم.",
       "role": "explanation",
-      "start": 12.09,
-      "end": 17.26,
+      "start": 9.99,
+      "end": 14.32,
       "emphasis": [],
-      "layout": "auto"
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 9.99,
+          "end": 10.439
+        },
+        {
+          "start": 10.439,
+          "end": 10.887
+        },
+        {
+          "start": 10.887,
+          "end": 11.433
+        },
+        {
+          "start": 11.433,
+          "end": 12.175
+        },
+        {
+          "start": 12.175,
+          "end": 12.331
+        },
+        {
+          "start": 12.331,
+          "end": 12.974
+        },
+        {
+          "start": 12.974,
+          "end": 13.325
+        },
+        {
+          "start": 13.325,
+          "end": 13.676
+        },
+        {
+          "start": 13.676,
+          "end": 14.32
+        }
+      ],
+      "timingSource": "estimated"
     },
     {
       "id": "s01-cue-4",
       "lang": "fa",
-      "text": "«فقط یک قدم کوچک کافی است.»",
+      "text": "آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود.",
       "role": "explanation",
-      "start": 17.44,
+      "start": 14.5,
       "end": 20.51,
       "emphasis": [],
-      "layout": "auto"
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 14.5,
+          "end": 15.044
+        },
+        {
+          "start": 15.044,
+          "end": 15.352
+        },
+        {
+          "start": 15.352,
+          "end": 15.659
+        },
+        {
+          "start": 15.659,
+          "end": 16.204
+        },
+        {
+          "start": 16.204,
+          "end": 16.511
+        },
+        {
+          "start": 16.511,
+          "end": 17.055
+        },
+        {
+          "start": 17.055,
+          "end": 17.836
+        },
+        {
+          "start": 17.836,
+          "end": 18.026
+        },
+        {
+          "start": 18.026,
+          "end": 18.451
+        },
+        {
+          "start": 18.451,
+          "end": 18.877
+        },
+        {
+          "start": 18.877,
+          "end": 19.303
+        },
+        {
+          "start": 19.303,
+          "end": 19.847
+        },
+        {
+          "start": 19.847,
+          "end": 20.51
+        }
+      ],
+      "timingSource": "estimated"
+    },
+    {
+      "id": "s01-cue-5",
+      "lang": "fa",
+      "text": "خنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود.",
+      "role": "explanation",
+      "start": 20.69,
+      "end": 26.7,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 20.69,
+          "end": 21.54
+        },
+        {
+          "start": 21.54,
+          "end": 21.797
+        },
+        {
+          "start": 21.797,
+          "end": 22.252
+        },
+        {
+          "start": 22.252,
+          "end": 22.805
+        },
+        {
+          "start": 22.805,
+          "end": 23.458
+        },
+        {
+          "start": 23.458,
+          "end": 23.715
+        },
+        {
+          "start": 23.715,
+          "end": 24.071
+        },
+        {
+          "start": 24.071,
+          "end": 24.525
+        },
+        {
+          "start": 24.525,
+          "end": 24.782
+        },
+        {
+          "start": 24.782,
+          "end": 25.138
+        },
+        {
+          "start": 25.138,
+          "end": 25.692
+        },
+        {
+          "start": 25.692,
+          "end": 26.146
+        },
+        {
+          "start": 26.146,
+          "end": 26.7
+        }
+      ],
+      "timingSource": "estimated"
     }
   ],
   "dialogue": [],
   "assets": [],
-  "presentation": [
-    {
-      "id": "s01-pop1",
-      "type": "popText",
-      "at": 0.35,
-      "dur": 2.6,
-      "text": "صبح در پارک",
-      "align": "right"
-    }
-  ],
+  "presentation": [],
   "effects": [],
   "transitionIn": {
     "type": "fade",

@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "id": "example-agent-fa",
-  "createdAt": "2026-12-25T23:36:22.635Z",
-  "updatedAt": "2026-12-28T21:55:16.495Z",
+  "createdAt": "2026-12-29T20:53:26.716Z",
+  "updatedAt": "2026-12-30T00:42:38.150Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-agent-fa",
-    "createdAt": "2026-12-25T23:36:22.634Z",
-    "rawPrompt": "# یک قدم کوچک — روایت فارسی\n\n## صبح در پارک\n\nامروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم. هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد. چند دقیقه راه رفتم و به یک جمله ساده فکر کردم: «فقط یک قدم کوچک کافی است.»\n\n## تمرکز در دفتر کار\n\nبعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم. مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم تمرکز کنم. با خودم گفتم: «همی",
+    "createdAt": "2026-12-29T20:53:26.714Z",
+    "rawPrompt": "# صبح یک مادر\n\nصبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید. دختر کوچکش کیف مدرسه را پیدا نمی‌کند.\n\nمادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم. آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود.\n\nخنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود.",
     "locale": "fa",
     "secondaryLocale": null,
-    "title": "یک قدم کوچک — روایت فارسی",
+    "title": "صبح یک مادر",
     "logline": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
-    "topic": "یک قدم کوچک — روایت فارسی",
-    "durationSec": 67,
+    "topic": "صبح یک مادر",
+    "durationSec": 28,
     "ratio": "16:9",
     "resolution": {
       "width": 1920,
@@ -23,17 +23,18 @@
     "audience": "Curious general audience",
     "purpose": "Narration-first: follow the supplied material verbatim.",
     "tone": "clear, engaging",
-    "stylePack": "midnight-glass",
-    "theme": "midnight-glass",
-    "audio": false,
+    "stylePack": "storybook-bright",
+    "theme": "storybook-bright",
+    "audio": true,
     "voice_over": false,
     "mode": "explainer",
     "features": {
       "captions": true,
-      "popups": true,
+      "popups": false,
       "text": false,
       "bubbles": false,
-      "chrome": false
+      "chrome": false,
+      "wordReveal": true
     },
     "inputType": "narration",
     "mustInclude": [],
@@ -60,28 +61,57 @@
       }
     ],
     "approved": true,
-    "approvedAt": "2026-12-25T23:36:22.635Z",
+    "approvedAt": "2026-12-29T20:53:26.714Z",
     "revision": 0,
     "contextGuidePath": null,
     "sourceFacts": [],
     "fromContextGuide": false,
     "autoMode": true,
+    "contribution": {
+      "angle": "یک صحنه کوتاه و گرم از زندگی روزمره مادر و کودک، با تمرکز بر آرامش.",
+      "sources": [],
+      "editorialDecisions": [
+        "متن اصلی و بدون آمار یا نقل قول بیرونی."
+      ]
+    },
+    "storyShape": "slice-of-life",
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
     "narration": {
       "source": "narration",
-      "sections": 4,
-      "cues": 13,
-      "words": 126,
-      "estimatedDurationSec": 67,
+      "sections": 1,
+      "cues": 5,
+      "words": 54,
+      "estimatedDurationSec": 28,
+      "wordReveal": true,
+      "timing": null,
       "exactTextPreserved": true,
       "note": "Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten."
     }
   },
-  "theme": "midnight-glass",
-  "stylePack": "midnight-glass",
+  "theme": "storybook-bright",
+  "stylePack": "storybook-bright",
   "cast": [
     {
-      "castId": "alex",
-      "height": 360,
+      "castId": "setareh",
+      "height": 238,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "kian",
+      "height": 242,
       "accessories": {
         "scarf": false,
         "hair": true,
@@ -90,58 +120,47 @@
     }
   ],
   "locations": [
-    "park",
-    "office",
     "home"
   ],
   "props": [],
   "chapters": [
     {
       "id": "ch01",
-      "title": "صبح در پارک",
+      "title": "صبح یک مادر",
       "actId": "act1",
       "sceneIds": [
         "s01"
       ],
-      "durationSec": 21.01
-    },
-    {
-      "id": "ch02",
-      "title": "تمرکز در دفتر کار",
-      "actId": "act1",
-      "sceneIds": [
-        "s02"
-      ],
-      "durationSec": 25.19
-    },
-    {
-      "id": "ch03",
-      "title": "پایان روز در خانه",
-      "actId": "act1",
-      "sceneIds": [
-        "s03"
-      ],
-      "durationSec": 20.8
+      "durationSec": 28
     }
   ],
   "sceneIds": [
-    "s01",
-    "s02",
-    "s03"
+    "s01"
   ],
   "render": {
     "width": 1920,
     "height": 1080,
     "fps": 30,
     "ratio": "16:9",
-    "audio": false,
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
     "voice_over": false,
     "codec": "h264",
+    "codec_audio": "aac",
     "pix_fmt": "yuv420p",
     "crf": 19,
     "preset": "medium",
     "movflags": "+faststart",
-    "ffmpeg_audio_flag": "-an"
+    "ffmpeg_audio_flag": "-c:a aac"
   },
   "pipeline": {
     "stage": "previewed",
@@ -149,17 +168,16 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/output/preview.mp4",
       "locale": "fa",
-      "seconds": 20,
-      "durationSec": 20,
-      "frames": 600,
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
       "verified": true,
-      "packetCount": 600,
-      "renderedAt": "2026-12-28T21:55:16.491Z",
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:42:38.148Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T21:55:16.491Z",
+      "acceptedAt": "2026-12-30T00:42:38.148Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/review/preview-review.json",
-      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-agent-fa/review/preview-contact-sheet.png",
       "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
@@ -167,10 +185,10 @@
     "lastError": null
   },
   "hashes": {
-    "story": "66bf594cfbdfaaedde6893eeea902b991f9bba1f3135daa084a634a058ddfa23",
-    "scenes": "3deaa8dabceb0f300af7f82c099cbcb2b3036d6fbc63a3f4859a9bc28ae96518",
-    "validation": "7f47fd3e673f445ae6d6ded6c5f916299942523e5ce9313ce0341a2e851d86e3",
-    "preview": "e71e78411af4752d94fc72868a22bd5a165cb6d214b0a12a74cc314b692548f4"
+    "story": "bf250e593bffa9e07c6db97298a371d0813c63757c04b257c068d647392b15f3",
+    "scenes": "5da555168414eb2420dda11fe649f32df130386857196770422d46e08c167079",
+    "validation": "64e513c35b055c5b4d809da3f64351956f3735c4be1ec66f1b2277fb5ecd36e9",
+    "preview": "d8f1d5ab0aff3c65ee989b984fd214e85ec0716f8a6cbffc0f9cb4d02e0dcb9d"
   },
   "directions": [],
   "validation": {
@@ -178,89 +196,89 @@
     "errors": 0,
     "warnings": 0,
     "summary": {
-      "scenes": 3,
-      "durationSec": 67,
-      "targetSec": 67,
+      "scenes": 1,
+      "durationSec": 28,
+      "targetSec": 28,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T21:53:48.001Z"
+      "generatedAt": "2026-12-30T00:41:05.232Z"
     },
     "checks": {
       "schema": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "ik": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "contact": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "gait": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "movement": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "camera": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "text": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "readingTime": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "contrast": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "motion": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "vector": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "sanitize": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "antiRepetition": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "story": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "timeline": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "layout": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "dialogue": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "composition": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "audio": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "continuity": {
         "ok": true,
@@ -269,12 +287,12 @@
       },
       "contextCoverage": {
         "ok": true,
-        "scenes": 3
+        "scenes": 1
       },
       "duration": {
         "ok": true,
-        "actual": 67,
-        "target": 67
+        "actual": 28,
+        "target": 28
       },
       "chapterCoverage": {
         "ok": true
@@ -304,39 +322,61 @@
     },
     "mock": true
   },
-  "narration": "# یک قدم کوچک — روایت فارسی\n\n## صبح در پارک\n\nامروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم. هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد. چند دقیقه راه رفتم و به یک جمله ساده فکر کردم: «فقط یک قدم کوچک کافی است.»\n\n## تمرکز در دفتر کار\n\nبعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم. مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم تمرکز کنم. با خودم گفتم: «همین حالا شروع می‌کنم؛ نه فردا!» وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم.\n\n## پایان روز در خانه\n\nشب که شد، به خانه برگشتم و دفترچه‌ام را باز کردم. نوشتم: «امروز با یک قدم کوچک، مسیر Focus را شروع کردم.» همین یک جمله کافی بود تا بفهمم تغییر بزرگ از کارهای کوچک روزانه شروع می‌شود.\n",
+  "format": {
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "orientation": "landscape",
+    "label": "Horizontal 16:9"
+  },
+  "narration": "# صبح یک مادر\n\nصبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید. دختر کوچکش کیف مدرسه را پیدا نمی‌کند.\n\nمادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم. آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود.\n\nخنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود.",
   "mode": "explainer",
   "features": {
     "captions": true,
-    "popups": true,
+    "popups": false,
     "text": false,
     "bubbles": false,
-    "chrome": false
+    "chrome": false,
+    "wordReveal": true
   },
   "inputType": "narration",
   "narrationMeta": {
     "source": "narration",
-    "sections": 4,
-    "cues": 13,
-    "words": 126,
-    "estimatedDurationSec": 67,
+    "sections": 1,
+    "cues": 5,
+    "words": 54,
+    "estimatedDurationSec": 28,
+    "wordReveal": true,
+    "timing": null,
     "exactTextPreserved": true,
     "note": "Narration-first: captions come verbatim from the supplied material, in order; no content was added or rewritten."
   },
   "story": {
     "schemaVersion": 1,
-    "title": "یک قدم کوچک — روایت فارسی",
+    "title": "صبح یک مادر",
     "thesis": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
-    "hook": "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
+    "hook": "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
     "throughline": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
     "motifs": [],
     "characters": [
       {
         "id": "alex",
-        "castId": "alex",
+        "castId": "setareh",
         "name": "الکس",
         "role": "lead",
-        "height": 360,
+        "height": 238,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "sam",
+        "castId": "kian",
+        "name": "سارا",
+        "role": "support",
+        "height": 242,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -349,63 +389,25 @@
         "id": "act1",
         "title": "پرده اول",
         "goal": "روایت اول‌شخص با تصاویر سبک و بی‌صدا.",
-        "durationSec": 67,
+        "durationSec": 28,
         "chapters": [
           {
             "id": "ch01",
-            "title": "صبح در پارک",
-            "hook": "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
-            "summary": "صبح در پارک",
+            "title": "صبح یک مادر",
+            "hook": "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
+            "summary": "صبح یک مادر",
             "beats": [
-              "امروز ساعت ۷:۳۰ صبح از خواب بیدار شدم و به پارک رفتم.",
-              "هوا تمیز بود و نور خورشید روی نیمکت و چراغ پارک می‌افتاد.",
-              "چند دقیقه راه رفتم و به یک جمله ساده فکر کردم:",
-              "«فقط یک قدم کوچک کافی است.»"
+              "صبح زود، مادر پرده را کنار می‌زند و نور به اتاق می‌آید.",
+              "دختر کوچکش کیف مدرسه را پیدا نمی‌کند.",
+              "مادر آرام کنارش می‌نشیند و می‌گوید اول نفس بگیریم.",
+              "آن‌ها با هم اتاق را نگاه می‌کنند و کیف زیر میز پیدا می‌شود."
             ],
-            "payoff": "«فقط یک قدم کوچک کافی است.»",
+            "payoff": "خنده‌کنان از خانه بیرون می‌روند. یک روز عادی، با کمی آرامش شروع می‌شود.",
             "transitionOut": "fade",
             "sceneIds": [
               "s01"
             ],
-            "durationSec": 21.01,
-            "guideSceneId": null
-          },
-          {
-            "id": "ch02",
-            "title": "تمرکز در دفتر کار",
-            "hook": "بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم.",
-            "summary": "تمرکز در دفتر کار",
-            "beats": [
-              "بعد از پیاده‌روی به دفتر کار برگشتم و پشت میز نشستم.",
-              "مانیتور را روشن کردم و تصمیم گرفتم فقط ۳۰ دقیقه روی یک کار مهم",
-              "تمرکز کنم.",
-              "با خودم گفتم: «همین حالا شروع می‌کنم؛ نه فردا!»"
-            ],
-            "payoff": "وقتی کار کوچک تمام شد، لبخند زدم و احساس امید بیشتری کردم.",
-            "transitionOut": "fade",
-            "sceneIds": [
-              "s02"
-            ],
-            "durationSec": 25.19,
-            "guideSceneId": null
-          },
-          {
-            "id": "ch03",
-            "title": "پایان روز در خانه",
-            "hook": "شب که شد، به خانه برگشتم و دفترچه‌ام را باز کردم.",
-            "summary": "پایان روز در خانه",
-            "beats": [
-              "شب که شد، به خانه برگشتم و دفترچه‌ام را باز کردم.",
-              "نوشتم: «امروز با یک قدم کوچک، مسیر Focus را شروع کردم.»",
-              "همین یک جمله کافی بود تا بفهمم تغییر بزرگ از کارهای کوچک روزانه شروع",
-              "می‌شود."
-            ],
-            "payoff": "می‌شود.",
-            "transitionOut": "fade",
-            "sceneIds": [
-              "s03"
-            ],
-            "durationSec": 20.8,
+            "durationSec": 28,
             "guideSceneId": null
           }
         ]
@@ -413,8 +415,17 @@
     ],
     "castStatePlan": [
       {
-        "castId": "alex",
-        "height": 360,
+        "castId": "setareh",
+        "height": 238,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "kian",
+        "height": 242,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -424,22 +435,22 @@
     ],
     "props": [],
     "locations": [
-      "park",
-      "office",
       "home"
     ],
     "continuityNotes": [],
     "reconciliation": null,
     "blueprint": "narration",
+    "storyShape": "slice-of-life",
     "mode": "explainer",
     "features": {
       "captions": true,
-      "popups": true,
+      "popups": false,
       "text": false,
       "bubbles": false,
-      "chrome": false
+      "chrome": false,
+      "wordReveal": true
     }
   },
-  "storyTitle": "یک قدم کوچک — روایت فارسی",
+  "storyTitle": "صبح یک مادر",
   "activeLocale": "fa"
 }

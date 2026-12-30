@@ -1,0 +1,1074 @@
+{
+  "schemaVersion": 1,
+  "id": "example-child-adventure-en",
+  "createdAt": "2026-12-29T21:36:53.270Z",
+  "updatedAt": "2026-12-30T00:35:27.402Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-child-adventure-en",
+    "createdAt": "2026-12-29T21:36:53.269Z",
+    "rawPrompt": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+    "locale": "en",
+    "secondaryLocale": null,
+    "title": "The Kite in the Clover",
+    "logline": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+    "topic": "friendship and play",
+    "durationSec": 24,
+    "ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Composed by the director/agent tools.",
+    "tone": "expressive, visual",
+    "stylePack": "storybook-bright",
+    "theme": "storybook-bright",
+    "audio": true,
+    "voice_over": false,
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": true,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "inputType": "director",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "director",
+        "why": "Scene composition supplied as a DirectorScript.",
+        "confidence": 1
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-29T21:36:53.269Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "storyShape": "adventure",
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    }
+  },
+  "theme": "storybook-bright",
+  "stylePack": "storybook-bright",
+  "cast": [
+    {
+      "castId": "setareh",
+      "height": 300,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "kian",
+      "height": 310,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "park"
+  ],
+  "props": [
+    "ball"
+  ],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "The Kite in the Clover",
+      "actId": "act1",
+      "sceneIds": [
+        "s01"
+      ],
+      "durationSec": 8
+    },
+    {
+      "id": "ch02",
+      "title": "The Kite in the Clover",
+      "actId": "act1",
+      "sceneIds": [
+        "s02"
+      ],
+      "durationSec": 8
+    },
+    {
+      "id": "ch03",
+      "title": "The Kite in the Clover",
+      "actId": "act1",
+      "sceneIds": [
+        "s03"
+      ],
+      "durationSec": 8
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02",
+    "s03"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "ratio": "16:9",
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
+    "voice_over": false,
+    "codec": "h264",
+    "codec_audio": "aac",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-c:a aac"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/output/preview.mp4",
+      "locale": "en",
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
+      "verified": true,
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:35:27.400Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-30T00:35:27.400Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-child-adventure-en/review/preview-review.json",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "20697224dd54f80c61ed097f74928f39c4c7e611a48709eea77a8b04104d1ed4",
+    "scenes": "1921d02eac540ae0fb252306f42ee791b6b3266c2b771f96bd6bc8af4bd64819",
+    "validation": "f86f93484dfd5d81fd3ba49e7a85e72abb6e51aaf4715ebb33c9c93d2490754e",
+    "preview": "3f00527be27f3aec495d12f3949eb875037866b50b7ec261e520ecb98d358079"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 3,
+      "durationSec": 24,
+      "targetSec": 24,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:13.626Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 3
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 3
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 3
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 3
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 3
+      },
+      "text": {
+        "ok": true,
+        "scenes": 3
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 3
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 3
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 3
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 3
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "story": {
+        "ok": true,
+        "scenes": 3
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 3
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 3
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 3
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 3
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 3
+      },
+      "duration": {
+        "ok": true,
+        "actual": 24,
+        "target": 24
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "format": {
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "orientation": "landscape",
+    "label": "Horizontal 16:9"
+  },
+  "attributions": [],
+  "directorScript": {
+    "title": "The Kite in the Clover",
+    "logline": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+    "topic": "friendship and play",
+    "locale": "en",
+    "mode": "explainer",
+    "theme": "storybook-bright",
+    "format": "16:9",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "bubbles": false,
+      "text": true,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "storyShape": "adventure",
+    "contribution": {
+      "angle": "A small kindness story for children about sharing a found toy and playing together.",
+      "research": [],
+      "sources": [],
+      "editorialDecisions": [
+        "Kept every caption to a short present-tense line; no brand or existing story referenced."
+      ],
+      "personalPerspective": "A small kindness story for children about sharing a found toy and playing together."
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "title": "A Find in the Clover",
+        "setting": "park",
+        "mood": "bright",
+        "duration": 8,
+        "timeOfDay": "day",
+        "cast": [
+          {
+            "id": "setareh",
+            "cast": "setareh",
+            "name": "Setareh",
+            "x": 680,
+            "y": 760,
+            "facing": 1,
+            "height": 300,
+            "expression": "curious",
+            "enter": false
+          },
+          {
+            "id": "kian",
+            "cast": "kian",
+            "name": "Kian",
+            "x": 1260,
+            "y": 760,
+            "facing": -1,
+            "height": 310,
+            "expression": "happy",
+            "enter": false
+          }
+        ],
+        "props": [
+          {
+            "id": "ball",
+            "kind": "ball",
+            "x": 1130,
+            "y": 690,
+            "scale": 0.8,
+            "color": "accent1"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "setareh",
+            "action": "wave",
+            "at": 0.3,
+            "dur": 0.9
+          },
+          {
+            "actor": "kian",
+            "action": "walkTo",
+            "at": 1.3,
+            "dur": 1.2,
+            "params": {
+              "x": 1040
+            }
+          },
+          {
+            "actor": "setareh",
+            "action": "point",
+            "at": 2.8,
+            "dur": 1,
+            "params": {
+              "x": 1130,
+              "y": 700
+            }
+          },
+          {
+            "actor": "kian",
+            "action": "crouch",
+            "at": 4,
+            "dur": 0.9
+          },
+          {
+            "actor": "setareh",
+            "action": "cheer",
+            "at": 5.2,
+            "dur": 0.9
+          },
+          {
+            "actor": "kian",
+            "action": "jumpForJoy",
+            "at": 6.3,
+            "dur": 0.8
+          }
+        ],
+        "text": [
+          {
+            "text": "Look what we found!",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.1,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 1.187,
+                "text": "Look"
+              },
+              {
+                "start": 1.187,
+                "end": 1.875,
+                "text": "what"
+              },
+              {
+                "start": 1.875,
+                "end": 2.263,
+                "text": "we"
+              },
+              {
+                "start": 2.263,
+                "end": 3.1,
+                "text": "found!"
+              }
+            ]
+          },
+          {
+            "text": "A bright ball in the clover!",
+            "role": "explanation",
+            "start": 3.3,
+            "end": 6.2,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.3,
+                "end": 3.481,
+                "text": "A"
+              },
+              {
+                "start": 3.481,
+                "end": 4.229,
+                "text": "bright"
+              },
+              {
+                "start": 4.229,
+                "end": 4.75,
+                "text": "ball"
+              },
+              {
+                "start": 4.75,
+                "end": 5.045,
+                "text": "in"
+              },
+              {
+                "start": 5.045,
+                "end": 5.452,
+                "text": "the"
+              },
+              {
+                "start": 5.452,
+                "end": 6.2,
+                "text": "clover!"
+              }
+            ]
+          },
+          {
+            "text": "Let us play together.",
+            "role": "explanation",
+            "start": 6.2,
+            "end": 7.9,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.2,
+                "end": 6.515,
+                "text": "Let"
+              },
+              {
+                "start": 6.515,
+                "end": 6.743,
+                "text": "us"
+              },
+              {
+                "start": 6.743,
+                "end": 7.146,
+                "text": "play"
+              },
+              {
+                "start": 7.146,
+                "end": 7.9,
+                "text": "together."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      },
+      {
+        "id": "s02",
+        "title": "One Big Kick",
+        "setting": "park",
+        "mood": "bright",
+        "duration": 8,
+        "timeOfDay": "day",
+        "cast": [
+          {
+            "id": "setareh",
+            "cast": "setareh",
+            "name": "Setareh",
+            "x": 720,
+            "y": 760,
+            "facing": 1,
+            "height": 300,
+            "expression": "happy",
+            "enter": false
+          },
+          {
+            "id": "kian",
+            "cast": "kian",
+            "name": "Kian",
+            "x": 1200,
+            "y": 760,
+            "facing": -1,
+            "height": 310,
+            "expression": "determined",
+            "enter": false
+          }
+        ],
+        "props": [
+          {
+            "id": "ball",
+            "kind": "ball",
+            "x": 960,
+            "y": 700,
+            "scale": 0.8,
+            "color": "accent1"
+          }
+        ],
+        "actions": [
+          {
+            "actor": "kian",
+            "action": "kick",
+            "at": 0.6,
+            "dur": 0.8
+          },
+          {
+            "actor": "setareh",
+            "action": "runTo",
+            "at": 1.6,
+            "dur": 1.2,
+            "params": {
+              "x": 900
+            }
+          },
+          {
+            "actor": "setareh",
+            "action": "kick",
+            "at": 3,
+            "dur": 0.8
+          },
+          {
+            "actor": "kian",
+            "action": "celebrate",
+            "at": 4.1,
+            "dur": 1
+          },
+          {
+            "actor": "setareh",
+            "action": "laugh",
+            "at": 5.3,
+            "dur": 1
+          },
+          {
+            "actor": "kian",
+            "action": "jumpForJoy",
+            "at": 6.4,
+            "dur": 0.8
+          },
+          {
+            "actor": "setareh",
+            "action": "clap",
+            "at": 7,
+            "dur": 0.8
+          }
+        ],
+        "text": [
+          {
+            "text": "Ready, set, kick!",
+            "role": "explanation",
+            "start": 0.4,
+            "end": 2.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.4,
+                "end": 1.374,
+                "text": "Ready,"
+              },
+              {
+                "start": 1.374,
+                "end": 2,
+                "text": "set,"
+              },
+              {
+                "start": 2,
+                "end": 2.8,
+                "text": "kick!"
+              }
+            ]
+          },
+          {
+            "text": "It bounces high and far.",
+            "role": "explanation",
+            "start": 3,
+            "end": 5.6,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3,
+                "end": 3.307,
+                "text": "It"
+              },
+              {
+                "start": 3.307,
+                "end": 4.205,
+                "text": "bounces"
+              },
+              {
+                "start": 4.205,
+                "end": 4.749,
+                "text": "high"
+              },
+              {
+                "start": 4.749,
+                "end": 5.175,
+                "text": "and"
+              },
+              {
+                "start": 5.175,
+                "end": 5.6,
+                "text": "far."
+              }
+            ]
+          },
+          {
+            "text": "Your turn now, Setareh.",
+            "role": "explanation",
+            "start": 5.8,
+            "end": 7.9,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 5.8,
+                "end": 6.274,
+                "text": "Your"
+              },
+              {
+                "start": 6.274,
+                "end": 6.747,
+                "text": "turn"
+              },
+              {
+                "start": 6.747,
+                "end": 7.118,
+                "text": "now,"
+              },
+              {
+                "start": 7.118,
+                "end": 7.9,
+                "text": "Setareh."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      },
+      {
+        "id": "s03",
+        "title": "Home Before Sunset",
+        "setting": "park",
+        "mood": "warm-evening",
+        "duration": 8,
+        "timeOfDay": "day",
+        "cast": [
+          {
+            "id": "setareh",
+            "cast": "setareh",
+            "name": "Setareh",
+            "x": 640,
+            "y": 760,
+            "facing": 1,
+            "height": 300,
+            "expression": "happy",
+            "enter": false
+          },
+          {
+            "id": "kian",
+            "cast": "kian",
+            "name": "Kian",
+            "x": 1280,
+            "y": 760,
+            "facing": -1,
+            "height": 310,
+            "expression": "happy",
+            "enter": false
+          }
+        ],
+        "props": [],
+        "actions": [
+          {
+            "actor": "setareh",
+            "action": "wave",
+            "at": 0.4,
+            "dur": 0.9
+          },
+          {
+            "actor": "kian",
+            "action": "walkTo",
+            "at": 1.2,
+            "dur": 1.4,
+            "params": {
+              "x": 1020
+            }
+          },
+          {
+            "actor": "setareh",
+            "action": "walkTo",
+            "at": 1.4,
+            "dur": 1.3,
+            "params": {
+              "x": 860
+            }
+          },
+          {
+            "actor": "kian",
+            "action": "gesture",
+            "at": 3.2,
+            "dur": 1,
+            "params": {
+              "style": "offer"
+            }
+          },
+          {
+            "actor": "setareh",
+            "action": "clap",
+            "at": 4.6,
+            "dur": 1
+          },
+          {
+            "actor": "kian",
+            "action": "cheer",
+            "at": 5.9,
+            "dur": 0.9
+          },
+          {
+            "actor": "setareh",
+            "action": "smile",
+            "at": 6.9,
+            "dur": 0.8
+          }
+        ],
+        "text": [
+          {
+            "text": "The sky turns warm.",
+            "role": "explanation",
+            "start": 0.4,
+            "end": 2.8,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.4,
+                "end": 0.897,
+                "text": "The"
+              },
+              {
+                "start": 0.897,
+                "end": 1.393,
+                "text": "sky"
+              },
+              {
+                "start": 1.393,
+                "end": 2.166,
+                "text": "turns"
+              },
+              {
+                "start": 2.166,
+                "end": 2.8,
+                "text": "warm."
+              }
+            ]
+          },
+          {
+            "text": "Time to carry the ball home.",
+            "role": "explanation",
+            "start": 3,
+            "end": 5.7,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3,
+                "end": 3.485,
+                "text": "Time"
+              },
+              {
+                "start": 3.485,
+                "end": 3.759,
+                "text": "to"
+              },
+              {
+                "start": 3.759,
+                "end": 4.35,
+                "text": "carry"
+              },
+              {
+                "start": 4.35,
+                "end": 4.73,
+                "text": "the"
+              },
+              {
+                "start": 4.73,
+                "end": 5.215,
+                "text": "ball"
+              },
+              {
+                "start": 5.215,
+                "end": 5.7,
+                "text": "home."
+              }
+            ]
+          },
+          {
+            "text": "Same place tomorrow!",
+            "role": "explanation",
+            "start": 5.8,
+            "end": 7.9,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 5.8,
+                "end": 6.314,
+                "text": "Same"
+              },
+              {
+                "start": 6.314,
+                "end": 6.939,
+                "text": "place"
+              },
+              {
+                "start": 6.939,
+                "end": 7.9,
+                "text": "tomorrow!"
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      }
+    ],
+    "assets": []
+  },
+  "directorWarnings": [],
+  "assets": [],
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "director",
+  "story": {
+    "schemaVersion": 1,
+    "title": "The Kite in the Clover",
+    "thesis": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+    "hook": "A Find in the Clover",
+    "throughline": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "setareh",
+        "castId": "setareh",
+        "name": "Setareh",
+        "role": "lead",
+        "height": 300,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "kian",
+        "castId": "kian",
+        "name": "Kian",
+        "role": "support",
+        "height": 310,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "Act I",
+        "goal": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+        "durationSec": 24,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "The Kite in the Clover",
+            "hook": "A Find in the Clover",
+            "summary": "A Find in the Clover",
+            "beats": [
+              "A Find in the Clover"
+            ],
+            "payoff": "A Find in the Clover",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01"
+            ],
+            "durationSec": 8,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch02",
+            "title": "The Kite in the Clover",
+            "hook": "One Big Kick",
+            "summary": "One Big Kick",
+            "beats": [
+              "One Big Kick"
+            ],
+            "payoff": "One Big Kick",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s02"
+            ],
+            "durationSec": 8,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch03",
+            "title": "The Kite in the Clover",
+            "hook": "Home Before Sunset",
+            "summary": "Home Before Sunset",
+            "beats": [
+              "Home Before Sunset"
+            ],
+            "payoff": "Home Before Sunset",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s03"
+            ],
+            "durationSec": 8,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "setareh",
+        "height": 300,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "kian",
+        "height": 310,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [
+      "ball"
+    ],
+    "locations": [
+      "park"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "director",
+    "storyShape": "adventure",
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": true,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    }
+  },
+  "storyTitle": "The Kite in the Clover",
+  "activeLocale": "en"
+}

@@ -3,11 +3,13 @@
 const midnight = require('../../themes/midnight-glass.json');
 const inkPaper = require('../../themes/ink-paper.json');
 const signalPop = require('../../themes/signal-pop.json');
+const storybookBright = require('../../themes/storybook-bright.json');
 
 const THEMES = {
   'midnight-glass': midnight,
   'ink-paper': inkPaper,
-  'signal-pop': signalPop
+  'signal-pop': signalPop,
+  'storybook-bright': storybookBright
 };
 
 function list() {
@@ -15,7 +17,7 @@ function list() {
 }
 
 function get(id) {
-  if (!id) return THEMES['midnight-glass'];
+  if (!id) return THEMES['storybook-bright'];
   if (typeof id === 'object') return id;
   if (!THEMES[id]) throw new Error('Unknown theme: ' + id + ' (available: ' + list().join(', ') + ')');
   return THEMES[id];

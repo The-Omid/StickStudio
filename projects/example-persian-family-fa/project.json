@@ -1,0 +1,1143 @@
+{
+  "schemaVersion": 1,
+  "id": "example-persian-family-fa",
+  "createdAt": "2026-12-30T00:30:09.421Z",
+  "updatedAt": "2026-12-30T00:35:57.241Z",
+  "brief": {
+    "schemaVersion": 1,
+    "id": "example-persian-family-fa",
+    "createdAt": "2026-12-30T00:30:09.420Z",
+    "rawPrompt": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+    "locale": "fa",
+    "secondaryLocale": null,
+    "title": "چای عصر جمعه",
+    "logline": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+    "topic": "خانواده و مهربانی روزمره",
+    "durationSec": 24,
+    "ratio": "9:16",
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 30,
+    "audience": "Curious general audience",
+    "purpose": "Composed by the director/agent tools.",
+    "tone": "expressive, visual",
+    "stylePack": "storybook-bright",
+    "theme": "storybook-bright",
+    "audio": true,
+    "voice_over": false,
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": true,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "inputType": "director",
+    "mustInclude": [],
+    "mustAvoid": [],
+    "keyTakeaways": [],
+    "wizard": {
+      "answers": {},
+      "openQuestions": [],
+      "questionsAsked": 0,
+      "questionsOffered": []
+    },
+    "assumptions": [
+      {
+        "field": "inputType",
+        "value": "director",
+        "why": "Scene composition supplied as a DirectorScript.",
+        "confidence": 1
+      }
+    ],
+    "approved": true,
+    "approvedAt": "2026-12-30T00:30:09.420Z",
+    "revision": 0,
+    "contextGuidePath": null,
+    "sourceFacts": [],
+    "fromContextGuide": false,
+    "autoMode": true,
+    "storyShape": "slice-of-life",
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    }
+  },
+  "theme": "storybook-bright",
+  "stylePack": "storybook-bright",
+  "cast": [
+    {
+      "castId": "niloofar",
+      "height": 470,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "kian",
+      "height": 320,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    },
+    {
+      "castId": "hossein",
+      "height": 430,
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      }
+    }
+  ],
+  "locations": [
+    "kitchen",
+    "home"
+  ],
+  "props": [],
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "چای عصر جمعه",
+      "actId": "act1",
+      "sceneIds": [
+        "s01"
+      ],
+      "durationSec": 8
+    },
+    {
+      "id": "ch02",
+      "title": "چای عصر جمعه",
+      "actId": "act1",
+      "sceneIds": [
+        "s02"
+      ],
+      "durationSec": 8
+    },
+    {
+      "id": "ch03",
+      "title": "چای عصر جمعه",
+      "actId": "act1",
+      "sceneIds": [
+        "s03"
+      ],
+      "durationSec": 8
+    }
+  ],
+  "sceneIds": [
+    "s01",
+    "s02",
+    "s03"
+  ],
+  "render": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "ratio": "9:16",
+    "audio": true,
+    "sound": {
+      "enabled": true,
+      "music": true,
+      "sfx": true,
+      "ambience": true,
+      "musicVolume": 0.8,
+      "sfxVolume": 0.9,
+      "ambienceVolume": 0.75,
+      "targetLufs": -14
+    },
+    "voice_over": false,
+    "codec": "h264",
+    "codec_audio": "aac",
+    "pix_fmt": "yuv420p",
+    "crf": 19,
+    "preset": "medium",
+    "movflags": "+faststart",
+    "ffmpeg_audio_flag": "-c:a aac"
+  },
+  "pipeline": {
+    "stage": "previewed",
+    "autoMode": true,
+    "preview": {
+      "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/output/preview.mp4",
+      "locale": "fa",
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
+      "verified": true,
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:35:57.239Z",
+      "accepted": true,
+      "acceptedAt": "2026-12-30T00:35:57.239Z",
+      "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/preview-review.html",
+      "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-persian-family-fa/review/preview-review.json",
+      "evaluation_mode": "metadata_and_frames"
+    },
+    "film": null,
+    "localizations": {},
+    "lastError": null
+  },
+  "hashes": {
+    "story": "67acabd63d7022f8d2480d65124a35f2c6440e549f21f7206b912d7f1898a64e",
+    "scenes": "1f4ccca5b33e639da711e4a71dc8891d0131c3b606c5128f4107ac527fa706eb",
+    "validation": "f90ef007f2eb2c9767c3307a80dde910a4c5ccf54c16909ffafac0628dae9c55",
+    "preview": "ff1d20b6cfa31654dc16801db47c0ba0c6d1e8705520f31bab6a24a2c28fd1bb"
+  },
+  "directions": [],
+  "validation": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "scenes": 3,
+      "durationSec": 24,
+      "targetSec": 24,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:35:41.763Z"
+    },
+    "checks": {
+      "schema": {
+        "ok": true,
+        "scenes": 3
+      },
+      "ik": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contact": {
+        "ok": true,
+        "scenes": 3
+      },
+      "gait": {
+        "ok": true,
+        "scenes": 3
+      },
+      "movement": {
+        "ok": true,
+        "scenes": 3
+      },
+      "camera": {
+        "ok": true,
+        "scenes": 3
+      },
+      "text": {
+        "ok": true,
+        "scenes": 3
+      },
+      "readingTime": {
+        "ok": true,
+        "scenes": 3
+      },
+      "contrast": {
+        "ok": true,
+        "scenes": 3
+      },
+      "motion": {
+        "ok": true,
+        "scenes": 3
+      },
+      "vector": {
+        "ok": true,
+        "scenes": 3
+      },
+      "sanitize": {
+        "ok": true,
+        "scenes": 3
+      },
+      "antiRepetition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "story": {
+        "ok": true,
+        "scenes": 3
+      },
+      "timeline": {
+        "ok": true,
+        "scenes": 3
+      },
+      "layout": {
+        "ok": true,
+        "scenes": 3
+      },
+      "dialogue": {
+        "ok": true,
+        "scenes": 3
+      },
+      "composition": {
+        "ok": true,
+        "scenes": 3
+      },
+      "audio": {
+        "ok": true,
+        "scenes": 3
+      },
+      "continuity": {
+        "ok": true,
+        "errors": 0,
+        "warnings": 0
+      },
+      "contextCoverage": {
+        "ok": true,
+        "scenes": 3
+      },
+      "duration": {
+        "ok": true,
+        "actual": 24,
+        "target": 24
+      },
+      "chapterCoverage": {
+        "ok": true
+      },
+      "ffprobe": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "ffprobe runs during render verification"
+      },
+      "hashes": {
+        "ok": null,
+        "not_checked": true,
+        "reason": "hashes recorded at render time"
+      },
+      "evaluation_mode": "metadata_only"
+    }
+  },
+  "contextGuide": null,
+  "provider": {
+    "name": "mock",
+    "model": "mock",
+    "stats": {
+      "calls": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0
+    },
+    "mock": true
+  },
+  "format": {
+    "ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "orientation": "portrait",
+    "label": "Vertical 9:16"
+  },
+  "attributions": [],
+  "directorScript": {
+    "title": "چای عصر جمعه",
+    "logline": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+    "topic": "خانواده و مهربانی روزمره",
+    "locale": "fa",
+    "mode": "explainer",
+    "theme": "storybook-bright",
+    "format": "9:16",
+    "pack": "iranian",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "bubbles": false,
+      "text": true,
+      "chrome": false,
+      "wordReveal": true
+    },
+    "storyShape": "slice-of-life",
+    "contribution": {
+      "angle": "A warm Persian everyday family moment with a mother, a child and a grandfather; original characters and dialogue.",
+      "research": [],
+      "sources": [],
+      "editorialDecisions": [
+        "Captions are short Persian sentences with word-by-word reveal; no stereotypes."
+      ],
+      "personalPerspective": "A warm Persian everyday family moment with a mother, a child and a grandfather; original characters and dialogue."
+    },
+    "scenes": [
+      {
+        "id": "s01",
+        "title": "عطر چای تازه",
+        "setting": "kitchen",
+        "mood": "warm-evening",
+        "timeOfDay": "day",
+        "duration": 8,
+        "cast": [
+          {
+            "id": "niloofar",
+            "cast": "niloofar",
+            "name": "نیلوفر",
+            "x": 250,
+            "y": 1236,
+            "facing": 1,
+            "height": 470,
+            "expression": "happy",
+            "enter": false
+          },
+          {
+            "id": "kian",
+            "cast": "kian",
+            "name": "کیان",
+            "x": 540,
+            "y": 1236,
+            "facing": 1,
+            "height": 320,
+            "expression": "excited",
+            "enter": false
+          },
+          {
+            "id": "hossein",
+            "cast": "hossein",
+            "name": "حسین",
+            "x": 820,
+            "y": 1236,
+            "facing": -1,
+            "height": 430,
+            "expression": "calm",
+            "enter": false
+          }
+        ],
+        "props": [],
+        "actions": [
+          {
+            "actor": "niloofar",
+            "action": "gesture",
+            "at": 0.3,
+            "dur": 1,
+            "params": {
+              "style": "offer"
+            }
+          },
+          {
+            "actor": "kian",
+            "action": "jumpForJoy",
+            "at": 1.4,
+            "dur": 0.9
+          },
+          {
+            "actor": "hossein",
+            "action": "nod",
+            "at": 2.6,
+            "dur": 0.9
+          },
+          {
+            "actor": "niloofar",
+            "action": "lift",
+            "at": 3.6,
+            "dur": 1
+          },
+          {
+            "actor": "kian",
+            "action": "reach",
+            "at": 4.8,
+            "dur": 0.9,
+            "params": {
+              "x": 500,
+              "y": 1090
+            }
+          },
+          {
+            "actor": "hossein",
+            "action": "smile",
+            "at": 6,
+            "dur": 1
+          },
+          {
+            "actor": "niloofar",
+            "action": "clap",
+            "at": 7,
+            "dur": 0.8
+          }
+        ],
+        "text": [
+          {
+            "text": "عطر چای تازه پیچیده است.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.2,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 0.942,
+                "text": "عطر"
+              },
+              {
+                "start": 0.942,
+                "end": 1.384,
+                "text": "چای"
+              },
+              {
+                "start": 1.384,
+                "end": 1.948,
+                "text": "تازه"
+              },
+              {
+                "start": 1.948,
+                "end": 2.758,
+                "text": "پیچیده"
+              },
+              {
+                "start": 2.758,
+                "end": 3.2,
+                "text": "است."
+              }
+            ]
+          },
+          {
+            "text": "کیان فنجان را می‌خواهد.",
+            "role": "explanation",
+            "start": 3.3,
+            "end": 6,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.3,
+                "end": 3.909,
+                "text": "کیان"
+              },
+              {
+                "start": 3.909,
+                "end": 4.65,
+                "text": "فنجان"
+              },
+              {
+                "start": 4.65,
+                "end": 4.994,
+                "text": "را"
+              },
+              {
+                "start": 4.994,
+                "end": 6,
+                "text": "می‌خواهد."
+              }
+            ]
+          },
+          {
+            "text": "پدربزرگ لبخند می‌زند.",
+            "role": "explanation",
+            "start": 6.1,
+            "end": 7.9,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.1,
+                "end": 6.828,
+                "text": "پدربزرگ"
+              },
+              {
+                "start": 6.828,
+                "end": 7.364,
+                "text": "لبخند"
+              },
+              {
+                "start": 7.364,
+                "end": 7.9,
+                "text": "می‌زند."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      },
+      {
+        "id": "s02",
+        "title": "قصه‌های قدیمی",
+        "setting": "home",
+        "mood": "warm-evening",
+        "timeOfDay": "day",
+        "duration": 8,
+        "cast": [
+          {
+            "id": "niloofar",
+            "cast": "niloofar",
+            "name": "نیلوفر",
+            "x": 250,
+            "y": 1236,
+            "facing": 1,
+            "height": 470,
+            "expression": "happy",
+            "enter": false
+          },
+          {
+            "id": "kian",
+            "cast": "kian",
+            "name": "کیان",
+            "x": 540,
+            "y": 1236,
+            "facing": 1,
+            "height": 320,
+            "expression": "curious",
+            "enter": false
+          },
+          {
+            "id": "hossein",
+            "cast": "hossein",
+            "name": "حسین",
+            "x": 820,
+            "y": 1236,
+            "facing": -1,
+            "height": 430,
+            "expression": "happy",
+            "enter": false
+          }
+        ],
+        "props": [],
+        "actions": [
+          {
+            "actor": "hossein",
+            "action": "gesture",
+            "at": 0.4,
+            "dur": 1.1,
+            "params": {
+              "style": "explain"
+            }
+          },
+          {
+            "actor": "kian",
+            "action": "listen",
+            "at": 1.6,
+            "dur": 0.9
+          },
+          {
+            "actor": "niloofar",
+            "action": "laugh",
+            "at": 2.8,
+            "dur": 1
+          },
+          {
+            "actor": "hossein",
+            "action": "gesture",
+            "at": 4,
+            "dur": 1,
+            "params": {
+              "style": "explain"
+            }
+          },
+          {
+            "actor": "kian",
+            "action": "think",
+            "at": 5.3,
+            "dur": 1
+          },
+          {
+            "actor": "niloofar",
+            "action": "smile",
+            "at": 6.4,
+            "dur": 1
+          },
+          {
+            "actor": "kian",
+            "action": "laugh",
+            "at": 7,
+            "dur": 0.9
+          }
+        ],
+        "text": [
+          {
+            "text": "پدربزرگ قصه‌ای تعریف می‌کند.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.3,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 1.372,
+                "text": "پدربزرگ"
+              },
+              {
+                "start": 1.372,
+                "end": 2.015,
+                "text": "قصه‌ای"
+              },
+              {
+                "start": 2.015,
+                "end": 2.657,
+                "text": "تعریف"
+              },
+              {
+                "start": 2.657,
+                "end": 3.3,
+                "text": "می‌کند."
+              }
+            ]
+          },
+          {
+            "text": "کیان با دقت گوش می‌دهد.",
+            "role": "explanation",
+            "start": 3.4,
+            "end": 6,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.4,
+                "end": 3.998,
+                "text": "کیان"
+              },
+              {
+                "start": 3.998,
+                "end": 4.336,
+                "text": "با"
+              },
+              {
+                "start": 4.336,
+                "end": 4.804,
+                "text": "دقت"
+              },
+              {
+                "start": 4.804,
+                "end": 5.272,
+                "text": "گوش"
+              },
+              {
+                "start": 5.272,
+                "end": 6,
+                "text": "می‌دهد."
+              }
+            ]
+          },
+          {
+            "text": "خانه پر از خنده می‌شود.",
+            "role": "explanation",
+            "start": 6.1,
+            "end": 7.9,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.1,
+                "end": 6.514,
+                "text": "خانه"
+              },
+              {
+                "start": 6.514,
+                "end": 6.748,
+                "text": "پر"
+              },
+              {
+                "start": 6.748,
+                "end": 6.982,
+                "text": "از"
+              },
+              {
+                "start": 6.982,
+                "end": 7.396,
+                "text": "خنده"
+              },
+              {
+                "start": 7.396,
+                "end": 7.9,
+                "text": "می‌شود."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      },
+      {
+        "id": "s03",
+        "title": "قرار فردا",
+        "setting": "home",
+        "mood": "bright",
+        "timeOfDay": "day",
+        "duration": 8,
+        "cast": [
+          {
+            "id": "niloofar",
+            "cast": "niloofar",
+            "name": "نیلوفر",
+            "x": 250,
+            "y": 1236,
+            "facing": 1,
+            "height": 470,
+            "expression": "happy",
+            "enter": false
+          },
+          {
+            "id": "kian",
+            "cast": "kian",
+            "name": "کیان",
+            "x": 540,
+            "y": 1236,
+            "facing": 1,
+            "height": 320,
+            "expression": "excited",
+            "enter": false
+          },
+          {
+            "id": "hossein",
+            "cast": "hossein",
+            "name": "حسین",
+            "x": 820,
+            "y": 1236,
+            "facing": -1,
+            "height": 430,
+            "expression": "happy",
+            "enter": false
+          }
+        ],
+        "props": [],
+        "actions": [
+          {
+            "actor": "kian",
+            "action": "wave",
+            "at": 0.4,
+            "dur": 0.9
+          },
+          {
+            "actor": "niloofar",
+            "action": "clap",
+            "at": 1.4,
+            "dur": 1
+          },
+          {
+            "actor": "hossein",
+            "action": "gesture",
+            "at": 2.6,
+            "dur": 1,
+            "params": {
+              "style": "open"
+            }
+          },
+          {
+            "actor": "kian",
+            "action": "hug",
+            "at": 3.8,
+            "dur": 1.1,
+            "params": {
+              "target": "hossein"
+            }
+          },
+          {
+            "actor": "niloofar",
+            "action": "smile",
+            "at": 5.2,
+            "dur": 1
+          },
+          {
+            "actor": "hossein",
+            "action": "cheer",
+            "at": 6.4,
+            "dur": 0.9
+          }
+        ],
+        "text": [
+          {
+            "text": "قرار شد فردا باز هم مهمانی بگیرند.",
+            "role": "explanation",
+            "start": 0.5,
+            "end": 3.6,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 0.5,
+                "end": 0.957,
+                "text": "قرار"
+              },
+              {
+                "start": 0.957,
+                "end": 1.215,
+                "text": "شد"
+              },
+              {
+                "start": 1.215,
+                "end": 1.672,
+                "text": "فردا"
+              },
+              {
+                "start": 1.672,
+                "end": 2.03,
+                "text": "باز"
+              },
+              {
+                "start": 2.03,
+                "end": 2.288,
+                "text": "هم"
+              },
+              {
+                "start": 2.288,
+                "end": 2.944,
+                "text": "مهمانی"
+              },
+              {
+                "start": 2.944,
+                "end": 3.6,
+                "text": "بگیرند."
+              }
+            ]
+          },
+          {
+            "text": "خنده‌ها تا دم در همراهشان است.",
+            "role": "explanation",
+            "start": 3.7,
+            "end": 6.2,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 3.7,
+                "end": 4.32,
+                "text": "خنده‌ها"
+              },
+              {
+                "start": 4.32,
+                "end": 4.565,
+                "text": "تا"
+              },
+              {
+                "start": 4.565,
+                "end": 4.809,
+                "text": "دم"
+              },
+              {
+                "start": 4.809,
+                "end": 5.053,
+                "text": "در"
+              },
+              {
+                "start": 5.053,
+                "end": 5.862,
+                "text": "همراهشان"
+              },
+              {
+                "start": 5.862,
+                "end": 6.2,
+                "text": "است."
+              }
+            ]
+          },
+          {
+            "text": "این بهترین عصر جمعه بود.",
+            "role": "explanation",
+            "start": 6.3,
+            "end": 7.9,
+            "layout": "auto",
+            "emphasis": [],
+            "wordReveal": true,
+            "wordTimings": [
+              {
+                "start": 6.3,
+                "end": 6.562,
+                "text": "این"
+              },
+              {
+                "start": 6.562,
+                "end": 7.042,
+                "text": "بهترین"
+              },
+              {
+                "start": 7.042,
+                "end": 7.304,
+                "text": "عصر"
+              },
+              {
+                "start": 7.304,
+                "end": 7.638,
+                "text": "جمعه"
+              },
+              {
+                "start": 7.638,
+                "end": 7.9,
+                "text": "بود."
+              }
+            ]
+          }
+        ],
+        "fillMotion": false,
+        "assets": []
+      }
+    ],
+    "assets": []
+  },
+  "directorWarnings": [],
+  "assets": [],
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "director",
+  "story": {
+    "schemaVersion": 1,
+    "title": "چای عصر جمعه",
+    "thesis": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+    "hook": "عطر چای تازه",
+    "throughline": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+    "motifs": [],
+    "characters": [
+      {
+        "id": "niloofar",
+        "castId": "niloofar",
+        "name": "نیلوفر",
+        "role": "lead",
+        "height": 470,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "kian",
+        "castId": "kian",
+        "name": "کیان",
+        "role": "support",
+        "height": 320,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "id": "hossein",
+        "castId": "hossein",
+        "name": "حسین",
+        "role": "support",
+        "height": 430,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "acts": [
+      {
+        "id": "act1",
+        "title": "پرده اول",
+        "goal": "یک عصر آرام، مادر و کودک و پدربزرگ دور هم چای می‌نوشند و ماجرای کوچکی را به خنده می‌گذرانند.",
+        "durationSec": 24,
+        "chapters": [
+          {
+            "id": "ch01",
+            "title": "چای عصر جمعه",
+            "hook": "عطر چای تازه",
+            "summary": "عطر چای تازه",
+            "beats": [
+              "عطر چای تازه"
+            ],
+            "payoff": "عطر چای تازه",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s01"
+            ],
+            "durationSec": 8,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch02",
+            "title": "چای عصر جمعه",
+            "hook": "قصه‌های قدیمی",
+            "summary": "قصه‌های قدیمی",
+            "beats": [
+              "قصه‌های قدیمی"
+            ],
+            "payoff": "قصه‌های قدیمی",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s02"
+            ],
+            "durationSec": 8,
+            "guideSceneId": null
+          },
+          {
+            "id": "ch03",
+            "title": "چای عصر جمعه",
+            "hook": "قرار فردا",
+            "summary": "قرار فردا",
+            "beats": [
+              "قرار فردا"
+            ],
+            "payoff": "قرار فردا",
+            "transitionOut": "fade",
+            "sceneIds": [
+              "s03"
+            ],
+            "durationSec": 8,
+            "guideSceneId": null
+          }
+        ]
+      }
+    ],
+    "castStatePlan": [
+      {
+        "castId": "niloofar",
+        "height": 470,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "kian",
+        "height": 320,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      },
+      {
+        "castId": "hossein",
+        "height": 430,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        }
+      }
+    ],
+    "props": [],
+    "locations": [
+      "kitchen",
+      "home"
+    ],
+    "continuityNotes": [],
+    "reconciliation": null,
+    "blueprint": "director",
+    "storyShape": "slice-of-life",
+    "mode": "explainer",
+    "features": {
+      "captions": true,
+      "popups": false,
+      "text": true,
+      "bubbles": false,
+      "chrome": false,
+      "wordReveal": true
+    }
+  },
+  "storyTitle": "چای عصر جمعه",
+  "activeLocale": "fa"
+}

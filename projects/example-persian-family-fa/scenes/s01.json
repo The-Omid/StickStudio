@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "id": "s01",
+  "chapterId": "ch01",
+  "chapterNumber": 1,
+  "chapterTitle": "چای عصر جمعه",
+  "title": "عطر چای تازه",
+  "duration": 8,
+  "summary": "عطر چای تازه",
+  "setting": "kitchen",
+  "mood": "warm-evening",
+  "pack": "iranian",
+  "storyShape": "slice-of-life",
+  "symbol": null,
+  "archetype": "character-stage",
+  "seed": 1434370027,
+  "locked": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "weather": null,
+  "timeOfDay": "day",
+  "chrome": false,
+  "textless": false,
+  "font": null,
+  "environment": true,
+  "camera": {
+    "start": {
+      "x": 540,
+      "y": 960,
+      "zoom": 1
+    },
+    "keyframes": [
+      {
+        "at": 0,
+        "x": 540,
+        "y": 960,
+        "zoom": 1,
+        "ease": "linear"
+      },
+      {
+        "at": 8,
+        "x": 540,
+        "y": 960,
+        "zoom": 1.035,
+        "ease": "easeInOutSine"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "niloofar",
+      "castId": "niloofar",
+      "name": "نیلوفر",
+      "role": "lead",
+      "start": {
+        "x": 250,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "happy",
+        "height": 470,
+        "scale": 1,
+        "z": 5,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    },
+    {
+      "id": "kian",
+      "castId": "kian",
+      "name": "کیان",
+      "role": "support",
+      "start": {
+        "x": 540,
+        "y": 1236,
+        "facing": 1,
+        "pose": "stand",
+        "expression": "excited",
+        "height": 320,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    },
+    {
+      "id": "hossein",
+      "castId": "hossein",
+      "name": "حسین",
+      "role": "support",
+      "start": {
+        "x": 820,
+        "y": 1236,
+        "facing": -1,
+        "pose": "stand",
+        "expression": "calm",
+        "height": 430,
+        "scale": 1,
+        "z": 4,
+        "visible": true
+      },
+      "accessories": {
+        "scarf": false,
+        "hair": true,
+        "bag": false
+      },
+      "pack": "iranian"
+    }
+  ],
+  "props": [],
+  "beats": [
+    {
+      "id": "s01-b1",
+      "at": 0.3,
+      "dur": 1,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "gesture",
+      "params": {
+        "style": "offer"
+      },
+      "description": "niloofar gestures"
+    },
+    {
+      "id": "s01-b2",
+      "at": 1.4,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "kian",
+      "action": "jumpForJoy",
+      "params": {},
+      "description": "kian jumpForJoys"
+    },
+    {
+      "id": "s01-b3",
+      "at": 2.6,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "nod",
+      "params": {},
+      "description": "hossein nods"
+    },
+    {
+      "id": "s01-b4",
+      "at": 3.6,
+      "dur": 1,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "lift",
+      "params": {},
+      "description": "niloofar lifts"
+    },
+    {
+      "id": "s01-b5",
+      "at": 4.8,
+      "dur": 0.9,
+      "kind": "action",
+      "actor": "kian",
+      "action": "reach",
+      "params": {
+        "x": 500,
+        "y": 1090
+      },
+      "description": "kian reachs"
+    },
+    {
+      "id": "s01-b6",
+      "at": 6,
+      "dur": 1,
+      "kind": "action",
+      "actor": "hossein",
+      "action": "smile",
+      "params": {},
+      "description": "hossein smiles"
+    },
+    {
+      "id": "s01-b7",
+      "at": 7,
+      "dur": 0.8,
+      "kind": "action",
+      "actor": "niloofar",
+      "action": "clap",
+      "params": {},
+      "description": "niloofar claps"
+    }
+  ],
+  "text": [
+    {
+      "id": "s01-t1",
+      "lang": "fa",
+      "text": "عطر چای تازه پیچیده است.",
+      "role": "explanation",
+      "start": 0.5,
+      "end": 3.2,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 0.5,
+          "end": 0.942
+        },
+        {
+          "start": 0.942,
+          "end": 1.384
+        },
+        {
+          "start": 1.384,
+          "end": 1.948
+        },
+        {
+          "start": 1.948,
+          "end": 2.758
+        },
+        {
+          "start": 2.758,
+          "end": 3.2
+        }
+      ]
+    },
+    {
+      "id": "s01-t2",
+      "lang": "fa",
+      "text": "کیان فنجان را می‌خواهد.",
+      "role": "explanation",
+      "start": 3.3,
+      "end": 6,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 3.3,
+          "end": 3.909
+        },
+        {
+          "start": 3.909,
+          "end": 4.65
+        },
+        {
+          "start": 4.65,
+          "end": 4.994
+        },
+        {
+          "start": 4.994,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "s01-t3",
+      "lang": "fa",
+      "text": "پدربزرگ لبخند می‌زند.",
+      "role": "explanation",
+      "start": 6.1,
+      "end": 7.9,
+      "emphasis": [],
+      "layout": "auto",
+      "wordReveal": true,
+      "wordTimings": [
+        {
+          "start": 6.1,
+          "end": 6.828
+        },
+        {
+          "start": 6.828,
+          "end": 7.364
+        },
+        {
+          "start": 7.364,
+          "end": 7.9
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "assets": [],
+  "presentation": [],
+  "effects": [],
+  "transitionIn": {
+    "type": "fade",
+    "dur": 0.45
+  },
+  "transitionOut": {
+    "type": "fade",
+    "dur": 0.28
+  },
+  "continuity": {},
+  "motif": null
+}

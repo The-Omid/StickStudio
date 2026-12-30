@@ -1,0 +1,143 @@
+{
+  "evaluation_mode": "metadata_and_frames",
+  "frames": {
+    "evaluation_mode": "metadata_and_frames",
+    "ok": true,
+    "frames": [
+      {
+        "t": 0.4,
+        "sceneId": "s01",
+        "localT": 0.4,
+        "meanLuma": 224.15,
+        "contrastStd": 27.73,
+        "centerStd": 39.96,
+        "activityRatio": 0.123,
+        "bottomSafeRatio": 0.416,
+        "edgeRatio": 0.309,
+        "issues": [],
+        "fingerprint": "1111111011111110111111101101111110001111100011000011111100000000",
+        "frameHash": "f68f5406fefefedf8f8c3f00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-01-s01.png"
+      },
+      {
+        "t": 1.2,
+        "sceneId": "s01",
+        "localT": 1.2,
+        "meanLuma": 227.54,
+        "contrastStd": 27.25,
+        "centerStd": 49.78,
+        "activityRatio": 0.198,
+        "bottomSafeRatio": 0.455,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111111111111001110000101100000011000001110111111100000000",
+        "frameHash": "aa5507eaffffe70b03077f00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-02-s01.png"
+      },
+      {
+        "t": 2.6,
+        "sceneId": "s01",
+        "localT": 2.6,
+        "meanLuma": 226.91,
+        "contrastStd": 29.24,
+        "centerStd": 49.88,
+        "activityRatio": 0.197,
+        "bottomSafeRatio": 0.455,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111111111111001110100101100000011010001110100111100000110",
+        "frameHash": "410035ecffffe74b03474f06",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-03-s01.png"
+      },
+      {
+        "t": 4.2,
+        "sceneId": "s01",
+        "localT": 4.2,
+        "meanLuma": 225.94,
+        "contrastStd": 26.26,
+        "centerStd": 49.57,
+        "activityRatio": 0.088,
+        "bottomSafeRatio": 0.21,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111111111111101111100001101000011010001110001111100000000",
+        "frameHash": "f8cbdc9ffffff7c343471f00",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-04-s01.png"
+      },
+      {
+        "t": 5.8,
+        "sceneId": "s01",
+        "localT": 5.8,
+        "meanLuma": 227.82,
+        "contrastStd": 28.83,
+        "centerStd": 49.45,
+        "activityRatio": 0.229,
+        "bottomSafeRatio": 0.679,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111011111010011110000101100000011000011110100111101111110",
+        "frameHash": "969ca8b5ffdf4f0b030f4f7e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-05-s01.png"
+      },
+      {
+        "t": 7.4,
+        "sceneId": "s01",
+        "localT": 7.4,
+        "meanLuma": 227.37,
+        "contrastStd": 30.4,
+        "centerStd": 49.45,
+        "activityRatio": 0.228,
+        "bottomSafeRatio": 0.679,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111011111110011110000101100000011000011110100111101111110",
+        "frameHash": "9b1e407effdfcf0b030f4f7e",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-06-s01.png"
+      },
+      {
+        "t": 9,
+        "sceneId": "s01",
+        "localT": 9,
+        "meanLuma": 226.36,
+        "contrastStd": 32.82,
+        "centerStd": 49.89,
+        "activityRatio": 0.231,
+        "bottomSafeRatio": 0.679,
+        "edgeRatio": 0.105,
+        "issues": [],
+        "fingerprint": "1111111111011111110011111100101100000011010011110100001101100110",
+        "frameHash": "db272821ffdfcfcb034f4366",
+        "keyPath": "/home/opium/Desktop/workspace/stickstudio/projects/example-word-reveal-en/review/keyframes/preview-07-s01.png"
+      }
+    ],
+    "issues": [],
+    "summary": {
+      "frameCount": 7,
+      "meanLuma": 226.58,
+      "meanContrast": 28.93,
+      "meanActivity": 0.18,
+      "distinctFrameHashes": 7
+    }
+  },
+  "metadata": {
+    "evaluation_mode": "metadata_only",
+    "scenes": [
+      {
+        "evaluation_mode": "metadata_only",
+        "ok": true,
+        "issues": [],
+        "notices": [],
+        "entityCounts": {
+          "actors": 1,
+          "props": 5,
+          "text": 6,
+          "presentation": 0
+        },
+        "note": "Metadata critique validates geometry and asset safety only; it is not a visual approval. Rendered frame analysis is reported separately as metadata_and_frames."
+      }
+    ],
+    "issues": [],
+    "note": "Metadata critique checks geometry, bounds, vector safety, and asset presence only."
+  },
+  "generatedAt": "2026-12-30T00:37:38.341Z"
+}

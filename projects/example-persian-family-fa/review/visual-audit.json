@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-persian-family-fa",
+  "generatedAt": "2026-12-30T00:48:50.257Z",
+  "evaluation_mode": "metadata_and_frames",
+  "honestNote": "Visual quality is awaiting human review. Automated geometry and pixel checks are evidence, not approval.",
+  "ok": true,
+  "geometry": {
+    "ok": true,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 162,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s02",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 158,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      },
+      {
+        "sceneId": "s03",
+        "ok": true,
+        "samples": 90,
+        "maxHeldGripErrorPx": 0,
+        "minFaceGapPx": 173,
+        "counts": {
+          "detached": 0,
+          "feetIssues": 0,
+          "faceTextIssues": 0,
+          "sizeIssues": 0,
+          "floating": 0,
+          "offscreen": 0,
+          "outOfScale": 0,
+          "intersect": 0,
+          "faceBlock": 0
+        },
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  "pixels": {
+    "ok": true,
+    "not_checked": true,
+    "note": "pixel audit skipped"
+  },
+  "timelineStillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s02",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      },
+      {
+        "sceneId": "s03",
+        "duration": 8,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 3,
+      "durationSec": 24,
+      "targetSec": 24,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:48:49.837Z"
+    }
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": 0
+  },
+  "descriptions": [
+    {
+      "sceneId": "s01",
+      "text": "Scene s01 \"عطر چای تازه\" (8s, fa)\nt=0.50s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, calm, gesture; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"عطر\"\nt=0.80s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, calm, gesture; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"عطر\"\nt=1.85s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, jumpForJoy; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"عطر چای تازه\"\nt=2.00s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, jumpForJoy; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"عطر چای تازه پیچیده\"\nt=3.05s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, nod · props: none · text: caption \"عطر چای تازه پیچیده است.\"\nt=4.00s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, determined, lift; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"کیان فنجان\"\nt=4.10s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, determined, lift; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"کیان فنجان\"\nt=5.25s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, focused, reach; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"کیان فنجان را می‌خواهد.\"\nt=6.00s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, smile · props: none · text: caption \"کیان فنجان را می‌خواهد.\"\nt=6.50s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, smile · props: none · text: caption \"پدربزرگ\"\nt=7.40s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, clap; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"پدربزرگ لبخند می‌زند.\"\nt=7.50s · kitchen · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, clap; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, stand · props: none · text: caption \"پدربزرگ لبخند می‌زند.\""
+    },
+    {
+      "sceneId": "s02",
+      "text": "Scene s02 \"قصه‌های قدیمی\" (8s, fa)\nt=0.50s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, stand; hossein [hossein] right (820) facing left, calm, gesture · props: none · text: caption \"پدربزرگ\"\nt=0.95s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, stand; hossein [hossein] right (820) facing left, calm, gesture · props: none · text: caption \"پدربزرگ\"\nt=2.00s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, listen; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"پدربزرگ قصه‌ای\"\nt=2.05s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, listen; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"پدربزرگ قصه‌ای تعریف\"\nt=4.00s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, stand; hossein [hossein] right (820) facing left, calm, gesture · props: none · text: caption \"کیان با\"\nt=4.50s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, stand; hossein [hossein] right (820) facing left, calm, gesture · props: none · text: caption \"کیان با دقت\"\nt=5.80s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, thinking, think; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"کیان با دقت گوش می‌دهد.\"\nt=6.00s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, thinking, think; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"کیان با دقت گوش می‌دهد.\"\nt=6.90s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, smile; kian [kian] center (540) facing right, curious, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"خانه پر از\"\nt=7.50s · home · mood warm-evening · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, curious, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"خانه پر از خنده می‌شود.\""
+    },
+    {
+      "sceneId": "s03",
+      "text": "Scene s03 \"قرار فردا\" (8s, fa)\nt=0.50s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, happy, wave; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"قرار\"\nt=0.85s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, happy, wave; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"قرار\"\nt=1.90s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, clap; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"قرار شد فردا باز\"\nt=2.00s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, clap; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"قرار شد فردا باز\"\nt=3.10s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, calm, gesture · props: none · text: caption \"قرار شد فردا باز هم مهمانی بگیرند.\"\nt=4.00s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, happy, hug; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"خنده‌ها\"\nt=4.35s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, happy, hug; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"خنده‌ها تا\"\nt=5.70s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, smile; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"خنده‌ها تا دم در همراهشان\"\nt=6.00s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, smile; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"خنده‌ها تا دم در همراهشان است.\"\nt=6.85s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, excited, cheer · props: none · text: caption \"این بهترین\"\nt=7.50s · home · mood bright · actors: niloofar [niloofar] left (250) facing right, happy, stand; kian [kian] center (540) facing right, excited, stand; hossein [hossein] right (820) facing left, happy, stand · props: none · text: caption \"این بهترین عصر جمعه\""
+    }
+  ]
+}

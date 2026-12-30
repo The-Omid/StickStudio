@@ -6,79 +6,79 @@
   "checks": {
     "schema": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "ik": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "contact": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "gait": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "movement": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "camera": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "text": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "readingTime": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "contrast": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "motion": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "vector": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "sanitize": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "antiRepetition": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "story": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "timeline": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "layout": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "dialogue": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "composition": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "audio": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "continuity": {
       "ok": true,
@@ -87,7 +87,7 @@
     },
     "contextCoverage": {
       "ok": true,
-      "scenes": 3
+      "scenes": 2
     },
     "duration": {
       "ok": true,
@@ -140,7 +140,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 1
+          "shots": 0
         },
         "text": {
           "ok": true,
@@ -166,18 +166,18 @@
           "ok": true,
           "maxStaticGap": 4.5,
           "gaps": [],
-          "activityIntervals": 11
+          "activityIntervals": 12
         },
         "timeline": {
           "ok": true,
-          "maxContentEnd": 5.85,
-          "duration": 6,
-          "wordCount": 0
+          "maxContentEnd": 8.8,
+          "duration": 9,
+          "wordCount": 13
         },
         "story": {
           "ok": true,
           "hasCausalAction": true,
-          "beats": 5,
+          "beats": 6,
           "presentation": 0
         },
         "sanitize": {
@@ -244,7 +244,7 @@
           "ok": true,
           "errors": 0,
           "warnings": 0,
-          "shots": 2
+          "shots": 0
         },
         "text": {
           "ok": true,
@@ -274,118 +274,14 @@
         },
         "timeline": {
           "ok": true,
-          "maxContentEnd": 5.85,
-          "duration": 6,
-          "wordCount": 0
+          "maxContentEnd": 8.8,
+          "duration": 9,
+          "wordCount": 15
         },
         "story": {
           "ok": true,
           "hasCausalAction": true,
-          "beats": 5,
-          "presentation": 0
-        },
-        "sanitize": {
-          "ok": true,
-          "errors": 0
-        },
-        "antiRepetition": {
-          "ok": true,
-          "errors": 0
-        },
-        "layout": {
-          "ok": true,
-          "errors": 0,
-          "warnings": 0,
-          "issues": 0
-        },
-        "audio": {
-          "ok": true,
-          "errors": 0
-        },
-        "composition": {
-          "ok": true,
-          "errors": 0,
-          "warnings": 0,
-          "issues": 0,
-          "elementFixes": 1
-        },
-        "schema": {
-          "ok": true
-        },
-        "contextCoverage": {
-          "ok": true,
-          "not_applicable": true
-        }
-      }
-    },
-    {
-      "sceneId": "s03",
-      "ok": true,
-      "errors": [],
-      "warnings": [],
-      "checks": {
-        "contact": {
-          "ok": true,
-          "issues": 0
-        },
-        "ik": {
-          "ok": true,
-          "errors": 0
-        },
-        "actorSeparation": {
-          "ok": true,
-          "errors": 0
-        },
-        "gait": {
-          "ok": true,
-          "errors": 0
-        },
-        "movement": {
-          "ok": true,
-          "errors": 0
-        },
-        "camera": {
-          "ok": true,
-          "errors": 0,
-          "warnings": 0,
-          "shots": 2
-        },
-        "text": {
-          "ok": true,
-          "errors": 0
-        },
-        "dialogue": {
-          "ok": true,
-          "errors": 0
-        },
-        "readingTime": {
-          "ok": true,
-          "errors": 0
-        },
-        "contrast": {
-          "ok": true,
-          "errors": 0
-        },
-        "vector": {
-          "ok": true,
-          "errors": 0
-        },
-        "motion": {
-          "ok": true,
-          "maxStaticGap": 4.5,
-          "gaps": [],
-          "activityIntervals": 14
-        },
-        "timeline": {
-          "ok": true,
-          "maxContentEnd": 5.9,
-          "duration": 6,
-          "wordCount": 0
-        },
-        "story": {
-          "ok": true,
-          "hasCausalAction": true,
-          "beats": 5,
+          "beats": 7,
           "presentation": 0
         },
         "sanitize": {
@@ -432,8 +328,17 @@
         "sceneId": "s01",
         "actors": [
           {
-            "castId": "Alex",
-            "height": 360,
+            "castId": "rana",
+            "height": 390,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "omid",
+            "height": 400,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -444,11 +349,24 @@
         "out": {
           "actors": [
             {
-              "id": "alex",
-              "castId": "Alex",
-              "x": 700,
+              "id": "rana",
+              "castId": "rana",
+              "x": 640,
               "y": 760,
               "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "omid",
+              "castId": "omid",
+              "x": 1280,
+              "y": 760,
+              "facing": -1,
               "pose": "stand",
               "accessories": {
                 "scarf": false,
@@ -475,35 +393,35 @@
             {
               "id": "env-office-desk",
               "kind": "table",
-              "x": 840,
+              "x": 780,
               "y": 682,
               "lit": false
             },
             {
               "id": "env-office-monitor",
               "kind": "monitor",
-              "x": 842,
+              "x": 782,
               "y": 548,
               "lit": false
             },
             {
               "id": "env-office-keyboard",
               "kind": "keyboard",
-              "x": 826,
+              "x": 766,
               "y": 638,
               "lit": false
             },
             {
               "id": "env-office-chair",
               "kind": "chair",
-              "x": 630,
+              "x": 570,
               "y": 702,
               "lit": false
             },
             {
               "id": "env-office-cup",
               "kind": "cup",
-              "x": 928,
+              "x": 868,
               "y": 642,
               "lit": false
             },
@@ -523,8 +441,17 @@
         "sceneId": "s02",
         "actors": [
           {
-            "castId": "Alex",
-            "height": 360,
+            "castId": "rana",
+            "height": 390,
+            "accessories": {
+              "scarf": false,
+              "hair": true,
+              "bag": false
+            }
+          },
+          {
+            "castId": "omid",
+            "height": 400,
             "accessories": {
               "scarf": false,
               "hair": true,
@@ -535,11 +462,24 @@
         "out": {
           "actors": [
             {
-              "id": "alex",
-              "castId": "Alex",
-              "x": 1120,
+              "id": "rana",
+              "castId": "rana",
+              "x": 860,
               "y": 760,
               "facing": 1,
+              "pose": "stand",
+              "accessories": {
+                "scarf": false,
+                "hair": true,
+                "bag": false
+              }
+            },
+            {
+              "id": "omid",
+              "castId": "omid",
+              "x": 1280,
+              "y": 760,
+              "facing": -1,
               "pose": "stand",
               "accessories": {
                 "scarf": false,
@@ -569,116 +509,29 @@
               "x": 360,
               "y": 700,
               "lit": false
-            },
-            {
-              "id": "env-park-cloud-1",
-              "kind": "cloud",
-              "x": 620,
-              "y": 190,
-              "lit": false
             }
           ],
           "location": "park",
           "motif": null
         }
-      },
-      {
-        "sceneId": "s03",
-        "actors": [
-          {
-            "castId": "Alex",
-            "height": 360,
-            "accessories": {
-              "scarf": false,
-              "hair": true,
-              "bag": false
-            }
-          }
-        ],
-        "out": {
-          "actors": [
-            {
-              "id": "alex",
-              "castId": "Alex",
-              "x": 720,
-              "y": 760,
-              "facing": 1,
-              "pose": "stand",
-              "accessories": {
-                "scarf": false,
-                "hair": true,
-                "bag": false
-              }
-            }
-          ],
-          "props": [
-            {
-              "id": "env-office-window",
-              "kind": "window",
-              "x": 1660,
-              "y": 300,
-              "lit": false
-            },
-            {
-              "id": "env-office-shelf",
-              "kind": "library",
-              "x": 260,
-              "y": 330,
-              "lit": false
-            },
-            {
-              "id": "env-office-desk",
-              "kind": "table",
-              "x": 860,
-              "y": 682,
-              "lit": false
-            },
-            {
-              "id": "env-office-monitor",
-              "kind": "monitor",
-              "x": 862,
-              "y": 548,
-              "lit": false
-            },
-            {
-              "id": "env-office-keyboard",
-              "kind": "keyboard",
-              "x": 846,
-              "y": 638,
-              "lit": false
-            },
-            {
-              "id": "env-office-chair",
-              "kind": "chair",
-              "x": 650,
-              "y": 702,
-              "lit": false
-            },
-            {
-              "id": "env-office-cup",
-              "kind": "cup",
-              "x": 948,
-              "y": 642,
-              "lit": false
-            },
-            {
-              "id": "env-office-plant",
-              "kind": "plant",
-              "x": 210,
-              "y": 724,
-              "lit": false
-            }
-          ],
-          "location": "office",
-          "motif": null
-        }
       }
     ],
     "cast": {
-      "Alex": {
-        "id": "alex",
-        "castId": "Alex",
-        "height": 360,
+      "rana": {
+        "id": "rana",
+        "castId": "rana",
+        "height": 390,
+        "accessories": {
+          "scarf": false,
+          "hair": true,
+          "bag": false
+        },
+        "color": null
+      },
+      "omid": {
+        "id": "omid",
+        "castId": "omid",
+        "height": 400,
         "accessories": {
           "scarf": false,
           "hair": true,
@@ -689,11 +542,11 @@
     }
   },
   "summary": {
-    "scenes": 3,
+    "scenes": 2,
     "durationSec": 18,
     "targetSec": 18,
     "errors": 0,
     "warnings": 0,
-    "generatedAt": "2026-12-28T21:58:51.346Z"
+    "generatedAt": "2026-12-30T00:38:45.871Z"
   }
 }

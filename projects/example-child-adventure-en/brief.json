@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "example-child-adventure-en",
+  "createdAt": "2026-12-29T21:36:53.269Z",
+  "rawPrompt": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+  "locale": "en",
+  "secondaryLocale": null,
+  "title": "The Kite in the Clover",
+  "logline": "Two friends find a lost ball in a sunny park, play together and head home before sunset.",
+  "topic": "friendship and play",
+  "durationSec": 24,
+  "ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "audience": "Curious general audience",
+  "purpose": "Composed by the director/agent tools.",
+  "tone": "expressive, visual",
+  "stylePack": "storybook-bright",
+  "theme": "storybook-bright",
+  "audio": true,
+  "voice_over": false,
+  "mode": "explainer",
+  "features": {
+    "captions": true,
+    "popups": false,
+    "text": true,
+    "bubbles": false,
+    "chrome": false,
+    "wordReveal": true
+  },
+  "inputType": "director",
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {},
+    "openQuestions": [],
+    "questionsAsked": 0,
+    "questionsOffered": []
+  },
+  "assumptions": [
+    {
+      "field": "inputType",
+      "value": "director",
+      "why": "Scene composition supplied as a DirectorScript.",
+      "confidence": 1
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-29T21:36:53.269Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true,
+  "storyShape": "adventure",
+  "sound": {
+    "enabled": true,
+    "music": true,
+    "sfx": true,
+    "ambience": true,
+    "musicVolume": 0.8,
+    "sfxVolume": 0.9,
+    "ambienceVolume": 0.75,
+    "targetLufs": -14
+  }
+}

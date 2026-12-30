@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "storybook-bright",
+  "name": "Storybook Bright",
+  "description": "Warm expressive storybook stage: bright cream day palette, dark ink, soft accents; the default look for new projects.",
+  "palette": {
+    "bg": "#FDF6E3",
+    "bgAlt": "#EAF3F8",
+    "surface": "#FFFDF7",
+    "surfaceAlt": "#F4EFE2",
+    "ink": "#1F242C",
+    "body": "#2D3642",
+    "muted": "#576575",
+    "line": "#2A3038",
+    "accent1": "#E0893C",
+    "accent2": "#5E9C6E",
+    "accent3": "#3D83B5",
+    "success": "#4E8C5A",
+    "danger": "#B5453C",
+    "highlight": "#F4C95D",
+    "textOnAccent": "#FFFFFF",
+    "chromeInk": "#1F242C"
+  },
+  "character": {
+    "body": "#4E7C8C",
+    "bodyShade": "#3A5F6C",
+    "limbShade": "#9BB0B8",
+    "head": "#F6F1E4",
+    "headShade": "#DCCFB7",
+    "outline": "#1B1B1F",
+    "eye": "#1B1B1F",
+    "brow": "#1B1B1F",
+    "mouth": "#1B1B1F",
+    "hair": "#2A2321",
+    "accent": "#E0893C",
+    "accent2": "#5E9C6E",
+    "scarf": "#E0893C",
+    "rim": "#FFFFFF",
+    "shadow": "#23303D"
+  },
+  "line": {
+    "width": 10,
+    "outline": 4,
+    "taper": 0.72,
+    "technique": "bold_ink",
+    "wobble": 0
+  },
+  "effects": {
+    "grain": 0.035,
+    "vignette": 0.08,
+    "glow": 0.08,
+    "scanlines": false,
+    "shadowAlpha": 0.22,
+    "paper": false
+  },
+  "typography": {
+    "fonts": {
+      "display": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "keyword": {
+        "en": "SS-Display",
+        "fa": "SS-FaBold"
+      },
+      "body": {
+        "en": "SS-Body",
+        "fa": "SS-Fa"
+      },
+      "label": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      },
+      "quote": {
+        "en": "SS-Body",
+        "fa": "SS-FaSemi"
+      }
+    },
+    "sizes": {
+      "title": {
+        "en": 96,
+        "fa": 90
+      },
+      "keyword": {
+        "en": 72,
+        "fa": 70
+      },
+      "explanation": {
+        "en": 52,
+        "fa": 52
+      },
+      "quote": {
+        "en": 54,
+        "fa": 52
+      },
+      "chapter": {
+        "en": 84,
+        "fa": 80
+      },
+      "takeaway": {
+        "en": 52,
+        "fa": 50
+      },
+      "body": {
+        "en": 48,
+        "fa": 48
+      },
+      "label": {
+        "en": 32,
+        "fa": 34
+      }
+    },
+    "lineHeights": {
+      "title": 1.14,
+      "keyword": 1.16,
+      "explanation": 1.42,
+      "quote": 1.42,
+      "takeaway": 1.4,
+      "body": 1.45
+    },
+    "maxLines": {
+      "explanation": 2,
+      "takeaway": 2,
+      "quote": 2,
+      "body": 3
+    }
+  },
+  "layout": {
+    "width": 1920,
+    "height": 1080,
+    "safeX": 96,
+    "safeTop": 54,
+    "safeBottom": 54,
+    "groundY": 760,
+    "captionTop": 820,
+    "captionWidth": 1420,
+    "gridColumns": 12,
+    "chapterCard": {
+      "x": 160,
+      "y": 270,
+      "w": 1600,
+      "h": 520
+    },
+    "safeLeft": 96,
+    "safeRight": 96
+  },
+  "caption": {
+    "background": "#FFFBF0",
+    "backgroundAlpha": 0.94,
+    "ink": "#1F242C",
+    "muted": "#4B5867",
+    "accent": "#E0893C",
+    "border": "#2A3038",
+    "borderAlpha": 0.26,
+    "radius": 26,
+    "shadowAlpha": 0.22,
+    "pillBackground": "#F7E3C8",
+    "pillInk": "#7A4A1C"
+  },
+  "motion": {
+    "feel": "lively",
+    "ease": "easeOutCubic",
+    "overshoot": 1.05,
+    "tremble": 0,
+    "pacing": 1,
+    "cameraDefault": "pan",
+    "transitionDefault": "fade"
+  },
+  "variants": [
+    "manuscript",
+    "sage-note"
+  ],
+  "lighting": {
+    "key": {
+      "x": -0.55,
+      "y": -0.84
+    },
+    "shadowOpacity": 0.3,
+    "fill": 0.18,
+    "rim": 0.4,
+    "mood": "editorial"
+  }
+}

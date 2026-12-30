@@ -17,7 +17,7 @@
   "tone": "curious, calm, editorial, warm at the ending; no forced CTA",
   "stylePack": "ink-paper",
   "theme": "ink-paper",
-  "audio": false,
+  "audio": true,
   "voice_over": false,
   "mustInclude": [
     "birthday cake",

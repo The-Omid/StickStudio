@@ -52,6 +52,23 @@ function capTitle(text) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+
+function applyContribution(brief, src, prefix) {
+  const o = src || {};
+  const c = Object.assign({}, brief.contribution || {});
+  const get = (k) => (o[prefix ? prefix + k.charAt(0).toUpperCase() + k.slice(1) : k] !== undefined ? (prefix ? o[prefix + k.charAt(0).toUpperCase() + k.slice(1)] : o[k]) : o[k]);
+  const val = (k) => get(k);
+  if (val('angle') !== undefined && val('angle') !== true) c.angle = String(val('angle'));
+  if (val('perspective') !== undefined && val('perspective') !== true) c.personalPerspective = String(val('perspective'));
+  if (val('research') !== undefined && val('research') !== true) c.research = Array.isArray(val('research')) ? val('research').map(String) : [String(val('research'))];
+  if (val('sources') !== undefined && val('sources') !== true) c.sources = Array.isArray(val('sources')) ? val('sources').map(String) : [String(val('sources'))];
+  if (val('sourceNote') !== undefined && val('sourceNote') !== true) c.sources = (c.sources || []).concat(String(val('sourceNote')));
+  if (val('editorial') !== undefined && val('editorial') !== true) c.editorialDecisions = Array.isArray(val('editorial')) ? val('editorial').map(String) : [String(val('editorial'))];
+  if (val('editorialDecisions') !== undefined && val('editorialDecisions') !== true) c.editorialDecisions = Array.isArray(val('editorialDecisions')) ? val('editorialDecisions').map(String) : [String(val('editorialDecisions'))];
+  if (Object.keys(c).length) brief.contribution = c;
+  return brief;
+}
+
 function addAssumption(brief, field, value, why, confidence) {
   brief.assumptions = brief.assumptions || [];
   if (brief.assumptions.some((a) => a.field === field)) return;
@@ -182,6 +199,9 @@ async function create(options) {
   const audioRequested = !(opts.audio === false || opts.audio === 'false' || opts.noAudio === true || opts.noAudio === 'true' || opts.silent === true || opts.silent === 'true');
   const soundConfig = Object.assign({ enabled: audioRequested, music: true, sfx: true, ambience: true, musicVolume: 0.8, sfxVolume: 0.9, ambienceVolume: 0.75, targetLufs: -14 }, opts.sound || {});
   soundConfig.enabled = audioRequested && soundConfig.enabled !== false;
+  let timingInput = null;
+  if (opts.timingPath) { try { timingInput = JSON.parse(fs.readFileSync(opts.timingPath, 'utf8')); } catch (e) { timingInput = null; } }
+  else if (opts.timing) timingInput = opts.timing;
   let narrationText = null;
   if (opts.narrationPath) narrationText = fs.readFileSync(opts.narrationPath, 'utf8');
   else if (opts.narration && typeof opts.narration === 'string') narrationText = opts.narration;
@@ -259,7 +279,7 @@ async function create(options) {
     const title = opts.title || directorScript.title || (locale === 'fa' ? 'فیلم بی‌صدا' : 'Silent Film');
     const topic = directorScript.topic || directorScript.logline || title;
     const sceneDur = (directorScript.scenes || []).reduce((n, sc) => n + (Number(sc.duration) || 8), 0);
-    const style = opts.stylePack || opts.theme || opts.style || directorScript.theme || directorScript.style || directorScript.stylePack || 'midnight-glass';
+    const style = opts.stylePack || opts.theme || opts.style || directorScript.theme || directorScript.style || directorScript.stylePack || 'storybook-bright';
     brief = {
       schemaVersion: 1, id: opts.id || null, createdAt: nowIso(),
       rawPrompt: opts.prompt || directorScript.logline || title, locale,
@@ -281,13 +301,13 @@ async function create(options) {
   } else if (narrationText) {
     const locale = i18n.normalizeLocale(opts.locale || opts.lang || 'en');
     const mode = 'explainer';
-    const features = modes.resolveFeatures(mode, Object.assign({}, narrationText ? { captions: true } : {}, featureInput));
+    const features = modes.resolveFeatures(mode, Object.assign({}, { captions: true, wordReveal: true }, featureInput));
     if (opts.captions === false || opts.noCaptions === true) features.captions = false;
     const sections = narrationLib.parseSource(narrationText);
     const heading = sections.find((sec) => sec.heading);
     const firstText = (sections[0] && (sections[0].heading || (sections[0].paragraphs[0] || '').split(/(?<=[.!?؟])\s/)[0])) || '';
     const title = opts.title || (heading && heading.heading) || firstText.slice(0, 60) || (locale === 'fa' ? 'روایت من' : 'My Narration');
-    const style = opts.stylePack || opts.theme || opts.style || 'midnight-glass';
+    const style = opts.stylePack || opts.theme || opts.style || 'storybook-bright';
     brief = {
       schemaVersion: 1, id: opts.id || null, createdAt: nowIso(),
       rawPrompt: opts.prompt || narrationText.slice(0, 400), locale,
@@ -411,12 +431,17 @@ async function create(options) {
       brief.logline = brief.locale === 'fa' ? ('یک مقاله تصویری بی‌صدا درباره ' + brief.topic + '.') : ('A silent visual essay about ' + brief.topic + '.');
     }
     if (!brief.tone) brief.tone = brief.locale === 'fa' ? 'آرام، روشنگر، داستانی' : 'calm, wry, explanatory';
-    if (!brief.stylePack) brief.stylePack = 'midnight-glass';
+    if (!brief.stylePack) brief.stylePack = 'storybook-bright';
     if (!brief.theme) brief.theme = brief.stylePack;
     if (!brief.audience) brief.audience = 'Curious general audience';
     if (!brief.durationSec) brief.durationSec = 720;
   }
 
+  applyContribution(brief, opts);
+  if (directorScript) applyContribution(brief, directorScript);
+  const shapeFromInput = opts.shape || opts.storyShape || (directorScript && (directorScript.storyShape || (directorScript.story && directorScript.story.storyShape))) || (normalized && normalized.briefSeed && normalized.briefSeed.storyShape);
+  if (shapeFromInput) brief.storyShape = String(shapeFromInput);
+  if (brief.contribution && brief.contribution.sources && brief.contribution.sources.length && !(brief.sourceFacts && brief.sourceFacts.length)) brief.sourceFacts = brief.contribution.sources.slice();
   brief.ratio = requestedFormat.ratio;
   brief.resolution = { width: requestedFormat.width, height: requestedFormat.height };
   brief.audio = audioRequested;
@@ -432,7 +457,7 @@ async function create(options) {
   if (!brief.logline) brief.logline = 'A silent visual essay about ' + (brief.topic || brief.title) + '.';
   if (!brief.tone) brief.tone = 'calm, explanatory';
   if (!brief.audience) brief.audience = 'Curious general audience';
-  if (!brief.stylePack) brief.stylePack = 'midnight-glass';
+  if (!brief.stylePack) brief.stylePack = 'storybook-bright';
   if (!brief.theme) brief.theme = brief.stylePack;
   if (!brief.durationSec) brief.durationSec = 720;
 
@@ -463,6 +488,7 @@ async function create(options) {
     if (prepared.warnings && prepared.warnings.length) brief.assumptions.push({ field: 'assets', value: prepared.warnings, why: 'Some director assets could not be imported; those image items were skipped.', confidence: 1 });
   }
   if (narrationText) project.narration = narrationText;
+  if (timingInput) project.narrationTiming = timingInput;
   project.mode = brief.mode || null;
   project.features = brief.features || null;
   project.inputType = brief.inputType || null;
@@ -597,6 +623,8 @@ async function confirmBrief(id, edits, options) {
   if (e.keyTakeaways) brief.keyTakeaways = e.keyTakeaways;
   if (e.mustInclude) brief.mustInclude = e.mustInclude;
   if (e.mustAvoid) brief.mustAvoid = e.mustAvoid;
+  if (e.shape || e.storyShape) brief.storyShape = String(e.shape || e.storyShape);
+  applyContribution(brief, e);
   brief.approved = true;
   brief.approvedAt = nowIso();
   brief.revision = (brief.revision || 0) + 1;
@@ -631,7 +659,9 @@ function briefSummary(brief) {
     fromContextGuide: Boolean(brief.fromContextGuide),
     mode: brief.mode || null,
     features: brief.features || null,
-    inputType: brief.inputType || null
+    inputType: brief.inputType || null,
+    storyShape: brief.storyShape || null,
+    contribution: brief.contribution || null
   };
 }
 
@@ -656,7 +686,7 @@ async function planProject(id, options) {
   try {
     result = await planner.planProject({
       brief, contextGuide: project.contextGuide || bundle.guide,
-      directorScript: project.directorScript || null, narration: project.narration || null
+      directorScript: project.directorScript || null, narration: project.narration || null, timing: project.narrationTiming || null
     }, {
       mock: opts.mock, provider: opts.provider, model: opts.model, baseUrl: opts.baseUrl, apiKey: opts.apiKey, seed: opts.seed,
       assetsBase: bundle.paths.root, projectDir: bundle.paths.root, allowNetwork: opts.allowNetwork
@@ -673,6 +703,7 @@ async function planProject(id, options) {
     project.mode = brief.mode || project.mode || null;
     project.features = brief.features || project.features || null;
   }
+  if (result.story && result.story.storyShape && !brief.storyShape) { brief.storyShape = result.story.storyShape; project.brief = brief; }
   if (result.narration) project.narrationMeta = result.narration;
   if (result.director) project.directorWarnings = result.director.warnings || project.directorWarnings || [];
   const guide = result.guide || project.contextGuide || bundle.guide || null;
@@ -818,6 +849,13 @@ async function preview(id, options) {
     locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, previewSeconds, mode: 'preview',
     artifactPrefix: locale === brief.locale ? 'preview' : 'preview-' + locale, renderResult: render, validation, images: imagesMap
   });
+  let prepublishPath = null;
+  try {
+    const prepub = require('./review/prepublish');
+    const rep = prepub.buildPrepublishReport(id, {});
+    const paths = prepub.writePrepublishReport(rep, bundle.paths.reviewDir);
+    prepublishPath = paths.jsonPath;
+  } catch (err) { prepublishPath = null; }
   const accepted = Boolean(opts.accept || opts.auto || project.pipeline.autoMode || brief.autoMode);
   project.activeLocale = locale;
   project.pipeline.stage = 'previewed';
@@ -835,7 +873,7 @@ async function preview(id, options) {
   cacheLib.saveCheckpoint(bundle.paths.root, checkpoint);
   return {
     ok: true, stage: 'previewed', projectId: id, output: outPath, durationSec: render.durationSec, frames: render.expected.frameCount,
-    verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary },
+    verification: render.verification, audio: render.audio || null, review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary }, prepublish: prepublishPath,
     validation, preview: project.pipeline.preview
   };
 }
@@ -929,6 +967,13 @@ async function render(id, options) {
     locale, theme, outputPath: outPath, reviewDir: bundle.paths.reviewDir, mode: 'film',
     artifactPrefix: locale === brief.locale ? 'film' : 'film-' + locale, renderResult, validation, images: imagesMap
   });
+  let prepublishPath = null;
+  try {
+    const prepub = require('./review/prepublish');
+    const rep = prepub.buildPrepublishReport(id, {});
+    const paths = prepub.writePrepublishReport(rep, bundle.paths.reviewDir);
+    prepublishPath = paths.jsonPath;
+  } catch (err) { prepublishPath = null; }
   project.activeLocale = locale;
   project.pipeline.stage = 'rendered';
   project.pipeline.film = {
@@ -950,7 +995,7 @@ async function render(id, options) {
   return {
     ok: true, stage: 'rendered', projectId: id, output: outPath, durationSec: renderResult.durationSec, frames: renderResult.expected.frameCount,
     bytes: renderResult.verification.bytes, renderMs, workers, verification: renderResult.verification, audio: renderResult.audio || null,
-    review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary },
+    review: { html: review.reviewHtml, json: review.reviewJson, frames: review.review.frames.summary }, prepublish: prepublishPath,
     validation, film: project.pipeline.film
   };
 }

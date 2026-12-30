@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example-story-continuity",
   "createdAt": "2026-12-28T20:14:36.985Z",
-  "updatedAt": "2026-12-28T22:11:17.722Z",
+  "updatedAt": "2026-12-30T00:45:41.679Z",
   "brief": {
     "schemaVersion": 1,
     "id": "example-story-continuity",
@@ -139,17 +139,16 @@
     "preview": {
       "output": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/output/preview.mp4",
       "locale": "en",
-      "seconds": 20,
-      "durationSec": 12.5,
-      "frames": 375,
+      "seconds": 10,
+      "durationSec": 10,
+      "frames": 300,
       "verified": true,
-      "packetCount": 375,
-      "renderedAt": "2026-12-28T22:11:17.718Z",
+      "packetCount": 300,
+      "renderedAt": "2026-12-30T00:45:41.676Z",
       "accepted": true,
-      "acceptedAt": "2026-12-28T22:11:17.718Z",
+      "acceptedAt": "2026-12-30T00:45:41.676Z",
       "reviewHtml": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/review/preview-review.html",
       "reviewJson": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/review/preview-review.json",
-      "contactSheet": "/home/opium/Desktop/workspace/stickstudio/projects/example-story-continuity/review/preview-contact-sheet.png",
       "evaluation_mode": "metadata_and_frames"
     },
     "film": null,
@@ -160,7 +159,7 @@
     "story": "1ed0dff808a137f80c49ff6aa023175aac4ba62b9935b566d447d4c1aeb7b6ef",
     "scenes": "2d9df33432e4c1e330d19b96ff4c0553562f3810acb7209210c048062c9b6bbb",
     "validation": "b24d3d3b8e8db4e8759ce48903fb1998f8ef7ed36d8a19427bd3ed483b9dd4e2",
-    "preview": "5fb6fb012c53cc1ad9d6135f3e9f1a31771c7ebff3a7dbfe18cb8e1758ed8332"
+    "preview": "c574ceae1fffda8db5a96ede2140e189946e178eec3bfefcc16d0057150e0c68"
   },
   "directions": [],
   "validation": {
@@ -173,7 +172,7 @@
       "targetSec": 13,
       "errors": 0,
       "warnings": 0,
-      "generatedAt": "2026-12-28T22:08:57.374Z"
+      "generatedAt": "2026-12-30T00:44:31.174Z"
     },
     "checks": {
       "schema": {

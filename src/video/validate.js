@@ -86,7 +86,7 @@ function principalActivityIntervals(compiled) {
 
 function validateCompiledScene(compiled, options) {
   const opts = options || {};
-  const theme = themeLib.get(opts.theme || 'midnight-glass');
+  const theme = themeLib.get(opts.theme || 'storybook-bright');
   const dims = { width: compiled.width || 1920, height: compiled.height || 1080 };
   const errors = [];
   const warnings = [];

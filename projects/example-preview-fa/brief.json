@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "example-preview-fa",
-  "createdAt": "2026-12-25T21:48:29.335Z",
-  "rawPrompt": "مفهوم اصلی: چرا عادت‌ها ما را شکست می‌دهند؟ یک انیمیشن ۱۲ دقیقه‌ای بساز",
+  "createdAt": "2026-12-29T21:27:05.148Z",
+  "rawPrompt": "یک توضیح سه‌کارتی آرام درباره نشانه‌های کوچک یک عادت خوب.",
   "locale": "fa",
   "secondaryLocale": null,
-  "title": "چرا عادت‌ها ما را شکست می‌دهند",
-  "logline": "یک مقاله تصویری بی‌صدا درباره چرا عادت‌ها ما را شکست می‌دهند.",
-  "topic": "چرا عادت‌ها ما را شکست می‌دهند",
-  "durationSec": 720,
+  "title": "سه نشانه آرام",
+  "logline": "یک توضیح سه‌کارتی آرام درباره نشانه‌های کوچک یک عادت خوب.",
+  "topic": "نشانه‌های کوچک یک عادت خوب",
+  "durationSec": 24,
   "ratio": "16:9",
   "resolution": {
     "width": 1920,
@@ -16,82 +16,55 @@
   },
   "fps": 30,
   "audience": "Curious general audience",
-  "purpose": "Explain the idea through a visual story with a clear takeaway.",
-  "tone": "آرام، روشنگر، داستانی",
-  "stylePack": "midnight-glass",
-  "theme": "midnight-glass",
-  "audio": false,
+  "purpose": "Composed by the director/agent tools.",
+  "tone": "expressive, visual",
+  "stylePack": "storybook-bright",
+  "theme": "storybook-bright",
+  "audio": true,
   "voice_over": false,
-  "mustInclude": [],
-  "mustAvoid": [],
-  "keyTakeaways": [],
-  "wizard": {
-    "answers": {
-      "duration": 720,
-      "language": "fa",
-      "style": "midnight-glass",
-      "audience": "Curious general audience"
-    },
-    "openQuestions": [],
-    "questionsAsked": 3,
-    "questionsOffered": [
-      {
-        "id": "audience",
-        "prompt": "Who is the main audience?",
-        "type": "choice",
-        "options": [
-          {
-            "value": "Curious general audience",
-            "label": "Curious general audience",
-            "recommended": true
-          },
-          {
-            "value": "Students",
-            "label": "Students"
-          },
-          {
-            "value": "Professionals",
-            "label": "Professionals"
-          },
-          {
-            "value": "auto",
-            "label": "Auto"
-          }
-        ],
-        "default": "Curious general audience",
-        "why": "Audience tunes examples and vocabulary.",
-        "allowAuto": true
-      }
-    ]
-  },
-  "assumptions": [
-    {
-      "field": "audience",
-      "value": "Curious general audience",
-      "why": "Audience tunes examples and vocabulary.",
-      "confidence": 0.65
-    }
-  ],
-  "approved": true,
-  "approvedAt": "2026-12-25T21:48:29.336Z",
-  "revision": 0,
-  "contextGuidePath": null,
-  "sourceFacts": [],
-  "fromContextGuide": false,
-  "autoMode": true,
   "mode": "presentation",
   "features": {
     "captions": true,
     "popups": true,
     "text": true,
     "bubbles": false,
-    "chrome": true
+    "chrome": false,
+    "wordReveal": true
   },
-  "inputType": "prompt",
-  "answers": {
-    "durationSec": 720,
-    "locale": "fa",
-    "stylePack": "midnight-glass",
-    "audience": "Curious general audience"
+  "inputType": "director",
+  "mustInclude": [],
+  "mustAvoid": [],
+  "keyTakeaways": [],
+  "wizard": {
+    "answers": {},
+    "openQuestions": [],
+    "questionsAsked": 0,
+    "questionsOffered": []
+  },
+  "assumptions": [
+    {
+      "field": "inputType",
+      "value": "director",
+      "why": "Scene composition supplied as a DirectorScript.",
+      "confidence": 1
+    }
+  ],
+  "approved": true,
+  "approvedAt": "2026-12-29T21:27:05.148Z",
+  "revision": 0,
+  "contextGuidePath": null,
+  "sourceFacts": [],
+  "fromContextGuide": false,
+  "autoMode": true,
+  "storyShape": "comparison",
+  "sound": {
+    "enabled": true,
+    "music": true,
+    "sfx": true,
+    "ambience": true,
+    "musicVolume": 0.8,
+    "sfxVolume": 0.9,
+    "ambienceVolume": 0.75,
+    "targetLufs": -14
   }
 }

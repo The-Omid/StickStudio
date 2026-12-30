@@ -142,7 +142,7 @@ npm run studio -- preview <id> --seconds 20 --accept --preset ultrafast
 npm run studio -- status <id>
 ```
 
-Automated checks and metrics are technical evidence, not visual approval. Inspect keyframes/contact sheets and watch the preview; state honestly what was not checked.
+Automated checks and metrics are technical evidence, not visual approval. Inspect keyframes and watch the preview; state honestly what was not checked.
 
 ## Attached sample prompt and runnable examples
 

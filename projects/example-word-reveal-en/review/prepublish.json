@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "projectId": "example-word-reveal-en",
+  "title": "Why small steps grow",
+  "locale": "en",
+  "theme": "storybook-bright",
+  "generatedAt": "2026-12-30T00:37:39.039Z",
+  "evaluation_mode": "metadata_and_frames_planning",
+  "disclaimer": "These checks warn and explain; they never guarantee monetization, policy compliance or legal safety. Visual quality is awaiting human review.",
+  "originalityQuestion": "Without my channel name, why would someone choose this over ten similar videos?",
+  "originality": {
+    "question": "Without my channel name, why would someone choose this over ten similar videos?",
+    "storyShape": "problem-solution",
+    "storyShapeLabel": {
+      "en": "Problem & solution",
+      "fa": "مسئله و راه‌حل"
+    },
+    "uniqueAngleNow": true,
+    "castUsed": [
+      "dara"
+    ],
+    "sets": [
+      "bedroom"
+    ],
+    "distinctStructure": true,
+    "checklist": [
+      "State your own angle in the creator contribution record.",
+      "Cite sources for factual claims; never present guesses as facts.",
+      "Vary the opening image, sets, shot order and ending from your previous uploads.",
+      "Make motion serve the story (on-the-word reveals, actions, prop participation).",
+      "Ensure the title and thumbnail honestly describe the video."
+    ]
+  },
+  "contribution": {
+    "angle": "A short visual essay that reframes habit building as direction rather than perfection.",
+    "research": [],
+    "sources": [],
+    "editorialDecisions": [
+      "Original text written for this sample; no statistics or external claims."
+    ],
+    "personalPerspective": ""
+  },
+  "contributionMissing": [
+    "sources"
+  ],
+  "stillness": {
+    "ok": true,
+    "maxGapSec": 3.5,
+    "longestStillSec": 0,
+    "scenes": [
+      {
+        "sceneId": "s01",
+        "duration": 35,
+        "maxStillnessSec": 0,
+        "gaps": [],
+        "okay": true
+      }
+    ],
+    "warnings": [],
+    "evaluation_mode": "timeline_and_motion"
+  },
+  "sameness": {
+    "ok": false,
+    "checkedProjects": 12,
+    "reference": {
+      "id": "example-word-reveal-en",
+      "title": "Why small steps grow",
+      "topic": "Why small steps grow",
+      "opening": "Why small steps grow",
+      "ending": "Why small steps grow",
+      "structure": "problem-solution",
+      "sceneCount": 1,
+      "settings": [
+        "bedroom"
+      ],
+      "shotOrder": [
+        "medium",
+        "mediumCloseUp"
+      ],
+      "sceneOrder": [
+        "s01"
+      ],
+      "castIds": [
+        "dara"
+      ],
+      "mood": "bright",
+      "thumbnailCue": "bedroom|bright|dara|A single acorn looks too small to matter"
+    },
+    "matches": [
+      {
+        "projectId": "example-action-showcase",
+        "title": "Acting Showcase",
+        "flags": [
+          {
+            "dimension": "shotOrder",
+            "similarity": 1
+          }
+        ],
+        "similarity": {
+          "topic": 0,
+          "title": 0,
+          "opening": 0,
+          "structure": 0,
+          "sets": 0,
+          "shotOrder": 1,
+          "ending": 0,
+          "thumbnail": 0
+        }
+      },
+      {
+        "projectId": "example-agent-fa",
+        "title": "صبح یک مادر",
+        "flags": [
+          {
+            "dimension": "shotOrder",
+            "similarity": 1
+          }
+        ],
+        "similarity": {
+          "topic": 0,
+          "title": 0,
+          "opening": 0,
+          "structure": 0.25,
+          "sets": 0,
+          "shotOrder": 1,
+          "ending": 0,
+          "thumbnail": 0.06
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "code": "sameness_shotOrder",
+        "severity": "warning",
+        "otherProject": "example-action-showcase",
+        "dimension": "shotOrder",
+        "similarity": 1,
+        "message": "This project is similar to \"example-action-showcase\" on shotOrder (100%). Vary the shotOrder so episodes feel distinct."
+      },
+      {
+        "code": "sameness_shotOrder",
+        "severity": "warning",
+        "otherProject": "example-agent-fa",
+        "dimension": "shotOrder",
+        "similarity": 1,
+        "message": "This project is similar to \"example-agent-fa\" on shotOrder (100%). Vary the shotOrder so episodes feel distinct."
+      }
+    ],
+    "thresholds": {
+      "topic": 0.5,
+      "title": 0.65,
+      "opening": 0.55,
+      "structure": 0.8,
+      "sets": 0.85,
+      "shotOrder": 0.75,
+      "ending": 0.55,
+      "thumbnail": 0.75
+    },
+    "evaluation_mode": "metadata_only"
+  },
+  "safety": {
+    "ok": true,
+    "evaluation_mode": "metadata_only",
+    "safeDefaults": "No sexual, gory, shocking or manipulative-distress content. Checks advise only; they do not guarantee policy compliance.",
+    "findings": [],
+    "errors": [],
+    "warnings": []
+  },
+  "sensitiveTopics": [],
+  "honestTitleThumbnail": {
+    "title": "Why small steps grow",
+    "clickbaitWarnings": [],
+    "checks": [
+      "Title matches the actual content",
+      "Thumbnail uses an original frame/character from this video",
+      "No misleading numbers or promises",
+      "Text on the thumbnail is legible and not copied from another channel"
+    ]
+  },
+  "assetLicenses": {
+    "bundled": [
+      {
+        "name": "StickStudio source code",
+        "type": "code",
+        "license": "MIT",
+        "source": "LICENSE (this repository)",
+        "commercialUse": true
+      },
+      {
+        "name": "Poppins (Bold, SemiBold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Poppins-*.ttf + OFL-Poppins.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Archivo Black",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/ArchivoBlack.ttf + OFL-ArchivoBlack.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Noto Sans",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/NotoSans.ttf + OFL-NotoSans.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Vazirmatn (Regular, SemiBold, Bold)",
+        "type": "font",
+        "license": "SIL Open Font License 1.1",
+        "source": "assets/fonts/Vazirmatn-*.ttf + OFL-Vazirmatn.txt",
+        "commercialUse": true
+      },
+      {
+        "name": "Font Awesome Free icons",
+        "type": "icons",
+        "license": "CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code)",
+        "source": "assets/icons/fontawesome + THIRD_PARTY_NOTICES.md",
+        "commercialUse": true,
+        "attribution": "Font Awesome Free by Fonticons, Inc."
+      },
+      {
+        "name": "Procedural characters, sets, props, samples and sounds",
+        "type": "original content",
+        "license": "Original work created for StickStudio (MIT project license)",
+        "source": "src/video, projects/*, fixtures/*",
+        "commercialUse": true
+      },
+      {
+        "name": "Custom fonts (optional, user supplied)",
+        "type": "font",
+        "license": "Must be documented by the user before commercial use",
+        "source": "assets/fonts/custom/",
+        "commercialUse": false,
+        "note": "Only add fonts whose license permits commercial use."
+      }
+    ],
+    "projectAssets": [],
+    "fontsUsed": [
+      "SS-Display",
+      "SS-FaBold",
+      "SS-Body",
+      "SS-Fa",
+      "SS-FaSemi"
+    ],
+    "customFonts": [],
+    "unknownLicenses": [],
+    "note": "Every bundled font is OFL and the icon set is CC BY 4.0 (attributed). All characters, sets, props and samples are original to this project. Verify licenses for any imported asset or custom font before publishing."
+  },
+  "madeForKidsReminder": "Set the \"made for kids\" audience setting truthfully in YouTube Studio; it changes features and ads.",
+  "aiDisclosureReminder": "If the video includes realistic AI-generated or altered material, disclose it truthfully using the platform disclosure tool. This project uses procedural Canvas2D animation and optional text-only JSON planning; it does not generate realistic images or video.",
+  "storyboard": {
+    "storyShape": "problem-solution",
+    "beats": [
+      "problem appears",
+      "cost of the problem",
+      "hidden cause",
+      "candidate fix",
+      "try it",
+      "result",
+      "how to keep it"
+    ],
+    "descriptions": [
+      {
+        "sceneId": "s01",
+        "text": "Scene s01 \"Why small steps grow\" (35s, en)\nt=0.50s · bedroom · mood bright · actors: alex [dara] left (560) facing right, calm, gesture · props: none · text: none\nt=0.75s · bedroom · mood bright · actors: alex [dara] left (560) facing right, calm, gesture · props: none · text: caption \"A single\"\nt=1.50s · bedroom · mood bright · actors: alex [dara] left (560) facing right, focused, lookAt · props: none · text: caption \"A single acorn\"\nt=3.42s · bedroom · mood bright · actors: alex [dara] left (560) facing right, calm, reflect · props: none · text: caption \"A single acorn looks too small to\"\nt=5.02s · bedroom · mood bright · actors: alex [dara] left (526) facing left, calm, walkTo · props: none · text: caption \"So does one\"\nt=7.02s · bedroom · mood bright · actors: alex [dara] left (470) facing left, calm, nod · props: none · text: caption \"So does one five minute walk, or\"\nt=8.75s · bedroom · mood bright · actors: alex [dara] left (470) facing left, thinking, gesture · props: none · text: caption \"So does one five minute walk, or one page read before\"\nt=8.79s · bedroom · mood bright · actors: alex [dara] left (470) facing left, thinking, gesture · props: none · text: caption \"So does one five minute walk, or one page read before\"\nt=10.23s · bedroom · mood bright · actors: alex [dara] left (470) facing left, focused, lookAt · props: none · text: caption \"Yet a forest\"\nt=12.23s · bedroom · mood bright · actors: alex [dara] left (470) facing left, thinking, think · props: none · text: caption \"Yet a forest is built from acorns,\"\nt=14.23s · bedroom · mood bright · actors: alex [dara] left (470) facing left, happy, smile · props: none · text: caption \"Yet a forest is built from acorns, and a calm mind is built\"\nt=16.00s · bedroom · mood bright · actors: alex [dara] left (470) facing left, confused, shrug · props: none · text: caption \"Yet a forest is built from acorns, and a calm mind is built from small steps.\""
+      }
+    ],
+    "cast": [
+      {
+        "id": "dara",
+        "name": "Dara",
+        "ageGroup": "young-adult",
+        "signature": "outlined-eye-ring"
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "scenes": 1,
+      "durationSec": 35,
+      "targetSec": 35,
+      "errors": 0,
+      "warnings": 0,
+      "generatedAt": "2026-12-30T00:37:38.908Z"
+    }
+  },
+  "warnings": [
+    {
+      "code": "sameness_shotOrder",
+      "severity": "warning",
+      "otherProject": "example-action-showcase",
+      "dimension": "shotOrder",
+      "similarity": 1,
+      "message": "This project is similar to \"example-action-showcase\" on shotOrder (100%). Vary the shotOrder so episodes feel distinct."
+    },
+    {
+      "code": "sameness_shotOrder",
+      "severity": "warning",
+      "otherProject": "example-agent-fa",
+      "dimension": "shotOrder",
+      "similarity": 1,
+      "message": "This project is similar to \"example-agent-fa\" on shotOrder (100%). Vary the shotOrder so episodes feel distinct."
+    },
+    {
+      "code": "contribution_missing",
+      "severity": "warning",
+      "field": "sources",
+      "message": "Creator contribution record is missing \"sources\". Add your own angle, sources and editorial decisions instead of publishing an auto-generated episode unchanged."
+    }
+  ],
+  "errors": [],
+  "ok": true
+}
